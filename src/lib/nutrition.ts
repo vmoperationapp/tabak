@@ -1,0 +1,222 @@
+import type { Activity, Goal, Pace, Profile, Sex } from './types';
+
+/**
+ * Enerji ve makro hedefi hesapları. Tüm sonuçlar yaklaşıktır.
+ *
+ * Yöntem:
+ *  - Bazal metabolizma hızı (BMH): Mifflin–St Jeor denklemi
+ *    (Mifflin MD ve ark., Am J Clin Nutr 1990;51:241–247).
+ *  - Toplam enerji harcaması (TEH) = BMH × aktivite katsayısı (1,2–1,9).
+ *  - Kilo verme: ~7700 kcal ≈ 1 kg vücut ağırlığı varsayımıyla haftalık hıza göre
+ *    günlük açık; açık TEH'nin %25'ini aşmaz ve hedef alt sınırın altına inmez.
+ *  - Makrolar: protein g/kg (enerjinin %15–30'u ile sınırlı), yağ enerjinin %30'u,
+ *    kalan karbonhidrat. Oranlar IOM 2005 kabul edilebilir makro besin dağılım
+ *    aralıklarının (protein %10–35, yağ %20–35, karbonhidrat %45–65) içindedir.
+ */
+
+export const ACTIVITY_LEVELS: Record<Activity, { factor: number; label: string; description: string }> = {
+  sedentary: { factor: 1.2, label: 'Hareketsiz', description: 'Masa başı iş, düzenli egzersiz yok' },
+  light: { factor: 1.375, label: 'Hafif hareketli', description: 'Haftada 1–3 gün hafif egzersiz veya gün içinde yürüyüş' },
+  moderate: { factor: 1.55, label: 'Orta hareketli', description: 'Haftada 3–5 gün orta yoğunlukta egzersiz' },
+  active: { factor: 1.725, label: 'Çok hareketli', description: 'Haftada 6–7 gün yoğun egzersiz' },
+  very_active: { factor: 1.9, label: 'Aşırı hareketli', description: 'Ağır bedensel iş veya günde iki antrenman' },
+};
+
+export const SEX_LABELS: Record<Sex, string> = {
+  female: 'Kadın',
+  male: 'Erkek',
+  unspecified: 'Belirtmek istemiyorum',
+};
+
+/** Hekim gözetimi olmadan önerilmeyen günlük alt sınırlar (yaygın klinik pratik). */
+export const KCAL_FLOOR: Record<Sex, number> = { female: 1200, male: 1500, unspecified: 1350 };
+
+export const KCAL_PER_KG = 7700;
+export const MAX_DEFICIT_SHARE = 0.25;
+
+export const SOURCES = [
+  {
+    label: 'Mifflin MD ve ark. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241–247.',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
+  },
+  {
+    label: 'Institute of Medicine. Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids. 2005 (makro besin dağılım aralıkları).',
+    url: 'https://nap.nationalacademies.org/catalog/10490',
+  },
+  {
+    label: 'T.C. Sağlık Bakanlığı. Türkiye Beslenme Rehberi (TÜBER) 2022.',
+    url: 'https://hsgm.saglik.gov.tr/tr/web-yayinlar/tuber.html',
+  },
+  {
+    label: 'EFSA. Scientific Opinion on Dietary Reference Values for water. EFSA Journal 2010;8(3):1459.',
+    url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459',
+  },
+  {
+    label: 'Hall KD ve ark. Quantification of the effect of energy imbalance on bodyweight. Lancet 2011;378:826–837 (7700 kcal/kg kuralının uzun vadede kaybı abarttığı).',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/21872751/',
+  },
+];
+
+export function bmrMifflin(p: { sex: Sex; weightKg: number; heightCm: number; age: number }): number {
+  const base = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age;
+  const s = p.sex === 'male' ? 5 : p.sex === 'female' ? -161 : -78; // belirtilmemişse iki sabitin ortalaması
+  return base + s;
+}
+
+export function bmi(weightKg: number, heightCm: number): number {
+  const m = heightCm / 100;
+  return weightKg / (m * m);
+}
+
+export type BlockReason = 'under18' | 'pregnancy' | 'eatingDisorder' | 'medicalDiet';
+
+export const BLOCK_REASON_TEXT: Record<BlockReason, string> = {
+  under18: '18 yaşından küçükler için',
+  pregnancy: 'Hamilelik veya emzirme döneminde',
+  eatingDisorder: 'Yeme bozukluğu öyküsü bildirildiğinde',
+  medicalDiet: 'Özel tıbbi beslenme gereksinimi bildirildiğinde',
+};
+
+export function blockReasons(p: Pick<Profile, 'age' | 'eligibility'>): BlockReason[] {
+  const r: BlockReason[] = [];
+  if (p.age < 18) r.push('under18');
+  if (p.eligibility.pregnantOrBreastfeeding) r.push('pregnancy');
+  if (p.eligibility.eatingDisorderHistory) r.push('eatingDisorder');
+  if (p.eligibility.medicalDiet) r.push('medicalDiet');
+  return r;
+}
+
+export interface Targets {
+  kcal: number;
+  protein: number;
+  carb: number;
+  fat: number;
+}
+
+export interface TargetResult {
+  /** auto: hesaplandı, manual: kullanıcı/uzman girdi, none: otomatik hedef üretilmedi */
+  mode: 'auto' | 'manual' | 'none';
+  targets?: Targets;
+  /** Manuel modda kullanıcı girmediyse makro hedefi yoktur */
+  hasMacroTargets: boolean;
+  blocked: BlockReason[];
+  details?: {
+    bmr: number;
+    factor: number;
+    tdee: number;
+    goal: Goal;
+    pace: Pace;
+    requestedDeficit: number;
+    appliedDeficit: number;
+    floor: number;
+    bmi: number;
+    proteinPerKg: number;
+  };
+  notes: string[];
+}
+
+const round10 = (n: number) => Math.round(n / 10) * 10;
+
+export function macroSplit(kcal: number, weightKg: number, goal: Goal): Targets & { proteinPerKg: number } {
+  const proteinPerKg = goal === 'lose' ? 1.2 : 1.0;
+  let protein = proteinPerKg * weightKg;
+  const minP = (kcal * 0.15) / 4;
+  const maxP = (kcal * 0.3) / 4;
+  protein = Math.min(Math.max(protein, minP), maxP);
+  const fat = (kcal * 0.3) / 9;
+  const carb = (kcal - protein * 4 - fat * 9) / 4;
+  return {
+    kcal,
+    protein: Math.round(protein),
+    fat: Math.round(fat),
+    carb: Math.round(carb),
+    proteinPerKg,
+  };
+}
+
+export function computeTargets(p: Profile): TargetResult {
+  const blocked = blockReasons(p);
+
+  if (p.targetsMode === 'manual' && p.manual && p.manual.kcal > 0) {
+    const m = p.manual;
+    const hasMacros = m.protein !== undefined && m.carb !== undefined && m.fat !== undefined;
+    return {
+      mode: 'manual',
+      targets: { kcal: m.kcal, protein: m.protein ?? 0, carb: m.carb ?? 0, fat: m.fat ?? 0 },
+      hasMacroTargets: hasMacros,
+      blocked,
+      notes: ['Hedefler elle girildi; uygulama bu değerleri değiştirmez.'],
+    };
+  }
+
+  if (blocked.length > 0) {
+    return {
+      mode: 'none',
+      hasMacroTargets: false,
+      blocked,
+      notes: [
+        'Bu durumda otomatik enerji hedefi ve kalori açığı hesaplanmaz.',
+        'Sağlık uzmanınızın verdiği hedefleri elle girebilir ya da yalnızca kayıt tutabilirsiniz.',
+      ],
+    };
+  }
+
+  const notes: string[] = [];
+  const bmr = bmrMifflin(p);
+  const factor = ACTIVITY_LEVELS[p.activity].factor;
+  const tdee = bmr * factor;
+  const b = bmi(p.weightKg, p.heightCm);
+  const floor = KCAL_FLOOR[p.sex];
+
+  let goal: Goal = p.goal;
+  let requested = 0;
+  let applied = 0;
+  let kcal = tdee;
+
+  if (goal === 'lose' && b < 18.5) {
+    goal = 'maintain';
+    notes.push('Vücut kitle indeksiniz 18,5’in altında olduğu için zayıflama hedefi üretilmedi; koruma hedefi gösteriliyor.');
+  }
+
+  if (goal === 'lose') {
+    requested = (p.pace * KCAL_PER_KG) / 7;
+    const cap = tdee * MAX_DEFICIT_SHARE;
+    let deficit = Math.min(requested, cap);
+    if (deficit < requested) notes.push('Açık, toplam harcamanızın %25’i ile sınırlandı.');
+    if (tdee - deficit < floor) {
+      deficit = Math.max(0, tdee - floor);
+      notes.push(
+        deficit > 0
+          ? `Günlük hedef ${floor} kcal alt sınırının altına indirilmedi; açık buna göre küçültüldü.`
+          : `Tahmini harcamanız ${floor} kcal alt sınırına yakın olduğu için açık uygulanmadı. Kilo vermek istiyorsanız bir sağlık uzmanına danışın.`,
+      );
+    }
+    applied = deficit;
+    kcal = tdee - deficit;
+  }
+
+  const kcalRounded = round10(kcal);
+  const split = macroSplit(kcalRounded, p.weightKg, goal);
+
+  return {
+    mode: 'auto',
+    targets: { kcal: kcalRounded, protein: split.protein, carb: split.carb, fat: split.fat },
+    hasMacroTargets: true,
+    blocked,
+    details: {
+      bmr,
+      factor,
+      tdee,
+      goal,
+      pace: p.pace,
+      requestedDeficit: requested,
+      appliedDeficit: applied,
+      floor,
+      bmi: b,
+      proteinPerKg: split.proteinPerKg,
+    },
+    notes,
+  };
+}
+
+export const DEFAULT_WATER_ML = 2000;

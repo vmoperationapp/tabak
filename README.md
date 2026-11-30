@@ -1,0 +1,159 @@
+# Tabak
+
+Aile ve arkadaşlar için Türkçe beslenme, su ve kilo günlüğü. Telefondan tek bağlantıyla açılır, ana
+ekrana eklenir, ilk yüklemeden sonra çevrimdışı çalışır. Sunucu, hesap ve ücretli servis yoktur:
+herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedDB) tutulur.
+
+## Özellikler
+
+- **Bugün:** hedef, alınan ve kalan kalori; protein, karbonhidrat, yağ; sıradaki öğün için tek dokunuşla ekleme.
+- **Profil ve hedef:** yaş, boy, kilo, aktivite, koruma ya da kilo verme. Mifflin–St Jeor ile yaklaşık
+  enerji harcaması, sınırlı kalori açığı ve makro hedefleri. Hesap adımları ve kaynaklar uygulamada görünür.
+  18 yaş altı, hamilelik/emzirme, yeme bozukluğu öyküsü veya özel tıbbi beslenme bildirilirse otomatik
+  zayıflama hedefi üretilmez. Uzmanın verdiği hedef elle girilebilir.
+- **Öğün ekleme:** ~75 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
+  ölçüleri (kase, dilim, kaşık…), yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
+- **Fotoğraf:** kamera veya galeri; fotoğraf cihazda 1024 px'e küçültülür ve öğünle saklanır.
+- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası 3 yemeği önerir;
+  yemeği, porsiyonu ve ekleri kullanıcı onaylar. Ayrıntı: [docs/gorsel-model.md](docs/gorsel-model.md).
+- **Ne yesem?:** kalan enerji, öğün saati, vejetaryen tercihi, alerjenler ve evdeki malzemelere göre
+  katalogdan 2–3 örnek tabak; porsiyon ve tahmini değerleriyle. Hedef aşıldığında telafi önerilmez.
+- **Su:** hızlı ekleme, özel miktar, günlük hedef; hekimin belirlediği alt veya üst sınır. İsteğe bağlı şişkinlik notu.
+- **Kilo:** ölçüm kaydı, grafik, yeterli ölçüm varsa 7 günlük ortalama.
+- **Veriler:** sürümlü JSON yedek (fotoğraflı/fotoğrafsız ya da yalnız özel yemekler), doğrulamalı geri
+  yükleme, tüm verileri silme.
+
+## Yerelde çalıştırma
+
+Gerekli: Node.js 22 veya üzeri (24 önerilir).
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+Geliştirme sunucusu `http://localhost:5173` adresinde açılır. Üretim derlemesi ve önizleme:
+
+```powershell
+npm run build
+```
+
+```powershell
+npm run preview
+```
+
+Önizleme `http://localhost:4173` adresindedir; service worker ve çevrimdışı çalışma yalnız bu derlemede etkin.
+
+## Testler
+
+```powershell
+npm test
+```
+
+Birim testleri: hedef hesapları, porsiyon dönüşümleri, Türkçe arama, gece yarısı gün değişimi, öneriler,
+kilo ortalaması, yedek doğrulama, bozuk yedek ve geri yüklemede geri alma, görsel puanlama.
+
+```powershell
+npx playwright install chromium webkit
+```
+
+```powershell
+npm run test:e2e
+```
+
+Uçtan uca testler Pixel 7 (Chromium) ve iPhone 13 (WebKit) boyutunda üretim derlemesine karşı çalışır:
+profil → öğün → toplam → öneri akışı, düzenleme/taşıma/silme, yenileme, uygunluk kısıtları, fotoğraf,
+su, kilo, yedek/geri yükleme, bozuk yedek, gece yarısı ve (Chromium'da) çevrimdışı yeniden açma.
+
+Görsel model ölçümü isteğe bağlıdır; modeli indirir ve depoda olmayan yerel değerlendirme fotoğraflarını
+(`eval/photos/`) kullanır:
+
+```powershell
+$env:VISION_E2E = '1'; npx playwright test vision
+```
+
+## GitHub Pages'te ücretsiz yayınlama
+
+1. GitHub'da yeni bir depo oluşturun (ör. `tabak`). Ücretsiz hesapta Pages için depo **public** olmalıdır.
+   Depoda yalnızca uygulama kodu ve sentetik test verisi vardır; kişisel kayıtlar hiçbir zaman depoya girmez.
+2. Bu klasörü depoya gönderin (iş akışı `main` dalını yayınlar):
+
+   ```powershell
+   git add -A; git commit -m "Tabak ilk sürüm"; git branch -M main
+   ```
+
+   ```powershell
+   git remote add origin https://github.com/<kullanici-adi>/tabak.git
+   ```
+
+   ```powershell
+   git push -u origin main
+   ```
+
+3. Depoda **Settings → Pages → Build and deployment → Source** alanını **GitHub Actions** yapın.
+4. `.github/workflows/deploy.yml` her `main` gönderiminde birim testlerini çalıştırır, derler ve yayınlar.
+   **Actions** sekmesinde iş bittiğinde adres `https://<kullanici-adi>.github.io/tabak/` olur.
+   Bu bağlantıyı aile ve arkadaşlarınızla paylaşın.
+
+Taban yolu depo adından otomatik belirlenir (`<kullanici-adi>.github.io` adlı depoda kök `/` kullanılır).
+Özel alan adı gerekmez. Yeni sürüm yayınlandığında uygulama içinde “Güncelle” şeridi çıkar.
+
+## Telefona kurulum (ana ekrana ekleme)
+
+**iPhone (Safari):** bağlantıyı Safari'de açın → alttaki **Paylaş** düğmesi → **Ana Ekrana Ekle** → **Ekle**.
+Uygulamayı ana ekrandaki simgeden açın. Safari, ana ekrana eklenmemiş sitelerin verilerini uzun süre
+kullanılmadığında silebilir; ana ekrana eklemek ve düzenli yedek almak bu riski azaltır. Kamera ilk
+kullanımda izin ister.
+
+**Android (Chrome):** bağlantıyı Chrome'da açın → sağ üstteki **⋮** menüsü → **Uygulamayı yükle** (veya
+**Ana ekrana ekle**). Uygulamanın **Ayarlar** ekranındaki “Uygulamayı yükle” düğmesi de aynı işi yapar.
+
+Her iki durumda da ilk açılıştan sonra uygulama internetsiz çalışır.
+
+## Yedekleme ve taşıma
+
+- **Ayarlar → Yedekleme, geri yükleme ve silme → Yedeği indir.** Ekran, dosyanın kişisel kayıt ve
+  fotoğraf içerip içermediğini açıkça gösterir. iPhone'da “Paylaş veya Dosyalar'a kaydet” ile iCloud
+  Drive'a ya da Dosyalar'a kaydedebilirsiniz.
+- Yedek sağlık bilgisi içerir ve şifrelenmez; güvendiğiniz yerde saklayın.
+- **Yalnızca özel yemeklerim** seçeneği kişisel kayıt içermez; aile içinde kendi yemek listenizi
+  paylaşmak için kullanılabilir (geri yüklenince mevcut listeye eklenir).
+- **Geri yükleme:** dosya önce tamamen doğrulanır ve içeriği gösterilir; onaylamadan hiçbir şey
+  değişmez. Bozuk veya başka bir dosya mevcut kayıtlara dokunmaz. Tam yedek geri yüklenince bu
+  cihazdaki kayıtların yerini alır.
+- **Başka telefona taşıma:** eski telefonda yedek alın → dosyayı yeni telefona aktarın → yeni telefonda
+  uygulamayı açıp yedeği geri yükleyin.
+- **Tüm verileri sil:** onay için “SİL” yazmak gerekir; geri alınamaz.
+
+## Hesaplama ve içerik notları
+
+- Enerji ve makro hedefleri yaklaşıktır, tıbbi tavsiye değildir. Yöntem ve kaynaklar: Ayarlar → Yöntem,
+  kaynaklar ve gizlilik.
+- Katalog değerleri 100 g için yaklaşık tahminlerdir (standart tarifler ve genel besin tablolarından
+  derlenmiştir; laboratuvar ölçümü değildir). Porsiyon gramajları her yemekte varsayım olarak gösterilir.
+
+## Proje yapısı
+
+```text
+src/
+  App.tsx              kabuk, sekmeler, çevrimdışı/güncelleme şeritleri
+  screens/             Bugün, Öğün ekle, Geçmiş, Kilo, Ayarlar, Profil, Yedek, Görsel model
+  components/          alt sayfa, form alanları, su paneli, grafik, öneriler…
+  lib/                 hesaplar, porsiyon, arama, öneri, tarih, yedek, veritabanı, görsel model
+  workers/             görsel model worker'ı
+  data/                yemek kataloğu, öneri şablonları, görsel etiket tanımları
+public/models/         görsel model etiket gömmeleri (derlemeyle üretilir, depoda)
+scripts/               ORT kopyalama, görsel gömme üretimi ve değerlendirme betikleri
+tests/unit, tests/e2e  Vitest ve Playwright testleri
+docs/                  arayüz denetimi ve görsel model raporu
+.claude/skills/        frontend-design, web-design-guidelines, webapp-testing (kaynak: SOURCES.md)
+```
+
+## Lisanslar
+
+Uygulama kodu bu depoda. Yazı tipleri (Atkinson Hyperlegible Next, Bricolage Grotesque) SIL Open Font
+License ile npm paketlerinden gelir. İsteğe bağlı görsel model Google SigLIP base (Apache-2.0),
+Xenova'nın ONNX dönüşümüdür ve yalnız kullanıcı açarsa Hugging Face'ten indirilir.

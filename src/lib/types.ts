@@ -1,0 +1,167 @@
+export type Sex = 'female' | 'male' | 'unspecified';
+export type Activity = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
+export type Goal = 'maintain' | 'lose';
+export type Pace = 0.25 | 0.5;
+export type MealType = 'kahvalti' | 'ogle' | 'aksam' | 'ara';
+
+export type AllergenId =
+  | 'gluten'
+  | 'sut'
+  | 'yumurta'
+  | 'sert_kabuklu'
+  | 'yer_fistigi'
+  | 'susam'
+  | 'balik'
+  | 'soya';
+
+export interface Nutrients {
+  kcal: number;
+  protein: number;
+  carb: number;
+  fat: number;
+}
+
+export interface Measure {
+  /** Tekil ölçü adı: "kase", "dilim", "yemek kaşığı" */
+  label: string;
+  grams: number;
+}
+
+export type FoodCategory =
+  | 'kahvalti'
+  | 'corba'
+  | 'ana_yemek'
+  | 'sebze'
+  | 'tahil'
+  | 'et_balik'
+  | 'hamur_isi'
+  | 'salata_meze'
+  | 'tatli'
+  | 'meyve'
+  | 'kuruyemis'
+  | 'icecek'
+  | 'yag_sos';
+
+export interface Food {
+  id: string;
+  name: string;
+  category: FoodCategory;
+  /** 100 g yenebilir kısım için yaklaşık değerler */
+  per100: Nutrients;
+  /** Yaygın ev ölçüleri; ilki varsayılan */
+  measures: Measure[];
+  aliases?: string[];
+  allergens?: AllergenId[];
+  vegetarian: boolean;
+  /** Yağ, sos, ekmek gibi bir öğüne eklenen yan ürün */
+  addon?: boolean;
+  /** Porsiyon/tarif varsayımı */
+  note?: string;
+  source: 'katalog' | 'ozel';
+  createdAt?: number;
+  updatedAt?: number;
+}
+
+export interface MealItem {
+  uid: string;
+  foodId: string;
+  name: string;
+  per100: Nutrients;
+  /** Seçilen ölçü; "gram" ise measureGrams = 1 */
+  measureLabel: string;
+  measureGrams: number;
+  quantity: number;
+  grams: number;
+}
+
+export interface Meal {
+  id: string;
+  date: string;
+  time: string;
+  type: MealType;
+  items: MealItem[];
+  photoId?: string;
+  note?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Photo {
+  id: string;
+  /** JPEG baytları. Blob yerine ArrayBuffer: Safari özel modu dahil her yerde IndexedDB'ye yazılabilir. */
+  data: ArrayBuffer;
+  mime: string;
+  width: number;
+  height: number;
+  createdAt: number;
+}
+
+export interface WaterEntry {
+  id: string;
+  date: string;
+  time: string;
+  ml: number;
+  createdAt: number;
+}
+
+export type BloatingLevel = 'yok' | 'hafif' | 'orta' | 'belirgin';
+
+export interface DayNote {
+  date: string;
+  bloating?: BloatingLevel;
+  text?: string;
+  updatedAt: number;
+}
+
+export interface WeightEntry {
+  date: string;
+  kg: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Eligibility {
+  pregnantOrBreastfeeding: boolean;
+  eatingDisorderHistory: boolean;
+  medicalDiet: boolean;
+}
+
+export interface ManualTargets {
+  kcal: number;
+  protein?: number;
+  carb?: number;
+  fat?: number;
+}
+
+export interface WaterSettings {
+  goalMl: number;
+  source: 'self' | 'doctor';
+  /** Hekim hedefi bir alt sınır mı (en az) yoksa üst sınır mı (en fazla) */
+  doctorKind?: 'min' | 'max';
+}
+
+export interface Profile {
+  id: 'me';
+  name?: string;
+  age: number;
+  sex: Sex;
+  heightCm: number;
+  weightKg: number;
+  activity: Activity;
+  goal: Goal;
+  pace: Pace;
+  eligibility: Eligibility;
+  targetsMode: 'auto' | 'manual';
+  manual?: ManualTargets;
+  water: WaterSettings;
+  vegetarian: boolean;
+  allergens: AllergenId[];
+  pantry: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SettingRow {
+  key: string;
+  value: unknown;
+}
