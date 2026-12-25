@@ -17,6 +17,8 @@ export async function createProfile(page: Page, p: ProfileInput) {
   await page.getByLabel('Boy').fill(p.height);
   await page.getByLabel('Kilo', { exact: true }).fill(p.weight);
   if (p.sex) await page.getByText(p.sex, { exact: true }).click();
+  await page.getByRole('button', { name: 'Devam' }).click(); // 2: uygunluk ve aktivite
+  await page.getByRole('button', { name: 'Devam' }).click(); // 3: hedef
   if (p.lose) await page.getByText('Kilo vermek', { exact: true }).click();
   await page.getByRole('button', { name: 'Profili kaydet' }).click();
   await expect(page.getByRole('heading', { name: 'Bugün', level: 1 })).toBeVisible();

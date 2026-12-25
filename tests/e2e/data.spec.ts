@@ -23,7 +23,7 @@ test('yedek: indir → tümünü sil → doğrula → geri yükle', async ({ pag
   await download.saveAs(file);
   const json = JSON.parse(await readFile(file, 'utf8'));
   expect(json.format).toBe('tabak-yedek');
-  expect(json.version).toBe(1);
+  expect(json.version).toBe(2);
   expect(json.contents).toEqual({ personal: true, photos: false });
   expect(json.data.meals).toHaveLength(1);
 

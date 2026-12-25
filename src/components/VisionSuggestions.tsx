@@ -1,10 +1,11 @@
+import { t } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import type { Food } from '../lib/types';
 import type { VisionGuess } from '../lib/visionScore';
 import { classifyPhoto } from '../lib/vision';
 import { fmt1 } from '../lib/format';
 import { href } from '../lib/router';
-import { IconInfo, IconSparkle } from './Icons';
+import { IconCheck, IconInfo, IconPlus, IconSparkle } from './Icons';
 
 type State =
   | { kind: 'loading' }
@@ -13,9 +14,21 @@ type State =
 
 /**
  * Fotoğraftan olası yemek adlarını önerir. Hiçbir şeyi kendiliğinden eklemez: kullanıcı
- * yemeği seçer, porsiyonu ve ekleri girer; kalori yalnızca bu onaydan sonra hesaplanır.
+ * tabağında olanları seçer (birden çok olabilir). Seçilen yemek tipik porsiyonla gelir ve
+ * öyle işaretlenir; gram fotoğraftan tahmin edilmez, kullanıcı düzeltir.
  */
-export function VisionSuggestions({ blob, foods, onPick }: { blob: Blob; foods: Map<string, Food>; onPick: (f: Food) => void }) {
+export function VisionSuggestions({
+  blob,
+  foods,
+  selected,
+  onToggle,
+}: {
+  blob: Blob;
+  foods: Map<string, Food>;
+  /** Öğünde olan yemek kimlikleri */
+  selected: Set<string>;
+  onToggle: (f: Food) => void;
+}) {
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   useEffect(() => {
@@ -24,13 +37,13 @@ export function VisionSuggestions({ blob, foods, onPick }: { blob: Blob; foods: 
     classifyPhoto(blob)
       .then((r) => alive && setState({ kind: 'done', guesses: r.guesses, ms: r.ms }))
       .catch((e) => {
-        console.warn('Görsel model hatası:', e);
+        console.warn(t('Görsel model hatası:'), e);
         if (!alive) return;
         setState({
           kind: 'error',
           message: navigator.onLine
-            ? 'Fotoğraf incelenemedi. Yemeği aşağıdan arayarak ekleyebilirsiniz.'
-            : 'Model henüz bu cihaza indirilmemiş; ilk kullanım için internet gerekir. Yemeği aşağıdan arayarak ekleyebilirsiniz.',
+            ? t('Fotoğraf incelenemedi. Yemeği aşağıdan arayarak ekleyebilirsiniz.')
+            : t('Model henüz bu cihaza indirilmemiş; ilk kullanım için internet gerekir. Yemeği aşağıdan arayarak ekleyebilirsiniz.'),
         });
       });
     return () => {
@@ -41,25 +54,23 @@ export function VisionSuggestions({ blob, foods, onPick }: { blob: Blob; foods: 
   return (
     <div className="panel" style={{ marginTop: 12 }} aria-live="polite">
       <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <IconSparkle width={20} height={20} aria-hidden="true" /> Fotoğraftan olası yemekler
-      </h3>
+        <IconSparkle width={20} height={20} aria-hidden="true" />{' '}{t('Fotoğraftan olası yemekler')}</h3>
       {state.kind === 'loading' && (
-        <p className="muted" style={{ marginTop: 6 }} aria-busy="true">
-          Fotoğraf bu cihazda inceleniyor…
-        </p>
+        <p className="muted" style={{ marginTop: 6 }} aria-busy="true">{t('Fotoğraf bu cihazda inceleniyor…')}</p>
       )}
       {state.kind === 'error' && <p style={{ marginTop: 6 }}>{state.message}</p>}
       {state.kind === 'done' &&
         (state.guesses.length === 0 ? (
-          <p style={{ marginTop: 6 }}>Fotoğrafta katalogdaki bir yemek tanınamadı. Yemeği aşağıdan arayarak ekleyin.</p>
+          <p style={{ marginTop: 6 }}>{t('Fotoğrafta katalogdaki bir yemek tanınamadı. Yemeği aşağıdan arayarak ekleyin.')}</p>
         ) : (
           <>
-            <div className="chips" style={{ marginTop: 10 }} role="group" aria-label="Olası yemekler">
+            <div className="chips" style={{ marginTop: 10 }} role="group" aria-label={t('Olası yemekler')}>
               {state.guesses.map((g) => {
                 const f = foods.get(g.id);
                 if (!f) return null;
                 return (
-                  <button key={g.id} type="button" className="chip" onClick={() => onPick(f)}>
+                  <button key={g.id} type="button" className="chip" aria-pressed={selected.has(g.id)} onClick={() => onToggle(f)}>
+                    {selected.has(g.id) ? <IconCheck /> : <IconPlus />}
                     {f.name}
                   </button>
                 );
@@ -67,14 +78,10 @@ export function VisionSuggestions({ blob, foods, onPick }: { blob: Blob; foods: 
             </div>
             <p className="note" style={{ marginTop: 10 }}>
               <IconInfo />
-              <span>
-                Bunlar modelin tahminidir ve yanlış olabilir. Doğru yemeği seçip porsiyonu ve eklenen yağ/sosları siz girin; kalori
-                seçiminize göre hesaplanır. <a href={href('/ayarlar/gorsel')}>Doğruluk ölçümü</a>
+              <span>{t('Bunlar modelin tahminidir ve yanlış olabilir. Tabağınızda olanları seçin; tipik porsiyonla eklenir. Gramı ve eklenen yağ/sosu aşağıdan düzeltin.')}{' '}<a href={href('/ayarlar/gorsel')}>{t('Doğruluk ölçümü')}</a>
               </span>
             </p>
-            <p className="muted small" style={{ marginTop: 6 }}>
-              İnceleme {fmt1(state.ms / 1000)} sn sürdü.
-            </p>
+            <p className="muted small" style={{ marginTop: 6 }}>{t('İnceleme {0} sn sürdü.', fmt1(state.ms / 1000))}</p>
           </>
         ))}
     </div>

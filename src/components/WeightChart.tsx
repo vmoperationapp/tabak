@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { daysBetween } from '../lib/dates';
 import { fmt1, fmtDateShort } from '../lib/format';
 import type { AvgPoint } from '../lib/weight';
@@ -40,9 +41,7 @@ export function WeightChart({
 
   const last = entries[entries.length - 1];
   const lastAvg = averages[averages.length - 1];
-  const label = `Kilo grafiği, ${fmtDateShort(from)} ile ${fmtDateShort(to)} arası. ${entries.length} ölçüm${
-    last ? `, son ölçüm ${fmt1(last.kg)} kg` : ''
-  }${lastAvg ? `, son 7 günlük ortalama ${fmt1(lastAvg.avg)} kg` : ''}.`;
+  const label = t('Kilo grafiği, {0} ile {1} arası. {2} ölçüm{3}{4}.', fmtDateShort(from), fmtDateShort(to), entries.length, last ? t(', son ölçüm {0} kg', fmt1(last.kg)) : '', lastAvg ? t(', son 7 günlük ortalama {0} kg', fmt1(lastAvg.avg)) : '');
 
   return (
     <figure style={{ margin: 0 }}>
@@ -74,11 +73,9 @@ export function WeightChart({
       </svg>
       <figcaption className="legend">
         <span>
-          <span className="sw-dot" aria-hidden="true" /> Günlük ölçüm
-        </span>
+          <span className="sw-dot" aria-hidden="true" />{' '}{t('Günlük ölçüm')}</span>
         <span>
-          <span className="sw-line" aria-hidden="true" /> 7 günlük ortalama
-        </span>
+          <span className="sw-line" aria-hidden="true" />{' '}{t('7 günlük ortalama')}</span>
       </figcaption>
     </figure>
   );

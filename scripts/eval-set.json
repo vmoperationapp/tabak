@@ -1,0 +1,661 @@
+{
+ "aciklama": "Uygulama içi ölçümde kullanılan görseller (2026-12-25): dosya adı → Wikimedia Commons başlığı ve lisansı. Görseller depoda değildir.",
+ "gorseller": {
+  "adana_1.jpg": {
+   "baslik": "File:Adana Kebap.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "adana_2.jpg": {
+   "baslik": "File:Adana kebab in Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "adana_4.jpg": {
+   "baslik": "File:Adana kebabı (tursko jelo).jpg",
+   "lisans": "CC0"
+  },
+  "ayran_2.jpg": {
+   "baslik": "File:Ayran in a beer glass.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "baklava_0.jpg": {
+   "baslik": "File:Baklava - Turkish special, 80-ply.JPEG",
+   "lisans": "Public domain"
+  },
+  "baklava_1.jpg": {
+   "baslik": "File:Baklava(1).png",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "baklava_3.jpg": {
+   "baslik": "File:02019 0151 Türkische Küche in Schlesien, Baklava.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "baklava_4.jpg": {
+   "baslik": "File:2018-12-20-Fistikli Sarma-1264.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "bazlama_0.jpg": {
+   "baslik": "File:Bazlama and butter.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "bazlama_1.jpg": {
+   "baslik": "File:Bazlama cooked.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "bazlama_4.jpg": {
+   "baslik": "File:Bazlama.jpg",
+   "lisans": "Public domain"
+  },
+  "cacik_1.jpg": {
+   "baslik": "File:Cacik-1.jpg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "cacik_2.jpg": {
+   "baslik": "File:Tzatziki meze or appetizer, also used as a sauce.jpg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "cacik_3.jpg": {
+   "baslik": "File:Tzatiki (3656301454).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "cacik_4.jpg": {
+   "baslik": "File:Tzatziki IMGP1444.jpg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "coban-salatasi_1.jpg": {
+   "baslik": "File:Çoban Salad is a traditional Turkish salad 09.11.2026.jpg",
+   "lisans": "CC BY 4.0"
+  },
+  "coban-salatasi_3.jpg": {
+   "baslik": "File:Amanida turca.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "dolma-biber_0.jpg": {
+   "baslik": "File:Etli biber dolması in Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "dolma-biber_1.jpg": {
+   "baslik": "File:Etli biber dolması with yogurt.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "dolma-biber_2.jpg": {
+   "baslik": "File:Etli biber dolması in a white plate.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "et-doner_2.jpg": {
+   "baslik": "File:Doner kebap Istanbul 20071026.JPG",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "et-doner_3.jpg": {
+   "baslik": "File:Döner kebab (1938150191).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "gozleme_1.jpg": {
+   "baslik": "File:Gözleme.JPG",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "hamsi_0.jpg": {
+   "baslik": "File:Hamsi tava, roka, lemon and red onions.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "hamsi_1.jpg": {
+   "baslik": "File:Hamsi tava - roka.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "hamsi_2.jpg": {
+   "baslik": "File:Hamsi tava - Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "humus_0.jpg": {
+   "baslik": "File:02021 0752 (2) Hummus, Vegan food in Poland.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "humus_2.jpg": {
+   "baslik": "File:Bavel hummus.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "humus_3.jpg": {
+   "baslik": "File:Carousel Restaurant Hollywood July 2022 Hummus.JPG",
+   "lisans": "CC0"
+  },
+  "imam-bayildi_0.jpg": {
+   "baslik": "File:İmam bayıldı AvL.JPG",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "imam-bayildi_1.jpg": {
+   "baslik": "File:İmam bayıldı with börek.jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "iskender_0.jpg": {
+   "baslik": "File:İskender kebap 1.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "iskender_1.jpg": {
+   "baslik": "File:İskender Kebap.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "iskender_2.jpg": {
+   "baslik": "File:İskender kebap.JPG",
+   "lisans": "CC BY 3.0"
+  },
+  "iskender_3.jpg": {
+   "baslik": "File:Bursa kebabı in Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "karniyarik_0.jpg": {
+   "baslik": "File:Meal in Turkey.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "karniyarik_1.jpg": {
+   "baslik": "File:Karnıyarık - Lunch at Yanyali Fehmi Lokantasi (6421044715).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "karniyarik_2.jpg": {
+   "baslik": "File:Karnıyarık.JPG",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "karniyarik_3.jpg": {
+   "baslik": "File:A Turkish dish Karnıyarık 11.10.2026.jpg",
+   "lisans": "CC BY 4.0"
+  },
+  "karniyarik_4.jpg": {
+   "baslik": "File:Karnıyarık.jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "kisir_0.jpg": {
+   "baslik": "File:Kısır in Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "kisir_1.jpg": {
+   "baslik": "File:Kisir.jpg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "kisir_3.jpg": {
+   "baslik": "File:2016-02-07 Bulgursalat anagoria.JPG",
+   "lisans": "CC BY 3.0"
+  },
+  "kisir_4.jpg": {
+   "baslik": "File:Bulgur salad.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "kiymali-pide_0.jpg": {
+   "baslik": "File:Turkish pide with ground beef.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "kiymali-pide_1.jpg": {
+   "baslik": "File:Türkisches Pide mit Hackfleisch (hier Sojahack und Paprika).jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "kiymali-pide_2.jpg": {
+   "baslik": "File:Nazilli-kiymali-pide-20201023 143731.jpg",
+   "lisans": "CC0"
+  },
+  "kiymali-pide_3.jpg": {
+   "baslik": "File:Burek oslo.jpeg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "kunefe_0.jpg": {
+   "baslik": "File:Knafeh in Nazareth, Israel.png",
+   "lisans": "CC0"
+  },
+  "kunefe_1.jpg": {
+   "baslik": "File:Knafeh From Yaffa Knafeh.jpg",
+   "lisans": "CC0"
+  },
+  "kuru-fasulye_0.jpg": {
+   "baslik": "File:Kuru Fasulye pilav.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "kuru-fasulye_1.jpg": {
+   "baslik": "File:Etli kuru fasulye.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "kuru-fasulye_2.jpg": {
+   "baslik": "File:Kuru Fasulye...JPG",
+   "lisans": "CC0"
+  },
+  "lahmacun_0.jpg": {
+   "baslik": "File:Lahmacun.jpg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "lahmacun_1.jpg": {
+   "baslik": "File:Sebzeli Lahmacun with quartered lemon.png",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "lahmacun_2.jpg": {
+   "baslik": "File:Wrapped Lahmacun.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "lahmacun_3.jpg": {
+   "baslik": "File:Acılı Lahmacun.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "lahmacun_4.jpg": {
+   "baslik": "File:Lahmacun (sliced).jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "makarna_4.jpg": {
+   "baslik": "File:Makarna (linguini).jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "manti_0.jpg": {
+   "baslik": "File:Mantı (Ankara).jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "manti_1.jpg": {
+   "baslik": "File:Mantı of Turkey.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "manti_2.jpg": {
+   "baslik": "File:Mantı in Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "manti_3.jpg": {
+   "baslik": "File:Turkish Mantı in Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "manti_4.jpg": {
+   "baslik": "File:Mantı (red and white).jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "menemen_1.jpg": {
+   "baslik": "File:Turkish egg dish Menemen.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "mercimek-corbasi_0.jpg": {
+   "baslik": "File:Mercimek çorbasi.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "mercimek-koftesi_0.jpg": {
+   "baslik": "File:Mercimekkoftesi.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "mercimek-koftesi_1.jpg": {
+   "baslik": "File:Mercimek köftesi.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "mercimek-koftesi_2.jpg": {
+   "baslik": "File:Izmir mercimek köftesi.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "patates-kizartmasi_1.jpg": {
+   "baslik": "File:941f50-splendid-table-french-fries.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "patates-kizartmasi_2.jpg": {
+   "baslik": "File:Argentine-Style French Fries and Fried Egg.jpg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "patates-kizartmasi_4.jpg": {
+   "baslik": "File:Charcoal chicken.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "pirinc-pilavi_0.jpg": {
+   "baslik": "File:Turkish pilav.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "pirinc-pilavi_1.jpg": {
+   "baslik": "File:Turkish Pilaf Rice - degustation - Ottoman Cuisine (3061206332).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "pogaca_0.jpg": {
+   "baslik": "File:3 poğaça.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "pogaca_3.jpg": {
+   "baslik": "File:Peynirli poğaça.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "pogaca_4.jpg": {
+   "baslik": "File:Poğaça 2025.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "sahanda-yumurta_1.jpg": {
+   "baslik": "File:02021 0950 Egg in the basket.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "sahanda-yumurta_3.jpg": {
+   "baslik": "File:Egg on toast Cafe Liya Ranelagh Gardens Fulham London England.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "sarma_1.jpg": {
+   "baslik": "File:Etli yaprak sarma in Turkey.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "sarma_2.jpg": {
+   "baslik": "File:Vişneli Yaprak Sarma.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "sarma_4.jpg": {
+   "baslik": "File:Etli yaprak sarma - Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "simit_0.jpg": {
+   "baslik": "File:Simit-2x.JPG",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "simit_1.jpg": {
+   "baslik": "File:Simit, salah satu roti khas Turki.jpg",
+   "lisans": "CC0"
+  },
+  "simit_2.jpg": {
+   "baslik": "File:Simit (rectangular).jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "simit_4.jpg": {
+   "baslik": "File:İzmir gevreği.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "su-boregi_0.jpg": {
+   "baslik": "File:Su böreği 2025.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "su-boregi_1.jpg": {
+   "baslik": "File:Su böreği and tea.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "su-boregi_2.jpg": {
+   "baslik": "File:Su Böreği.JPG",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "sutlac_1.jpg": {
+   "baslik": "File:Turkish sütlaç - 1.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "sutlac_2.jpg": {
+   "baslik": "File:Sütlaç (Turkish rice pudding).jpeg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "sutlac_3.jpg": {
+   "baslik": "File:A trayful of home-made sütlaç.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "sutlac_4.jpg": {
+   "baslik": "File:FIRIN S..jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "tarhana_0.jpg": {
+   "baslik": "File:RK 1905 1680846 Tarhana-Suppe.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "tarhana_1.jpg": {
+   "baslik": "File:Tarkhineh.JPG",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "tavuk-izgara_0.jpg": {
+   "baslik": "File:020230311 baked chicken breast.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "tavuk-izgara_1.jpg": {
+   "baslik": "File:Blanc de volaille des Landes.jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "turk-kahvesi_0.jpg": {
+   "baslik": "File:2019-07-26 Turkish Coffee.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "turk-kahvesi_4.jpg": {
+   "baslik": "File:Cup of turkish coffee.jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-bagel_0.jpg": {
+   "baslik": "File:(A bagel also spelled beigel, is a bread product originating in the Jewish communities of Poland).jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-bagel_1.jpg": {
+   "baslik": "File:20090424 Bagels 009.JPG",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "us-bagel_2.jpg": {
+   "baslik": "File:Bagel - Massachusetts.jpg",
+   "lisans": "CC0"
+  },
+  "us-bagel_3.jpg": {
+   "baslik": "File:Bagel v2 by @batmanuel (5921841758).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-biftek_2.jpg": {
+   "baslik": "File:ArgentinaSteak.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-burrito_0.jpg": {
+   "baslik": "File:!Discreeto!Burrito!.jpg",
+   "lisans": "Public domain"
+  },
+  "us-burrito_2.jpg": {
+   "baslik": "File:Buritos grilling.jpg",
+   "lisans": "Public domain"
+  },
+  "us-cheeseburger_0.jpg": {
+   "baslik": "File:Cheeseburger with onions at Hatfield Heath Festival 2017.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-cheeseburger_1.jpg": {
+   "baslik": "File:Cheeseburger.jpg",
+   "lisans": "Public domain"
+  },
+  "us-cheeseburger_3.jpg": {
+   "baslik": "File:'Wicked Deadly Cheeseburger' at Romer's (10090097444).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-cheesecake_1.jpg": {
+   "baslik": "File:1963 mandarin cheesecake with blackberry jam.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-cheesecake_2.jpg": {
+   "baslik": "File:A cheesecake in Kardamena, Kos, Greece (5654103901).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-cheesecake_3.jpg": {
+   "baslik": "File:AOC起士蛋糕, 1974烤起士蛋糕, PINEDE, 彼內朵, 台北 (15079349676).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-chili_0.jpg": {
+   "baslik": "File:15 IMG 20201031 105725 1.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-chili_1.jpg": {
+   "baslik": "File:Chili con carne (8085378954).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-chili_2.jpg": {
+   "baslik": "File:Chili con carne with pasta.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-cikolatali-kurabiye_0.jpg": {
+   "baslik": "File:109 365 - Double Choc Chip Cookies (6343791094).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-cirpilmis-yumurta_0.jpg": {
+   "baslik": "File:\"the kitchen sink\" scramble (2512109065).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-cirpilmis-yumurta_3.jpg": {
+   "baslik": "File:Cheesy Scrambled Eggs (13) (38242293722).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-donut_0.jpg": {
+   "baslik": "File:044tarin9.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-donut_1.jpg": {
+   "baslik": "File:2021-10-05 11 31 49 Glazed doughnut from Dunkin' Donuts at Councourse D of Washington Dulles International Airport in the Dulles section of Sterling, Loudoun County, Virginia.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-donut_2.jpg": {
+   "baslik": "File:Arnolds original 6pack.png",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-donut_3.jpg": {
+   "baslik": "File:Box of doughnuts (5533414164).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-elmali-turta_1.jpg": {
+   "baslik": "File:Apple cranberry pie ready to eat, November 2008.jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-elmali-turta_2.jpg": {
+   "baslik": "File:Apple pie - Omenapiirakka DSC08786 C.JPG",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "us-elmali-turta_3.jpg": {
+   "baslik": "File:Apple Pie (MM Good).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-kizarmis-pirinc_0.jpg": {
+   "baslik": "File:2020-03-03 18 51 39 Fried rice from the Vienna, Virginia-based Hunan Delight Restaurant, in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-kizarmis-pirinc_1.jpg": {
+   "baslik": "File:Cha-han (Fried Rice) (2732233562).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-kizarmis-pirinc_2.jpg": {
+   "baslik": "File:Cucumber Fried Rice.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-kizarmis-pirinc_3.jpg": {
+   "baslik": "File:Fried rice (37532).jpg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "us-kizarmis-tavuk-gogsu_1.jpg": {
+   "baslik": "File:Ayam penyet sambal pecak.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-mac-cheese_2.jpg": {
+   "baslik": "File:8.28.12CheeseburgerMacByLuigiNovi3.jpg",
+   "lisans": "CC BY 3.0"
+  },
+  "us-mac-cheese_3.jpg": {
+   "baslik": "File:Boxed Macaroni and Cheese in Two Bowls.jpg",
+   "lisans": "CC0"
+  },
+  "us-nachos_0.jpg": {
+   "baslik": "File:Baked onion, chile, and hoop cheese nachos.jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-nachos_2.jpg": {
+   "baslik": "File:Nachos (52940563942).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-nachos_3.jpg": {
+   "baslik": "File:Nachos from Busboys and Poets (50859810523).png",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-nugget_0.jpg": {
+   "baslik": "File:Impossible chicken nuggets 2.jpg",
+   "lisans": "CC0"
+  },
+  "us-nugget_1.jpg": {
+   "baslik": "File:Chicken nuggets on a plate.jpg",
+   "lisans": "CC0"
+  },
+  "us-nugget_2.jpg": {
+   "baslik": "File:Impossible chicken nuggets 3.jpg",
+   "lisans": "CC0"
+  },
+  "us-pancake_1.jpg": {
+   "baslik": "File:Apple pancake. (3529661974).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-pancake_3.jpg": {
+   "baslik": "File:Buffe, pancake, Cinderella, 20250205 - 14.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-peynirli-pizza_0.jpg": {
+   "baslik": "File:Single slice of deep dish cheese pizza from Armand's.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-peynirli-pizza_1.jpg": {
+   "baslik": "File:Sideways Pizza Slice on Pavement.png",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-peynirli-pizza_2.jpg": {
+   "baslik": "File:Two slices of deep dish cheese pizza from Armand's.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-ramen_0.jpg": {
+   "baslik": "File:2013.02.27.ramen.jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-ramen_3.jpg": {
+   "baslik": "File:Fusion of Japanese and Meitei cuisines - Mixed bowl of octopus ramen noodles and traditional Meetei vegetables - Imphal, Kangleipak (Manipur) 02.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-sezar-salata_0.jpg": {
+   "baslik": "File:2011-04-17 17.32.52, Elephant Bar and Restaurant (5717913000).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-sezar-salata_1.jpg": {
+   "baslik": "File:Caesar Salad (8065232717).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-sezar-salata_3.jpg": {
+   "baslik": "File:Caeser salad and bread roll (5959542000).jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "us-somon_0.jpg": {
+   "baslik": "File:1834, Dublin, Inverness, Quebec 02.jpg",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "us-somon_1.jpg": {
+   "baslik": "File:Alaska salmonfilet (11833723083).jpg",
+   "lisans": "CC BY-SA 2.0"
+  },
+  "us-somon_2.jpg": {
+   "baslik": "File:Baked salmon.JPG",
+   "lisans": "CC BY-SA 3.0"
+  },
+  "us-sushi_1.jpg": {
+   "baslik": "File:Bento - sushi - sashimi - ravioli.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-sushi_2.jpg": {
+   "baslik": "File:Eight Different Types of Sushi.jpg",
+   "lisans": "CC0"
+  },
+  "us-taco_0.jpg": {
+   "baslik": "File:Tacos on a plate.jpg",
+   "lisans": "Public domain"
+  },
+  "us-taco_1.jpg": {
+   "baslik": "File:Tacos de pescado estilo Ensenada.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-taco_2.jpg": {
+   "baslik": "File:Fish tacos with lemonade.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-waffle_2.jpg": {
+   "baslik": "File:Banana, ice cream and toffee sauce on waffle at The Queen's Head, Boreham, Essex, England.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "us-yumurtali-ekmek_0.jpg": {
+   "baslik": "File:$40 French Toast.jpg",
+   "lisans": "CC BY 2.0"
+  },
+  "yayla_0.jpg": {
+   "baslik": "File:Croutons on yayla soup.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "yayla_1.jpg": {
+   "baslik": "File:School menu with Yayla soup.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "yayla_2.jpg": {
+   "baslik": "File:Yayla corbasi.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "yayla_3.jpg": {
+   "baslik": "File:Yayla çorbası of Turkey.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "yayla_4.jpg": {
+   "baslik": "File:Yayla soup from Turkey in Ankara.jpg",
+   "lisans": "CC BY-SA 4.0"
+  },
+  "yogurt_0.jpg": {
+   "baslik": "File:(20260209) Bayernland Echt Bulgara Joghurt 01.jpg",
+   "lisans": "CC BY-SA 4.0"
+  }
+ }
+}

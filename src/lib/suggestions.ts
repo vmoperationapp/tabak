@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { TEMPLATES, type MealTemplate } from '../data/templates';
 import type { AllergenId, Food, MealItem, MealType, Nutrients } from './types';
 import type { Targets } from './nutrition';
@@ -5,10 +6,10 @@ import { makeItem, mealNutrients } from './portions';
 import { normalizeTr } from './search';
 
 export const MEAL_TYPE_LABELS: Record<MealType, string> = {
-  kahvalti: 'Kahvaltı',
-  ogle: 'Öğle',
-  aksam: 'Akşam',
-  ara: 'Ara öğün',
+  kahvalti: t('Kahvaltı'),
+  ogle: t('Öğle'),
+  aksam: t('Akşam'),
+  ara: t('Ara öğün'),
 };
 
 export const MEAL_TYPE_ORDER: MealType[] = ['kahvalti', 'ogle', 'aksam', 'ara'];
@@ -175,7 +176,7 @@ export function suggestMeals(input: SuggestionInput, count = 3): SuggestionResul
     suggestions: picked,
     emptyReason:
       picked.length === 0
-        ? 'Seçtiğiniz tercih ve alerjenlerle eşleşen hazır öneri bulunamadı. Katalogdan dilediğiniz yemeği ekleyebilirsiniz.'
+        ? t('Seçtiğiniz tercih ve alerjenlerle eşleşen hazır öneri bulunamadı. Katalogdan dilediğiniz yemeği ekleyebilirsiniz.')
         : undefined,
   };
 }

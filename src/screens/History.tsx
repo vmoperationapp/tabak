@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { db } from '../lib/db';
@@ -6,6 +7,7 @@ import { dayNutrients } from '../lib/portions';
 import { href } from '../lib/router';
 import { useProfile, useTargets } from '../hooks/useData';
 import { IconChevronRight } from '../components/Icons';
+import { MonthCalendar } from '../components/MonthCalendar';
 import type { Meal, Nutrients } from '../lib/types';
 
 interface DayRow {
@@ -44,50 +46,45 @@ export function HistoryScreen({ today }: { today: string }) {
       .map(([date, v]) => ({ date, n: dayNutrients(v.meals), meals: v.meals.length, water: v.water, weight: v.weight }));
   }, [data]);
 
+  const calendarDays = useMemo(() => new Map(days.map((d) => [d.date, { kcal: d.n.kcal, meals: d.meals }])), [days]);
   const target = targets?.targets?.kcal;
 
   return (
     <>
       <header className="screen-head">
-        <h1>Geçmiş</h1>
+        <h1>{t('Geçmiş')}</h1>
       </header>
       {data === undefined ? (
-        <p className="muted" aria-busy="true">
-          Yükleniyor…
-        </p>
+        <p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>
       ) : days.length === 0 ? (
         <div className="empty">
-          <strong>Henüz kayıt yok.</strong>
-          <span>Öğün, su veya kilo ekledikçe günleriniz burada listelenir.</span>
-          <a className="btn btn-primary" href={href('/ekle')}>
-            Öğün ekle
-          </a>
+          <strong>{t('Henüz kayıt yok.')}</strong>
+          <span>{t('Öğün, su veya kilo ekledikçe günleriniz burada listelenir.')}</span>
+          <a className="btn btn-primary" href={href('/ekle')}>{t('Öğün ekle')}</a>
         </div>
       ) : (
         <>
-          <p className="muted" style={{ marginBottom: 10 }}>
-            Bir güne dokunarak öğünlerini görün, düzenleyin ya da o güne yeni kayıt ekleyin.
-          </p>
+          <MonthCalendar today={today} days={calendarDays} />
+          <h2 style={{ marginBottom: 6 }}>{t('Kayıtlı günler')}</h2>
+          <p className="muted" style={{ marginBottom: 10 }}>{t('Bir güne dokunarak öğünlerini görün, düzenleyin ya da o güne yeni kayıt ekleyin.')}</p>
           <ul className="list">
             {days.slice(0, limit).map((d) => (
               <li key={d.date}>
                 <a className="list-row" href={href(d.date === today ? '/' : `/gun/${d.date}`)}>
                   <span className="grow">
                     <span className="title" style={{ display: 'block' }}>
-                      {d.date === today ? `Bugün, ${fmtDateLong(d.date)}` : fmtDateLong(d.date, d.date.slice(0, 4) !== today.slice(0, 4))}
+                      {d.date === today ? t('Bugün, {0}', fmtDateLong(d.date)) : fmtDateLong(d.date, d.date.slice(0, 4) !== today.slice(0, 4))}
                     </span>
                     <span className="sub num">
-                      {d.meals > 0 ? `P ${fmtG(d.n.protein)}, K ${fmtG(d.n.carb)}, Y ${fmtG(d.n.fat)}` : 'Öğün yok'}
-                      {d.water > 0 ? `; su ${fmtMl(d.water)}` : ''}
+                      {d.meals > 0 ? t('P {0}, K {1}, Y {2}', fmtG(d.n.protein), fmtG(d.n.carb), fmtG(d.n.fat)) : t('Öğün yok')}
+                      {d.water > 0 ? t('; su {0}', fmtMl(d.water)) : ''}
                       {d.weight ? `; ${fmtKg(d.weight)}` : ''}
                     </span>
                   </span>
                   <span className="end">
                     {fmtKcal(d.n.kcal)}
                     {target ? (
-                      <span className="sub" style={{ display: 'block', fontWeight: 500 }}>
-                        hedef {fmtKcal(target)}
-                      </span>
+                      <span className="sub" style={{ display: 'block', fontWeight: 500 }}>{t('hedef {0}', fmtKcal(target))}</span>
                     ) : null}
                   </span>
                   <IconChevronRight className="chev" />
@@ -96,14 +93,10 @@ export function HistoryScreen({ today }: { today: string }) {
             ))}
           </ul>
           {days.length > limit && (
-            <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 12 }} onClick={() => setLimit((l) => l + PAGE)}>
-              Daha eski günleri göster
-            </button>
+            <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 12 }} onClick={() => setLimit((l) => l + PAGE)}>{t('Daha eski günleri göster')}</button>
           )}
           {targets?.mode === 'auto' && (
-            <p className="muted small" style={{ marginTop: 12 }}>
-              Hedef sütunu güncel profilinize göredir; geçmiş günlerin hedefleri saklanmaz.
-            </p>
+            <p className="muted small" style={{ marginTop: 12 }}>{t('Hedef sütunu güncel profilinize göredir; geçmiş günlerin hedefleri saklanmaz.')}</p>
           )}
         </>
       )}

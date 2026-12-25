@@ -24,6 +24,7 @@ export interface Nutrients {
 export interface Measure {
   /** Tekil ölçü adı: "kase", "dilim", "yemek kaşığı" */
   label: string;
+  labelEn?: string;
   grams: number;
 }
 
@@ -57,7 +58,15 @@ export interface Food {
   addon?: boolean;
   /** Porsiyon/tarif varsayımı */
   note?: string;
-  source: 'katalog' | 'ozel';
+  nameEn?: string;
+  /**
+   * katalog: uygulamadaki Türk mutfağı, usda: gömülü USDA verisi,
+   * off: Open Food Facts'ten barkodla eklenen ürün, ozel: kullanıcının girdiği yemek.
+   * off ve ozel bu cihazdaki foods tablosunda saklanır.
+   */
+  source: 'katalog' | 'usda' | 'off' | 'ozel';
+  barcode?: string;
+  brand?: string;
   createdAt?: number;
   updatedAt?: number;
 }
@@ -159,6 +168,11 @@ export interface Profile {
   pantry: string[];
   createdAt: number;
   updatedAt: number;
+}
+
+export interface Favorite {
+  foodId: string;
+  createdAt: number;
 }
 
 export interface SettingRow {

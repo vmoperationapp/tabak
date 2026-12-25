@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { IconClose } from './Icons';
 
@@ -50,7 +51,7 @@ export function Sheet({
         <>
           <div className="sheet-head">
             <h2 id={titleId}>{title}</h2>
-            <button type="button" className="icon-btn" onClick={onClose} aria-label="Kapat">
+            <button type="button" className="icon-btn" onClick={onClose} aria-label={t('Kapat')}>
               <IconClose />
             </button>
           </div>
@@ -86,9 +87,7 @@ export function ConfirmSheet({
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
-            Vazgeç
-          </button>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>{t('Vazgeç')}</button>
           <button type="button" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm}>
             {confirmLabel}
           </button>

@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { db } from '../lib/db';
@@ -39,17 +40,17 @@ export function WeightScreen({ today }: { today: string }) {
     e.preventDefault();
     const v = parseDecimal(kg);
     if (!isValidDateKey(date) || date > today) {
-      setError('Bugün ya da geçmiş bir tarih seçin.');
+      setError(t('Bugün ya da geçmiş bir tarih seçin.'));
       return;
     }
     if (!Number.isFinite(v) || v < 20 || v > 400) {
-      setError('20 ile 400 kg arasında bir değer girin (ör. 72,4).');
+      setError(t('20 ile 400 kg arasında bir değer girin (ör. 72,4).'));
       document.getElementById('weight-kg')?.focus();
       return;
     }
     await saveWeight(date, Math.round(v * 10) / 10);
     void requestPersistence();
-    toast.show(existing ? 'Kilo kaydı güncellendi.' : 'Kilo kaydedildi.');
+    toast.show(existing ? t('Kilo kaydı güncellendi.') : t('Kilo kaydedildi.'));
     setKg('');
     setError(undefined);
     setDate(today);
@@ -57,96 +58,85 @@ export function WeightScreen({ today }: { today: string }) {
 
   async function remove(e: WeightEntry) {
     await deleteWeight(e.date);
-    toast.show('Kilo kaydı silindi.', { actionLabel: 'Geri al', onAction: () => void saveWeight(e.date, e.kg) });
+    toast.show(t('Kilo kaydı silindi.'), { actionLabel: t('Geri al'), onAction: () => void saveWeight(e.date, e.kg) });
   }
 
   return (
     <>
       <header className="screen-head">
-        <h1>Kilo</h1>
+        <h1>{t('Kilo')}</h1>
       </header>
 
       <form className="panel" onSubmit={submit} noValidate>
         <div className="grid-2">
-          <NumberField id="weight-kg" name="weight" label="Kilo" unit="kg" value={kg} onChange={(v) => { setKg(v); setError(undefined); }} placeholder="ör. 72,4…" error={error} />
+          <NumberField id="weight-kg" name="weight" label={t('Kilo')} unit="kg" value={kg} onChange={(v) => { setKg(v); setError(undefined); }} placeholder={t('ör. 72,4…')} error={error} />
           <div className="field">
-            <label htmlFor="weight-date">Tarih</label>
+            <label htmlFor="weight-date">{t('Tarih')}</label>
             <input id="weight-date" name="weight-date" type="date" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} />
           </div>
         </div>
         {existing && (
-          <p className="hint" style={{ marginTop: 8 }}>
-            Bu tarihte {fmtKg(existing.kg)} kaydı var; kaydederseniz üzerine yazılır.
-          </p>
+          <p className="hint" style={{ marginTop: 8 }}>{t('Bu tarihte {0} kaydı var; kaydederseniz üzerine yazılır.', fmtKg(existing.kg))}</p>
         )}
-        <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 14 }}>
-          Kiloyu kaydet
-        </button>
+        <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 14 }}>{t('Kiloyu kaydet')}</button>
       </form>
 
       {entries === undefined ? null : all.length === 0 ? (
         <div className="empty" style={{ marginTop: 20 }}>
-          <strong>Henüz kilo kaydı yok.</strong>
-          <span>Haftada birkaç kez, tercihen sabah aynı koşullarda tartılmak eğilimi daha net gösterir.</span>
+          <strong>{t('Henüz kilo kaydı yok.')}</strong>
+          <span>{t('Haftada birkaç kez, tercihen sabah aynı koşullarda tartılmak eğilimi daha net gösterir.')}</span>
         </div>
       ) : (
         <>
           <section className="section" aria-labelledby="w-sum">
-            <h2 id="w-sum" className="visually-hidden">
-              Özet
-            </h2>
+            <h2 id="w-sum" className="visually-hidden">{t('Özet')}</h2>
             <dl className="stat-line panel">
               <div>
-                <dt>Son ölçüm</dt>
+                <dt>{t('Son ölçüm')}</dt>
                 <dd>
                   {fmt1(latest.kg)}
-                  <small>kg, {fmtDateLong(latest.date)}</small>
+                  <small>{t('kg, {0}', fmtDateLong(latest.date))}</small>
                 </dd>
               </div>
               <div>
-                <dt>7 günlük ortalama</dt>
+                <dt>{t('7 günlük ortalama')}</dt>
                 <dd>
                   {avgNow ? fmt1(avgNow.avg) : '–'}
-                  <small>{avgNow ? `kg, ${avgNow.count} ölçüm` : `Son 7 günde en az ${AVG_MIN_COUNT} ölçüm gerekir`}</small>
+                  <small>{avgNow ? t('kg, {0} ölçüm', avgNow.count) : t('Son 7 günde en az {0} ölçüm gerekir', AVG_MIN_COUNT)}</small>
                 </dd>
               </div>
             </dl>
             {change && (
-              <p style={{ marginTop: 10 }}>
-                7 günlük ortalamanız bir hafta öncekine göre{' '}
-                <strong className="num">
-                  {change.diff === 0 ? 'değişmedi' : `${fmt1(Math.abs(change.diff))} kg ${change.diff < 0 ? 'azaldı' : 'arttı'}`}
+              <p style={{ marginTop: 10 }}>{t('7 günlük ortalamanız bir hafta öncekine göre')}{' '}<strong className="num">
+                  {change.diff === 0 ? t('değişmedi') : `${fmt1(Math.abs(change.diff))} kg ${change.diff < 0 ? t('azaldı') : t('arttı')}`}
                 </strong>
                 .
               </p>
             )}
             <p className="note" style={{ marginTop: 10 }}>
               <IconInfo />
-              <span>
-                Tartı günden güne su, tuz, sindirim ve döngüsel nedenlerle 1–2 kg oynayabilir. Tek günlük değişim yağ kaybı ya da artışı
-                anlamına gelmez; eğilimi ortalamadan izleyin.
-              </span>
+              <span>{t('Tartı günden güne su, tuz, sindirim ve döngüsel nedenlerle 1–2 kg oynayabilir. Tek günlük değişim yağ kaybı ya da artışı anlamına gelmez; eğilimi ortalamadan izleyin.')}</span>
             </p>
           </section>
 
           <section className="section" aria-labelledby="w-chart">
             <div className="section-head">
-              <h2 id="w-chart">Grafik</h2>
+              <h2 id="w-chart">{t('Grafik')}</h2>
             </div>
             <fieldset style={{ marginTop: 0, marginBottom: 12 }}>
-              <legend className="visually-hidden">Zaman aralığı</legend>
+              <legend className="visually-hidden">{t('Zaman aralığı')}</legend>
               <div className="segmented">
                 {([30, 90, 'all'] as Range[]).map((r) => (
                   <label key={String(r)}>
                     <input type="radio" name="range" checked={range === r} onChange={() => setRange(r)} />
-                    {r === 'all' ? 'Tümü' : `${r} gün`}
+                    {r === 'all' ? t('Tümü') : t('{0} gün', r)}
                   </label>
                 ))}
               </div>
             </fieldset>
             <div className="panel">
               {inRange.length === 0 ? (
-                <p className="muted">Bu aralıkta ölçüm yok.</p>
+                <p className="muted">{t('Bu aralıkta ölçüm yok.')}</p>
               ) : (
                 <WeightChart entries={inRange} averages={averages} from={from} to={today} />
               )}
@@ -155,8 +145,8 @@ export function WeightScreen({ today }: { today: string }) {
 
           <section className="section" aria-labelledby="w-list">
             <div className="section-head">
-              <h2 id="w-list">Ölçümler</h2>
-              <span className="meta">{all.length} kayıt</span>
+              <h2 id="w-list">{t('Ölçümler')}</h2>
+              <span className="meta">{t('{0} kayıt', all.length)}</span>
             </div>
             <ul className="list long-list">
               {[...all].reverse().map((e) => (
@@ -171,7 +161,7 @@ export function WeightScreen({ today }: { today: string }) {
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label={`${fmtDateLong(e.date)} kaydını düzenle`}
+                      aria-label={t('{0} kaydını düzenle', fmtDateLong(e.date))}
                       onClick={() => {
                         setDate(e.date);
                         setKg(toInputNumber(e.kg));
@@ -181,7 +171,7 @@ export function WeightScreen({ today }: { today: string }) {
                     >
                       <IconEdit />
                     </button>
-                    <button type="button" className="icon-btn" aria-label={`${fmtDateLong(e.date)} kaydını sil`} onClick={() => remove(e)}>
+                    <button type="button" className="icon-btn" aria-label={t('{0} kaydını sil', fmtDateLong(e.date))} onClick={() => remove(e)}>
                       <IconTrash />
                     </button>
                   </div>

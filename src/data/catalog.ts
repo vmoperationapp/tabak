@@ -1,3 +1,5 @@
+import { t } from '../lib/i18n.ts';
+import { localizeFood } from '../lib/foodLang.ts';
 import type { AllergenId, Food, FoodCategory, Measure } from '../lib/types';
 
 /**
@@ -6,7 +8,8 @@ import type { AllergenId, Food, FoodCategory, Measure } from '../lib/types';
  * Değerler 100 g yenebilir kısım içindir ve YAKLAŞIKTIR: standart ev tarifleri ile
  * genel besin bileşim tablolarından (USDA FoodData Central, TürKomp gibi) derlenmiş,
  * yuvarlanmış tahminlerdir; laboratuvar ölçümü değildir. Ev tarifleri yağ ve porsiyona
- * göre %20–30 farklı olabilir. Ölçü gramajları yaygın ev ölçüsü varsayımlarıdır.
+ * göre %20–30 farklı olabilir. Alerjen işaretleri temkinlidir: tarifte sık görülen alerjen de yazılır
+ * (ör. pilavda şehriye için gluten).  Ölçü gramajları yaygın ev ölçüsü varsayımlarıdır.
  */
 
 type Opts = {
@@ -42,7 +45,7 @@ function f(
   };
 }
 
-export const CATALOG: Food[] = [
+const BASE: Food[] = [
   // Kahvaltılıklar
   f('beyaz-peynir', 'Beyaz peynir (tam yağlı)', 'kahvalti', [280, 17, 2, 22], [m('kibrit kutusu', 30), m('dilim', 25)], {
     aliases: ['peynir', 'feta'],
@@ -79,7 +82,7 @@ export const CATALOG: Food[] = [
     allergens: ['gluten'],
     addon: true,
   }),
-  f('bazlama', 'Bazlama', 'tahil', [275, 9, 54, 2.5], [m('adet', 150), m('çeyrek', 40)], { aliases: ['ekmek'], allergens: ['gluten'] }),
+  f('bazlama', 'Bazlama', 'tahil', [275, 9, 54, 2.5], [m('adet', 150), m('çeyrek', 40)], { aliases: ['ekmek'], allergens: ['gluten', 'sut'] }),
   f('yulaf', 'Yulaf ezmesi (kuru)', 'tahil', [380, 13, 66, 7], [m('yemek kaşığı', 10), m('yarım su bardağı', 40)], {
     aliases: ['yulaf', 'oat'],
     allergens: ['gluten'],
@@ -120,6 +123,7 @@ export const CATALOG: Food[] = [
 
   // Çorbalar
   f('mercimek-corbasi', 'Mercimek çorbası', 'corba', [70, 3.5, 9.5, 2], [m('kase', 250), m('kepçe', 130)], {
+    allergens: ['sut', 'gluten'],
     aliases: ['corba', 'mercimek'],
     note: '1 kase ≈ 250 g; kırmızı mercimek, sebze ve az yağla.',
   }),
@@ -127,7 +131,7 @@ export const CATALOG: Food[] = [
   f('tarhana', 'Tarhana çorbası', 'corba', [55, 2, 8, 1.6], [m('kase', 250)], { aliases: ['corba'], allergens: ['gluten', 'sut'] }),
   f('yayla', 'Yayla çorbası', 'corba', [60, 2.6, 7, 2.4], [m('kase', 250)], {
     aliases: ['corba', 'yogurt', 'pirinc'],
-    allergens: ['sut', 'yumurta'],
+    allergens: ['sut', 'yumurta', 'gluten'],
   }),
 
   // Sebze ve baklagil yemekleri
@@ -139,7 +143,7 @@ export const CATALOG: Food[] = [
   f('taze-fasulye', 'Zeytinyağlı taze fasulye', 'sebze', [85, 1.8, 7, 5.5], [m('porsiyon', 200)], { aliases: ['fasulye', 'zeytinyagli'] }),
   f('imam-bayildi', 'İmam bayıldı', 'sebze', [120, 1.5, 8, 9.5], [m('porsiyon', 200)], { aliases: ['patlican', 'zeytinyagli'] }),
   f('karniyarik', 'Karnıyarık', 'ana_yemek', [140, 5.5, 7, 10], [m('porsiyon', 250)], { aliases: ['patlican', 'kiyma'], veg: false }),
-  f('sarma', 'Zeytinyağlı yaprak sarma', 'sebze', [165, 3, 20, 8], [m('adet', 20)], { aliases: ['dolma', 'yaprak'], note: '1 adet ≈ 20 g.' }),
+  f('sarma', 'Zeytinyağlı yaprak sarma', 'sebze', [165, 3, 20, 8], [m('adet', 20)], { aliases: ['dolma', 'yaprak'], allergens: ['sert_kabuklu'], note: '1 adet ≈ 20 g.' }),
   f('dolma-biber', 'Etli biber dolması', 'ana_yemek', [120, 6, 10, 6], [m('adet', 130)], { aliases: ['dolma', 'biber'], veg: false }),
   f('mercimek-koftesi', 'Mercimek köftesi', 'salata_meze', [150, 6, 25, 3.5], [m('adet', 30)], {
     aliases: ['kofte', 'mercimek'],
@@ -149,13 +153,13 @@ export const CATALOG: Food[] = [
   // Tahıllar
   f('pirinc-pilavi', 'Pirinç pilavı (tereyağlı)', 'tahil', [170, 3, 30, 4], [m('porsiyon', 150), m('yemek kaşığı', 20)], {
     aliases: ['pilav', 'pirinc'],
-    allergens: ['sut'],
+    allergens: ['sut', 'gluten'],
     addon: true,
     note: '1 porsiyon ≈ 150 g (yaklaşık 1 kepçe).',
   }),
   f('bulgur-pilavi', 'Bulgur pilavı', 'tahil', [140, 3.5, 23, 3.8], [m('porsiyon', 150), m('yemek kaşığı', 20)], {
     aliases: ['pilav', 'bulgur'],
-    allergens: ['gluten'],
+    allergens: ['gluten', 'sut'],
     addon: true,
   }),
   f('makarna', 'Makarna (haşlanmış, sade)', 'tahil', [158, 5.8, 31, 0.9], [m('porsiyon', 180)], {
@@ -170,11 +174,11 @@ export const CATALOG: Food[] = [
   f('tavuk-sote', 'Tavuk sote', 'et_balik', [140, 16, 4, 7], [m('porsiyon', 200)], { aliases: ['tavuk'], veg: false }),
   f('izgara-kofte', 'Izgara köfte', 'et_balik', [230, 18, 5, 15], [m('adet', 30), m('porsiyon (6 adet)', 180)], {
     aliases: ['kofte', 'kiyma'],
-    allergens: ['gluten'],
+    allergens: ['gluten', 'yumurta'],
     veg: false,
   }),
   f('adana', 'Adana kebap (yalnız et)', 'et_balik', [280, 17, 2, 23], [m('porsiyon', 180)], { aliases: ['kebap', 'kebab'], veg: false }),
-  f('tavuk-doner', 'Tavuk döner (yalnız et)', 'et_balik', [190, 20, 3, 11], [m('porsiyon', 120)], { aliases: ['doner'], veg: false }),
+  f('tavuk-doner', 'Tavuk döner (yalnız et)', 'et_balik', [190, 20, 3, 11], [m('porsiyon', 120)], { aliases: ['doner'], allergens: ['sut'], veg: false }),
   f('et-doner', 'Et döner (yalnız et)', 'et_balik', [250, 18, 3, 19], [m('porsiyon', 120)], { aliases: ['doner'], veg: false }),
   f('iskender', 'İskender', 'et_balik', [200, 11, 12, 12], [m('porsiyon', 350)], {
     aliases: ['doner', 'kebap'],
@@ -212,10 +216,10 @@ export const CATALOG: Food[] = [
   // Tatlılar
   f('baklava', 'Fıstıklı baklava', 'tatli', [430, 7, 45, 25], [m('dilim', 40)], {
     aliases: ['tatli', 'fistik'],
-    allergens: ['gluten', 'sert_kabuklu', 'sut'],
+    allergens: ['gluten', 'sert_kabuklu', 'sut', 'yumurta'],
   }),
   f('sutlac', 'Sütlaç', 'tatli', [130, 3.5, 22, 3], [m('kase', 180)], { aliases: ['tatli', 'sut'], allergens: ['sut'] }),
-  f('kunefe', 'Künefe', 'tatli', [330, 8, 38, 16], [m('porsiyon', 150)], { aliases: ['tatli'], allergens: ['gluten', 'sut'] }),
+  f('kunefe', 'Künefe', 'tatli', [330, 8, 38, 16], [m('porsiyon', 150)], { aliases: ['tatli'], allergens: ['gluten', 'sut', 'sert_kabuklu'] }),
 
   // Meyve ve kuruyemiş
   f('elma', 'Elma', 'meyve', [52, 0.3, 14, 0.2], [m('orta boy', 180)], { aliases: ['meyve'] }),
@@ -242,6 +246,8 @@ export const CATALOG: Food[] = [
   f('nar-eksisi', 'Nar ekşisi', 'yag_sos', [260, 0.5, 65, 0], [m('yemek kaşığı', 15)], { aliases: ['sos'], addon: true }),
 ];
 
+export const CATALOG: Food[] = BASE.map((f) => localizeFood(f));
+
 export const CATALOG_BY_ID = new Map(CATALOG.map((x) => [x.id, x]));
 
 /** Öğün ekranındaki hızlı "ekler" listesi: yağ, sos, ekmek ve yan ürünler */
@@ -258,28 +264,28 @@ export const QUICK_ADDONS: { foodId: string; measureIndex: number; quantity: num
 ];
 
 export const CATEGORY_LABELS: Record<FoodCategory, string> = {
-  kahvalti: 'Kahvaltılık',
-  corba: 'Çorba',
+  kahvalti: t('Kahvaltılık'),
+  corba: t('Çorba'),
   ana_yemek: 'Ana yemek',
   sebze: 'Sebze',
-  tahil: 'Tahıl ve ekmek',
-  et_balik: 'Et, tavuk, balık',
-  hamur_isi: 'Hamur işi',
+  tahil: t('Tahıl ve ekmek'),
+  et_balik: t('Et, tavuk, balık'),
+  hamur_isi: t('Hamur işi'),
   salata_meze: 'Salata ve meze',
-  tatli: 'Tatlı',
+  tatli: t('Tatlı'),
   meyve: 'Meyve',
-  kuruyemis: 'Kuruyemiş',
-  icecek: 'İçecek',
-  yag_sos: 'Yağ ve sos',
+  kuruyemis: t('Kuruyemiş'),
+  icecek: t('İçecek'),
+  yag_sos: t('Yağ ve sos'),
 };
 
 export const ALLERGEN_LABELS: Record<AllergenId, string> = {
   gluten: 'Gluten',
-  sut: 'Süt',
-  yumurta: 'Yumurta',
-  sert_kabuklu: 'Sert kabuklu yemiş',
-  yer_fistigi: 'Yer fıstığı',
-  susam: 'Susam',
-  balik: 'Balık',
-  soya: 'Soya',
+  sut: t('Süt'),
+  yumurta: t('Yumurta'),
+  sert_kabuklu: t('Sert kabuklu yemiş'),
+  yer_fistigi: t('Yer fıstığı'),
+  susam: t('Susam'),
+  balik: t('Balık'),
+  soya: t('Soya'),
 };

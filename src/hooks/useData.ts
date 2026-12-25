@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../lib/db';
 import { CATALOG } from '../data/catalog';
+import { USDA_FOODS } from '../data/usda';
 import { computeTargets, type TargetResult } from '../lib/nutrition';
 import type { Food, Profile } from '../lib/types';
 import { photoBlob } from '../lib/photos';
@@ -22,9 +23,14 @@ export function useCustomFoods(): Food[] {
 export function useAllFoods(): { list: Food[]; byId: Map<string, Food> } {
   const custom = useCustomFoods();
   return useMemo(() => {
-    const list = [...custom, ...CATALOG];
+    const list = [...custom, ...CATALOG, ...USDA_FOODS];
     return { list, byId: new Map(list.map((f) => [f.id, f])) };
   }, [custom]);
+}
+
+/** Favori yemek kimlikleri, en son eklenen önde */
+export function useFavorites(): string[] {
+  return useLiveQuery(async () => (await db.favorites.toArray()).sort((a, b) => b.createdAt - a.createdAt).map((f) => f.foodId), [], []) ?? [];
 }
 
 export function useSetting<T>(key: string, fallback: T): T | undefined {

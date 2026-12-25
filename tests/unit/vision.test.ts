@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { decodeLabels, rankLabels } from '../../src/lib/visionScore';
 import { resizeBicubicRGB, toSiglipCHW } from '../../src/lib/resize';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
-import { VISION_LABELS } from '../../src/data/visionLabels';
+import { USDA_BY_ID } from '../../src/data/usda';
+import { VISION_LABELS, VISION_LABELS_US } from '../../src/data/visionLabels';
 import { VISION_MODEL } from '../../src/lib/visionConfig';
 
 const enc = (v: number[]) => Buffer.from(Float32Array.from(v).buffer).toString('base64');
@@ -80,8 +81,8 @@ describe('etiket dosyası', () => {
     expect(json.revision).toBe(VISION_MODEL.revision);
     expect(json.dtype).toBe(VISION_MODEL.dtype);
     const ids = json.labels.map((l: { id: string }) => l.id);
-    expect(ids).toEqual(Object.keys(VISION_LABELS));
-    for (const id of ids) expect(CATALOG_BY_ID.has(id), id).toBe(true);
+    expect(ids).toEqual([...Object.keys(VISION_LABELS), ...Object.keys(VISION_LABELS_US)]);
+    for (const id of ids) expect(CATALOG_BY_ID.has(id) || USDA_BY_ID.has(id), id).toBe(true);
   });
 
   it('gömmeler birim uzunluktadır', () => {

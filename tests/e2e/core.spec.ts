@@ -138,6 +138,22 @@ test.describe('ana akış', () => {
   });
 });
 
+test('onboarding: adım doğrulanır, geri dönünce girilenler durur', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Profil oluştur' }).click();
+  await expect(page.getByText('Adım 1 / 3')).toBeVisible();
+  await page.getByRole('button', { name: 'Devam' }).click();
+  await expect(page.getByText('Yaşınızı tam sayı olarak girin (ör. 34).')).toBeVisible();
+  await expect(page.getByLabel('Yaş')).toBeFocused();
+  await page.getByLabel('Yaş').fill('40');
+  await page.getByLabel('Boy').fill('170');
+  await page.getByLabel('Kilo', { exact: true }).fill('70');
+  await page.getByRole('button', { name: 'Devam' }).click();
+  await expect(page.getByText('Adım 2 / 3')).toBeFocused();
+  await page.getByRole('button', { name: 'Önceki adım' }).click();
+  await expect(page.getByLabel('Yaş')).toHaveValue('40');
+});
+
 test.describe('uygunluk', () => {
   test('18 yaş altında otomatik zayıflama hedefi ve açık üretilmez; uzman hedefi girilebilir', async ({ page }) => {
     await page.goto('./');
@@ -145,7 +161,9 @@ test.describe('uygunluk', () => {
     await page.getByLabel('Yaş').fill('16');
     await page.getByLabel('Boy').fill('165');
     await page.getByLabel('Kilo', { exact: true }).fill('70');
+    await page.getByRole('button', { name: 'Devam' }).click();
     await expect(page.getByText('18 yaşından küçükler için otomatik hedef ve kalori açığı hesaplanmaz.')).toBeVisible();
+    await page.getByRole('button', { name: 'Devam' }).click();
     await expect(page.getByRole('radio', { name: 'Kilo vermek' })).toBeDisabled();
     await expect(page.getByText(/otomatik enerji hedefi ve kalori açığı hesaplanmaz/)).toBeVisible();
     await page.getByRole('button', { name: 'Profili kaydet' }).click();

@@ -135,6 +135,16 @@ export const IconSearch = (p: P) => (
     <path d="M20 20l-4-4" />
   </svg>
 );
+export const IconBarcode = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 6v12M8 6v12M11 6v12M15 6v12M17 6v12M20 6v12" />
+  </svg>
+);
+export const IconStar = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <svg {...base(p)} fill={filled ? 'currentColor' : 'none'}>
+    <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
+  </svg>
+);
 export const IconSparkle = (p: P) => (
   <svg {...base(p)}>
     <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />

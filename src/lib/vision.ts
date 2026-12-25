@@ -21,6 +21,11 @@ function getWorker(): Worker {
   if (!worker) {
     worker = new Worker(new URL('../workers/vision.worker.ts', import.meta.url), { type: 'module', name: 'tabak-gorsel' });
     worker.onmessage = (e) => listeners.forEach((l) => l(e.data));
+    // Worker dosyası yüklenemezse bekleyen işler askıda kalmasın
+    worker.onerror = () => {
+      worker = null;
+      listeners.forEach((l) => l({ type: 'error', message: 'worker' }));
+    };
   }
   return worker;
 }
@@ -89,9 +94,9 @@ export async function classifyPhoto(blob: Blob): Promise<{ guesses: VisionGuess[
   const { pixels, width, height } = await toPixels(blob);
   return new Promise((resolve, reject) => {
     const l: Listener = (m) => {
-      if (m.type !== 'result' || m.id !== id) return;
+      if (m.type !== 'error' && (m.type !== 'result' || m.id !== id)) return;
       listeners.delete(l);
-      if (m.error) reject(new Error(String(m.error)));
+      if (m.type === 'error' || m.error) reject(new Error(String(m.error ?? m.message)));
       else resolve({ guesses: m.guesses as VisionGuess[], ms: Number(m.ms) });
     };
     listeners.add(l);

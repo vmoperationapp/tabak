@@ -1,0 +1,264 @@
+import { t } from '../lib/i18n';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { loadScanner } from '../lib/barcode';
+import { db } from '../lib/db';
+import { parseDecimal, toInputNumber } from '../lib/format';
+import { fetchProduct, isValidBarcode, normalizeBarcode, type OffProduct } from '../lib/openfoodfacts';
+import { saveBarcodeFood } from '../lib/repo';
+import type { Food, Nutrients } from '../lib/types';
+import { NumberField } from './Fields';
+import { IconAlert, IconInfo } from './Icons';
+import { Sheet } from './Sheet';
+
+const LABELS: Record<keyof Nutrients, { label: string; unit: string; max: number }> = {
+  kcal: { label: t('Enerji (100 g)'), unit: 'kcal', max: 1000 },
+  protein: { label: t('Protein (100 g)'), unit: 'g', max: 100 },
+  carb: { label: t('Karbonhidrat (100 g)'), unit: 'g', max: 100 },
+  fat: { label: t('Yağ (100 g)'), unit: 'g', max: 100 },
+};
+
+const MESSAGES = {
+  'not-found': t('Bu barkod Open Food Facts’te yok. Değerleri paketten okuyup özel yemek olarak ekleyebilirsiniz.'),
+  offline: t('Çevrimdışısınız ve bu ürün cihazınızda kayıtlı değil. İnternete bağlanın ya da ürünü özel yemek olarak ekleyin.'),
+  error: t('Ürün bilgisi alınamadı. Biraz sonra tekrar deneyin ya da ürünü özel yemek olarak ekleyin.'),
+} as const;
+
+type State = { kind: 'scan' } | { kind: 'loading' } | { kind: 'complete'; product: OffProduct } | { kind: 'message'; key: keyof typeof MESSAGES };
+
+async function store(p: OffProduct, name: string, per100: Nutrients): Promise<Food> {
+  return saveBarcodeFood({
+    barcode: p.barcode,
+    name,
+    brand: p.brand,
+    category: 'ana_yemek',
+    per100,
+    measures: p.servingGrams ? [{ label: t('porsiyon'), labelEn: 'serving', grams: p.servingGrams }] : [], // porsiyon bilinmiyorsa gramla girilir
+    allergens: p.allergens,
+    vegetarian: p.vegetarian,
+  });
+}
+
+/** Barkodla ürün ekleme: kamerayla okutma veya numarayı yazma. */
+export function BarcodeSheet({
+  open,
+  onClose,
+  onFood,
+  onCustom,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onFood: (f: Food) => void;
+  onCustom: () => void;
+}) {
+  return (
+    <Sheet open={open} title={t('Barkodla ekle')} onClose={onClose}>
+      {open && <BarcodeBody onFood={onFood} onCustom={onCustom} />}
+    </Sheet>
+  );
+}
+
+function BarcodeBody({ onFood, onCustom }: { onFood: (f: Food) => void; onCustom: () => void }) {
+  const [state, setState] = useState<State>({ kind: 'scan' });
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState<string>();
+  const onFoodRef = useRef(onFood);
+  onFoodRef.current = onFood;
+
+  const cancel = useRef<AbortController>(null);
+  useEffect(() => {
+    cancel.current = new AbortController();
+    return () => cancel.current?.abort();
+  }, []);
+
+  const lookup = useCallback(async (raw: string) => {
+    const barcode = normalizeBarcode(raw);
+    const signal = cancel.current?.signal;
+    try {
+    // Daha önce eklenen ürün internetsiz de bulunur
+    const saved = await db.foods.where('barcode').equals(barcode).first();
+    if (saved) return onFoodRef.current(saved);
+    setState({ kind: 'loading' });
+    const r = await fetchProduct(barcode, fetch, signal);
+    if (signal?.aborted) return; // sayfa kapatıldı
+    if (r.status !== 'found') return setState({ kind: 'message', key: r.status });
+    if (r.product.missing.length || r.product.suspect || !r.product.name) return setState({ kind: 'complete', product: r.product });
+    onFoodRef.current(await store(r.product, r.product.name, r.product.per100 as Nutrients));
+    } catch {
+      if (!signal?.aborted) setState({ kind: 'message', key: 'error' });
+    }
+  }, []);
+
+  function submitCode(e: React.FormEvent) {
+    e.preventDefault();
+    const c = code.replace(/\s/g, '');
+    if (!isValidBarcode(c)) {
+      setCodeError(t('Barkod numarasını kontrol edin; 8, 12, 13 veya 14 hane olmalı.'));
+      return;
+    }
+    void lookup(c);
+  }
+
+  if (state.kind === 'loading') {
+    return (
+      <p className="muted" role="status" aria-busy="true">{t('Ürün aranıyor…')}</p>
+    );
+  }
+  if (state.kind === 'complete') return <CompleteForm product={state.product} onFood={onFood} />;
+
+  return (
+    <>
+      {state.kind === 'message' ? (
+        <div role="alert" className="prose" style={{ marginBottom: 16 }}>
+          <p className="note warn">
+            <IconAlert />
+            <span>{MESSAGES[state.key]}</span>
+          </p>
+          <div className="row-actions">
+            <button type="button" className="btn btn-secondary" onClick={onCustom}>{t('Özel yemek ekle')}</button>
+            <button type="button" className="btn btn-secondary" onClick={() => setState({ kind: 'scan' })}>{t('Yeniden okut')}</button>
+          </div>
+        </div>
+      ) : (
+        <CameraScanner onCode={lookup} />
+      )}
+
+      <form onSubmit={submitCode} noValidate style={{ marginTop: 16 }}>
+        <NumberField
+          name="barcode"
+          label={t('Barkod numarası')}
+          hint={t('Kamera kullanmadan da yazabilirsiniz.')}
+          inputMode="numeric"
+          value={code}
+          onChange={(v) => {
+            setCode(v);
+            setCodeError(undefined);
+          }}
+          placeholder={t('ör. 8690000000000…')}
+          error={codeError}
+        />
+        <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 12 }}>{t('Ürünü bul')}</button>
+      </form>
+      <p className="note" style={{ marginTop: 14 }}>
+        <IconInfo />
+        <span>{t('Ürün bilgisi, gönüllülerin doldurduğu')}{' '}<a href="https://tr.openfoodfacts.org" target="_blank" rel="noreferrer noopener">
+            Open Food Facts
+          </a>{' '}{t('veri tabanından gelir (ODbL). Aramak için yalnız barkod numarası gönderilir; kamera görüntüsü cihazdan çıkmaz.')}</span>
+      </p>
+    </>
+  );
+}
+
+function CameraScanner({ onCode }: { onCode: (code: string) => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [status, setStatus] = useState<'starting' | 'ready' | 'denied' | 'unavailable'>('starting');
+
+  useEffect(() => {
+    let alive = true;
+    let stream: MediaStream | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+
+    (async () => {
+      if (!navigator.mediaDevices?.getUserMedia) return setStatus('unavailable');
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      } catch (e) {
+        if (alive) setStatus((e as Error)?.name === 'NotAllowedError' ? 'denied' : 'unavailable');
+        return;
+      }
+      if (!alive || !video.current) return stream.getTracks().forEach((t) => t.stop());
+      const el = video.current;
+      el.srcObject = stream;
+      try {
+        await el.play();
+        const scanner = await loadScanner();
+        if (!alive) return;
+        setStatus('ready');
+        const tick = async () => {
+          if (!alive) return;
+          const raw = el.readyState >= 2 ? await scanner.detect(el).catch(() => null) : null;
+          if (!alive) return;
+          if (raw && isValidBarcode(raw)) return onCode(raw);
+          timer = setTimeout(tick, 200);
+        };
+        void tick();
+      } catch {
+        stream.getTracks().forEach((x) => x.stop());
+        if (alive) setStatus('unavailable');
+      }
+    })();
+
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [onCode]);
+
+  if (status === 'denied' || status === 'unavailable') {
+    return (
+      <p className="note" role="status">
+        <IconInfo />
+        <span>
+          {status === 'denied'
+            ? t('Kamera izni verilmedi. İzni tarayıcı ayarlarından açabilir ya da numarayı aşağıya yazabilirsiniz.')
+            : t('Kamera bu cihazda kullanılamıyor. Barkod numarasını aşağıya yazın.')}
+        </span>
+      </p>
+    );
+  }
+  return (
+    <div className="scanner">
+      <video ref={video} muted playsInline aria-label={t('Barkod kamerası')} />
+      <p role="status">{status === 'starting' ? t('Kamera açılıyor…') : t('Barkodu çerçeveye getirin')}</p>
+    </div>
+  );
+}
+
+/** Veri tabanında eksik olan değerleri kullanıcı paketten tamamlar; eksik değer 0 sayılmaz. */
+function CompleteForm({ product, onFood }: { product: OffProduct; onFood: (f: Food) => void }) {
+  const [name, setName] = useState(product.name);
+  const [values, setValues] = useState(() =>
+    Object.fromEntries((Object.keys(LABELS) as (keyof Nutrients)[]).map((k) => [k, toInputNumber(product.per100[k])])) as Record<keyof Nutrients, string>,
+  );
+  const [errors, setErrors] = useState<Partial<Record<keyof Nutrients | 'name', string>>>({});
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const next: typeof errors = {};
+    if (!name.trim()) next.name = t('Ürünün adını yazın.');
+    const per100 = {} as Nutrients;
+    for (const k of Object.keys(LABELS) as (keyof Nutrients)[]) {
+      const v = parseDecimal(values[k]);
+      if (!(v >= 0 && v <= LABELS[k].max)) next[k] = t('Paketteki değeri girin.');
+      else per100[k] = v;
+    }
+    setErrors(next);
+    if (Object.keys(next).length) {
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('dialog[open] [aria-invalid="true"]')?.focus());
+      return;
+    }
+    onFood(await store(product, name.trim(), per100));
+  }
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <p className="note warn">
+        <IconAlert />
+        <span>
+          {product.suspect
+            ? t('Bu ürünün enerji ve besin değerleri birbirini tutmuyor. Paketin 100 g sütunuyla karşılaştırıp düzeltin.')
+            : t('Bu ürünün bazı bilgileri veri tabanında eksik. Boş alanları paketin 100 g sütunundan doldurun.')}
+        </span>
+      </p>
+      <div className="field">
+        <label htmlFor="off-name">{t('Ürün adı')}</label>
+        <input id="off-name" name="product-name" type="text" autoComplete="off" value={name} aria-invalid={errors.name ? true : undefined} onChange={(e) => setName(e.target.value)} />
+        {errors.name && <p className="error-text">{errors.name}</p>}
+      </div>
+      {(Object.keys(LABELS) as (keyof Nutrients)[]).map((k) => (
+        <NumberField key={k} name={`off-${k}`} label={LABELS[k].label} unit={LABELS[k].unit} value={values[k]} error={errors[k]} onChange={(v) => setValues((s) => ({ ...s, [k]: v }))} />
+      ))}
+      <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 16 }}>{t('Ürünü kaydet')}</button>
+    </form>
+  );
+}

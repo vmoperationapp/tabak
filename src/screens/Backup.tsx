@@ -1,3 +1,4 @@
+import { lang, t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { db, setSetting } from '../lib/db';
@@ -16,7 +17,7 @@ function Has({ yes, children }: { yes: boolean; children: React.ReactNode }) {
     <li style={{ display: 'flex', gap: 8, alignItems: 'flex-start', listStyle: 'none' }}>
       {yes ? <IconCheck width={20} height={20} style={{ color: 'var(--firuze)', flex: 'none' }} /> : <IconClose width={20} height={20} style={{ color: 'var(--ink-2)', flex: 'none' }} />}
       <span>
-        <strong>{yes ? 'İçerir: ' : 'İçermez: '}</strong>
+        <strong>{yes ? t('İçerir: ') : t('İçermez: ')}</strong>
         {children}
       </span>
     </li>
@@ -45,6 +46,7 @@ export function BackupScreen() {
   const [withPhotos, setWithPhotos] = useState(true);
   const [busy, setBusy] = useState(false);
   const [importErrors, setImportErrors] = useState<string[] | null>(null);
+  const [exportErrors, setExportErrors] = useState<string[] | null>(null);
   const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; fileName: string } | null>(null);
   const [confirmRestore, setConfirmRestore] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -63,10 +65,17 @@ export function BackupScreen() {
     try {
       const b = await createBackup({ personal, photos: includePhotos, appVersion: __APP_VERSION__ });
       const json = JSON.stringify(b);
+      // Geri yüklenemeyecek bir yedeği kullanıcıya verme: aynı doğrulamadan burada geçir
+      const check = parseBackup(json);
+      if (!check.ok) {
+        setExportErrors(check.errors);
+        return;
+      }
+      setExportErrors(null);
       const name = backupFileName(b);
       const file = new File([json], name, { type: 'application/json' });
       if (share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Tabak yedeği' });
+        await navigator.share({ files: [file], title: t('Tabak yedeği') });
       } else {
         const url = URL.createObjectURL(file);
         const a = document.createElement('a');
@@ -78,9 +87,9 @@ export function BackupScreen() {
         setTimeout(() => URL.revokeObjectURL(url), 10_000);
       }
       if (personal) await setSetting('lastBackupAt', Date.now());
-      toast.show(`Yedek hazırlandı: ${name}`);
+      toast.show(t('Yedek hazırlandı: {0}', name));
     } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') toast.show('Yedek oluşturulamadı. Tekrar deneyin.');
+      if ((e as Error)?.name !== 'AbortError') toast.show(t('Yedek oluşturulamadı. Tekrar deneyin.'));
     } finally {
       setBusy(false);
     }
@@ -98,7 +107,7 @@ export function BackupScreen() {
       if (!r.ok) setImportErrors(r.errors);
       else setPending({ backup: r.backup, summary: r.summary, fileName: file.name });
     } catch {
-      setImportErrors(['Dosya okunamadı.']);
+      setImportErrors([t('Dosya okunamadı.')]);
     }
   }
 
@@ -108,11 +117,11 @@ export function BackupScreen() {
     setConfirmRestore(false);
     try {
       await restoreBackup(pending.backup);
-      toast.show(pending.summary.personal ? 'Yedek geri yüklendi.' : 'Özel yemekler eklendi.');
+      toast.show(pending.summary.personal ? t('Yedek geri yüklendi.') : t('Özel yemekler eklendi.'));
       setPending(null);
       if (pending.summary.personal) navigate('/');
     } catch {
-      setImportErrors(['Geri yükleme sırasında bir hata oldu. İşlem geri alındı; mevcut kayıtlarınız değişmedi.']);
+      setImportErrors([t('Geri yükleme sırasında bir hata oldu. İşlem geri alındı; mevcut kayıtlarınız değişmedi.')]);
     } finally {
       setBusy(false);
     }
@@ -124,36 +133,33 @@ export function BackupScreen() {
     setDeleteOpen(false);
     setDeleteText('');
     setBusy(false);
-    toast.show('Bu cihazdaki tüm Tabak verileri silindi.');
+    toast.show(t('Bu cihazdaki tüm Tabak verileri silindi.'));
     navigate('/');
   }
 
   const s = pending?.summary;
-  const deleteOk = normalizeTr(deleteText) === 'sil';
+  const deleteOk = normalizeTr(deleteText) === (lang === 'en' ? 'delete' : 'sil');
 
   return (
     <>
       <section aria-labelledby="exp-h">
-        <h2 id="exp-h">Yedek al</h2>
-        <p className="muted" style={{ marginTop: 4 }}>
-          Yedek, telefonunuza indirilen bir JSON dosyasıdır. Kayıtlarınızı başka bir cihaza taşımak veya korumak için kullanın.
-          {lastBackup ? ` Son yedek: ${fmtDateTime(lastBackup)}.` : ''}
-        </p>
+        <h2 id="exp-h">{t('Yedek al')}</h2>
+        <p className="muted" style={{ marginTop: 4 }}>{t('Yedek, telefonunuza indirilen bir JSON dosyasıdır. Kayıtlarınızı başka bir cihaza taşımak veya korumak için kullanın.{0}', lastBackup ? t(' Son yedek: {0}.', fmtDateTime(lastBackup)) : '')}</p>
         <fieldset>
-          <legend>Neyi yedekleyelim?</legend>
+          <legend>{t('Neyi yedekleyelim?')}</legend>
           <div className="choices">
             <label className="choice">
               <input type="radio" name="scope" checked={scope === 'all'} onChange={() => setScope('all')} />
               <span className="text">
-                <strong>Tüm kayıtlarım</strong>
-                <span>Profil, öğünler, su, kilo, notlar ve özel yemekler</span>
+                <strong>{t('Tüm kayıtlarım')}</strong>
+                <span>{t('Profil, öğünler, su, kilo, notlar ve özel yemekler')}</span>
               </span>
             </label>
             <label className="choice">
               <input type="radio" name="scope" checked={scope === 'foods'} onChange={() => setScope('foods')} />
               <span className="text">
-                <strong>Yalnızca özel yemeklerim</strong>
-                <span>Kişisel kayıt içermez; aile ve arkadaşlarla paylaşmaya uygun</span>
+                <strong>{t('Yalnızca özel yemeklerim')}</strong>
+                <span>{t('Kişisel kayıt içermez; aile ve arkadaşlarla paylaşmaya uygun')}</span>
               </span>
             </label>
           </div>
@@ -162,51 +168,60 @@ export function BackupScreen() {
           <label className="choice" style={{ marginTop: 10 }}>
             <input type="checkbox" name="include-photos" checked={withPhotos} onChange={(e) => setWithPhotos(e.target.checked)} />
             <span className="text">
-              <strong>Fotoğrafları dahil et</strong>
+              <strong>{t('Fotoğrafları dahil et')}</strong>
               <span>
-                {counts ? `${fmt0(counts.photos)} fotoğraf, yaklaşık ${mb(counts.photoBytes * 1.37)} ekler` : ''}
+                {counts ? t('{0} fotoğraf, yaklaşık {1} ekler', fmt0(counts.photos), mb(counts.photoBytes * 1.37)) : ''}
               </span>
             </span>
           </label>
         )}
 
         <div className="panel" style={{ marginTop: 12 }}>
-          <p style={{ fontWeight: 700, marginBottom: 8 }}>Bu dosya:</p>
+          <p style={{ fontWeight: 700, marginBottom: 8 }}>{t('Bu dosya:')}</p>
           <ul style={{ padding: 0, margin: 0, display: 'grid', gap: 6 }}>
-            <Has yes={personal}>
-              kişisel kayıtlar{counts && personal ? ` (${counts.meals} öğün, ${counts.water} su, ${counts.weights} kilo, ${counts.notes} not${counts.profile ? ', profil' : ''})` : ''}
-            </Has>
-            <Has yes={includePhotos}>öğün fotoğrafları{counts && includePhotos ? ` (${counts.photos})` : ''}</Has>
-            <Has yes>özel yemekler{counts ? ` (${counts.foods})` : ''}</Has>
+            <Has yes={personal}>{t('kişisel kayıtlar{0}', counts && personal ? t(' ({0} öğün, {1} su, {2} kilo, {3} not{4})', counts.meals, counts.water, counts.weights, counts.notes, counts.profile ? t(', profil') : '') : '')}</Has>
+            <Has yes={includePhotos}>{t('öğün fotoğrafları{0}', counts && includePhotos ? ` (${counts.photos})` : '')}</Has>
+            <Has yes>{t('özel yemekler{0}', counts ? ` (${counts.foods})` : '')}</Has>
           </ul>
           {personal && (
             <p className="note warn" style={{ marginTop: 12 }}>
               <IconAlert />
-              <span>Dosya sağlık bilgisi içerir ve şifrelenmez. Yalnızca güvendiğiniz bir yerde saklayın.</span>
+              <span>{t('Dosya sağlık bilgisi içerir ve şifrelenmez. Yalnızca güvendiğiniz bir yerde saklayın.')}</span>
             </p>
           )}
         </div>
 
         <div className="row-actions" style={{ marginTop: 12 }}>
           <button type="button" className="btn btn-primary" onClick={() => exportBackup(false)} disabled={busy}>
-            <IconDownload /> {busy ? 'Hazırlanıyor…' : 'Yedeği indir'}
+            <IconDownload /> {busy ? t('Hazırlanıyor…') : t('Yedeği indir')}
           </button>
           {'canShare' in navigator && (
-            <button type="button" className="btn btn-secondary" onClick={() => exportBackup(true)} disabled={busy}>
-              Paylaş veya Dosyalar’a kaydet
-            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => exportBackup(true)} disabled={busy}>{t('Paylaş veya Dosyalar’a kaydet')}</button>
           )}
         </div>
+        {exportErrors && (
+          <div className="note warn" role="alert" style={{ marginTop: 12 }}>
+            <IconAlert />
+            <div className="prose">
+              <p>
+                <strong>{t('Yedek oluşturulmadı, çünkü geri yüklenemezdi.')}</strong>
+              </p>
+              <ul>
+                {exportErrors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+              {withPhotos && <p>{t('Fotoğrafları dahil etmeden yeniden deneyin.')}</p>}
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="section" aria-labelledby="imp-h">
-        <h2 id="imp-h">Yedekten geri yükle</h2>
-        <p className="muted" style={{ marginTop: 4 }}>
-          Dosya önce kontrol edilir; içeriğini görüp onaylamadan hiçbir kayıt değişmez. Hatalı dosya mevcut kayıtlarınıza dokunmaz.
-        </p>
+        <h2 id="imp-h">{t('Yedekten geri yükle')}</h2>
+        <p className="muted" style={{ marginTop: 4 }}>{t('Dosya önce kontrol edilir; içeriğini görüp onaylamadan hiçbir kayıt değişmez. Hatalı dosya mevcut kayıtlarınıza dokunmaz.')}</p>
         <label className="btn btn-secondary file-btn btn-block" style={{ marginTop: 12 }}>
-          <IconUpload /> Yedek dosyası seç
-          <input type="file" name="backup-file" accept=".json,application/json" onChange={onPickFile} aria-label="Yedek dosyası seç" />
+          <IconUpload />{' '}{t('Yedek dosyası seç')}<input type="file" name="backup-file" accept=".json,application/json" onChange={onPickFile} aria-label={t('Yedek dosyası seç')} />
         </label>
 
         {importErrors && (
@@ -214,7 +229,7 @@ export function BackupScreen() {
             <IconAlert />
             <div className="prose">
               <p>
-                <strong>Bu dosya geri yüklenemedi. Mevcut kayıtlarınız değişmedi.</strong>
+                <strong>{t('Bu dosya geri yüklenemedi. Mevcut kayıtlarınız değişmedi.')}</strong>
               </p>
               <ul>
                 {importErrors.map((e) => (
@@ -228,36 +243,29 @@ export function BackupScreen() {
         {s && pending && (
           <div className="panel" style={{ marginTop: 12 }} role="status">
             <p style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{pending.fileName}</p>
-            <p className="muted small">Oluşturulma: {fmtDateTime(Date.parse(s.exportedAt))}</p>
+            <p className="muted small">{t('Oluşturulma: {0}', fmtDateTime(Date.parse(s.exportedAt)))}</p>
             <ul style={{ padding: 0, margin: '10px 0 0', display: 'grid', gap: 6 }}>
-              <Has yes={s.personal}>
-                kişisel kayıtlar
-                {s.personal
-                  ? ` (${s.counts.meals} öğün, ${s.counts.water} su, ${s.counts.weights} kilo, ${s.counts.dayNotes} not${s.counts.profile ? ', profil' : ''})`
-                  : ''}
-              </Has>
-              <Has yes={s.photos}>öğün fotoğrafları{s.photos ? ` (${s.counts.photos})` : ''}</Has>
-              <Has yes={s.counts.foods > 0}>özel yemekler ({s.counts.foods})</Has>
+              <Has yes={s.personal}>{t('kişisel kayıtlar{0}', s.personal
+                  ? t(' ({0} öğün, {1} su, {2} kilo, {3} not{4})', s.counts.meals, s.counts.water, s.counts.weights, s.counts.dayNotes, s.counts.profile ? t(', profil') : '')
+                  : '')}</Has>
+              <Has yes={s.photos}>{t('öğün fotoğrafları{0}', s.photos ? ` (${s.counts.photos})` : '')}</Has>
+              <Has yes={s.counts.foods > 0}>{t('özel yemekler ({0})', s.counts.foods)}</Has>
             </ul>
             {s.firstDate && (
-              <p className="small" style={{ marginTop: 8 }}>
-                Tarih aralığı: {fmtDateLong(s.firstDate, true)} – {fmtDateLong(s.lastDate!, true)}
-              </p>
+              <p className="small" style={{ marginTop: 8 }}>{t('Tarih aralığı: {0} – {1}', fmtDateLong(s.firstDate, true), fmtDateLong(s.lastDate!, true))}</p>
             )}
             <p className={`note ${s.personal ? 'warn' : 'info'}`} style={{ marginTop: 12 }}>
               <IconInfo />
               <span>
                 {s.personal
-                  ? 'Geri yükleme bu cihazdaki tüm kayıtların yerini alır. Önce mevcut kayıtlarınızın yedeğini almanız önerilir.'
-                  : 'Özel yemekler mevcut listenize eklenir; kişisel kayıtlarınız değişmez.'}
+                  ? t('Geri yükleme bu cihazdaki tüm kayıtların yerini alır. Önce mevcut kayıtlarınızın yedeğini almanız önerilir.')
+                  : t('Özel yemekler mevcut listenize eklenir; kişisel kayıtlarınız değişmez.')}
               </span>
             </p>
             <div className="row-actions" style={{ marginTop: 12 }}>
-              <button type="button" className="btn btn-secondary" onClick={() => setPending(null)}>
-                Vazgeç
-              </button>
+              <button type="button" className="btn btn-secondary" onClick={() => setPending(null)}>{t('Vazgeç')}</button>
               <button type="button" className="btn btn-primary" onClick={() => (s.personal ? setConfirmRestore(true) : doRestore())} disabled={busy}>
-                {s.personal ? 'Geri yükle' : 'Yemekleri ekle'}
+                {s.personal ? t('Geri yükle') : t('Yemekleri ekle')}
               </button>
             </div>
           </div>
@@ -265,50 +273,44 @@ export function BackupScreen() {
       </section>
 
       <section className="section" aria-labelledby="stor-h">
-        <h2 id="stor-h">Depolama</h2>
+        <h2 id="stor-h">{t('Depolama')}</h2>
         <ul className="list" style={{ marginTop: 10 }}>
           <li className="list-row">
-            <span className="grow">Kalıcı depolama</span>
-            <span className="end">{storage.persisted === undefined ? 'Bilinmiyor' : storage.persisted ? 'Açık' : 'Kapalı'}</span>
+            <span className="grow">{t('Kalıcı depolama')}</span>
+            <span className="end">{storage.persisted === undefined ? t('Bilinmiyor') : storage.persisted ? t('Açık') : t('Kapalı')}</span>
           </li>
           {storage.usage !== undefined && (
             <li className="list-row">
-              <span className="grow">Kullanılan alan</span>
+              <span className="grow">{t('Kullanılan alan')}</span>
               <span className="end">{mb(storage.usage)}</span>
             </li>
           )}
         </ul>
-        <p className="hint" style={{ marginTop: 8 }}>
-          iPhone’da Safari, ana ekrana eklenmemiş sitelerin verilerini uzun süre kullanılmadığında silebilir. Uygulamayı ana ekrana ekleyin ve
-          düzenli yedek alın.
-        </p>
+        <p className="hint" style={{ marginTop: 8 }}>{t('iPhone’da Safari, ana ekrana eklenmemiş sitelerin verilerini uzun süre kullanılmadığında silebilir. Uygulamayı ana ekrana ekleyin ve düzenli yedek alın.')}</p>
       </section>
 
       <section className="section" aria-labelledby="del-h">
-        <h2 id="del-h">Tüm verileri sil</h2>
-        <p className="muted" style={{ marginTop: 4 }}>
-          Profil, öğünler, fotoğraflar, su, kilo, notlar, özel yemekler ve ayarlar bu cihazdan kalıcı olarak silinir.
-        </p>
+        <h2 id="del-h">{t('Tüm verileri sil')}</h2>
+        <p className="muted" style={{ marginTop: 4 }}>{t('Profil, öğünler, fotoğraflar, su, kilo, notlar, özel yemekler ve ayarlar bu cihazdan kalıcı olarak silinir.')}</p>
         <button type="button" className="btn btn-danger-quiet btn-block" style={{ marginTop: 12 }} onClick={() => setDeleteOpen(true)}>
-          <IconTrash /> Tüm kişisel kayıtları sil
-        </button>
+          <IconTrash />{' '}{t('Tüm kişisel kayıtları sil')}</button>
       </section>
 
       <ConfirmSheet
         open={confirmRestore}
-        title="Kayıtlar değiştirilsin mi?"
-        confirmLabel="Evet, geri yükle"
+        title={t('Kayıtlar değiştirilsin mi?')}
+        confirmLabel={t('Evet, geri yükle')}
         danger
         onClose={() => setConfirmRestore(false)}
         onConfirm={doRestore}
       >
-        <p>Bu cihazdaki mevcut kayıtlar silinip yedekteki kayıtlarla değiştirilecek. Bu işlem geri alınamaz.</p>
+        <p>{t('Bu cihazdaki mevcut kayıtlar silinip yedekteki kayıtlarla değiştirilecek. Bu işlem geri alınamaz.')}</p>
       </ConfirmSheet>
 
       <ConfirmSheet
         open={deleteOpen}
-        title="Tüm veriler silinsin mi?"
-        confirmLabel="Kalıcı olarak sil"
+        title={t('Tüm veriler silinsin mi?')}
+        confirmLabel={t('Kalıcı olarak sil')}
         danger
         onClose={() => {
           setDeleteOpen(false);
@@ -319,9 +321,9 @@ export function BackupScreen() {
           else document.getElementById('delete-confirm')?.focus();
         }}
       >
-        <p>Bu işlem geri alınamaz. Yedeğiniz yoksa kayıtlarınız tamamen kaybolur.</p>
+        <p>{t('Bu işlem geri alınamaz. Yedeğiniz yoksa kayıtlarınız tamamen kaybolur.')}</p>
         <div className="field">
-          <label htmlFor="delete-confirm">Onaylamak için SİL yazın</label>
+          <label htmlFor="delete-confirm">{t('Onaylamak için SİL yazın')}</label>
           <input
             id="delete-confirm"
             name="delete-confirm"

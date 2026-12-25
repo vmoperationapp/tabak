@@ -1,6 +1,8 @@
 import type { Food, Meal, MealItem, Nutrients } from './types';
 import { fmt1, fmt2 } from './format';
 import { newId } from './ids';
+import { lang } from './i18n';
+import { MEASURES_EN } from '../locales/foods-en';
 
 export const GRAM_MEASURE = { label: 'gram', grams: 1 } as const;
 
@@ -60,7 +62,9 @@ export const dayNutrients = (meals: Pick<Meal, 'items'>[]): Nutrients => sumNutr
 /** "1,5 kase (375 g)" veya "120 g" gibi okunur porsiyon metni */
 export function describePortion(item: Pick<MealItem, 'measureLabel' | 'measureGrams' | 'quantity' | 'grams'>): string {
   if (item.measureLabel === 'gram') return `${fmt1(item.grams)} g`;
-  return `${fmt2(item.quantity)} ${item.measureLabel} (${fmt1(item.grams)} g)`;
+  // İngilizcede çoğul eki gerekmesin diye "2 × slice"
+  const label = lang === 'en' ? `× ${MEASURES_EN[item.measureLabel] ?? item.measureLabel}` : item.measureLabel;
+  return `${fmt2(item.quantity)} ${label} (${fmt1(item.grams)} g)`;
 }
 
 /** Ölçü seçeneğinin açıklaması: "kase = 250 g" */

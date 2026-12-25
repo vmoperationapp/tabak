@@ -1,0 +1,73 @@
+import { t } from '../lib/i18n';
+import { useState } from 'react';
+import { addMonths, monthGrid } from '../lib/dates';
+import { fmt0, fmtDateLong, fmtKcal, fmtMonth, weekdayNames } from '../lib/format';
+import { href } from '../lib/router';
+import { IconChevronLeft, IconChevronRight } from './Icons';
+
+export interface CalendarDay {
+  kcal: number;
+  meals: number;
+}
+
+/** Ay görünümü: öğün kaydı olan günlerde alınan enerji yazar (durum yalnız renkle anlatılmaz). */
+export function MonthCalendar({ today, days }: { today: string; days: Map<string, CalendarDay> }) {
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const isCurrent = month >= today.slice(0, 7);
+  const weekdays = weekdayNames();
+
+  return (
+    <section className="calendar panel" aria-labelledby="cal-h">
+      <div className="calendar-head">
+        <button type="button" className="icon-btn" aria-label={t('Önceki ay')} onClick={() => setMonth((m) => addMonths(m, -1))}>
+          <IconChevronLeft />
+        </button>
+        <h2 id="cal-h" aria-live="polite">
+          {fmtMonth(month)}
+        </h2>
+        <button type="button" className="icon-btn" aria-label={t('Sonraki ay')} disabled={isCurrent} onClick={() => setMonth((m) => addMonths(m, 1))}>
+          <IconChevronRight />
+        </button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            {weekdays.map((w) => (
+              <th key={w.long} scope="col" abbr={w.long}>
+                {w.short}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {monthGrid(month).map((week) => (
+            <tr key={week.find(Boolean)}>
+              {week.map((date, i) => {
+                if (!date) return <td key={i} />;
+                const d = days.get(date);
+                const day = Number(date.slice(8));
+                if (date > today) {
+                  return (
+                    <td key={date}>
+                      <span className="cal-day future">{day}</span>
+                    </td>
+                  );
+                }
+                const label = `${fmtDateLong(date)}, ${d?.meals ? fmtKcal(d.kcal) : t('öğün kaydı yok')}`;
+                return (
+                  <td key={date}>
+                    <a className="cal-day" href={href(date === today ? '/' : `/gun/${date}`)} aria-label={label} aria-current={date === today ? 'date' : undefined}>
+                      <span>{day}</span>
+                      {d?.meals ? <small>{fmt0(d.kcal)}</small> : null}
+                    </a>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">{t('Günlerin altındaki sayı alınan enerjidir (kcal).')}</p>
+    </section>
+  );
+}

@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useState } from 'react';
 import type { Food } from '../lib/types';
 import { parseDecimal, toInputNumber } from '../lib/format';
@@ -34,7 +35,7 @@ export function CustomFoodSheet({
   onSaved: (f: Food) => void;
 }) {
   return (
-    <Sheet open={open} title={initial ? 'Özel yemeği düzenle' : 'Özel yemek ekle'} onClose={onClose}>
+    <Sheet open={open} title={initial ? t('Özel yemeği düzenle') : t('Özel yemek ekle')} onClose={onClose}>
       {open && <CustomFoodForm initial={initial} initialName={initialName} onSaved={onSaved} />}
     </Sheet>
   );
@@ -44,7 +45,7 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
   const firstMeasure = initial?.measures[0];
   const [name, setName] = useState(initial?.name ?? initialName ?? '');
   const [basis, setBasis] = useState<Basis>(initial ? 'per100' : 'portion');
-  const [portionLabel, setPortionLabel] = useState(firstMeasure?.label ?? 'porsiyon');
+  const [portionLabel, setPortionLabel] = useState(firstMeasure?.label ?? t('porsiyon'));
   const [portionGrams, setPortionGrams] = useState(firstMeasure ? toInputNumber(firstMeasure.grams) : '');
   const [kcal, setKcal] = useState(initial ? toInputNumber(initial.per100.kcal) : '');
   const [protein, setProtein] = useState(initial ? toInputNumber(initial.per100.protein) : '');
@@ -64,22 +65,22 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
     const c = opt(carb);
     const f = opt(fat);
 
-    if (!name.trim()) err.name = 'Yemeğin adını yazın.';
-    if (!portionLabel.trim()) err.portionLabel = 'Ölçü adını yazın (ör. kase, dilim).';
+    if (!name.trim()) err.name = t('Yemeğin adını yazın.');
+    if (!portionLabel.trim()) err.portionLabel = t('Ölçü adını yazın (ör. kase, dilim).');
     if (basis === 'portion' || portionGrams.trim()) {
-      if (!Number.isFinite(g) || g <= 0 || g > 5000) err.portionGrams = '1 ile 5.000 g arasında bir gramaj girin.';
+      if (!Number.isFinite(g) || g <= 0 || g > 5000) err.portionGrams = t('1 ile 5.000 g arasında bir gramaj girin.');
     }
-    if (!Number.isFinite(k) || k < 0) err.kcal = 'Enerji değerini sayı olarak girin.';
-    if (!Number.isFinite(p) || p < 0) err.protein = 'Geçerli bir sayı girin.';
-    if (!Number.isFinite(c) || c < 0) err.carb = 'Geçerli bir sayı girin.';
-    if (!Number.isFinite(f) || f < 0) err.fat = 'Geçerli bir sayı girin.';
+    if (!Number.isFinite(k) || k < 0) err.kcal = t('Enerji değerini sayı olarak girin.');
+    if (!Number.isFinite(p) || p < 0) err.protein = t('Geçerli bir sayı girin.');
+    if (!Number.isFinite(c) || c < 0) err.carb = t('Geçerli bir sayı girin.');
+    if (!Number.isFinite(f) || f < 0) err.fat = t('Geçerli bir sayı girin.');
 
     if (Object.keys(err).length === 0) {
       const factor = basis === 'portion' ? 100 / g : 1;
       const per100 = { kcal: k * factor, protein: p * factor, carb: c * factor, fat: f * factor };
-      if (per100.kcal > 1000) err.kcal = '100 g için enerji 1.000 kcal’yi geçemez; gramajı ve değeri kontrol edin.';
+      if (per100.kcal > 1000) err.kcal = t('100 g için enerji 1.000 kcal’yi geçemez; gramajı ve değeri kontrol edin.');
       if (per100.protein + per100.carb + per100.fat > 100.5)
-        err.total = 'Protein, karbonhidrat ve yağ toplamı porsiyon gramajından fazla olamaz.';
+        err.total = t('Protein, karbonhidrat ve yağ toplamı porsiyon gramajından fazla olamaz.');
       if (Object.keys(err).length === 0) {
         setSaving(true);
         const measureGrams = Number.isFinite(g) && g > 0 ? g : 100;
@@ -109,19 +110,20 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
     });
   }
 
-  const unitWord = basis === 'portion' ? `1 ${portionLabel || 'porsiyon'}` : '100 g';
+  const unitWord = basis === 'portion' ? `1 ${portionLabel || t('porsiyon')}` : '100 g';
 
   return (
     <form onSubmit={submit} noValidate>
       <div className="field">
-        <label htmlFor="cf-name">Yemeğin adı</label>
+        <label htmlFor="cf-name">{t('Yemeğin adı')}</label>
         <input
           id="cf-name"
           name="food-name"
+          maxLength={200}
           type="text"
           autoComplete="off"
           value={name}
-          placeholder="ör. Annemin mercimekli bulguru…"
+          placeholder={t('ör. Annemin mercimekli bulguru…')}
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? 'cf-name-err' : undefined}
           onChange={(e) => setName(e.target.value)}
@@ -131,10 +133,11 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
 
       <div className="grid-2" style={{ marginTop: 16 }}>
         <div className="field">
-          <label htmlFor="cf-plabel">Ölçü adı</label>
+          <label htmlFor="cf-plabel">{t('Ölçü adı')}</label>
           <input
             id="cf-plabel"
             name="portion-label"
+            maxLength={60}
             type="text"
             autoComplete="off"
             value={portionLabel}
@@ -145,52 +148,45 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
         </div>
         <NumberField
           name="portion-grams"
-          label="Ölçü gramajı"
+          label={t('Ölçü gramajı')}
           unit="g"
           value={portionGrams}
           onChange={setPortionGrams}
           error={errors.portionGrams}
-          placeholder="ör. 250…"
+          placeholder={t('ör. 250…')}
         />
       </div>
 
       <fieldset>
-        <legend>Değerler neye göre?</legend>
+        <legend>{t('Değerler neye göre?')}</legend>
         <div className="segmented">
           <label>
-            <input type="radio" name="basis" checked={basis === 'portion'} onChange={() => setBasis('portion')} />1 ölçü için
-          </label>
+            <input type="radio" name="basis" checked={basis === 'portion'} onChange={() => setBasis('portion')} />{t('1 ölçü için')}</label>
           <label>
-            <input type="radio" name="basis" checked={basis === 'per100'} onChange={() => setBasis('per100')} />
-            100 g için
-          </label>
+            <input type="radio" name="basis" checked={basis === 'per100'} onChange={() => setBasis('per100')} />{t('100 g için')}</label>
         </div>
-        <p className="hint" style={{ marginTop: 6 }}>
-          Paket etiketindeki değerler genellikle 100 g içindir.
-        </p>
+        <p className="hint" style={{ marginTop: 6 }}>{t('Paket etiketindeki değerler genellikle 100 g içindir.')}</p>
       </fieldset>
 
-      <NumberField name="kcal" label={`Enerji (${unitWord})`} unit="kcal" value={kcal} onChange={setKcal} error={errors.kcal} />
+      <NumberField name="kcal" label={t('Enerji ({0})', unitWord)} unit="kcal" value={kcal} onChange={setKcal} error={errors.kcal} />
       <div className="grid-3" style={{ marginTop: 4 }}>
-        <NumberField name="protein" label="Protein" unit="g" value={protein} onChange={setProtein} error={errors.protein} />
-        <NumberField name="carb" label="Karb." unit="g" value={carb} onChange={setCarb} error={errors.carb} />
-        <NumberField name="fat" label="Yağ" unit="g" value={fat} onChange={setFat} error={errors.fat} />
+        <NumberField name="protein" label={t('Protein')} unit="g" value={protein} onChange={setProtein} error={errors.protein} />
+        <NumberField name="carb" label={t('Karb.')} unit="g" value={carb} onChange={setCarb} error={errors.carb} />
+        <NumberField name="fat" label={t('Yağ')} unit="g" value={fat} onChange={setFat} error={errors.fat} />
       </div>
-      <p className="hint" style={{ marginTop: 6 }}>
-        Bilmediğiniz makroları boş bırakabilirsiniz; 0 kabul edilir.
-      </p>
+      <p className="hint" style={{ marginTop: 6 }}>{t('Bilmediğiniz makroları boş bırakabilirsiniz; 0 kabul edilir.')}</p>
       <FieldError id="cf-total-err">{errors.total}</FieldError>
 
       <label className="choice" style={{ marginTop: 16 }}>
         <input type="checkbox" name="vegetarian" checked={vegetarian} onChange={(e) => setVegetarian(e.target.checked)} />
         <span className="text">
-          <strong>Et ve balık içermiyor</strong>
-          <span>Vejetaryen önerilerde kullanılır.</span>
+          <strong>{t('Et ve balık içermiyor')}</strong>
+          <span>{t('Vejetaryen önerilerde kullanılır.')}</span>
         </span>
       </label>
 
       <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }} disabled={saving}>
-        {saving ? 'Kaydediliyor…' : 'Yemeği kaydet'}
+        {saving ? t('Kaydediliyor…') : t('Yemeği kaydet')}
       </button>
     </form>
   );

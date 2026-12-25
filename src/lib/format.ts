@@ -1,6 +1,5 @@
 import { parseDateKey } from './dates';
-
-const LOCALE = 'tr-TR';
+import { lang, LOCALE, type Lang } from './i18n';
 
 const nf0 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
@@ -21,6 +20,21 @@ const dShort = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' 
 const dNumeric = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
 const dt = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
 
+const dMonth = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
+const dWeekShort = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
+const dWeekLong = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' });
+
+/** 'YYYY-AA' → "Aralık 2026" */
+export const fmtMonth = (month: string) => dMonth.format(parseDateKey(`${month}-01`));
+
+/** Pazartesiden başlayan gün adları */
+export function weekdayNames(): { short: string; long: string }[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(2024, 0, 1 + i); // 1 Ocak 2024 pazartesi
+    return { short: dWeekShort.format(d), long: dWeekLong.format(d) };
+  });
+}
+
 export function fmtDateLong(key: string, withYear = false): string {
   return (withYear ? dLongYear : dLong).format(parseDateKey(key));
 }
@@ -30,12 +44,14 @@ export const fmtDateTime = (ms: number) => dt.format(new Date(ms));
 
 /**
  * Kullanıcı girişindeki ondalık sayıyı çözer. "78,4" ve "78.4" ikisi de 78.4 olur.
- * Hem nokta hem virgül varsa Türkçe yazım (1.240,5) varsayılır.
+ * Hem nokta hem virgül varsa Türkçe yazım (1.240,5) varsayılır; İngilizcede 1,240.5 okunur.
  */
-export function parseDecimal(input: string): number {
+export function parseDecimal(input: string, language: Lang = lang): number {
   let s = input.trim().replace(/\s/g, '');
   if (s === '') return NaN;
-  if (s.includes('.') && s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  if (language === 'en' && /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+  else if (language === 'tr' && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); // 1.500 → bin beş yüz
+  else if (s.includes('.') && s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
   else s = s.replace(',', '.');
   if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
   return Number(s);
@@ -45,5 +61,6 @@ export function parseDecimal(input: string): number {
 export function toInputNumber(n: number | undefined, digits = 1): string {
   if (n === undefined || Number.isNaN(n)) return '';
   const factor = 10 ** digits;
-  return String(Math.round(n * factor) / factor).replace('.', ',');
+  const s = String(Math.round(n * factor) / factor);
+  return lang === 'en' ? s : s.replace('.', ',');
 }

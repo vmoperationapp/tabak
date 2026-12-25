@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { DayNote, Food, Meal, Photo, Profile, SettingRow, WaterEntry, WeightEntry } from './types';
+import type { DayNote, Favorite, Food, Meal, Photo, Profile, SettingRow, WaterEntry, WeightEntry } from './types';
 
 /**
  * Tüm kişisel kayıtlar yalnızca bu cihazdaki IndexedDB'de tutulur.
@@ -14,6 +14,7 @@ export class TabakDB extends Dexie {
   dayNotes!: EntityTable<DayNote, 'date'>;
   weights!: EntityTable<WeightEntry, 'date'>;
   settings!: EntityTable<SettingRow, 'key'>;
+  favorites!: EntityTable<Favorite, 'foodId'>;
 
   constructor(name = 'tabak') {
     super(name);
@@ -27,12 +28,17 @@ export class TabakDB extends Dexie {
       weights: 'date',
       settings: 'key',
     });
+    // Sürüm 2: favoriler ve barkodla eklenen ürünler. Var olan tablolar aynen kalır.
+    this.version(2).stores({
+      foods: 'id, name, barcode',
+      favorites: 'foodId',
+    });
   }
 }
 
 export const db = new TabakDB();
 
-export const PERSONAL_TABLES = ['profile', 'meals', 'photos', 'water', 'dayNotes', 'weights'] as const;
+export const PERSONAL_TABLES = ['profile', 'meals', 'photos', 'water', 'dayNotes', 'weights', 'favorites'] as const;
 export const ALL_TABLES = [...PERSONAL_TABLES, 'foods', 'settings'] as const;
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {

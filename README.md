@@ -13,9 +13,13 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
   zayıflama hedefi üretilmez. Uzmanın verdiği hedef elle girilebilir.
 - **Öğün ekleme:** ~75 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
   ölçüleri (kase, dilim, kaşık…), yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
+- **Besin kaynakları:** Türk mutfağı kataloğu, ABD'de yaygın 88 yemek (USDA, uygulamaya gömülü) ve barkodla paketli
+  ürünler (Open Food Facts; kamerayla okutma ya da numarayı yazma). Favoriler ve son kullanılanlar.
+- **Geçmiş:** aylık takvim ve gün listesi.
+- **Dil ve tema:** Türkçe ve İngilizce; açık, koyu veya cihaz ayarı.
 - **Fotoğraf:** kamera veya galeri; fotoğraf cihazda 1024 px'e küçültülür ve öğünle saklanır.
 - **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası 3 yemeği önerir;
-  yemeği, porsiyonu ve ekleri kullanıcı onaylar. Ayrıntı: [docs/gorsel-model.md](docs/gorsel-model.md).
+  tabakta olanları kullanıcı seçer, tipik porsiyonla eklenir ve gramı kullanıcı düzeltir. Ayrıntı: [docs/gorsel-model.md](docs/gorsel-model.md).
 - **Ne yesem?:** kalan enerji, öğün saati, vejetaryen tercihi, alerjenler ve evdeki malzemelere göre
   katalogdan 2–3 örnek tabak; porsiyon ve tahmini değerleriyle. Hedef aşıldığında telafi önerilmez.
 - **Su:** hızlı ekleme, özel miktar, günlük hedef; hekimin belirlediği alt veya üst sınır. İsteğe bağlı şişkinlik notu.
@@ -132,7 +136,8 @@ Her iki durumda da ilk açılıştan sonra uygulama internetsiz çalışır.
 
 - Enerji ve makro hedefleri yaklaşıktır, tıbbi tavsiye değildir. Yöntem ve kaynaklar: Ayarlar → Yöntem,
   kaynaklar ve gizlilik.
-- Katalog değerleri 100 g için yaklaşık tahminlerdir (standart tarifler ve genel besin tablolarından
+- Paketli ürün bilgisi Open Food Facts'ten gelir (ODbL, gönüllü verisi). Dışarıya yalnız barkod numarası gider.
+- Türk mutfağı katalog değerleri 100 g için yaklaşık tahminlerdir (standart tarifler ve genel besin tablolarından
   derlenmiştir; laboratuvar ölçümü değildir). Porsiyon gramajları her yemekte varsayım olarak gösterilir.
 
 ## Proje yapısı
@@ -144,15 +149,19 @@ src/
   components/          alt sayfa, form alanları, su paneli, grafik, öneriler…
   lib/                 hesaplar, porsiyon, arama, öneri, tarih, yedek, veritabanı, görsel model
   workers/             görsel model worker'ı
-  data/                yemek kataloğu, öneri şablonları, görsel etiket tanımları
+  locales/             İngilizce metinler ve yemek adları
+  data/                yemek kataloğu, USDA yemekleri, öneri şablonları, görsel etiket tanımları
 public/models/         görsel model etiket gömmeleri (derlemeyle üretilir, depoda)
 scripts/               ORT kopyalama, görsel gömme üretimi ve değerlendirme betikleri
 tests/unit, tests/e2e  Vitest ve Playwright testleri
-docs/                  arayüz denetimi ve görsel model raporu
+docs/                  yol haritası, arayüz denetimi, görsel model raporu, ticari karar
 .claude/skills/        frontend-design, web-design-guidelines, webapp-testing (kaynak: SOURCES.md)
 ```
 
 ## Lisanslar
+
+USDA FoodData Central verisi kamu malıdır. Open Food Facts verisi Open Database License (ODbL) ile sunulur ve
+kaynağı uygulamada gösterilir. Barkod çözücü zxing-wasm ve barcode-detector (MIT).
 
 Uygulama kodu bu depoda. Yazı tipleri (Atkinson Hyperlegible Next, Bricolage Grotesque) SIL Open Font
 License ile npm paketlerinden gelir. İsteğe bağlı görsel model Google SigLIP base (Apache-2.0),

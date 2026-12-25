@@ -1,33 +1,31 @@
 # Fotoğraftan yemek önerisi: cihazda görsel model denemesi
 
-Tarih: 2026-11-30. Amaç: ücretsiz, cihazda (tarayıcıda) çalışan bir modelin yaygın Türk yemeklerini
+Tarih: 2026-11-30, son ölçüm 2026-12-25. Amaç: ücretsiz, cihazda (tarayıcıda) çalışan bir modelin yaygın Türk yemeklerini
 fotoğraftan önerecek kadar iyi olup olmadığını küçük bir örnek setle sınamak. Kural: sahte tanıma
 sonucu üretmemek; model yeterli değilse yalnız fotoğraf + elle giriş akışını bırakmak.
 
 ## Yöntem
 
-- **Sıfır atış (zero-shot) eşleştirme.** Katalogdaki 71 yemek (yağ, sos, şeker gibi tek başına
+- **Sıfır atış (zero-shot) eşleştirme.** Katalogdaki 71 Türk mutfağı kaydı ve 73 USDA yemeği (yağ, sos, şeker gibi tek başına
   fotoğraflanmayan kalemler hariç) İngilizce betimlenir (`src/data/visionLabels.ts`); her biri için 3
   istem (`scripts/vision-labels.mjs`) metin kodlayıcıdan geçirilip ortalaması alınır. Bu metin
-  gömmeleri derleme sırasında bir kez hesaplanır (`public/models/siglip-labels.json`, 293 KB).
-- Cihazda yalnız görüntü kodlayıcı çalışır; fotoğrafın gömmesi ile 71 etiket arasındaki kosinüs
+  gömmeleri derleme sırasında bir kez hesaplanır (`public/models/siglip-labels.json`, 594 KB).
+- Cihazda yalnız görüntü kodlayıcı çalışır; fotoğrafın gömmesi ile 144 etiket arasındaki kosinüs
   benzerliğine göre en olası 3 yemek önerilir. En iyi skor 0,04'ün altındaysa "tanınamadı" denir.
 - Fotoğraf cihazdan çıkmaz. Model dosyası kullanıcı özelliği açınca Hugging Face'ten bir kez indirilir
   (sürüm sabit), ONNX Runtime WASM uygulamayla aynı adresten gelir; sonra çevrimdışı çalışır.
 
 ## Örnek set
 
-Wikimedia Commons'tan arama ile indirilen, 512 px küçük görseller (CC lisanslı; telif ve gizlilik
-nedeniyle depoya girmez, `eval/photos/` .gitignore'da). Temas sayfasıyla elle kontrol edildi;
-yemek olmayan, kalabalık sahne veya belirsiz tabak içeren 19 görsel dışlandı
-(`scripts/eval-exclude.json`).
+Wikimedia Commons'tan indirilen 512 px görseller. Telif ve gizlilik nedeniyle depoya girmez
+(`eval/photos/` .gitignore'da); ölçülen dosyaların başlık ve lisansları `scripts/eval-set.json` içindedir.
 
-- Model seçimi: 10 yemek, 24 görsel (baklava, iskender, karnıyarık, kuru fasulye, lahmacun, mantı,
-  menemen, mercimek çorbası, simit, sütlaç).
-- Son doğrulama: 23 yemek, 50 görsel (yukarıdakilere ek olarak adana, ayran, cacık, çoban salatası,
-  biber dolması, gözleme, hamsi, imam bayıldı, kısır, kıymalı pide, künefe, pirinç pilavı, sarma).
-
-Küçük bir settir; oranların güven aralığı geniştir (50 görselde ±%10–13).
+- **Son ölçüm: 164 görsel, 61 yemek** (105 görsel ve 37 yemek Türk, 59 görsel ve 24 yemek ABD mutfağı).
+- Ayıklama model sonuçları görülmeden, gözle ve özgün başlıkla yapıldı. Çıkarılanlar: yemek olmayan sahne,
+  yanlış etiketlenmiş yemek, çok yemekli sofra, ambalaj, kopya. Zor ama doğru etiketli görsel çıkarılmadı.
+  Liste: `scripts/eval-exclude.json`.
+- Model seçimi ilk 24 görselle (10 yemek) yapıldı; bunlar son setin de içindedir.
+- 164 görselde %78'lik bir oranın güven aralığı yaklaşık ±%6'dır. Yemek başına görsel azdır (1–5).
 
 ## Model seçimi (Node, onnxruntime-node, 24 görsel, 71 aday)
 
@@ -42,38 +40,58 @@ Küçük bir settir; oranların güven aralığı geniştir (50 görselde ±%10�
 MobileCLIP-S0 (12 MB) küçük olduğu halde ağırlık lisansı (Apple AMLR) yalnız araştırmaya izin
 verdiği için dağıtıma alınmadı. Seçilen: **SigLIP base, 4-bit**, metin gömmeleri de 4-bit modelden.
 
-## Son doğrulama (23 yemek, 50 görsel)
+## Son ölçüm (164 görsel)
 
-| Ortam | İlk sırada | İlk 3'te | Model hazırlama (ilk) | Fotoğraf başına |
-|---|---|---|---|---|
-| Node referansı (Pillow uyumlu işlemci) | 32/50 (%64) | 46/50 (%92) | – | ~0,7 sn (masaüstü, çok çekirdek) |
-| Uygulama, Chromium (Pixel 7 öykünümü, CPU ×4 yavaş) | 29/50 (%58) | 43/50 (%86) | 15,8 sn | ort. 2,5 sn (1,9–3,4) |
-| Uygulama, WebKit (iPhone 13 öykünümü) | 29/50 (%58) | 43/50 (%86) | 13,6 sn | ort. 2,1 sn (1,9–3,0) |
+Uygulamanın gerçek yolu: galeriden seçme, 1024 px JPEG'e küçültme, worker'da model, ekrandaki öneriler.
 
-İki tarayıcı aynı sonucu verir (ön işleme tarayıcı tuvaline bırakılmadığı için). Node referansından
-biraz düşük olması, uygulamanın fotoğrafı saklamadan önce JPEG olarak yeniden sıkıştırmasından gelir.
-Tarayıcı ölçümü uygulamanın gerçek yolunu kullanır: fotoğraf öğün ekranına galeriden eklenir, cihazda
-1024 px JPEG'e küçültülür, worker'da Pillow ile birebir aynı bicubic küçültme (birim testiyle
-doğrulandı) ve SigLIP normalizasyonu yapılır. Chromium ölçümünde orta sınıf telefona yaklaşmak için
-CPU 4 kat yavaşlatıldı; WASM tek iş parçacıklı çalışır (GitHub Pages çapraz köken yalıtımı başlığı
-gönderemez). "Model hazırlama" indirme + başlatma süresidir (yerel ağda, hızlı bağlantı).
+| Ortam | Mutfak | İlk sırada | İlk 3'te |
+|---|---|---|---|
+| Uygulama, Chromium ve WebKit (aynı sayılar) | Türk | 57/105 (%54) | 81/105 (%77) |
+| | ABD | 43/59 (%73) | 47/59 (%80) |
+| | **Toplam** | **100/164 (%61)** | **128/164 (%78)** |
+| Node (onnxruntime-node) | Türk | 60/105 (%57) | 88/105 (%84) |
+| | ABD | 42/59 (%71) | 52/59 (%88) |
 
-Kapsam dışı görseller: meydan, ağaç ve nehir fotoğrafları eşiğin altında kaldı (öneri yok). Süt rafı,
-gözleme yapan kişi, büfe gibi yemekle ilgili sahnelerde makul ama doğrulanması gereken öneriler çıktı.
+- İlk raporda 50 görselle %86 yazıyordu; daha büyük ve daha zor sette oran %78'e indi.
+- Uygulama Node'dan düşük. Fotoğrafın yeniden sıkıştırılması ve küçültme yöntemi ayrı ayrı sınandı, ikisi de
+  sonucu belirgin değiştirmedi. Geriye tarayıcıdaki WASM çalışma motoru kalıyor; bu kesinleştirilmedi.
+- **Süre:** bu masaüstü bilgisayarda tek başına yaklaşık 1,1 sn, model açılışı yaklaşık 3 sn (indirme hariç).
+  **Telefonda ölçülmedi.** Önceki sürümde "telefon hızına yakın" denen 2–3 sn yanlıştı: Chromium'un işlemci
+  yavaşlatması modelin çalıştığı worker'ı etkilemiyor (×20'de süre aynı kaldı).
 
-Sık karışanlar: iskender ↔ humus/tavuk sote, lahmacun ↔ kıymalı pide, karnıyarık ↔ imam bayıldı,
-mantı ↔ yayla çorbası, biber dolması ↔ imam bayıldı, cacık ↔ yoğurt.
+### Aday listesi: yalnız katalog mu, ABD yemekleri de mi? (Node, aynı görseller)
+
+| Aday listesi | Türk, ilk sıra | Türk, ilk 3 | ABD, ilk 3 |
+|---|---|---|---|
+| 71 aday (yalnız katalog) | 64/105 (%61) | 90/105 (%86) | 0/59 |
+| **144 aday (kullanılan)** | 60/105 (%57) | 88/105 (%84) | 52/59 (%88) |
+
+Önceden konan sınır, Türk yemeklerinde ilk 3 kaybının 3 puanı geçmemesiydi; kayıp 2 puan.
+
+### Tabaktaki yiyecekleri ayırma: denendi, eklenmedi
+
+Fotoğraf 5 örtüşen parçaya bölünüp her parça ayrıca sınıflandırıldı (`scripts/vision-multi.mjs`). Birden çok
+yemek içeren 6 tabaktaki 17 yiyeceğin 6'sı bulundu; bütün fotoğrafın ilk 3 önerisi ise 7'sini buluyor. İşlem 6 kat
+sürüyor. Bu modelle otomatik ayırma ve fotoğraftan gram tahmini yok.
+
+### Kapsam dışı görseller
+
+31 görselden 12'sinde öneri çıktı; çoğu yemekle ilgili sahneler (süt rafı, dönerci, gözleme yapan kişi). Manzara,
+insan ve belge fotoğraflarında öneri çıkmadı. Eşiği 0,05'e çıkarmak kapsam dışını yalnız 2 azaltıp doğru Türk
+yemeği önerisinden 5 eksilttiği için 0,04 korundu.
+
+Sık karışanlar: lahmacun ↔ kıymalı pide, mantı ↔ yayla çorbası, adana ↔ ızgara köfte, cacık ↔ humus, iskender ↔
+humus, karnıyarık ↔ imam bayıldı. Çok karışık veya üzeri kapalı tabaklar (mac and cheese, sebzeli yumurta) kaçıyor.
 
 ## Karar
 
-Model, **yalnızca öneri** olarak yeterli bulundu: uygulamada doğru yemek fotoğrafların %86'sında
-önerilen ilk 3 içinde, inceleme 2–3 saniye. İlk sıradaki tahmin ancak %58 doğru olduğu için hiçbir şey
-kendiliğinden eklenmez:
+Model, **yalnızca öneri** olarak yeterli bulundu: doğru yemek fotoğrafların %78'inde önerilen ilk 3 içinde. İlk
+sıradaki tahmin ancak %61 doğru olduğu için hiçbir şey kendiliğinden eklenmez:
 
 1. Özellik varsayılan **kapalı**; Ayarlar → Fotoğraftan öneri ekranında ölçülen doğruluk ve indirme
    boyutu (~78 MB: model 64 MB + çalışma dosyası 14 MB) gösterilerek açılır.
-2. Fotoğraf eklenince 3 olası yemek düğme olarak gösterilir. Dokununca porsiyon ekranı açılır; kullanıcı
-   ölçü/miktar seçer, yağ/sos/yan ürünleri ekler. Kalori ve makrolar ancak bu onaydan sonra hesaplanır.
+2. Fotoğraf eklenince 3 olası yemek düğme olarak gösterilir; kullanıcı tabağında olanları seçer (birden çok
+   olabilir). Yemek tipik porsiyonla eklenir ve öyle işaretlenir; gramı ve ekleri kullanıcı düzeltir.
 3. Eşik altı skorlarda "tanınamadı" denir; model hiç yüklenemezse fotoğraf + elle giriş akışı aynen çalışır.
 
 ## Sınırlamalar
@@ -81,8 +99,8 @@ kendiliğinden eklenmez:
 - Gerçek iPhone/Android cihazda ölçülmedi; WebKit ölçümü Windows'taki Playwright WebKit derlemesidir.
   Eski/düşük bellekli telefonlarda ~400 MB'a varan bellek kullanımı sekmenin yeniden yüklenmesine yol
   açabilir (ayar ekranı düşük bellekte uyarır).
-- Porsiyon miktarı fotoğraftan tahmin edilmez; kullanıcı girer.
-- Yalnız katalogdaki yemekleri tanır; kullanıcının özel yemeklerini tanımaz.
+- Porsiyon fotoğraftan tahmin edilmez; tipik miktar gelir, kullanıcı düzeltir.
+- Yalnız aday listesindeki yemekleri tanır; kullanıcının özel yemeklerini tanımaz.
 
 ## Yeniden üretme
 
@@ -91,7 +109,7 @@ node scripts/vision-eval.mjs Xenova/siglip-base-patch16-224 q4
 ```
 
 ```powershell
-npm run vision:eval
+node scripts/vision-compare.mjs --ayrinti
 ```
 
 ```powershell

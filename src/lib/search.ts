@@ -30,7 +30,7 @@ function index(food: Food): Indexed {
   let ix = cache.get(food);
   if (!ix) {
     const name = normalizeTr(food.name);
-    ix = { food, name, words: name.split(' '), aliases: (food.aliases ?? []).map(normalizeTr) };
+    ix = { food, name, words: name.split(' '), aliases: [...(food.aliases ?? []), food.nameEn ?? '', food.brand ?? ''].filter(Boolean).map(normalizeTr) };
     cache.set(food, ix);
   }
   return ix;
@@ -63,7 +63,9 @@ export function searchFoods(query: string, foods: Food[], limit = 30): Food[] {
     }
     if (ok) {
       // Kullanıcının kendi yemekleri eşit puanda öne çıksın
-      if (food.source === 'ozel') total += 0.5;
+      if (food.source === 'ozel' || food.source === 'off') total += 0.5;
+      // Aynı puanda Türk mutfağı kataloğu USDA'nın önünde
+      else if (food.source === 'katalog') total += 0.25;
       scored.push({ food, score: total });
     }
   }

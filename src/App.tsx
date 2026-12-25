@@ -1,3 +1,4 @@
+import { t } from './lib/i18n';
 import { useEffect, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { href, useRoute } from './lib/router';
@@ -16,10 +17,10 @@ import { NotFound } from './screens/NotFound';
 type Tab = 'bugun' | 'gecmis' | 'kilo' | 'ayarlar';
 
 const TABS: { id: Tab; label: string; to: string; Icon: typeof IconPlate }[] = [
-  { id: 'bugun', label: 'Bugün', to: '/', Icon: IconPlate },
-  { id: 'gecmis', label: 'Geçmiş', to: '/gecmis', Icon: IconHistory },
-  { id: 'kilo', label: 'Kilo', to: '/kilo', Icon: IconScale },
-  { id: 'ayarlar', label: 'Ayarlar', to: '/ayarlar', Icon: IconSliders },
+  { id: 'bugun', label: t('Bugün'), to: '/', Icon: IconPlate },
+  { id: 'gecmis', label: t('Geçmiş'), to: '/gecmis', Icon: IconHistory },
+  { id: 'kilo', label: t('Kilo'), to: '/kilo', Icon: IconScale },
+  { id: 'ayarlar', label: t('Ayarlar'), to: '/ayarlar', Icon: IconSliders },
 ];
 
 export default function App() {
@@ -42,7 +43,7 @@ export default function App() {
 
   useEffect(() => {
     if (offlineReady) {
-      toast.show('Uygulama çevrimdışı kullanıma hazır.');
+      toast.show(t('Uygulama çevrimdışı kullanıma hazır.'));
       setOfflineReady(false);
     }
   }, [offlineReady, setOfflineReady, toast]);
@@ -108,22 +109,18 @@ export default function App() {
       <a className="skip-link" href="#main" onClick={(e) => {
         e.preventDefault();
         mainRef.current?.focus();
-      }}>
-        İçeriğe geç
-      </a>
+      }}>{t('İçeriğe geç')}</a>
       <div className={appClass}>
         {!online && (
           <div className="banner offline" role="status">
             <IconOffline />
-            <span className="grow">Çevrimdışısınız. Kayıtlarınız bu cihazda saklanmaya devam ediyor.</span>
+            <span className="grow">{t('Çevrimdışısınız. Kayıtlarınız bu cihazda saklanmaya devam ediyor.')}</span>
           </div>
         )}
         {needRefresh && (
           <div className="banner" role="status">
-            <span className="grow">Uygulamanın yeni sürümü hazır.</span>
-            <button type="button" className="btn btn-secondary" onClick={() => updateServiceWorker(true)}>
-              Güncelle
-            </button>
+            <span className="grow">{t('Uygulamanın yeni sürümü hazır.')}</span>
+            <button type="button" className="btn btn-secondary" onClick={() => updateServiceWorker(true)}>{t('Güncelle')}</button>
           </div>
         )}
         <main id="main" ref={mainRef} tabIndex={-1}>
@@ -131,7 +128,7 @@ export default function App() {
         </main>
       </div>
       {tab && (
-        <nav className="tabbar" aria-label="Ana bölümler">
+        <nav className="tabbar" aria-label={t('Ana bölümler')}>
           <ul>
             {TABS.map(({ id, label, to, Icon }) => (
               <li key={id}>

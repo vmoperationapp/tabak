@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (message, opts = {}) => {
       const id = ++seq.current;
       setItems(() => [{ id, message, actionLabel: opts.actionLabel, onAction: opts.onAction }]);
-      setTimeout(() => dismiss(id), opts.duration ?? (opts.onAction ? 6000 : 3200));
+      setTimeout(() => dismiss(id), opts.duration ?? (opts.onAction ? 10_000 : 3200));
     },
     [dismiss],
   );

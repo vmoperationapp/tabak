@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../lib/db';
@@ -8,12 +9,12 @@ import { IconEdit, IconInfo } from './Icons';
 import { useToast } from './Toast';
 
 const LEVELS: { id: BloatingLevel; label: string }[] = [
-  { id: 'yok', label: 'Yok' },
-  { id: 'hafif', label: 'Hafif' },
-  { id: 'orta', label: 'Orta' },
-  { id: 'belirgin', label: 'Belirgin' },
+  { id: 'yok', label: t('Yok') },
+  { id: 'hafif', label: t('Hafif') },
+  { id: 'orta', label: t('Orta') },
+  { id: 'belirgin', label: t('Belirgin') },
 ];
-const LABEL: Record<BloatingLevel, string> = { yok: 'Yok', hafif: 'Hafif', orta: 'Orta', belirgin: 'Belirgin' };
+const LABEL: Record<BloatingLevel, string> = { yok: t('Yok'), hafif: t('Hafif'), orta: t('Orta'), belirgin: t('Belirgin') };
 
 /**
  * İsteğe bağlı şişkinlik notu. Uygulama bu not hakkında yorum, su, tuz, takviye ya da
@@ -35,46 +36,42 @@ export function DayNotePanel({ date }: { date: string }) {
   async function save() {
     await saveDayNote({ date, bloating: level, text });
     setOpen(false);
-    toast.show('Not kaydedildi.');
+    toast.show(t('Not kaydedildi.'));
   }
 
   return (
     <section className="section" aria-labelledby="note-h">
       <div className="section-head">
-        <h2 id="note-h">Şişkinlik notu</h2>
-        <span className="meta">İsteğe bağlı</span>
+        <h2 id="note-h">{t('Şişkinlik notu')}</h2>
+        <span className="meta">{t('İsteğe bağlı')}</span>
       </div>
       {note ? (
         <ul className="list">
           <li>
             <button type="button" className="list-row" onClick={start}>
               <span className="grow">
-                <span className="title">Şişkinlik: {LABEL[note.bloating ?? 'yok']}</span>
+                <span className="title">{t('Şişkinlik: {0}', LABEL[note.bloating ?? 'yok'])}</span>
                 {note.text && <span className="sub" style={{ display: 'block' }}>{note.text}</span>}
               </span>
               <IconEdit className="chev" />
-              <span className="visually-hidden">Notu düzenle</span>
+              <span className="visually-hidden">{t('Notu düzenle')}</span>
             </button>
           </li>
         </ul>
       ) : (
-        <button type="button" className="btn btn-secondary btn-block" onClick={start}>
-          Not ekle
-        </button>
+        <button type="button" className="btn btn-secondary btn-block" onClick={start}>{t('Not ekle')}</button>
       )}
 
       <Sheet
         open={open}
-        title="Şişkinlik notu"
+        title={t('Şişkinlik notu')}
         onClose={() => setOpen(false)}
         footer={
-          <button type="button" className="btn btn-primary" onClick={save}>
-            Notu kaydet
-          </button>
+          <button type="button" className="btn btn-primary" onClick={save}>{t('Notu kaydet')}</button>
         }
       >
         <fieldset style={{ marginTop: 0 }}>
-          <legend>Bugün şişkinlik hissettiniz mi?</legend>
+          <legend>{t('Bugün şişkinlik hissettiniz mi?')}</legend>
           <div className="segmented">
             {LEVELS.map((l) => (
               <label key={l.id}>
@@ -85,23 +82,20 @@ export function DayNotePanel({ date }: { date: string }) {
           </div>
         </fieldset>
         <div className="field" style={{ marginTop: 16 }}>
-          <label htmlFor="note-text">Not</label>
+          <label htmlFor="note-text">{t('Not')}</label>
           <textarea
             id="note-text"
             name="note"
             autoComplete="off"
             maxLength={2000}
-            placeholder="ör. Akşam ayak bileklerimde hafif şişlik vardı…"
+            placeholder={t('ör. Akşam ayak bileklerimde hafif şişlik vardı…')}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
         </div>
         <p className="note" style={{ marginTop: 14 }}>
           <IconInfo />
-          <span>
-            Bu not yalnızca kendi takibiniz içindir; uygulama yorum veya öneri üretmez. Ani, belirgin ya da nefes darlığıyla birlikte
-            olan şişlikte bir sağlık profesyoneline başvurun.
-          </span>
+          <span>{t('Bu not yalnızca kendi takibiniz içindir; uygulama yorum veya öneri üretmez. Ani, belirgin ya da nefes darlığıyla birlikte olan şişlikte bir sağlık profesyoneline başvurun.')}</span>
         </p>
       </Sheet>
     </section>

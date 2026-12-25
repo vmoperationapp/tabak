@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { IconAlert, IconMinus, IconPlus } from './Icons';
 import { fmt2, parseDecimal } from '../lib/format';
@@ -105,7 +106,7 @@ export function Stepper({
         <button
           type="button"
           className="btn btn-secondary"
-          aria-label={`${label}: azalt`}
+          aria-label={t('{0}: azalt', label)}
           onClick={() => onChange(clamp(value - step))}
           disabled={value <= min}
         >
@@ -128,7 +129,7 @@ export function Stepper({
         <button
           type="button"
           className="btn btn-secondary"
-          aria-label={`${label}: artır`}
+          aria-label={t('{0}: artır', label)}
           onClick={() => onChange(clamp(value + step))}
           disabled={value >= max}
         >

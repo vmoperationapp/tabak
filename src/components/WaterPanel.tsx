@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../lib/db';
@@ -29,16 +30,16 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
 
   async function add(ml: number) {
     const e = await addWater(date, ml);
-    toast.show(`${fmtMl(ml)} su eklendi.`, {
-      actionLabel: 'Geri al',
+    toast.show(t('{0} su eklendi.', fmtMl(ml)), {
+      actionLabel: t('Geri al'),
       onAction: () => void deleteWater(e.id),
     });
   }
 
   async function submitCustom() {
     const v = parseDecimal(custom);
-    if (!Number.isFinite(v) || v <= 0 || v > 5000) {
-      setError('1 ile 5.000 ml arasında bir miktar girin.');
+    if (!(Math.round(v) >= 1 && v <= 5000)) {
+      setError(t('1 ile 5.000 ml arasında bir miktar girin.'));
       return;
     }
     await add(Math.round(v));
@@ -48,17 +49,15 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
   }
 
   let goalText: string;
-  if (isLimit) goalText = `Hekim sınırı: en fazla ${fmtMl(goal)}`;
-  else if (isDoctor) goalText = `Hekim hedefi: en az ${fmtMl(goal)}`;
-  else goalText = `Hedef ${fmtMl(goal)}`;
+  if (isLimit) goalText = t('Hekim sınırı: en fazla {0}', fmtMl(goal));
+  else if (isDoctor) goalText = t('Hekim hedefi: en az {0}', fmtMl(goal));
+  else goalText = t('Hedef {0}', fmtMl(goal));
 
   return (
     <section className="section water" aria-labelledby="water-h">
       <div className="section-head">
-        <h2 id="water-h">Su</h2>
-        <a className="meta" href={href('/ayarlar/su')}>
-          Hedefi değiştir
-        </a>
+        <h2 id="water-h">{t('Su')}</h2>
+        <a className="meta" href={href('/ayarlar/su')}>{t('Hedefi değiştir')}</a>
       </div>
       <div className="panel">
         <p>
@@ -73,31 +72,31 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
         {isLimit && total > goal && (
           <p className="note warn" style={{ marginTop: 10 }}>
             <IconInfo />
-            <span>Hekiminizin belirlediği sınırın {fmtMl(total - goal)} üzerindesiniz.</span>
+            <span>{t('Hekiminizin belirlediği sınırın {0} üzerindesiniz.', fmtMl(total - goal))}</span>
           </p>
         )}
-        {isLimit && total <= goal && <p className="muted small" style={{ marginTop: 6 }}>Sınıra kalan: {fmtMl(goal - total)}</p>}
-        {!isLimit && total < goal && <p className="muted small" style={{ marginTop: 6 }}>Hedefe kalan: {fmtMl(goal - total)}</p>}
-        {!isLimit && total >= goal && <p className="muted small" style={{ marginTop: 6 }}>Günlük hedefe ulaştınız.</p>}
+        {isLimit && total <= goal && <p className="muted small" style={{ marginTop: 6 }}>{t('Sınıra kalan: {0}', fmtMl(goal - total))}</p>}
+        {!isLimit && total < goal && <p className="muted small" style={{ marginTop: 6 }}>{t('Hedefe kalan: {0}', fmtMl(goal - total))}</p>}
+        {!isLimit && total >= goal && <p className="muted small" style={{ marginTop: 6 }}>{t('Günlük hedefe ulaştınız.')}</p>}
 
         <div className="water-buttons">
           <button type="button" className="btn" onClick={() => add(200)}>
-            <span>+200 ml</span>
-            <small>Su bardağı</small>
+            <span>{t('+200 ml')}</span>
+            <small>{t('Su bardağı')}</small>
           </button>
           <button type="button" className="btn" onClick={() => add(500)}>
-            <span>+500 ml</span>
-            <small>Küçük şişe</small>
+            <span>{t('+500 ml')}</span>
+            <small>{t('Küçük şişe')}</small>
           </button>
           <button type="button" className="btn" onClick={() => setCustomOpen(true)}>
-            <span>Başka</span>
-            <small>Miktar gir</small>
+            <span>{t('Başka')}</span>
+            <small>{t('Miktar gir')}</small>
           </button>
         </div>
 
         {entries.length > 0 && (
           <details className="explain">
-            <summary>Bu günün su kayıtları ({entries.length})</summary>
+            <summary>{t('Bu günün su kayıtları ({0})', entries.length)}</summary>
             <ul className="list" style={{ marginTop: 6 }}>
               {entries.map((e) => (
                 <li key={e.id}>
@@ -109,10 +108,10 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label={`${e.time} saatindeki ${fmt0(e.ml)} ml su kaydını sil`}
+                      aria-label={t('{0} saatindeki {1} ml su kaydını sil', e.time, fmt0(e.ml))}
                       onClick={async () => {
                         await deleteWater(e.id);
-                        toast.show('Su kaydı silindi.', { actionLabel: 'Geri al', onAction: () => void db.water.add(e) });
+                        toast.show(t('Su kaydı silindi.'), { actionLabel: t('Geri al'), onAction: () => void db.water.add(e) });
                       }}
                     >
                       <IconTrash />
@@ -127,15 +126,13 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
 
       <Sheet
         open={customOpen}
-        title="Su miktarı"
+        title={t('Su miktarı')}
         onClose={() => {
           setCustomOpen(false);
           setError(undefined);
         }}
         footer={
-          <button type="button" className="btn btn-primary" onClick={submitCustom}>
-            Suyu ekle
-          </button>
+          <button type="button" className="btn btn-primary" onClick={submitCustom}>{t('Suyu ekle')}</button>
         }
       >
         <form
@@ -144,8 +141,8 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
             void submitCustom();
           }}
         >
-          <NumberField name="water-ml" label="Miktar" unit="ml" value={custom} onChange={setCustom} inputMode="numeric" placeholder="ör. 300…" error={error} />
-          <div className="chips" style={{ marginTop: 12 }} role="group" aria-label="Hazır miktarlar">
+          <NumberField name="water-ml" label={t('Miktar')} unit="ml" value={custom} onChange={setCustom} inputMode="numeric" placeholder={t('ör. 300…')} error={error} />
+          <div className="chips" style={{ marginTop: 12 }} role="group" aria-label={t('Hazır miktarlar')}>
             {PRESETS.map((p) => (
               <button key={p} type="button" className="chip" onClick={() => setCustom(String(p))}>
                 {fmtMl(p)}

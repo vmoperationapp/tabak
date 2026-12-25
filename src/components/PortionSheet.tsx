@@ -1,10 +1,13 @@
+import { t } from '../lib/i18n';
 import { useState } from 'react';
 import type { Food, MealItem } from '../lib/types';
 import { GRAM_MEASURE, gramsFor, itemNutrients, makeItem, withMeasure } from '../lib/portions';
 import { fmt0, fmt1, fmtKcal, parseDecimal, toInputNumber } from '../lib/format';
 import { Sheet } from './Sheet';
 import { NumberField, Stepper } from './Fields';
-import { IconInfo } from './Icons';
+import { useFavorites } from '../hooks/useData';
+import { toggleFavorite } from '../lib/repo';
+import { IconInfo, IconStar } from './Icons';
 
 /** Kalemden, katalogda artık olmayan yemekler için geçici yemek tanımı üretir. */
 export function foodFromItem(item: MealItem): Food {
@@ -37,11 +40,28 @@ export function PortionSheet({
   );
 }
 
+const SOURCE_NOTE: Record<Food['source'], string> = {
+  katalog: t('Değerler tahminidir; tarif, yağ miktarı ve porsiyona göre değişir.'),
+  usda: t('Değerler USDA FoodData Central ortalamasıdır; marka ve tarife göre değişir.'),
+  off: t('Değerler Open Food Facts’ten gelir; gönüllüler girdiği için paketle karşılaştırın.'),
+  ozel: t('Bu sizin eklediğiniz bir yemek; değerler girdiğiniz bilgilere dayanır.'),
+};
+
+function FavoriteButton({ foodId }: { foodId: string }) {
+  const on = useFavorites().includes(foodId);
+  return (
+    <button type="button" className="btn btn-quiet" aria-pressed={on} onClick={() => void toggleFavorite(foodId)}>
+      <IconStar filled={on} />
+      {on ? t('Favorilerden çıkar') : t('Favorilere ekle')}
+    </button>
+  );
+}
+
 function PortionForm({ food, initial, onSubmit }: { food: Food; initial?: MealItem; onSubmit: (item: MealItem) => void }) {
   const initialMeasure: number | 'gram' = (() => {
     if (!initial) return food.measures.length ? 0 : 'gram';
     if (initial.measureLabel === 'gram') return 'gram';
-    const i = food.measures.findIndex((m) => m.label === initial.measureLabel && m.grams === initial.measureGrams);
+    const i = food.measures.findIndex((m) => m.grams === initial.measureGrams);
     return i >= 0 ? i : 'gram';
   })();
   const [measure, setMeasure] = useState<number | 'gram'>(initialMeasure);
@@ -58,7 +78,7 @@ function PortionForm({ food, initial, onSubmit }: { food: Food; initial?: MealIt
 
   function submit() {
     if (measure === 'gram' && (!Number.isFinite(gramValue) || gramValue <= 0 || gramValue > 5000)) {
-      setError('0 ile 5.000 g arasında bir miktar girin.');
+      setError(t('0 ile 5.000 g arasında bir miktar girin.'));
       return;
     }
     let item: MealItem;
@@ -82,14 +102,14 @@ function PortionForm({ food, initial, onSubmit }: { food: Food; initial?: MealIt
       }}
     >
       <fieldset style={{ marginTop: 0 }}>
-        <legend>Ölçü</legend>
+        <legend>{t('Ölçü')}</legend>
         <div className="choices">
           {food.measures.map((ms, i) => (
             <label className="choice" key={ms.label + i}>
               <input type="radio" name="measure" checked={measure === i} onChange={() => setMeasure(i)} />
               <span className="text">
                 <strong>{ms.label}</strong>
-                <span>1 {ms.label} ≈ {fmt1(ms.grams)} g (varsayım)</span>
+                <span>{t('1 {0} ≈ {1} g (varsayım)', ms.label, fmt1(ms.grams))}</span>
               </span>
             </label>
           ))}
@@ -104,56 +124,55 @@ function PortionForm({ food, initial, onSubmit }: { food: Food; initial?: MealIt
               }}
             />
             <span className="text">
-              <strong>Gram</strong>
-              <span>Tartarak girin</span>
+              <strong>{t('Gram')}</strong>
+              <span>{t('Tartarak girin')}</span>
             </span>
           </label>
         </div>
       </fieldset>
 
       {measure === 'gram' ? (
-        <NumberField name="grams" label="Miktar" unit="g" value={gramText} onChange={(v) => { setGramText(v); setError(undefined); }} error={error} />
+        <NumberField name="grams" label={t('Miktar')} unit="g" value={gramText} onChange={(v) => { setGramText(v); setError(undefined); }} error={error} />
       ) : (
         <div style={{ marginTop: 16 }}>
-          <Stepper label={`Kaç ${m.label}?`} value={qty} onChange={setQty} step={0.5} min={0.25} max={40} />
+          <Stepper label={t('Kaç {0}?', m.label)} value={qty} onChange={setQty} step={0.5} min={0.25} max={40} />
         </div>
       )}
 
       <dl className="nutri-facts" aria-live="polite">
         <div>
-          <dt>Enerji</dt>
+          <dt>{t('Enerji')}</dt>
           <dd>{fmt0(preview.kcal)}</dd>
         </div>
         <div>
-          <dt>Protein</dt>
+          <dt>{t('Protein')}</dt>
           <dd>{fmt1(preview.protein)} g</dd>
         </div>
         <div>
-          <dt>Karb.</dt>
+          <dt>{t('Karb.')}</dt>
           <dd>{fmt1(preview.carb)} g</dd>
         </div>
         <div>
-          <dt>Yağ</dt>
+          <dt>{t('Yağ')}</dt>
           <dd>{fmt1(preview.fat)} g</dd>
         </div>
       </dl>
-      <p className="muted small" style={{ marginTop: 6 }}>
-        Toplam {fmt1(grams)} g, enerji kcal cinsinden. 100 g için {fmtKcal(food.per100.kcal)}.
-      </p>
+      <p className="muted small" style={{ marginTop: 6 }}>{t('Toplam {0} g, enerji kcal cinsinden. 100 g için {1}.', fmt1(grams), fmtKcal(food.per100.kcal))}</p>
 
       <p className="note" style={{ marginTop: 12 }}>
         <IconInfo />
         <span>
           {food.note ? `${food.note} ` : ''}
-          {food.source === 'katalog'
-            ? 'Değerler tahminidir; tarif, yağ miktarı ve porsiyona göre değişir.'
-            : 'Bu sizin eklediğiniz bir yemek; değerler girdiğiniz bilgilere dayanır.'}
+          {SOURCE_NOTE[food.source]}
         </span>
       </p>
 
       <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 16 }}>
-        {initial ? 'Porsiyonu güncelle' : 'Öğüne ekle'}
+        {initial ? t('Porsiyonu güncelle') : t('Öğüne ekle')}
       </button>
+      <div style={{ marginTop: 8, textAlign: 'center' }}>
+        <FavoriteButton foodId={food.id} />
+      </div>
     </form>
   );
 }

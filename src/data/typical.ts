@@ -1,0 +1,44 @@
+import type { Food } from '../lib/types';
+
+/**
+ * Fotoğraf önerisine dokununca eklenen tipik miktar: [ölçü sırası, miktar].
+ * Adetle yenen yemeklerde tek adet yanıltıcı olur (1 sarma, 1 nugget); listede olmayan
+ * yemekte ilk ölçüden bir tane kullanılır. Bunlar varsayımdır ve ekranda öyle işaretlenir.
+ */
+const TYPICAL: Record<string, [measure: number, quantity: number]> = {
+  sarma: [0, 6],
+  'izgara-kofte': [1, 1],
+  'mercimek-koftesi': [0, 4],
+  'dolma-biber': [0, 2],
+  'siyah-zeytin': [0, 5],
+  'yesil-zeytin': [0, 5],
+  'kuru-kayisi': [0, 4],
+  lor: [0, 3],
+  humus: [0, 3],
+  baklava: [0, 2],
+  findik: [1, 1],
+  ceviz: [1, 1],
+  yulaf: [1, 1],
+  mandalina: [0, 2],
+  'us-nugget': [0, 6],
+  'us-sushi': [0, 6],
+  'us-taco': [0, 2],
+  'us-enchilada': [0, 2],
+  'us-pancake': [0, 2],
+  'us-bacon': [0, 3],
+  'us-domuz-sosisi': [0, 2],
+  'us-cirpilmis-yumurta': [0, 2],
+  'us-domuz-kaburga': [0, 4],
+  'us-sogan-halkasi': [1, 1],
+  'us-cikolatali-kurabiye': [0, 2],
+  'us-guacamole': [0, 3],
+  'us-badem': [1, 1],
+  'us-cilek': [1, 1],
+  'us-avokado': [0, 4],
+  'us-hindi': [0, 2],
+};
+
+export function typicalPortion(food: Food): { measure: number | 'gram'; quantity: number } {
+  const [measure, quantity] = TYPICAL[food.id] ?? [0, 1];
+  return food.measures[measure] ? { measure, quantity } : { measure: 'gram', quantity: 100 };
+}

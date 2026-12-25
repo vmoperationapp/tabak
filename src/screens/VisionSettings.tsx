@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { setSetting } from '../lib/db';
 import { isVisionModelCached, prepareVision, removeVisionModel, type Progress } from '../lib/vision';
@@ -33,9 +34,9 @@ export function VisionSettings() {
       setLoadMs(ms);
       await setSetting('visionEnabled', true);
       setCached(true);
-      toast.show('Fotoğraftan öneri açıldı.');
+      toast.show(t('Fotoğraftan öneri açıldı.'));
     } catch {
-      setError(online ? 'Model yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.' : 'Model indirmek için internet bağlantısı gerekir.');
+      setError(online ? t('Model yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.') : t('Model indirmek için internet bağlantısı gerekir.'));
     } finally {
       setBusy(false);
       setProgress(null);
@@ -46,40 +47,28 @@ export function VisionSettings() {
     await setSetting('visionEnabled', false);
     await removeVisionModel();
     setCached(false);
-    toast.show('Fotoğraftan öneri kapatıldı ve model silindi.');
+    toast.show(t('Fotoğraftan öneri kapatıldı ve model silindi.'));
   }
 
   return (
     <div className="prose">
-      <p>
-        Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model katalogdaki yemeklerden en olası 3 tanesini önerir. Öneriyi siz
-        onaylarsınız; porsiyon ve ekleri siz girersiniz.
-      </p>
+      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model katalogdaki yemeklerden en olası 3 tanesini önerir. Tabağınızda olanları siz seçersiniz; tipik porsiyonla eklenir, gramı siz düzeltirsiniz. Tabaktaki yiyecekleri ayırmaz ve gramı fotoğraftan tahmin etmez.')}</p>
       <ul>
-        <li>Fotoğrafınız cihazdan çıkmaz; inceleme tarayıcıda yapılır.</li>
-        <li>
-          İlk açılışta yaklaşık {VISION_MODEL.approxDownloadMb + 14} MB model ve çalışma dosyası indirilir (model Hugging Face’ten, sürümü
-          sabit). Sonra çevrimdışı da çalışır. Wi-Fi önerilir.
-        </li>
-        <li>Yalnız katalogdaki yemekleri tanıyabilir; kendi eklediğiniz yemekleri tanımaz.</li>
+        <li>{t('Fotoğrafınız cihazdan çıkmaz; inceleme tarayıcıda yapılır.')}</li>
+        <li>{t('İlk açılışta yaklaşık {0} MB model ve çalışma dosyası indirilir (model Hugging Face’ten, sürümü sabit). Sonra çevrimdışı da çalışır. Wi-Fi önerilir.', VISION_MODEL.approxDownloadMb + 14)}</li>
+        <li>{t('Yalnız katalogdaki yemekleri tanıyabilir; kendi eklediğiniz yemekleri tanımaz.')}</li>
       </ul>
 
       <div className="panel">
-        <h2 style={{ fontSize: '1.1rem' }}>Ölçülen doğruluk</h2>
-        <p style={{ marginTop: 6 }}>
-          23 yaygın Türk yemeğinin 50 fotoğrafında (71 aday yemek arasından) doğru yemek, önerilen ilk 3 içinde 43 fotoğrafta (%86), ilk
-          sırada 29 fotoğrafta (%58) çıktı. Telefon hızına yakın koşulda fotoğraf başına inceleme 2–3 saniye sürdü. Örnek küçüktür;
-          özellikle iskender, lahmacun–pide ve karnıyarık–imam bayıldı karışabiliyor.
-        </p>
-        <p className="muted small" style={{ marginTop: 6 }}>
-          Model: Google SigLIP base (Apache-2.0), 4 bit; sıfır atış eşleştirme.
-        </p>
+        <h2 style={{ fontSize: '1.1rem' }}>{t('Ölçülen doğruluk')}</h2>
+        <p style={{ marginTop: 6 }}>{t('Uygulamanın içinde, 61 yemeğin 164 fotoğrafıyla ölçüldü (144 aday yemek). Doğru yemek önerilen ilk 3 içinde 128 fotoğrafta (%78), ilk sırada 100 fotoğrafta (%61) çıktı. İlk 3 oranı Türk yemeklerinde %77, ABD yemeklerinde %80. Özellikle iskender, lahmacun–pide ve karnıyarık–imam bayıldı karışabiliyor. İnceleme süresi telefona göre değişir; her fotoğrafta ekranda yazar.')}</p>
+        <p className="muted small" style={{ marginTop: 6 }}>{t('Model: Google SigLIP base (Apache-2.0), 4 bit; sıfır atış eşleştirme.')}</p>
       </div>
 
       {lowMemory && (
         <p className="note warn">
           <IconAlert />
-          <span>Bu cihazın belleği düşük görünüyor; model yavaş çalışabilir veya sayfa yeniden yüklenebilir.</span>
+          <span>{t('Bu cihazın belleği düşük görünüyor; model yavaş çalışabilir veya sayfa yeniden yüklenebilir.')}</span>
         </p>
       )}
 
@@ -87,30 +76,23 @@ export function VisionSettings() {
         <>
           <p className="note info">
             <IconInfo />
-            <span>
-              Özellik açık.{cached === false ? ' Model bir sonraki fotoğrafta indirilecek.' : ''}
-              {loadMs ? ` Model ${fmt1(loadMs / 1000)} sn’de hazırlandı.` : ''}
-            </span>
+            <span>{t('Özellik açık.{0}{1}', cached === false ? t(' Model bir sonraki fotoğrafta indirilecek.') : '', loadMs ? t(' Model {0} sn’de hazırlandı.', fmt1(loadMs / 1000)) : '')}</span>
           </p>
-          <button type="button" className="btn btn-danger-quiet btn-block" onClick={disable}>
-            Kapat ve modeli sil
-          </button>
+          <button type="button" className="btn btn-danger-quiet btn-block" onClick={disable}>{t('Kapat ve modeli sil')}</button>
         </>
       ) : (
         <button type="button" className="btn btn-primary btn-block btn-big" onClick={enable} disabled={busy || (!online && !cached)}>
-          {busy ? 'Model hazırlanıyor…' : cached ? 'Fotoğraftan öneriyi aç' : 'Modeli indir ve aç'}
+          {busy ? t('Model hazırlanıyor…') : cached ? t('Fotoğraftan öneriyi aç') : t('Modeli indir ve aç')}
         </button>
       )}
-      {!online && !cached && !enabled && <p className="hint">Model indirmek için internete bağlanın.</p>}
+      {!online && !cached && !enabled && <p className="hint">{t('Model indirmek için internete bağlanın.')}</p>}
 
       {progress && progress.total > 0 && (
         <div role="status" aria-live="polite">
           <div className="bar" aria-hidden="true">
             <span style={{ transform: `scaleX(${Math.min(1, progress.loaded / progress.total)})` }} />
           </div>
-          <p className="muted small" style={{ marginTop: 6 }}>
-            {mb(progress.loaded)} / {mb(progress.total)} MB indirildi
-          </p>
+          <p className="muted small" style={{ marginTop: 6 }}>{t('{0} / {1} MB indirildi', mb(progress.loaded), mb(progress.total))}</p>
         </div>
       )}
       {error && (

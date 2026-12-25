@@ -75,6 +75,12 @@ export default defineConfig({
             },
           },
           {
+            // Barkod çözücü: görsel model silinse de kalır
+            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/zxing_reader-'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'tabak-barkod', expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [200] } },
+          },
+          {
             // Etiket gömmeleri küçük; çevrimdışı çalışır, çevrimiçiyken arka planda yenilenir
             urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/models/'),
             handler: 'StaleWhileRevalidate',

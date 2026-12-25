@@ -99,13 +99,48 @@ async function syncProfileWeight() {
 export async function saveCustomFood(food: Omit<Food, 'source' | 'createdAt' | 'updatedAt'>): Promise<Food> {
   const now = Date.now();
   const existing = await db.foods.get(food.id);
-  const f: Food = { ...food, source: 'ozel', createdAt: existing?.createdAt ?? now, updatedAt: now };
+  // Barkodlu ürün düzenlenince kaynağı ve barkodu korunur
+  const f: Food = {
+    ...food,
+    source: existing?.source === 'off' ? 'off' : 'ozel',
+    barcode: existing?.barcode,
+    brand: existing?.brand,
+    // Form alerjen sormaz; bilinen alerjenler düzenlemede kaybolmasın
+    allergens: food.allergens ?? existing?.allergens,
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+  };
   await db.foods.put(f);
   return f;
 }
 
+/** Barkodla bulunan ürünü cihaza kaydeder; sonra çevrimdışı da aranıp eklenebilir. */
+export async function saveBarcodeFood(food: Omit<Food, 'id' | 'source' | 'createdAt' | 'updatedAt'> & { barcode: string }): Promise<Food> {
+  const now = Date.now();
+  const id = `off-${food.barcode}`;
+  const existing = await db.foods.get(id);
+  const f: Food = { ...food, id, source: 'off', createdAt: existing?.createdAt ?? now, updatedAt: now };
+  await db.foods.put(f);
+  return f;
+}
+
+/** Favoriyi açar/kapatır; yeni durumu döndürür. */
+export async function toggleFavorite(foodId: string): Promise<boolean> {
+  return db.transaction('rw', db.favorites, async () => {
+    if (await db.favorites.get(foodId)) {
+      await db.favorites.delete(foodId);
+      return false;
+    }
+    await db.favorites.put({ foodId, createdAt: Date.now() });
+    return true;
+  });
+}
+
 export async function deleteCustomFood(id: string): Promise<void> {
-  await db.foods.delete(id);
+  await db.transaction('rw', db.foods, db.favorites, async () => {
+    await db.foods.delete(id);
+    await db.favorites.delete(id);
+  });
 }
 
 export function todayKey() {

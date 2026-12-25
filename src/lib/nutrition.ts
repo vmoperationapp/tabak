@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { Activity, Goal, Pace, Profile, Sex } from './types';
 
 /**
@@ -15,17 +16,17 @@ import type { Activity, Goal, Pace, Profile, Sex } from './types';
  */
 
 export const ACTIVITY_LEVELS: Record<Activity, { factor: number; label: string; description: string }> = {
-  sedentary: { factor: 1.2, label: 'Hareketsiz', description: 'Masa başı iş, düzenli egzersiz yok' },
-  light: { factor: 1.375, label: 'Hafif hareketli', description: 'Haftada 1–3 gün hafif egzersiz veya gün içinde yürüyüş' },
-  moderate: { factor: 1.55, label: 'Orta hareketli', description: 'Haftada 3–5 gün orta yoğunlukta egzersiz' },
-  active: { factor: 1.725, label: 'Çok hareketli', description: 'Haftada 6–7 gün yoğun egzersiz' },
-  very_active: { factor: 1.9, label: 'Aşırı hareketli', description: 'Ağır bedensel iş veya günde iki antrenman' },
+  sedentary: { factor: 1.2, label: t('Hareketsiz'), description: t('Masa başı iş, düzenli egzersiz yok') },
+  light: { factor: 1.375, label: t('Hafif hareketli'), description: t('Haftada 1–3 gün hafif egzersiz veya gün içinde yürüyüş') },
+  moderate: { factor: 1.55, label: t('Orta hareketli'), description: t('Haftada 3–5 gün orta yoğunlukta egzersiz') },
+  active: { factor: 1.725, label: t('Çok hareketli'), description: t('Haftada 6–7 gün yoğun egzersiz') },
+  very_active: { factor: 1.9, label: t('Aşırı hareketli'), description: t('Ağır bedensel iş veya günde iki antrenman') },
 };
 
 export const SEX_LABELS: Record<Sex, string> = {
-  female: 'Kadın',
-  male: 'Erkek',
-  unspecified: 'Belirtmek istemiyorum',
+  female: t('Kadın'),
+  male: t('Erkek'),
+  unspecified: t('Belirtmek istemiyorum'),
 };
 
 /** Hekim gözetimi olmadan önerilmeyen günlük alt sınırlar (yaygın klinik pratik). */
@@ -40,11 +41,11 @@ export const SOURCES = [
     url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
   },
   {
-    label: 'Institute of Medicine. Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids. 2005 (makro besin dağılım aralıkları).',
+    label: t('Institute of Medicine. Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids. 2005 (makro besin dağılım aralıkları).'),
     url: 'https://nap.nationalacademies.org/catalog/10490',
   },
   {
-    label: 'T.C. Sağlık Bakanlığı. Türkiye Beslenme Rehberi (TÜBER) 2022.',
+    label: t('T.C. Sağlık Bakanlığı. Türkiye Beslenme Rehberi (TÜBER) 2022.'),
     url: 'https://hsgm.saglik.gov.tr/tr/web-yayinlar/tuber.html',
   },
   {
@@ -52,7 +53,7 @@ export const SOURCES = [
     url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459',
   },
   {
-    label: 'Hall KD ve ark. Quantification of the effect of energy imbalance on bodyweight. Lancet 2011;378:826–837 (7700 kcal/kg kuralının uzun vadede kaybı abarttığı).',
+    label: t('Hall KD ve ark. Quantification of the effect of energy imbalance on bodyweight. Lancet 2011;378:826–837 (7700 kcal/kg kuralının uzun vadede kaybı abarttığı).'),
     url: 'https://pubmed.ncbi.nlm.nih.gov/21872751/',
   },
 ];
@@ -71,10 +72,10 @@ export function bmi(weightKg: number, heightCm: number): number {
 export type BlockReason = 'under18' | 'pregnancy' | 'eatingDisorder' | 'medicalDiet';
 
 export const BLOCK_REASON_TEXT: Record<BlockReason, string> = {
-  under18: '18 yaşından küçükler için',
-  pregnancy: 'Hamilelik veya emzirme döneminde',
-  eatingDisorder: 'Yeme bozukluğu öyküsü bildirildiğinde',
-  medicalDiet: 'Özel tıbbi beslenme gereksinimi bildirildiğinde',
+  under18: t('18 yaşından küçükler için'),
+  pregnancy: t('Hamilelik veya emzirme döneminde'),
+  eatingDisorder: t('Yeme bozukluğu öyküsü bildirildiğinde'),
+  medicalDiet: t('Özel tıbbi beslenme gereksinimi bildirildiğinde'),
 };
 
 export function blockReasons(p: Pick<Profile, 'age' | 'eligibility'>): BlockReason[] {
@@ -145,7 +146,7 @@ export function computeTargets(p: Profile): TargetResult {
       targets: { kcal: m.kcal, protein: m.protein ?? 0, carb: m.carb ?? 0, fat: m.fat ?? 0 },
       hasMacroTargets: hasMacros,
       blocked,
-      notes: ['Hedefler elle girildi; uygulama bu değerleri değiştirmez.'],
+      notes: [t('Hedefler elle girildi; uygulama bu değerleri değiştirmez.')],
     };
   }
 
@@ -155,8 +156,8 @@ export function computeTargets(p: Profile): TargetResult {
       hasMacroTargets: false,
       blocked,
       notes: [
-        'Bu durumda otomatik enerji hedefi ve kalori açığı hesaplanmaz.',
-        'Sağlık uzmanınızın verdiği hedefleri elle girebilir ya da yalnızca kayıt tutabilirsiniz.',
+        t('Bu durumda otomatik enerji hedefi ve kalori açığı hesaplanmaz.'),
+        t('Sağlık uzmanınızın verdiği hedefleri elle girebilir ya da yalnızca kayıt tutabilirsiniz.'),
       ],
     };
   }
@@ -175,20 +176,20 @@ export function computeTargets(p: Profile): TargetResult {
 
   if (goal === 'lose' && b < 18.5) {
     goal = 'maintain';
-    notes.push('Vücut kitle indeksiniz 18,5’in altında olduğu için zayıflama hedefi üretilmedi; koruma hedefi gösteriliyor.');
+    notes.push(t('Vücut kitle indeksiniz 18,5’in altında olduğu için zayıflama hedefi üretilmedi; koruma hedefi gösteriliyor.'));
   }
 
   if (goal === 'lose') {
     requested = (p.pace * KCAL_PER_KG) / 7;
     const cap = tdee * MAX_DEFICIT_SHARE;
     let deficit = Math.min(requested, cap);
-    if (deficit < requested) notes.push('Açık, toplam harcamanızın %25’i ile sınırlandı.');
+    if (deficit < requested) notes.push(t('Açık, toplam harcamanızın %25’i ile sınırlandı.'));
     if (tdee - deficit < floor) {
       deficit = Math.max(0, tdee - floor);
       notes.push(
         deficit > 0
-          ? `Günlük hedef ${floor} kcal alt sınırının altına indirilmedi; açık buna göre küçültüldü.`
-          : `Tahmini harcamanız ${floor} kcal alt sınırına yakın olduğu için açık uygulanmadı. Kilo vermek istiyorsanız bir sağlık uzmanına danışın.`,
+          ? t('Günlük hedef {0} kcal alt sınırının altına indirilmedi; açık buna göre küçültüldü.', floor)
+          : t('Tahmini harcamanız {0} kcal alt sınırına yakın olduğu için açık uygulanmadı. Kilo vermek istiyorsanız bir sağlık uzmanına danışın.', floor),
       );
     }
     applied = deficit;

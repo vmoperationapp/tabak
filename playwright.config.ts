@@ -7,7 +7,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : 4,
+  workers: process.env.CI ? 2 : 6,
   reporter: [['list'], ['html', { open: 'never' }]],
   timeout: 45_000,
   expect: { timeout: 7_000 },

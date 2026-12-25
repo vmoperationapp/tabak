@@ -15,7 +15,12 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Hedef aşılınca öğün atlama/telafi teşvik edilmez. Şişkinlik notu için su/tuz/takviye/tedavi
   önerisi üretilmez. Tek günlük kilo değişimi yağ kaybı/artışı diye yorumlanmaz.
 - Sahte görsel tanıma sonucu üretilmez; model yoksa/yetersizse yalnız fotoğraf + manuel giriş.
-- Arayüz metinleri Türkçe, sayı/tarih `Intl` tr-TR (`src/lib/format.ts`). Durum yalnız renkle anlatılmaz.
+- Arayüz Türkçe ve İngilizce; her görünen metin `t('Türkçe metin')` ile yazılır (aşağıda "Dil"). Sayı/tarih
+  `src/lib/format.ts`. Durum yalnız renkle anlatılmaz.
+- Dışarıya giden istekler yalnız ikidir ve Ayarlar > Yöntem ekranında yazılıdır: barkod numarası (Open Food
+  Facts) ve kullanıcı açarsa görsel model indirmesi (Hugging Face). Yeni istek eklenirse o metni de güncelle.
+- Üyelik, abonelik, hesap, bulut yapay zekâsı ve analitik bu kurallarla çelişir; kullanıcı açıkça karar
+  vermeden başlama (`docs/yol-haritasi.md` bölüm 5, `docs/karar-ticari.md`).
 
 ## Teknik kararlar
 
@@ -23,8 +28,8 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Hash yönlendirme (`src/lib/router.ts`): GitHub Pages'te sunucu yönlendirmesi gerekmez.
   Rotalar: `#/`, `#/gun/YYYY-AA-GG`, `#/ekle?tarih&ogun&oneri&olcek`, `#/ogun/<id>`, `#/gecmis`,
   `#/kilo`, `#/ayarlar[/profil|su|tercihler|yemekler|yedek|gorsel|hakkinda]`.
-- Veri: Dexie (IndexedDB) `src/lib/db.ts`, şema sürüm 1. Tablolar: profile, meals, foods (özel),
-  photos, water, dayNotes, weights, settings. Şema değişirse `version(n).upgrade` yaz ve yedek
+- Veri: Dexie (IndexedDB) `src/lib/db.ts`, şema sürüm 2. Tablolar: profile, meals, foods (özel ve barkodlu),
+  photos, water, dayNotes, weights, settings, favorites. Canlıda sürüm 1 kullanıcıları var. Şema değişirse `version(n).upgrade` yaz ve yedek
   biçimini (`BACKUP_VERSION`) gözden geçir.
 - Gün toplamları SAKLANMAZ; her zaman öğün kalemlerinden hesaplanır (`src/lib/portions.ts`).
   Kalem, yemeğin 100 g değerlerinin kopyasını taşır; katalog değişse de geçmiş bozulmaz.
@@ -33,9 +38,11 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Fotoğraflar cihazda 1024 px uzun kenara küçültülüp JPEG (q 0.78) yapılır ve IndexedDB'de
   `ArrayBuffer` olarak saklanır. Blob KULLANMA: WebKit'in geçici/özel oturumlarında IndexedDB'ye
   Blob yazılamıyor (Playwright WebKit testinde doğrulandı).
-- Yedek: `src/lib/backup.ts`, `format: 'tabak-yedek'`, `version: 1`, zod ile tam doğrulama,
+- Yedek: `src/lib/backup.ts`, `format: 'tabak-yedek'`, `version: 2` (sürüm 1 de açılır), zod ile tam doğrulama,
   önce her şey çözülür, sonra tek transaction'da değiştirilir (hata → geri alınır).
-  Kapsam: tüm kişisel kayıtlar (fotoğraflı/fotoğrafsız) veya yalnız özel yemekler (birleştirilir).
+  Kapsam: tüm kişisel kayıtlar (fotoğraflı/fotoğrafsız) veya yalnız özel yemekler (birleştirilir, aynı
+  kimlikte son düzenlenen kalır). Dışa aktarılan dosya aynı doğrulamadan geçmeden verilmez. Bir forma yeni
+  sınır eklenirse şema en az o kadar geniş olmalı; şema daraltılırsa eski yedekler açılmaz.
 - Hesap: Mifflin–St Jeor × aktivite katsayısı; kilo vermede 7700 kcal/kg ile 0,25/0,5 kg/hafta,
   açık ≤ TEH'nin %25'i, alt sınır K 1200 / E 1500 / belirtilmemiş 1350, VKİ < 18,5 ise açık yok.
   Makro: protein 1,0–1,2 g/kg (%15–30 sınırı), yağ %30, kalan karbonhidrat. Kaynaklar
@@ -47,30 +54,56 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   (okunaklılık), başlık/rakam Bricolage Grotesque; yazı tipleri pakete gömülü (çevrimdışı).
   Tek cesur öğe: Bugün ekranındaki büyük "Kalan" rakamı. Kart kitinden kaçınıldı.
 
+- USDA: ABD'de yaygın 88 yemek `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31). Elle
+  değiştirme; seçim `scripts/build-usda.mjs` içinde, kaynak dosyayı indirip betiği çalıştır. API anahtarı yok.
+  USDA karbonhidratından lif çıkarılır (katalogla aynı tanım). Betik alerjen işaretlerini kayıttaki
+  malzemelerle karşılaştırır, çelişkide durur.
+- Alerjenler temkinlidir: tarifte sık görülen alerjen de işaretlenir. Bilinmeyen alerjen `undefined` kalır,
+  "yok" sayılmaz.
+- Open Food Facts: `src/lib/openfoodfacts.ts`, tarayıcıdan doğrudan ve anahtarsız. Eksik besin değeri 0
+  sayılmaz, kullanıcıdan istenir; enerji makrolarla tutmuyorsa da sorulur. Barkod `normalizeBarcode` ile 13 haneye getirilir. Bulunan ürün `foods` tablosuna `off-<barkod>` olarak yazılır, sonra çevrimdışı gelir.
+- Barkod: `src/lib/barcode.ts`, ZXing WASM her tarayıcıda (Safari'de BarcodeDetector yok), CDN yok.
+- Fotoğraf akışı: Bugün'deki kamera düğmesi → öneriye dokun (tipik porsiyonla eklenir ve öyle işaretlenir) →
+  kaydet. Üç dokunuş; hiçbir yemek kendiliğinden eklenmez. Adetle yenenlerin tipik miktarı `src/data/typical.ts`.
+- İlk kurulumda profil formu üç adımdır (`?ilk=1`), Ayarlar'dan düzenlerken tek sayfadır.
+- Tema `src/lib/theme.ts` (`data-theme`, localStorage `tabak-tema`), index.html'deki betik ilk çizimden önce uygular.
+
+## Dil
+
+- `src/lib/i18n.ts`: Türkçe kaynak metin anahtardır; İngilizcesi `src/locales/en.ts`, yemekler
+  `src/locales/foods-en.ts`. Dil açılışta okunur (localStorage `tabak-dil`), değişince sayfa yenilenir; bu yüzden
+  modül düzeyindeki sabitler de `t()` kullanabilir. İlk argüman her zaman sabit metin olmalı.
+- Dil seçilmemişse yeni kurulum cihaz dilini izler; kaydı olan eski kullanıcı Türkçe kalır (`settleLang`).
+- Eksik, fazla veya sarılmamış metni `tests/unit/i18n.test.ts`, ekranda kalan Türkçeyi `tests/e2e/language.spec.ts` yakalar.
+- Node betiklerinin içe aktardığı dosyalarda (`catalog.ts`, `i18n.ts`, `foodLang.ts`) yollar `.ts` uzantılı yazılır.
+
 ## Fotoğraftan öneri (deneysel, varsayılan kapalı)
 
 - Model: `Xenova/siglip-base-patch16-224` (Apache-2.0), revizyon sabit, 4-bit görüntü kodlayıcı
   (~64 MB), Hugging Face'ten kullanıcı açınca bir kez indirilir (transformers.js tarayıcı önbelleği).
   Ayarlar `src/lib/visionConfig.ts`; değerlendirme raporu `docs/gorsel-model.md`.
-- Sıfır atış: katalog etiketlerinin metin gömmeleri derlemede üretilir
+- Sonuç (164 görsel, uygulama içi): ilk 3 öneride %78, ilk sırada %61. Telefonda süre ÖLÇÜLMEDİ; Chromium'un
+  işlemci yavaşlatması worker'ı etkilemez, onunla telefon hızı iddiasında bulunma.
+- Sıfır atış: 71 katalog + 73 USDA etiketinin metin gömmeleri derlemede üretilir
   (`npm run vision:embeddings` → `public/models/siglip-labels.json`, depoda). Etiket tanımları
   `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`. Katalog veya etiket değişirse
   gömmeleri yeniden üret; `tests/unit/vision.test.ts` tutarlılığı denetler.
-- Worker `src/workers/vision.worker.ts`. Ön işleme el ile: ana iş parçacığında 224×224 tuvale çizim,
-  worker'da (x/255−0,5)/0,5 ve CHW tensör. transformers.js işlemcisi/RawImage KULLANMA: worker'da
+- Worker `src/workers/vision.worker.ts`. Ön işleme el ile: ana iş parçacığında RGBA'ya çözme, worker'da
+  224×224 bicubic (`src/lib/resize.ts`), (x/255−0,5)/0,5 ve CHW tensör. transformers.js işlemcisi/RawImage KULLANMA: worker'da
   OffscreenCanvas istiyor, WebKit'te çalışmadı.
 - ONNX Runtime WASM (tek iş parçacıklı, düz sürüm) `scripts/copy-ort.mjs` ile `public/ort/<sürüm>/`
   altına kopyalanır (gitignore), CDN kullanılmaz. Vite'ın eklediği asyncify WASM derlemeden atılır.
 - Model önbelleği `tabak-transformers` (`MODEL_CACHE`): aynı github.io kökündeki başka uygulamalarla
   karışmasın diye genel `transformers-cache` kullanılmaz; silme yalnız `tabak-*` önbelleklerine dokunur.
-- Eşik `MIN_SCORE = 0.04` altı → "tanınamadı" (sahte sonuç yok). Öneri yalnız porsiyon ekranını açar;
-  kalori kullanıcı onayından sonra hesaplanır.
+- Eşik `MIN_SCORE = 0.04` altı → "tanınamadı" (sahte sonuç yok). Önerilen yemek ancak kullanıcı
+  dokununca eklenir.
 
 ## Testler
 
 - `npm test`: Vitest birim testleri (`tests/unit`, fake-indexeddb, TZ=Europe/Istanbul).
 - `npm run test:e2e`: Playwright, Pixel 7 (Chromium) + iPhone 13 (WebKit), üretim derlemesine
   karşı (`npm run build && npm run preview`, port 4173, sunucu her seferinde yeniden kurulur).
+  Uygulama ölçümü değil akış testi olan `photo-flow.spec.ts` sahte model worker'ı kullanır.
   Çevrimdışı testi yalnız Chromium'da (Playwright WebKit'te service worker sınırlı).
 - Windows'ta `with_server.py` sonrası `vite preview` süreci açık kalabilir; 4173 doluysa önce kapat.
 
