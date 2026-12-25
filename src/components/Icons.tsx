@@ -151,6 +151,44 @@ export const IconSparkle = (p: P) => (
   </svg>
 );
 
+export const IconChart = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />
+  </svg>
+);
+export const IconBook = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z" />
+    <path d="M5 18a2 2 0 0 1 2-2h12M9 8h6" />
+  </svg>
+);
+export const IconCalendar = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
+  </svg>
+);
+export const IconBasket = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 10h16l-2 10H6zM8 10l3-6M16 10l-3-6" />
+  </svg>
+);
+export const IconText = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 6h16M4 11h16M4 16h9" />
+  </svg>
+);
+export const IconMic = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </svg>
+);
+export const IconShuffle = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5" />
+  </svg>
+);
+
 /** Uygulama işareti: çini yıldızlı tabak */
 export const LogoMark = (p: P) => (
   <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false" {...p}>

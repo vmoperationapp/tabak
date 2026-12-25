@@ -33,6 +33,7 @@ async function store(p: OffProduct, name: string, per100: Nutrients): Promise<Fo
     category: 'ana_yemek',
     per100,
     measures: p.servingGrams ? [{ label: t('porsiyon'), labelEn: 'serving', grams: p.servingGrams }] : [], // porsiyon bilinmiyorsa gramla girilir
+    ...(p.micros ? { micros: p.micros } : {}),
     allergens: p.allergens,
     vegetarian: p.vegetarian,
   });

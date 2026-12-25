@@ -2,7 +2,7 @@ import { t } from './i18n';
 import { z } from 'zod';
 import { db, PERSONAL_TABLES } from './db';
 import { dateKey, isValidDateKey, isValidTimeKey } from './dates';
-import type { DayNote, Favorite, Food, Meal, Photo, Profile, WaterEntry, WeightEntry } from './types';
+import { MICRO_KEYS, type DayNote, type Favorite, type Food, type Meal, type Photo, type PlannedMeal, type Profile, type ShoppingItem, type WaterEntry, type WeightEntry } from './types';
 
 /**
  * Sürümlü JSON yedeği.
@@ -13,8 +13,8 @@ import type { DayNote, Favorite, Food, Meal, Photo, Profile, WaterEntry, WeightE
  */
 
 export const BACKUP_FORMAT = 'tabak-yedek';
-/** 2: favoriler ve barkodlu ürünler eklendi. Sürüm 1 yedekleri açılmaya devam eder. */
-export const BACKUP_VERSION = 2;
+/** 2: favoriler ve barkodlu ürünler. 3: tarifler, vitamin-mineral, plan ve alışveriş listesi. Eski sürümler açılmaya devam eder. */
+export const BACKUP_VERSION = 3;
 export const MAX_BACKUP_BYTES = 150 * 1024 * 1024;
 
 const dateStr = z.string().refine(isValidDateKey, t('geçersiz tarih'));
@@ -32,6 +32,9 @@ const nutrients = z.object({
 const allergen = z.enum(['gluten', 'sut', 'yumurta', 'sert_kabuklu', 'yer_fistigi', 'susam', 'balik', 'soya']);
 const mealType = z.enum(['kahvalti', 'ogle', 'aksam', 'ara']);
 
+/** 100 g'daki en yüksek değer mg cinsinden sodyumdur (sofra tuzu ≈ 39.000) */
+const micros = z.partialRecord(z.enum(MICRO_KEYS), num(0, 200000));
+
 const mealItem = z.object({
   uid: z.string().min(1).max(100),
   foodId: z.string().min(1).max(100),
@@ -42,6 +45,7 @@ const mealItem = z.object({
   // Gram ölçüsünde miktar = gram; formlar 5000 g'a izin verir
   quantity: num(0, 10000),
   grams: num(0, 10000),
+  micros: micros.optional(),
 });
 
 const meal = z.object({
@@ -74,6 +78,16 @@ const food = z.object({
   source: z.enum(['ozel', 'off']),
   barcode: z.string().regex(/^\d{8,14}$/, t('geçersiz barkod')).optional(),
   brand: z.string().max(80).optional(),
+  micros: micros.optional(),
+  recipe: z
+    .object({
+      servings: num(0.5, 100),
+      yieldGrams: num(1, 50000).optional(),
+      items: z.array(mealItem).min(1).max(60),
+      steps: z.string().max(5000).optional(),
+    })
+    .optional(),
+  allergensPartial: z.boolean().optional(),
   createdAt: ts.optional(),
   updatedAt: ts.optional(),
 });
@@ -88,6 +102,25 @@ const dayNote = z.object({
 });
 
 const favorite = z.object({ foodId: z.string().min(1).max(100), createdAt: ts });
+
+const plan = z.object({
+  id: z.string().min(1).max(100),
+  date: dateStr,
+  type: mealType,
+  items: z.array(mealItem).min(1).max(100),
+  templateId: z.string().max(100).optional(),
+  createdAt: ts,
+});
+
+const shoppingItem = z.object({
+  id: z.string().min(1).max(200),
+  name: z.string().min(1).max(2000),
+  grams: num(0, 1_000_000).optional(),
+  aisle: z.string().max(40),
+  source: z.enum(['plan', 'manual']),
+  done: z.boolean(),
+  createdAt: ts,
+});
 
 const weight = z.object({ date: dateStr, kg: num(20, 400), createdAt: ts, updatedAt: ts });
 
@@ -150,6 +183,8 @@ export const backupSchema = z.object({
     weights: z.array(weight).default([]),
     foods: z.array(food).default([]),
     favorites: z.array(favorite).default([]),
+    plans: z.array(plan).default([]),
+    shopping: z.array(shoppingItem).default([]),
     photos: z.array(photo).default([]),
   }),
 });
@@ -160,7 +195,7 @@ export interface BackupSummary {
   exportedAt: string;
   personal: boolean;
   photos: boolean;
-  counts: { meals: number; water: number; weights: number; dayNotes: number; foods: number; photos: number; profile: boolean };
+  counts: { meals: number; water: number; weights: number; dayNotes: number; foods: number; plans: number; shopping: number; photos: number; profile: boolean };
   firstDate?: string;
   lastDate?: string;
 }
@@ -177,6 +212,8 @@ export function summarize(b: Backup): BackupSummary {
       weights: b.data.weights.length,
       dayNotes: b.data.dayNotes.length,
       foods: b.data.foods.length,
+      plans: b.data.plans.length,
+      shopping: b.data.shopping.length,
       photos: b.data.photos.length,
       profile: !!b.data.profile,
     },
@@ -215,7 +252,7 @@ export interface ExportOptions {
 export async function createBackup(opts: ExportOptions): Promise<Backup> {
   const includePhotos = opts.personal && opts.photos;
   const foods = await db.foods.toArray();
-  const data: Backup['data'] = { meals: [], water: [], dayNotes: [], weights: [], foods: foods as Backup['data']['foods'], favorites: [], photos: [] };
+  const data: Backup['data'] = { meals: [], water: [], dayNotes: [], weights: [], foods: foods as Backup['data']['foods'], favorites: [], plans: [], shopping: [], photos: [] };
 
   if (opts.personal) {
     data.profile = (await db.profile.get('me')) ?? null;
@@ -224,6 +261,8 @@ export async function createBackup(opts: ExportOptions): Promise<Backup> {
     data.dayNotes = await db.dayNotes.toArray();
     data.weights = await db.weights.toArray();
     data.favorites = await db.favorites.toArray();
+    data.plans = await db.plans.toArray();
+    data.shopping = await db.shopping.toArray();
     if (includePhotos) {
       const photos = await db.photos.toArray();
       data.photos = await Promise.all(
@@ -294,7 +333,7 @@ export function parseBackup(text: string): ParseResult {
   const errors: string[] = [];
 
   if (!b.contents.personal) {
-    const personalCount = b.data.meals.length + b.data.water.length + b.data.weights.length + b.data.dayNotes.length + b.data.photos.length + b.data.favorites.length;
+    const personalCount = b.data.meals.length + b.data.water.length + b.data.weights.length + b.data.dayNotes.length + b.data.photos.length + b.data.favorites.length + b.data.plans.length + b.data.shopping.length;
     if (personalCount > 0 || b.data.profile) errors.push(t('Yalnızca özel yemek içerdiği belirtilen yedekte kişisel kayıt var.'));
   }
   const photoIds = new Set(b.data.photos.map((p) => p.id));
@@ -353,6 +392,8 @@ export async function restoreBackup(b: Backup): Promise<void> {
     await db.weights.bulkAdd(b.data.weights as WeightEntry[]);
     await db.foods.bulkAdd(foods);
     await db.favorites.bulkPut(b.data.favorites as Favorite[]);
+    await db.plans.bulkPut(b.data.plans as PlannedMeal[]);
+    await db.shopping.bulkPut(b.data.shopping as ShoppingItem[]);
     await db.photos.bulkAdd(photos);
   });
 }

@@ -1,4 +1,4 @@
-import type { AllergenId, Nutrients } from './types';
+import type { AllergenId, MicroKey, Micros, Nutrients } from './types';
 
 /**
  * Open Food Facts barkod sorgusu. Tarayıcıdan doğrudan, anahtarsız yapılır.
@@ -15,6 +15,7 @@ export interface OffProduct {
   brand?: string;
   /** Bilinmeyen değerler undefined kalır; 0 varsayılmaz. */
   per100: { [K in keyof Nutrients]?: number };
+  micros?: Micros;
   servingGrams?: number;
   /** Kaynakta alerjen bilgisi yoksa undefined: "yok" değil "bilinmiyor" */
   allergens?: AllergenId[];
@@ -66,6 +67,34 @@ function numberIn(v: unknown, min: number, max: number): number | undefined {
   return typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 10) / 10 : undefined;
 }
 
+/** OFF bütün değerleri 100 g için GRAM verir; anahtar → alan, bizim birimimize çarpan, en yüksek makul değer */
+const MICRO_FIELDS: [MicroKey, string, number, number][] = [
+  ['fiber', 'fiber_100g', 1, 100],
+  ['satFat', 'saturated-fat_100g', 1, 100],
+  ['sodium', 'sodium_100g', 1e3, 40_000],
+  ['potassium', 'potassium_100g', 1e3, 20_000],
+  ['calcium', 'calcium_100g', 1e3, 10_000],
+  ['iron', 'iron_100g', 1e3, 500],
+  ['magnesium', 'magnesium_100g', 1e3, 5_000],
+  ['zinc', 'zinc_100g', 1e3, 200],
+  ['vitA', 'vitamin-a_100g', 1e6, 50_000],
+  ['vitC', 'vitamin-c_100g', 1e3, 5_000],
+  ['vitD', 'vitamin-d_100g', 1e6, 1_000],
+  ['vitE', 'vitamin-e_100g', 1e3, 500],
+  ['b12', 'vitamin-b12_100g', 1e6, 500],
+  ['folate', 'vitamin-b9_100g', 1e6, 10_000],
+];
+
+function microsFrom(n: Record<string, unknown>): Micros | undefined {
+  const out: Micros = {};
+  for (const [key, field, factor, max] of MICRO_FIELDS) {
+    const raw = typeof n[field] === 'string' ? Number(n[field]) : n[field];
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0 || raw * factor > max) continue;
+    out[key] = Math.round(raw * factor * 100) / 100;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const tags = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
@@ -98,6 +127,7 @@ export function parseOffProduct(barcode: string, json: unknown): OffProduct | nu
     name: name.slice(0, 200),
     brand: text(p.brands).split(',')[0].trim().slice(0, 80) || undefined,
     per100,
+    micros: microsFrom(n),
     servingGrams: numberIn(p.serving_quantity, 1, 2000),
     allergens: allergens.length ? allergens : undefined,
     suspect: isSuspect(per100),

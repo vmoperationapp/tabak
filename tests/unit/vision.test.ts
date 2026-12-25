@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { TAP_SQUARE, tapSquare } from '../../src/lib/visionCrop';
 import { decodeLabels, rankLabels } from '../../src/lib/visionScore';
 import { resizeBicubicRGB, toSiglipCHW } from '../../src/lib/resize';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
@@ -39,6 +40,24 @@ describe('görsel puanlama', () => {
   });
 });
 
+describe('dokunulan yerin karesi', () => {
+  it('dokunulan noktayı ortalar', () => {
+    expect(tapSquare(1000, 800, { x: 0.5, y: 0.5 })).toEqual({ x: 500 - 140, y: 400 - 140, size: 800 * TAP_SQUARE });
+  });
+  it('kenarda fotoğrafın dışına taşmaz', () => {
+    for (const [x, y] of [[0, 0], [1, 1], [0, 1], [1, 0]]) {
+      const s = tapSquare(640, 480, { x, y });
+      expect(s.x).toBeGreaterThanOrEqual(0);
+      expect(s.y).toBeGreaterThanOrEqual(0);
+      expect(s.x + s.size).toBeLessThanOrEqual(640);
+      expect(s.y + s.size).toBeLessThanOrEqual(480);
+    }
+  });
+  it('bir piksellik görselde de geçerlidir', () => {
+    expect(tapSquare(1, 1, { x: 0.5, y: 0.5 })).toEqual({ x: 0, y: 0, size: 1 });
+  });
+});
+
 describe('SigLIP ön işleme', () => {
   it('bicubic küçültme Pillow (Image.BICUBIC) ile aynı sonucu verir', () => {
     const W = 9;
@@ -74,7 +93,7 @@ describe('SigLIP ön işleme', () => {
 });
 
 describe('etiket dosyası', () => {
-  const json = JSON.parse(readFileSync('public/models/siglip-labels.json', 'utf8'));
+  const json = JSON.parse(readFileSync('public/models/tabak-labels.json', 'utf8'));
 
   it('yapılandırılmış modelle ve katalogla tutarlıdır', () => {
     expect(json.model).toBe(VISION_MODEL.id);
@@ -85,10 +104,11 @@ describe('etiket dosyası', () => {
     for (const id of ids) expect(CATALOG_BY_ID.has(id) || USDA_BY_ID.has(id), id).toBe(true);
   });
 
-  it('gömmeler birim uzunluktadır', () => {
+  it('gömmelerin boyu 1’e yakındır (fotoğraflarla düzeltilen vektörler tam birim değildir)', () => {
     for (const l of decodeLabels(json)) {
       const n = Math.hypot(...l.v);
-      expect(n).toBeCloseTo(1, 3);
+      expect(n).toBeGreaterThan(0.95);
+      expect(n).toBeLessThan(1.05);
     }
   });
 });

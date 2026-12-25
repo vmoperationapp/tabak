@@ -877,6 +877,7 @@ fieldset > legend {
 }
 
 input[type='text'],
+input[type='password'],
 input[type='search'],
 input[type='date'],
 input[type='time'],
@@ -1150,6 +1151,29 @@ fieldset > legend {
   max-height: 320px;
   object-fit: cover;
 }
+.photo-preview.whole img {
+  display: block;
+  max-height: none;
+}
+.spot-layer {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.spot-layer:focus-visible {
+  outline-offset: -4px;
+}
+.spot-layer .spot {
+  position: absolute;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.65);
+  pointer-events: none;
+}
 .photo-preview .remove {
   position: absolute;
   top: 8px;
@@ -1416,6 +1440,10 @@ a.cal-day:hover {
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
   font-weight: 600;
 }
+.toast-info {
+  /* Kendiliğinden beliren bilgi, altındaki düğmeye giden dokunuşu yutmasın */
+  pointer-events: none;
+}
 .toast .msg {
   flex: 1;
 }
@@ -1586,6 +1614,126 @@ details.explain td:last-child {
 }
 .welcome h1 {
   font-size: 2rem;
+}
+
+/* ---- Rapor, tarif, plan, alışveriş ---- */
+.stack {
+  display: grid;
+  gap: 10px;
+}
+.warn-text {
+  color: var(--danger) !important;
+  font-weight: 600;
+}
+.segmented.as-links a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: var(--radius-s);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.segmented.as-links a[aria-current='page'] {
+  background: var(--cobalt);
+  color: var(--cobalt-ink);
+}
+.chart .bars rect {
+  fill: var(--cobalt);
+}
+.chart .target {
+  stroke: var(--firuze);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.legend .sw-bar {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--cobalt);
+}
+.legend .sw-dash {
+  display: inline-block;
+  width: 20px;
+  border-top: 2px dashed var(--firuze);
+  vertical-align: middle;
+}
+.macro-stack {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-top: 14px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.macro-stack span {
+  flex-basis: 0;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.data-table th,
+.data-table td {
+  padding: 8px 6px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.data-table th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+.data-table thead th {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+.inline-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+.check-row label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.check-row input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  accent-color: var(--firuze);
+}
+.check-row .title.done {
+  color: var(--ink-2);
+  text-decoration: line-through;
+}
+.check-row .pill {
+  margin-left: auto;
+}
+.tool-links svg:first-child {
+  width: 22px;
+  height: 22px;
+  color: var(--cobalt);
+  flex: none;
+}
+.alt-select select {
+  margin-top: 4px;
+  min-height: 40px;
+  max-width: 100%;
+}
+.reminder-row {
+  display: grid;
+  grid-template-columns: 1fr 148px;
+  gap: 10px;
+  align-items: center;
+}
+.plan-day .btn-quiet {
+  padding-left: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

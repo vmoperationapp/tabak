@@ -9,7 +9,7 @@ const ex = JSON.parse(await readFile('scripts/eval-exclude.json', 'utf8'));
 const OUT_OF_SCOPE = new Set(ex.kapsam_disi);
 const AMBIGUOUS = new Set(ex.dosyalar.filter((f) => !OUT_OF_SCOPE.has(f)));
 
-const lab = JSON.parse(await readFile('public/models/siglip-labels.json', 'utf8'));
+const lab = JSON.parse(await readFile('public/models/tabak-labels.json', 'utf8'));
 const labels = lab.labels.map((l) => ({ id: l.id, v: new Float32Array(Buffer.from(l.emb, 'base64').buffer.slice(0)) }));
 const processor = await AutoProcessor.from_pretrained(lab.model, { revision: lab.revision });
 const model = await SiglipVisionModel.from_pretrained(lab.model, { revision: lab.revision, dtype: lab.dtype });

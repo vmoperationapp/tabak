@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="false">
         {items.map((t) => (
-          <div key={t.id} className="toast">
+          <div key={t.id} className={t.onAction ? 'toast' : 'toast toast-info'}>
             <span className="msg">{t.message}</span>
             {t.actionLabel && t.onAction && (
               <button

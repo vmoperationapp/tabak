@@ -1,13 +1,13 @@
 {
   "name": "tabak",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "Tabak: cihazda çalışan Türkçe beslenme, su ve kilo takip PWA'sı",
   "scripts": {
-    "predev": "node scripts/copy-ort.mjs",
+    "predev": "node scripts/copy-ort.mjs && node scripts/copy-ocr.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/copy-ort.mjs",
+    "prebuild": "node scripts/copy-ort.mjs && node scripts/copy-ocr.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -b",
@@ -27,11 +27,13 @@
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
     "zod": "^4.6.7",
     "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "@tesseract.js-data/tur": "^1.0.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

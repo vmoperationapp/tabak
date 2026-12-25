@@ -25,17 +25,20 @@ export function foodFromItem(item: MealItem): Food {
 export function PortionSheet({
   food,
   initial,
+  submitLabel,
   onSubmit,
   onClose,
 }: {
   food: Food | null;
   initial?: MealItem;
+  /** Varsayılan "Öğüne ekle" yerine (tarif ve plan) */
+  submitLabel?: string;
   onSubmit: (item: MealItem) => void;
   onClose: () => void;
 }) {
   return (
     <Sheet open={!!food} title={food?.name ?? ''} onClose={onClose}>
-      {food && <PortionForm key={food.id + (initial?.uid ?? '')} food={food} initial={initial} onSubmit={onSubmit} />}
+      {food && <PortionForm key={food.id + (initial?.uid ?? '')} food={food} initial={initial} submitLabel={submitLabel} onSubmit={onSubmit} />}
     </Sheet>
   );
 }
@@ -57,7 +60,7 @@ function FavoriteButton({ foodId }: { foodId: string }) {
   );
 }
 
-function PortionForm({ food, initial, onSubmit }: { food: Food; initial?: MealItem; onSubmit: (item: MealItem) => void }) {
+function PortionForm({ food, initial, submitLabel, onSubmit }: { food: Food; initial?: MealItem; submitLabel?: string; onSubmit: (item: MealItem) => void }) {
   const initialMeasure: number | 'gram' = (() => {
     if (!initial) return food.measures.length ? 0 : 'gram';
     if (initial.measureLabel === 'gram') return 'gram';
@@ -168,11 +171,13 @@ function PortionForm({ food, initial, onSubmit }: { food: Food; initial?: MealIt
       </p>
 
       <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 16 }}>
-        {initial ? t('Porsiyonu güncelle') : t('Öğüne ekle')}
+        {submitLabel ?? (initial ? t('Porsiyonu güncelle') : t('Öğüne ekle'))}
       </button>
-      <div style={{ marginTop: 8, textAlign: 'center' }}>
-        <FavoriteButton foodId={food.id} />
-      </div>
+      {!food.id.startsWith('malz-') && (
+        <div style={{ marginTop: 8, textAlign: 'center' }}>
+          <FavoriteButton foodId={food.id} />
+        </div>
+      )}
     </form>
   );
 }

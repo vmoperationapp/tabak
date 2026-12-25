@@ -1,0 +1,256 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { addFood, consumed, createProfile, idbCount, openAddMeal, saveMeal, startWithoutProfile } from './helpers';
+
+// Tüm veriler sentetiktir.
+const person = { age: '38', height: '168', weight: '74', sex: 'Kadın' as const, lose: true };
+
+async function setPreferences(page: Page, ...chips: string[]) {
+  await page.goto('./#/ayarlar/tercihler');
+  for (const c of chips) await page.getByLabel(c, { exact: true }).check();
+  await page.getByRole('button', { name: /kaydet/i }).click();
+  await expect(page.getByRole('heading', { name: 'Ayarlar', level: 1 })).toBeVisible();
+}
+
+test('haftalık plan: doldur → yenene kadar sayılmaz → Yedim → geri al → alışveriş listesi', async ({ page }) => {
+  await createProfile(page, person);
+  await page.goto('./#/plan');
+  await page.getByRole('button', { name: 'Planı doldur' }).click();
+  await expect(page.locator('.plan-day .list-row')).toHaveCount(21);
+  expect(await idbCount(page, 'plans')).toBe(21);
+
+  await page.goto('./#/');
+  await expect(consumed(page)).toHaveText('0 kcal');
+  await page.getByRole('button', { name: 'Öğle: yedim, günlüğe ekle' }).click();
+  await expect(consumed(page)).not.toHaveText('0 kcal');
+  expect(await idbCount(page, 'plans')).toBe(20);
+  await page.getByRole('button', { name: 'Geri al' }).click();
+  await expect(consumed(page)).toHaveText('0 kcal');
+  expect(await idbCount(page, 'plans')).toBe(21);
+
+  await page.goto('./#/plan');
+  await page.locator('.plan-day .list-row').first().click();
+  const before = await page.getByRole('dialog').getByRole('heading').innerText();
+  await page.getByRole('dialog').getByRole('button', { name: 'Başka bir öneri getir' }).click();
+  await expect(page.getByRole('dialog').getByRole('heading')).not.toHaveText(before);
+  await page.getByRole('dialog').getByRole('button', { name: 'Kapat' }).click();
+
+  await page.getByRole('button', { name: 'Listeyi hazırla' }).click();
+  await page.goto('./#/alisveris');
+  const boxes = page.locator('.check-row input[type=checkbox]');
+  await expect(boxes.first()).toBeVisible();
+  const n = await boxes.count();
+  expect(n).toBeGreaterThan(10);
+  await boxes.first().click(); // işaretlenen kalem listenin sonuna iner
+  await expect(page.getByText(`${n - 1} kalem kaldı.`)).toBeVisible();
+  await page.getByLabel('Listeye ekle').fill('Peçete');
+  await page.getByRole('button', { name: 'Ekle', exact: true }).click();
+  await expect(page.getByText(`${n} kalem kaldı.`)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(`${n} kalem kaldı.`)).toBeVisible();
+});
+
+test('planda alerjen ve vejetaryen tercihi uygulanır; aramada uyarı çıkar ve gizlenebilir', async ({ page }) => {
+  await createProfile(page, person);
+  await setPreferences(page, 'Süt');
+  await page.goto('./#/tarif');
+  await expect(page.getByRole('heading', { name: 'Tarifler', level: 1 })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('Cacık');
+
+  await openAddMealAt(page);
+  await page.getByLabel('Yemek ara').fill('beyaz peynir');
+  const row = page.locator('#food-results li').filter({ hasText: 'Beyaz peynir' }).first();
+  await expect(row).toContainText('İçerir: Süt');
+  await page.getByText('Tercihlerime uymayanları gizle').click();
+  await expect(page.locator('#food-results li').filter({ hasText: 'Beyaz peynir' })).toHaveCount(0);
+  await expect(page.getByText(/sonuç gizlendi/)).toBeVisible();
+});
+
+async function openAddMealAt(page: Page) {
+  await page.goto('./#/');
+  await openAddMeal(page);
+}
+
+test('kendi tarifi: oluştur → öğüne ekle → düzenleyince tarif kaybolmaz', async ({ page }) => {
+  await startWithoutProfile(page);
+  await page.goto('./#/tarif/yeni');
+  await page.getByRole('button', { name: 'Tarifi kaydet' }).click();
+  await expect(page.getByText('Tarifin adını yazın.')).toBeVisible();
+  await page.getByLabel('Tarifin adı').fill('Deneme pilavı');
+  for (const [q, g] of [['pirinç', '200'], ['tereyağı', '30']] as const) {
+    await page.getByLabel('Malzeme ekle').fill(q);
+    await page.getByRole('list', { name: 'Arama sonuçları' }).getByRole('button').first().click();
+    const d = page.getByRole('dialog');
+    if (await d.getByText('Gram', { exact: true }).isVisible()) await d.getByText('Gram', { exact: true }).click();
+    await d.getByLabel('Miktar').fill(g);
+    await d.getByRole('button', { name: 'Tarife ekle' }).click();
+    await expect(d).toBeHidden();
+  }
+  await page.getByLabel(/Pişmiş toplam ağırlık/).fill('600');
+  await expect(page.getByText(/1 porsiyon ≈ 150 g/)).toBeVisible();
+  await page.getByRole('button', { name: 'Tarifi kaydet' }).click();
+  await expect(page.getByRole('heading', { name: 'Deneme pilavı', level: 1 })).toBeVisible();
+
+  await page.goto('./#/ayarlar/yemekler');
+  await page.getByRole('button', { name: 'Deneme pilavı yemeğini düzenle' }).click();
+  await expect(page.getByRole('heading', { name: 'Tarifi düzenle', level: 1 })).toBeVisible();
+  await page.getByLabel('Tarifin adı').fill('Tereyağlı pilavım');
+  await page.getByRole('button', { name: 'Tarifi kaydet' }).click();
+  await expect(page.getByRole('heading', { name: 'Tereyağlı pilavım', level: 1 })).toBeVisible();
+  await expect(page.locator('main')).toContainText('200 g');
+
+  await openAddMealAt(page);
+  await addFood(page, 'pilavım', 'Tereyağlı pilavım');
+  await saveMeal(page);
+  await expect(page.locator('main')).toContainText('Tereyağlı pilavım');
+});
+
+test('yazarak ekleme: bulunanlar onaydan sonra eklenir, anlaşılamayan söylenir', async ({ page }) => {
+  await createProfile(page, person);
+  await openAddMeal(page);
+  await page.getByRole('button', { name: 'Yazarak veya söyleyerek' }).click();
+  const d = page.getByRole('dialog');
+  await d.getByLabel('Ne yediniz?').fill('2 yumurta, bir bardak çay ve şakşuka');
+  await d.getByRole('button', { name: 'Yemekleri bul' }).click();
+  await expect(d.getByRole('list', { name: 'Bulunan yemekler' }).locator('.title')).toHaveText(['Haşlanmış yumurta', 'Çay (şekersiz)']);
+  await expect(d.getByText(/Anlaşılamayan: .*şakşuka/)).toBeVisible();
+  await expect(page.locator('.item')).toHaveCount(0);
+  expect(await idbCount(page, 'meals')).toBe(0);
+  await d.getByRole('button', { name: '2 yemeği ekle' }).click();
+  await saveMeal(page);
+  await expect(consumed(page)).toHaveText('156 kcal');
+});
+
+test('rapor: hafta ve ay, CSV indirme', async ({ page }, testInfo) => {
+  await createProfile(page, person);
+  await openAddMeal(page);
+  await addFood(page, 'lahmacun', 'Lahmacun');
+  await saveMeal(page);
+  await page.goto('./#/gecmis');
+  await page.getByRole('link', { name: 'Haftalık ve aylık rapor' }).click();
+  await expect(page.locator('main')).toContainText('368 kcal');
+  await page.getByRole('link', { name: 'Ay', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Ay', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('main')).toContainText('Lahmacun');
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Öğünleri tabloya aktar (CSV)' }).click();
+  const file = testInfo.outputPath('ogunler.csv');
+  await (await dl).saveAs(file);
+  const lines = (await readFile(file, 'utf8')).trim().split('\r\n');
+  expect(lines).toHaveLength(2);
+  expect(lines[1]).toContain(';Lahmacun;160,0;368;');
+});
+
+test('şifreli yedek: yanlış parola kayıtlara dokunmaz, doğru parola geri yükler', async ({ page }, testInfo) => {
+  await createProfile(page, person);
+  await page.goto('./#/plan');
+  await page.getByRole('button', { name: 'Planı doldur' }).click();
+  await expect(page.locator('.plan-day .list-row')).toHaveCount(21);
+  await page.goto('./#/ayarlar/yedek');
+  await page.getByText('Parola ile şifrele').click();
+  await page.getByLabel('Parola', { exact: true }).fill('kisa');
+  await page.getByRole('button', { name: 'Yedeği indir' }).click();
+  await expect(page.getByText('Parola en az 8 karakter olmalı.')).toBeVisible();
+  await page.getByLabel('Parola', { exact: true }).fill('deneme-parolası');
+  await page.getByLabel('Parola (yeniden)').fill('deneme-parolası');
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Yedeği indir' }).click();
+  const download = await dl;
+  expect(download.suggestedFilename()).toMatch(/-sifreli\.json$/);
+  const file = testInfo.outputPath('sifreli.json');
+  await download.saveAs(file);
+  const text = await readFile(file, 'utf8');
+  expect(text).toContain('tabak-sifreli');
+  expect(text).not.toContain('heightCm');
+
+  await page.goto('./#/plan');
+  await page.getByRole('button', { name: 'Bu 7 günün planını temizle' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Planı temizle' }).click();
+  await expect(page.locator('.plan-day .list-row')).toHaveCount(0);
+
+  await page.goto('./#/ayarlar/yedek');
+  await page.getByLabel('Yedek dosyası seç').setInputFiles(file);
+  await page.getByLabel('Bu yedeğin parolası').fill('yanlış-parola');
+  await page.getByRole('button', { name: 'Yedeği aç' }).click();
+  await expect(page.getByText('Parola yanlış ya da dosya bozuk. Kayıtlarınız değişmedi.')).toBeVisible();
+  expect(await idbCount(page, 'plans')).toBe(0);
+  await page.getByLabel('Bu yedeğin parolası').fill('deneme-parolası');
+  await page.getByRole('button', { name: 'Yedeği aç' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'haftalık plan (21 öğün)' })).toBeVisible();
+  await page.getByRole('button', { name: 'Geri yükle' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Evet, geri yükle' }).click();
+  await expect(page.getByRole('heading', { name: 'Bugün', level: 1 })).toBeVisible();
+  expect(await idbCount(page, 'plans')).toBe(21);
+});
+
+test('hatırlatıcı takvim dosyası, kilo aktarma ve hata kaydı', async ({ page }, testInfo) => {
+  await startWithoutProfile(page);
+  await page.goto('./#/ayarlar/hatirlatici');
+  await page.getByText('Su molası hatırlatıcısı').click();
+  await page.getByLabel('Kahvaltı saati').fill('09:15');
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Takvime ekle (8 hatırlatıcı)' }).click();
+  const file = testInfo.outputPath('hatirlatici.ics');
+  await (await dl).saveAs(file);
+  const ics = await readFile(file, 'utf8');
+  expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(8);
+  expect(ics).toMatch(/DTSTART:\d{8}T091500\r\n/);
+
+  await page.goto('./#/kilo');
+  await page.getByRole('button', { name: 'Başka uygulamadan kilo al' }).click();
+  await page.getByLabel('Kilo dosyası seç').setInputFiles({ name: 'kilo.csv', mimeType: 'text/csv', buffer: Buffer.from('Tarih;Kilo\n01.03.2026;80,4\n2026-03-02;80,1\n') });
+  await expect(page.getByText('2 yeni ölçüm bulundu.')).toBeVisible();
+  await page.getByRole('button', { name: 'Kayıtları ekle' }).click();
+  await expect(page.getByText('2 kayıt', { exact: true })).toBeVisible();
+  await expect(page.locator('main')).toContainText('80,4 kg');
+
+  await page.evaluate(() => { setTimeout(() => { throw new Error('sentetik hata'); }); });
+  await expect.poll(() => idbCount(page, 'errors')).toBe(1);
+  await page.goto('./#/ayarlar');
+  await page.getByRole('link', { name: /Hata kayıtları/ }).click();
+  await expect(page.locator('main')).toContainText('Error: sentetik hata');
+  await page.getByRole('button', { name: 'Hata kayıtlarını sil' }).click();
+  await expect(page.getByText('Hata kaydı yok.')).toBeVisible();
+});
+
+test('mikrofon düğmesi kendiliğinden sorgu yapmaz: sayfa açılınca sekme çökmez', async ({ page }) => {
+  let crashed = false;
+  page.on('crash', () => { crashed = true; });
+  await startWithoutProfile(page);
+  await openAddMeal(page);
+  await page.getByRole('button', { name: 'Yazarak veya söyleyerek' }).click();
+  await expect(page.getByLabel('Ne yediniz?')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(crashed).toBe(false);
+});
+
+test('elle plan: gelecek güne öğün, düzenleme ve tariften plana ekleme', async ({ page }) => {
+  await createProfile(page, person);
+  await page.goto('./#/plan');
+  await page.getByRole('link', { name: /için kendim ekleyeyim$/ }).nth(2).click();
+  await expect(page.getByRole('heading', { name: 'Plana öğün ekle', level: 1 })).toBeVisible();
+  await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
+  await expect(page.getByText('Plana yazmak için en az bir yemek seçin.')).toBeVisible();
+  await addFood(page, 'lahmacun', 'Lahmacun');
+  await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
+  await expect(page.getByRole('heading', { name: 'Haftalık plan', level: 1 })).toBeVisible();
+  await expect(page.locator('.plan-day').nth(2)).toContainText('Lahmacun');
+  expect(await idbCount(page, 'meals')).toBe(0);
+
+  await page.locator('.plan-day .list-row').first().click();
+  // Gelecek gün için "Yedim" sunulmaz
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Yedim, günlüğe ekle' })).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('link', { name: 'Düzenle' }).or(page.getByRole('dialog').getByRole('button', { name: 'Düzenle' })).click();
+  await expect(page.getByRole('heading', { name: 'Planı düzenle', level: 1 })).toBeVisible();
+  await addFood(page, 'ayran', 'Ayran');
+  await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
+  await expect(page.locator('.plan-day').nth(2)).toContainText('Ayran');
+  expect(await idbCount(page, 'plans')).toBe(1);
+
+  await page.goto('./#/tarif/karniyarik');
+  await page.getByRole('link', { name: 'Plana ekle' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Öğüne ekle' }).click();
+  await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
+  await expect(page.locator('main')).toContainText('Karnıyarık');
+  expect(await idbCount(page, 'plans')).toBe(2);
+});

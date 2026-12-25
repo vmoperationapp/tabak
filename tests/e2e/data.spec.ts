@@ -23,7 +23,7 @@ test('yedek: indir → tümünü sil → doğrula → geri yükle', async ({ pag
   await download.saveAs(file);
   const json = JSON.parse(await readFile(file, 'utf8'));
   expect(json.format).toBe('tabak-yedek');
-  expect(json.version).toBe(2);
+  expect(json.version).toBe(3);
   expect(json.contents).toEqual({ personal: true, photos: false });
   expect(json.data.meals).toHaveLength(1);
 
@@ -107,4 +107,25 @@ test('yalnız özel yemek yedeği kişisel kayıt içermez', async ({ page }, te
   expect(json.data.meals).toHaveLength(0);
   expect(json.data.foods).toHaveLength(1);
   expect(text).not.toContain('"age"');
+});
+
+test('yedek ekranı: yedek inerken aşağıdaki düğmeler yerinden oynamaz', async ({ page }) => {
+  await createProfile(page, { age: '45', height: '180', weight: '90', sex: 'Erkek' });
+  await page.goto('./#/ayarlar/yedek');
+  const wipe = page.getByRole('button', { name: 'Tüm kişisel kayıtları sil' });
+  await expect(page.getByText('Henüz yedek alınmadı')).toBeVisible();
+  const top = () => wipe.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  const before = await top();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Yedeği indir' }).click();
+  await download;
+  await expect(page.getByText(/Son yedek: /)).toBeVisible();
+  expect(await top()).toBe(before);
+  // Bilgi bildirimi altındaki düğmeye giden dokunuşu yutmaz
+  const toast = page.locator('.toast');
+  await expect(toast).toContainText('Yedek hazırlandı');
+  expect(await toast.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  })).toBe(false);
 });

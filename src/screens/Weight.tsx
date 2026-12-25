@@ -7,9 +7,10 @@ import { fmt1, fmtDateLong, fmtKg, parseDecimal, toInputNumber } from '../lib/fo
 import { deleteWeight, saveWeight } from '../lib/repo';
 import { requestPersistence } from '../lib/storage';
 import { AVG_MIN_COUNT, averageSeries, filterRange, rollingAverage, weeklyChange } from '../lib/weight';
+import { WeightImportSheet } from '../components/WeightImportSheet';
 import { WeightChart } from '../components/WeightChart';
 import { NumberField } from '../components/Fields';
-import { IconEdit, IconInfo, IconTrash } from '../components/Icons';
+import { IconEdit, IconInfo, IconTrash, IconUpload } from '../components/Icons';
 import { useToast } from '../components/Toast';
 import type { WeightEntry } from '../lib/types';
 
@@ -22,6 +23,7 @@ export function WeightScreen({ today }: { today: string }) {
   const [kg, setKg] = useState('');
   const [error, setError] = useState<string>();
   const [range, setRange] = useState<Range>(30);
+  const [importOpen, setImportOpen] = useState(false);
 
   const all = entries ?? [];
   const existing = all.find((e) => e.date === date);
@@ -181,6 +183,12 @@ export function WeightScreen({ today }: { today: string }) {
           </section>
         </>
       )}
+      {entries && (
+        <button type="button" className="btn btn-quiet" style={{ marginTop: 16 }} onClick={() => setImportOpen(true)}>
+          <IconUpload /> {t('Başka uygulamadan kilo al')}
+        </button>
+      )}
+      <WeightImportSheet open={importOpen} today={today} onClose={() => setImportOpen(false)} />
     </>
   );
 }

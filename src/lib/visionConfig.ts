@@ -3,7 +3,8 @@
  *
  * Model: Google SigLIP base patch16-224 (Apache-2.0), Xenova'nın ONNX dönüşümü.
  * Yöntem: sıfır atış. Katalog yemeklerinin metin gömmeleri derleme sırasında hesaplanır
- * (scripts/build-vision-embeddings.mjs → public/models/siglip-labels.json); cihazda yalnız
+ * (scripts/build-vision-embeddings.mjs → scripts/ml/text-labels.json), sonra fotoğraflarla
+ * düzeltilir (scripts/ml/head-train.py → public/models/tabak-labels.json); cihazda yalnız
  * 4-bit görüntü kodlayıcı çalışır ve fotoğraf cihazdan çıkmaz.
  * Değerlendirme: docs/gorsel-model.md
  */

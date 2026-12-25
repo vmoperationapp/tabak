@@ -1,5 +1,6 @@
 import { t } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { db, setSetting } from '../lib/db';
 import { saveProfile, saveWeight } from '../lib/repo';
 import { ACTIVITY_LEVELS, blockReasons, computeTargets, DEFAULT_WATER_ML, SEX_LABELS } from '../lib/nutrition';
@@ -48,9 +49,10 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
   const show = (n: number) => !first || step === n;
 
   function goTo(n: number) {
-    setStep(n);
+    // Hepsi aynı anda olmalı: sonraki kareye bırakılan odak sayfayı kaydırıp hızlı dokunuşu boşa düşürüyordu
+    flushSync(() => setStep(n));
     window.scrollTo(0, 0);
-    requestAnimationFrame(() => stepRef.current?.focus());
+    stepRef.current?.focus({ preventScroll: true });
   }
 
   const ageN = parseDecimal(age);

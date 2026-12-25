@@ -10,6 +10,8 @@ export const fmt1 = (n: number) => nf1.format(n);
 export const fmt2 = (n: number) => nf2.format(n);
 
 export const fmtKcal = (n: number) => `${fmt0(n)} kcal`;
+/** 0,42 → "%42" (İngilizcede "42%") */
+export const fmtPct = (share: number) => (lang === 'en' ? `${fmt0(share * 100)}%` : `%${fmt0(share * 100)}`);
 export const fmtG = (n: number) => `${fmt0(n)} g`;
 export const fmtMl = (n: number) => `${fmt0(n)} ml`;
 export const fmtKg = (n: number) => `${fmt1(n)} kg`;

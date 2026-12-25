@@ -21,6 +21,14 @@ export interface Nutrients {
   fat: number;
 }
 
+/** Lif, doymuş yağ, vitamin ve mineraller. Eksik anahtar "bilinmiyor" demektir, 0 değil. */
+export const MICRO_KEYS = [
+  'fiber', 'satFat', 'sodium', 'potassium', 'calcium', 'iron', 'magnesium', 'zinc',
+  'vitA', 'vitC', 'vitD', 'vitE', 'b12', 'folate',
+] as const;
+export type MicroKey = (typeof MICRO_KEYS)[number];
+export type Micros = Partial<Record<MicroKey, number>>;
+
 export interface Measure {
   /** Tekil ölçü adı: "kase", "dilim", "yemek kaşığı" */
   label: string;
@@ -67,8 +75,22 @@ export interface Food {
   source: 'katalog' | 'usda' | 'off' | 'ozel';
   barcode?: string;
   brand?: string;
+  /** 100 g için; gömülü yemeklerinki src/data/micros.json içindedir */
+  micros?: Micros;
+  /** Kişisel tarif: malzemeler öğün kalemi gibi saklanır, per100 bunlardan hesaplanır */
+  recipe?: RecipeData;
+  /** Tarifteki bir malzemenin alerjeni bilinmiyorsa true; `allergens` yalnız bilinenleri taşır */
+  allergensPartial?: boolean;
   createdAt?: number;
   updatedAt?: number;
+}
+
+export interface RecipeData {
+  servings: number;
+  /** Pişmiş toplam ağırlık; girilmezse malzemelerin toplamı */
+  yieldGrams?: number;
+  items: MealItem[];
+  steps?: string;
 }
 
 export interface MealItem {
@@ -81,6 +103,41 @@ export interface MealItem {
   measureGrams: number;
   quantity: number;
   grams: number;
+  /** Yalnız kullanıcının eklediği ve barkodlu yemeklerde kopyalanır */
+  micros?: Micros;
+}
+
+/** Planlanan öğün. Yenmiş sayılmaz; kullanıcı "Yedim" deyince öğüne dönüşür. */
+export interface PlannedMeal {
+  id: string;
+  date: string;
+  type: MealType;
+  items: MealItem[];
+  /** Hazır şablondan geldiyse adı seçili dilde gösterilebilsin diye */
+  templateId?: string;
+  createdAt: number;
+}
+
+export interface ShoppingItem {
+  /** Plandan gelenlerde `plan:<malzeme>`; plan yeniden aktarılınca işaret korunur */
+  id: string;
+  name: string;
+  /** Plandan gelenlerde gram; elle eklenende yok */
+  grams?: number;
+  aisle: string;
+  source: 'plan' | 'manual';
+  done: boolean;
+  createdAt: number;
+}
+
+/** Cihazda tutulan hata kaydı; hiçbir yere gönderilmez. */
+export interface ErrorRow {
+  id?: number;
+  at: number;
+  message: string;
+  stack?: string;
+  screen: string;
+  version: string;
 }
 
 export interface Meal {

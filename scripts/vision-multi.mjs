@@ -20,7 +20,7 @@ const TRUTH = {
 };
 const CROPS = [[0, 0, 0.6], [0.4, 0, 0.6], [0, 0.4, 0.6], [0.4, 0.4, 0.6], [0.2, 0.2, 0.6]];
 
-const lab = JSON.parse(await readFile('public/models/siglip-labels.json', 'utf8'));
+const lab = JSON.parse(await readFile('public/models/tabak-labels.json', 'utf8'));
 const labels = lab.labels.map((l) => ({ id: l.id, v: new Float32Array(Buffer.from(l.emb, 'base64').buffer.slice(0)) }));
 const processor = await AutoProcessor.from_pretrained(lab.model, { revision: lab.revision });
 const model = await SiglipVisionModel.from_pretrained(lab.model, { revision: lab.revision, dtype: lab.dtype });

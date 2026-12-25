@@ -3,12 +3,15 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { db, setSetting } from '../lib/db';
 import { backupFileName, createBackup, deleteAllData, parseBackup, restoreBackup, type Backup, type BackupSummary } from '../lib/backup';
+import { decryptText, encryptText, MIN_PASSWORD, readEncrypted, type Encrypted } from '../lib/crypt';
+import { saveFile } from '../lib/download';
 import { fmt0, fmt1, fmtDateLong, fmtDateTime } from '../lib/format';
 import { navigate } from '../lib/router';
 import { normalizeTr } from '../lib/search';
 import { storageInfo } from '../lib/storage';
 import { useSetting } from '../hooks/useData';
 import { ConfirmSheet } from '../components/Sheet';
+import { FieldError } from '../components/Fields';
 import { useToast } from '../components/Toast';
 import { IconAlert, IconCheck, IconClose, IconDownload, IconInfo, IconTrash, IconUpload } from '../components/Icons';
 
@@ -37,6 +40,8 @@ export function BackupScreen() {
       weights: await db.weights.count(),
       notes: await db.dayNotes.count(),
       foods: await db.foods.count(),
+      plans: await db.plans.count(),
+      shopping: await db.shopping.count(),
       photos: photos.length,
       photoBytes: photos.reduce((s, p) => s + p.data.byteLength, 0),
     };
@@ -44,6 +49,14 @@ export function BackupScreen() {
   const lastBackup = useSetting<number | null>('lastBackupAt', null);
   const [scope, setScope] = useState<'all' | 'foods'>('all');
   const [withPhotos, setWithPhotos] = useState(true);
+  const [encrypt, setEncrypt] = useState(false);
+  const [password, setPassword] = useState('');
+  const [passwordAgain, setPasswordAgain] = useState('');
+  const [passwordError, setPasswordError] = useState<string>();
+  /** Seçilen şifreli dosya; parola girilince açılır */
+  const [locked, setLocked] = useState<{ data: Encrypted; fileName: string } | null>(null);
+  const [unlockText, setUnlockText] = useState('');
+  const [unlockError, setUnlockError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [importErrors, setImportErrors] = useState<string[] | null>(null);
   const [exportErrors, setExportErrors] = useState<string[] | null>(null);
@@ -60,7 +73,17 @@ export function BackupScreen() {
   const personal = scope === 'all';
   const includePhotos = personal && withPhotos;
 
+  const locking = personal && encrypt;
+
   async function exportBackup(share: boolean) {
+    if (locking) {
+      const err = password.length < MIN_PASSWORD ? t('Parola en az {0} karakter olmalı.', MIN_PASSWORD) : password !== passwordAgain ? t('İki parola aynı değil.') : undefined;
+      setPasswordError(err);
+      if (err) {
+        document.getElementById(password.length < MIN_PASSWORD ? 'backup-pass' : 'backup-pass2')?.focus();
+        return;
+      }
+    }
     setBusy(true);
     try {
       const b = await createBackup({ personal, photos: includePhotos, appVersion: __APP_VERSION__ });
@@ -72,20 +95,11 @@ export function BackupScreen() {
         return;
       }
       setExportErrors(null);
-      const name = backupFileName(b);
-      const file = new File([json], name, { type: 'application/json' });
-      if (share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: t('Tabak yedeği') });
-      } else {
-        const url = URL.createObjectURL(file);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      }
+      const name = locking ? backupFileName(b).replace('.json', '-sifreli.json') : backupFileName(b);
+      const body = locking ? await encryptText(json, password, b.exportedAt) : json;
+      await saveFile(new File([body], name, { type: 'application/json' }), { share, title: t('Tabak yedeği') });
+      setPassword('');
+      setPasswordAgain('');
       if (personal) await setSetting('lastBackupAt', Date.now());
       toast.show(t('Yedek hazırlandı: {0}', name));
     } catch (e) {
@@ -100,15 +114,40 @@ export function BackupScreen() {
     e.target.value = '';
     setPending(null);
     setImportErrors(null);
+    setLocked(null);
+    setUnlockText('');
+    setUnlockError(undefined);
     if (!file) return;
     try {
       const text = await file.text();
-      const r = parseBackup(text);
-      if (!r.ok) setImportErrors(r.errors);
-      else setPending({ backup: r.backup, summary: r.summary, fileName: file.name });
+      const encrypted = readEncrypted(text);
+      if (encrypted) setLocked({ data: encrypted, fileName: file.name });
+      else openBackup(text, file.name);
     } catch {
       setImportErrors([t('Dosya okunamadı.')]);
     }
+  }
+
+  function openBackup(text: string, fileName: string) {
+    const r = parseBackup(text);
+    if (!r.ok) setImportErrors(r.errors);
+    else setPending({ backup: r.backup, summary: r.summary, fileName });
+  }
+
+  async function unlock(e: React.FormEvent) {
+    e.preventDefault();
+    if (!locked) return;
+    setBusy(true);
+    const text = await decryptText(locked.data, unlockText);
+    setBusy(false);
+    if (text === null) {
+      setUnlockError(t('Parola yanlış ya da dosya bozuk. Kayıtlarınız değişmedi.'));
+      document.getElementById('unlock-pass')?.focus();
+      return;
+    }
+    setLocked(null);
+    setUnlockText('');
+    openBackup(text, locked.fileName);
   }
 
   async function doRestore() {
@@ -140,11 +179,16 @@ export function BackupScreen() {
   const s = pending?.summary;
   const deleteOk = normalizeTr(deleteText) === (lang === 'en' ? 'delete' : 'sil');
 
+  // Sayılar sonradan gelirse sayfa kayar ve dokunuş yanlış yere düşer (WebKit'te ölçüldü)
+  if (!counts || lastBackup === undefined) return <p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>;
+
   return (
     <>
       <section aria-labelledby="exp-h">
         <h2 id="exp-h">{t('Yedek al')}</h2>
-        <p className="muted" style={{ marginTop: 4 }}>{t('Yedek, telefonunuza indirilen bir JSON dosyasıdır. Kayıtlarınızı başka bir cihaza taşımak veya korumak için kullanın.{0}', lastBackup ? t(' Son yedek: {0}.', fmtDateTime(lastBackup)) : '')}</p>
+        <p className="muted" style={{ marginTop: 4 }}>{t('Yedek, telefonunuza indirilen bir JSON dosyasıdır. Kayıtlarınızı başka bir cihaza taşımak veya korumak için kullanın.')}</p>
+        {/* Satır hep durur: yedek inince sayfa kayıp dokunuşu boşa düşürmesin */}
+        <p className="muted" style={{ marginTop: 4 }}>{lastBackup ? t('Son yedek: {0}', fmtDateTime(lastBackup)) : t('Henüz yedek alınmadı')}</p>
         <fieldset>
           <legend>{t('Neyi yedekleyelim?')}</legend>
           <div className="choices">
@@ -152,7 +196,7 @@ export function BackupScreen() {
               <input type="radio" name="scope" checked={scope === 'all'} onChange={() => setScope('all')} />
               <span className="text">
                 <strong>{t('Tüm kayıtlarım')}</strong>
-                <span>{t('Profil, öğünler, su, kilo, notlar ve özel yemekler')}</span>
+                <span>{t('Profil, öğünler, su, kilo, notlar, özel yemekler, tarifler, plan ve alışveriş listesi')}</span>
               </span>
             </label>
             <label className="choice">
@@ -176,14 +220,41 @@ export function BackupScreen() {
           </label>
         )}
 
+        {personal && (
+          <>
+            <label className="choice" style={{ marginTop: 10 }}>
+              <input type="checkbox" name="encrypt" checked={encrypt} onChange={(e) => setEncrypt(e.target.checked)} />
+              <span className="text">
+                <strong>{t('Parola ile şifrele')}</strong>
+                <span>{t('Bulut klasöründe saklayacak veya başka telefona taşıyacaksanız önerilir')}</span>
+              </span>
+            </label>
+            {encrypt && (
+              <div className="panel" style={{ marginTop: 10 }}>
+                <div className="field">
+                  <label htmlFor="backup-pass">{t('Parola')}</label>
+                  <input id="backup-pass" name="backup-pass" type="password" autoComplete="new-password" value={password} aria-invalid={passwordError ? true : undefined} aria-describedby="backup-pass-hint" onChange={(e) => { setPassword(e.target.value); setPasswordError(undefined); }} />
+                </div>
+                <div className="field">
+                  <label htmlFor="backup-pass2">{t('Parola (yeniden)')}</label>
+                  <input id="backup-pass2" name="backup-pass2" type="password" autoComplete="new-password" value={passwordAgain} aria-invalid={passwordError ? true : undefined} onChange={(e) => { setPasswordAgain(e.target.value); setPasswordError(undefined); }} />
+                </div>
+                <FieldError id="backup-pass-err">{passwordError}</FieldError>
+                <p className="hint" id="backup-pass-hint" style={{ marginTop: 8 }}>{t('Parola hiçbir yerde saklanmaz. Unutursanız bu yedek açılamaz.')}</p>
+              </div>
+            )}
+          </>
+        )}
+
         <div className="panel" style={{ marginTop: 12 }}>
           <p style={{ fontWeight: 700, marginBottom: 8 }}>{t('Bu dosya:')}</p>
           <ul style={{ padding: 0, margin: 0, display: 'grid', gap: 6 }}>
             <Has yes={personal}>{t('kişisel kayıtlar{0}', counts && personal ? t(' ({0} öğün, {1} su, {2} kilo, {3} not{4})', counts.meals, counts.water, counts.weights, counts.notes, counts.profile ? t(', profil') : '') : '')}</Has>
             <Has yes={includePhotos}>{t('öğün fotoğrafları{0}', counts && includePhotos ? ` (${counts.photos})` : '')}</Has>
-            <Has yes>{t('özel yemekler{0}', counts ? ` (${counts.foods})` : '')}</Has>
+            {personal && <Has yes>{t('haftalık plan ({0} öğün) ve alışveriş listesi ({1} kalem)', counts?.plans ?? 0, counts?.shopping ?? 0)}</Has>}
+            <Has yes>{t('özel yemekler ve tarifler{0}', counts ? ` (${counts.foods})` : '')}</Has>
           </ul>
-          {personal && (
+          {personal && !encrypt && (
             <p className="note warn" style={{ marginTop: 12 }}>
               <IconAlert />
               <span>{t('Dosya sağlık bilgisi içerir ve şifrelenmez. Yalnızca güvendiğiniz bir yerde saklayın.')}</span>
@@ -224,6 +295,20 @@ export function BackupScreen() {
           <IconUpload />{' '}{t('Yedek dosyası seç')}<input type="file" name="backup-file" accept=".json,application/json" onChange={onPickFile} aria-label={t('Yedek dosyası seç')} />
         </label>
 
+        {locked && (
+          <form className="panel" style={{ marginTop: 12 }} onSubmit={unlock}>
+            <p style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{locked.fileName}</p>
+            <div className="field" style={{ marginTop: 10 }}>
+              <label htmlFor="unlock-pass">{t('Bu yedeğin parolası')}</label>
+              <input id="unlock-pass" name="unlock-pass" type="password" autoComplete="off" value={unlockText} aria-invalid={unlockError ? true : undefined} onChange={(e) => { setUnlockText(e.target.value); setUnlockError(undefined); }} />
+              <FieldError id="unlock-err">{unlockError}</FieldError>
+            </div>
+            <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 12 }} disabled={busy || !unlockText}>
+              {busy ? t('Açılıyor…') : t('Yedeği aç')}
+            </button>
+          </form>
+        )}
+
         {importErrors && (
           <div className="note warn" role="alert" style={{ marginTop: 12 }}>
             <IconAlert />
@@ -249,7 +334,8 @@ export function BackupScreen() {
                   ? t(' ({0} öğün, {1} su, {2} kilo, {3} not{4})', s.counts.meals, s.counts.water, s.counts.weights, s.counts.dayNotes, s.counts.profile ? t(', profil') : '')
                   : '')}</Has>
               <Has yes={s.photos}>{t('öğün fotoğrafları{0}', s.photos ? ` (${s.counts.photos})` : '')}</Has>
-              <Has yes={s.counts.foods > 0}>{t('özel yemekler ({0})', s.counts.foods)}</Has>
+              {s.personal && <Has yes={s.counts.plans + s.counts.shopping > 0}>{t('haftalık plan ({0} öğün) ve alışveriş listesi ({1} kalem)', s.counts.plans, s.counts.shopping)}</Has>}
+              <Has yes={s.counts.foods > 0}>{t('özel yemekler ve tarifler ({0})', s.counts.foods)}</Has>
             </ul>
             {s.firstDate && (
               <p className="small" style={{ marginTop: 8 }}>{t('Tarih aralığı: {0} – {1}', fmtDateLong(s.firstDate, true), fmtDateLong(s.lastDate!, true))}</p>
@@ -279,19 +365,17 @@ export function BackupScreen() {
             <span className="grow">{t('Kalıcı depolama')}</span>
             <span className="end">{storage.persisted === undefined ? t('Bilinmiyor') : storage.persisted ? t('Açık') : t('Kapalı')}</span>
           </li>
-          {storage.usage !== undefined && (
-            <li className="list-row">
-              <span className="grow">{t('Kullanılan alan')}</span>
-              <span className="end">{mb(storage.usage)}</span>
-            </li>
-          )}
+          <li className="list-row">
+            <span className="grow">{t('Kullanılan alan')}</span>
+            <span className="end">{storage.usage === undefined ? t('Bilinmiyor') : mb(storage.usage)}</span>
+          </li>
         </ul>
         <p className="hint" style={{ marginTop: 8 }}>{t('iPhone’da Safari, ana ekrana eklenmemiş sitelerin verilerini uzun süre kullanılmadığında silebilir. Uygulamayı ana ekrana ekleyin ve düzenli yedek alın.')}</p>
       </section>
 
       <section className="section" aria-labelledby="del-h">
         <h2 id="del-h">{t('Tüm verileri sil')}</h2>
-        <p className="muted" style={{ marginTop: 4 }}>{t('Profil, öğünler, fotoğraflar, su, kilo, notlar, özel yemekler ve ayarlar bu cihazdan kalıcı olarak silinir.')}</p>
+        <p className="muted" style={{ marginTop: 4 }}>{t('Profil, öğünler, fotoğraflar, su, kilo, notlar, özel yemekler, tarifler, plan, alışveriş listesi ve ayarlar bu cihazdan kalıcı olarak silinir.')}</p>
         <button type="button" className="btn btn-danger-quiet btn-block" style={{ marginTop: 12 }} onClick={() => setDeleteOpen(true)}>
           <IconTrash />{' '}{t('Tüm kişisel kayıtları sil')}</button>
       </section>

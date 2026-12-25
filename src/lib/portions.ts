@@ -42,6 +42,7 @@ export function makeItem(food: Food, measureIndex: number | 'gram', quantity: nu
     measureGrams: measure.grams,
     quantity,
     grams: gramsFor(measure.grams, quantity),
+    ...(food.micros ? { micros: food.micros } : {}),
   };
 }
 

@@ -1,7 +1,7 @@
 import { db } from './db';
 import { dateKey, timeKey } from './dates';
 import { newId } from './ids';
-import type { DayNote, Food, Meal, MealItem, MealType, Profile, WaterEntry } from './types';
+import type { DayNote, Food, Meal, MealItem, MealType, PlannedMeal, Profile, ShoppingItem, WaterEntry } from './types';
 
 // Basit veri erişim fonksiyonları. Toplamlar saklanmaz; her zaman öğün kalemlerinden
 // yeniden hesaplanır. Bu yüzden bir öğün düzenlendiğinde veya başka güne taşındığında
@@ -81,6 +81,16 @@ export async function saveWeight(date: string, kg: number): Promise<void> {
   });
 }
 
+/** Var olan günlere dokunmaz; yalnız eksik günleri ekler. */
+export async function importWeights(rows: { date: string; kg: number }[]): Promise<void> {
+  const now = Date.now();
+  await db.transaction('rw', db.weights, db.profile, async () => {
+    const have = new Set((await db.weights.toCollection().primaryKeys()) as string[]);
+    await db.weights.bulkAdd(rows.filter((r) => !have.has(r.date)).map((r) => ({ ...r, createdAt: now, updatedAt: now })));
+    await syncProfileWeight();
+  });
+}
+
 export async function deleteWeight(date: string): Promise<void> {
   await db.transaction('rw', db.weights, db.profile, async () => {
     await db.weights.delete(date);
@@ -105,8 +115,10 @@ export async function saveCustomFood(food: Omit<Food, 'source' | 'createdAt' | '
     source: existing?.source === 'off' ? 'off' : 'ozel',
     barcode: existing?.barcode,
     brand: existing?.brand,
-    // Form alerjen sormaz; bilinen alerjenler düzenlemede kaybolmasın
+    // Formda alerjen seçilmediyse bilinen alerjenler düzenlemede kaybolmasın
     allergens: food.allergens ?? existing?.allergens,
+    allergensPartial: food.allergens ? food.allergensPartial : existing?.allergensPartial,
+    micros: food.micros ?? existing?.micros,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };
@@ -140,6 +152,70 @@ export async function deleteCustomFood(id: string): Promise<void> {
   await db.transaction('rw', db.foods, db.favorites, async () => {
     await db.foods.delete(id);
     await db.favorites.delete(id);
+  });
+}
+
+export async function savePlan(input: Omit<PlannedMeal, 'id' | 'createdAt'>, id?: string): Promise<void> {
+  const old = id ? await db.plans.get(id) : undefined;
+  await db.plans.put({ ...input, id: old?.id ?? newId(), createdAt: old?.createdAt ?? Date.now() });
+}
+
+export async function addPlans(list: Omit<PlannedMeal, 'id' | 'createdAt'>[]): Promise<string[]> {
+  const now = Date.now();
+  const rows = list.map((p, i) => ({ ...p, id: newId(), createdAt: now + i }));
+  await db.plans.bulkAdd(rows);
+  return rows.map((r) => r.id);
+}
+
+/** Planlanan öğün yenildi: günlüğe geçer ve plandan düşer. Geri alma için ikisini de döndürür. */
+export async function eatPlan(id: string, time: string): Promise<{ plan: PlannedMeal; mealId: string } | undefined> {
+  return db.transaction('rw', db.plans, db.meals, async () => {
+    const plan = await db.plans.get(id);
+    if (!plan) return undefined;
+    const meal = await addMeal({ date: plan.date, time, type: plan.type, items: plan.items });
+    await db.plans.delete(id);
+    return { plan, mealId: meal.id };
+  });
+}
+
+export async function undoEatPlan(r: { plan: PlannedMeal; mealId: string }): Promise<void> {
+  await db.transaction('rw', db.plans, db.meals, async () => {
+    await db.meals.delete(r.mealId);
+    await db.plans.put(r.plan);
+  });
+}
+
+/**
+ * Plandan gelen alışveriş satırlarını yeniler. Elle eklenenlere dokunmaz; aynı malzemenin "alındı"
+ * işareti, miktar artmadıysa korunur.
+ */
+export async function replacePlanShopping(list: Pick<ShoppingItem, 'id' | 'name' | 'grams' | 'aisle'>[]): Promise<void> {
+  await db.transaction('rw', db.shopping, async () => {
+    const old = new Map((await db.shopping.toArray()).filter((s) => s.source === 'plan').map((s) => [s.id, s]));
+    await db.shopping.bulkDelete([...old.keys()]);
+    const now = Date.now();
+    await db.shopping.bulkPut(
+      list.map((x) => {
+        const prev = old.get(x.id);
+        return { ...x, source: 'plan' as const, done: !!prev?.done && (prev.grams ?? 0) >= (x.grams ?? 0), createdAt: prev?.createdAt ?? now };
+      }),
+    );
+  });
+}
+
+/** Bir tarifin malzemelerini listeye ekler; listede olan malzemenin miktarı artar. */
+export async function addShopping(list: Pick<ShoppingItem, 'id' | 'name' | 'grams' | 'aisle'>[]): Promise<void> {
+  await db.transaction('rw', db.shopping, async () => {
+    for (const x of list) {
+      const prev = await db.shopping.get(x.id);
+      await db.shopping.put({
+        ...x,
+        grams: prev && !prev.done ? (prev.grams ?? 0) + (x.grams ?? 0) : x.grams,
+        source: prev?.source ?? 'manual',
+        done: false,
+        createdAt: prev?.createdAt ?? Date.now(),
+      });
+    }
   });
 }
 

@@ -2,7 +2,7 @@
 
 Türkçe, cihazda çalışan beslenme, su ve kilo takip PWA'sı. Kullanıcılar: geliştirici, ailesi ve
 arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtlarını görür.
-Çalıştırma ve yayınlama adımları README.md'de.
+Çalıştırma ve yayınlama adımları README.md'de; her görevin durumu, kaynağı ve test sonucu PROGRESS.md'de.
 
 ## Kesin kurallar
 
@@ -18,7 +18,8 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Arayüz Türkçe ve İngilizce; her görünen metin `t('Türkçe metin')` ile yazılır (aşağıda "Dil"). Sayı/tarih
   `src/lib/format.ts`. Durum yalnız renkle anlatılmaz.
 - Dışarıya giden istekler yalnız ikidir ve Ayarlar > Yöntem ekranında yazılıdır: barkod numarası (Open Food
-  Facts) ve kullanıcı açarsa görsel model indirmesi (Hugging Face). Yeni istek eklenirse o metni de güncelle.
+  Facts) ve kullanıcı açarsa görsel model indirmesi (Hugging Face). Söyleyerek eklemede konuşma paketini uygulama
+  değil tarayıcı kendi üreticisinden indirir. Yeni istek eklenirse o metni de güncelle.
 - Üyelik, abonelik, hesap, bulut yapay zekâsı ve analitik bu kurallarla çelişir; kullanıcı açıkça karar
   vermeden başlama (`docs/yol-haritasi.md` bölüm 5, `docs/karar-ticari.md`).
 
@@ -26,10 +27,12 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 
 - Vite 8 + React 19 + TypeScript 7, vite-plugin-pwa (generateSW, `registerType: 'prompt'`).
 - Hash yönlendirme (`src/lib/router.ts`): GitHub Pages'te sunucu yönlendirmesi gerekmez.
-  Rotalar: `#/`, `#/gun/YYYY-AA-GG`, `#/ekle?tarih&ogun&oneri&olcek`, `#/ogun/<id>`, `#/gecmis`,
-  `#/kilo`, `#/ayarlar[/profil|su|tercihler|yemekler|yedek|gorsel|hakkinda]`.
-- Veri: Dexie (IndexedDB) `src/lib/db.ts`, şema sürüm 2. Tablolar: profile, meals, foods (özel ve barkodlu),
-  photos, water, dayNotes, weights, settings, favorites. Canlıda sürüm 1 kullanıcıları var. Şema değişirse `version(n).upgrade` yaz ve yedek
+  Rotalar: `#/`, `#/gun/YYYY-AA-GG`, `#/ekle?tarih&ogun&oneri&olcek&yemek&plan&planid`, `#/ogun/<id>`, `#/gecmis`,
+  `#/rapor?tur=hafta|ay&gun`, `#/plan?bas`, `#/alisveris`, `#/tarif[/yeni|/<id>[/duzenle]]`, `#/kilo`,
+  `#/ayarlar[/profil|su|tercihler|yemekler|yedek|hatirlatici|gorsel|hatalar|hakkinda]`.
+- Veri: Dexie (IndexedDB) `src/lib/db.ts`, şema sürüm 3. Tablolar: profile, meals, foods (özel, barkodlu ve
+  kişisel tarifler), photos, water, dayNotes, weights, settings, favorites, plans, shopping, errors (yedeğe girmez).
+  Canlıda sürüm 2 kullanıcıları var; geçiş testi `tests/unit/migration.test.ts`. Şema değişirse `version(n).upgrade` yaz ve yedek
   biçimini (`BACKUP_VERSION`) gözden geçir.
 - Gün toplamları SAKLANMAZ; her zaman öğün kalemlerinden hesaplanır (`src/lib/portions.ts`).
   Kalem, yemeğin 100 g değerlerinin kopyasını taşır; katalog değişse de geçmiş bozulmaz.
@@ -38,11 +41,13 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Fotoğraflar cihazda 1024 px uzun kenara küçültülüp JPEG (q 0.78) yapılır ve IndexedDB'de
   `ArrayBuffer` olarak saklanır. Blob KULLANMA: WebKit'in geçici/özel oturumlarında IndexedDB'ye
   Blob yazılamıyor (Playwright WebKit testinde doğrulandı).
-- Yedek: `src/lib/backup.ts`, `format: 'tabak-yedek'`, `version: 2` (sürüm 1 de açılır), zod ile tam doğrulama,
+- Yedek: `src/lib/backup.ts`, `format: 'tabak-yedek'`, `version: 3` (sürüm 1 ve 2 de açılır), zod ile tam doğrulama,
   önce her şey çözülür, sonra tek transaction'da değiştirilir (hata → geri alınır).
   Kapsam: tüm kişisel kayıtlar (fotoğraflı/fotoğrafsız) veya yalnız özel yemekler (birleştirilir, aynı
   kimlikte son düzenlenen kalır). Dışa aktarılan dosya aynı doğrulamadan geçmeden verilmez. Bir forma yeni
   sınır eklenirse şema en az o kadar geniş olmalı; şema daraltılırsa eski yedekler açılmaz.
+- Parolalı yedek `src/lib/crypt.ts` (`format: 'tabak-sifreli'`, AES-256-GCM, PBKDF2 600.000 tur): içindeki metin
+  aynı yedektir. Parola saklanmaz.
 - Hesap: Mifflin–St Jeor × aktivite katsayısı; kilo vermede 7700 kcal/kg ile 0,25/0,5 kg/hafta,
   açık ≤ TEH'nin %25'i, alt sınır K 1200 / E 1500 / belirtilmemiş 1350, VKİ < 18,5 ise açık yok.
   Makro: protein 1,0–1,2 g/kg (%15–30 sınırı), yağ %30, kalan karbonhidrat. Kaynaklar
@@ -62,6 +67,23 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   "yok" sayılmaz.
 - Open Food Facts: `src/lib/openfoodfacts.ts`, tarayıcıdan doğrudan ve anahtarsız. Eksik besin değeri 0
   sayılmaz, kullanıcıdan istenir; enerji makrolarla tutmuyorsa da sorulur. Barkod `normalizeBarcode` ile 13 haneye getirilir. Bulunan ürün `foods` tablosuna `off-<barkod>` olarak yazılır, sonra çevrimdışı gelir.
+- Tarifler: 23 ev yemeği `src/data/recipes.ts`, 41 malzeme `src/data/ingredients.ts`. Kişisel tarif `foods`
+  tablosunda `recipe` alanı olan sıradan bir yemektir (`src/lib/recipes.ts`); CustomFoodSheet ile düzenlenmez, tarifi
+  silinir. `malz-<id>` yemekleri yalnız tarif düzenleyicide görünür.
+- Lif, vitamin, mineral: `src/data/micros.json` elle değiştirilmez, `scripts/build-micros.mjs` üretir (USDA SR Legacy
+  ve FNDDS). Verisi olmayan yemek 0 sayılmaz; raporda "Veri" oranı gösterilir. Referanslar EFSA (`src/lib/micros.ts`),
+  riskli profilde gösterilmez. Eksiklik teşhisi ve takviye önerisi yok. Tarif–katalog karşılaştırması
+  `docs/katalog-denetimi.json`.
+- Plan: planlanan öğün yenmiş sayılmaz; "Yedim" deyince öğüne dönüşür (`plans` → `meals`). Rapor ortalaması yalnız
+  kayıtlı ve bitmiş günlerden alınır.
+- Yazarak/söyleyerek ekleme: `src/lib/textParse.ts` kural tabanlıdır, tanımadığını "anlaşılamayan" diye bildirir.
+  Ses yalnız cihaz içi tanımayla (`processLocally`); sunuculu Web Speech KULLANMA. `available()` sorgusu bazı
+  Chromium türevlerinde sekmeyi çökertir: yalnız düğmeye dokununca çağrılır (`src/lib/dictation.ts`).
+- Hatırlatıcı bildirim göndermez (sunucu ister); takvime `.ics` dosyası verir (`src/lib/ics.ts`).
+- Hata kaydı yalnız cihazda (`src/lib/errorLog.ts`), gönderilmez.
+- Porsiyon sayfası (`PortionSheet`) kendi formunu taşır; başka bir `<form>` içine koyma, sayfa yenilenir.
+- Referans depolar (openCalory, Fud AI, OpenMeal: MIT; OpenNutriTracker: GPL-3.0) yalnız davranış için incelendi, kod
+  kopyalanmadı. GPL kodu ve openCalory'nin ODbL verisi projeye alınmaz.
 - Barkod: `src/lib/barcode.ts`, ZXing WASM her tarayıcıda (Safari'de BarcodeDetector yok), CDN yok.
 - Fotoğraf akışı: Bugün'deki kamera düğmesi → öneriye dokun (tipik porsiyonla eklenir ve öyle işaretlenir) →
   kaydet. Üç dokunuş; hiçbir yemek kendiliğinden eklenmez. Adetle yenenlerin tipik miktarı `src/data/typical.ts`.
@@ -82,12 +104,17 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Model: `Xenova/siglip-base-patch16-224` (Apache-2.0), revizyon sabit, 4-bit görüntü kodlayıcı
   (~64 MB), Hugging Face'ten kullanıcı açınca bir kez indirilir (transformers.js tarayıcı önbelleği).
   Ayarlar `src/lib/visionConfig.ts`; değerlendirme raporu `docs/gorsel-model.md`.
-- Sonuç (164 görsel, uygulama içi): ilk 3 öneride %78, ilk sırada %61. Telefonda süre ÖLÇÜLMEDİ; Chromium'un
+- Sonuç (164 görsel, uygulama içi): ilk 3 öneride %91, ilk sırada %76; çok yiyecekli tabakta dokunarak ilk 3'te %80 (64/80). Telefonda süre ÖLÇÜLMEDİ; Chromium'un
   işlemci yavaşlatması worker'ı etkilemez, onunla telefon hızı iddiasında bulunma.
-- Sıfır atış: 71 katalog + 73 USDA etiketinin metin gömmeleri derlemede üretilir
-  (`npm run vision:embeddings` → `public/models/siglip-labels.json`, depoda). Etiket tanımları
-  `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`. Katalog veya etiket değişirse
-  gömmeleri yeniden üret; `tests/unit/vision.test.ts` tutarlılığı denetler.
+- Aday: 71 katalog + 73 USDA etiketi. Uygulama `public/models/tabak-labels.json` dosyasını kullanır: metin gömmeleri
+  (`npm run vision:embeddings` → `scripts/ml/text-labels.json`) 623 Commons fotoğrafıyla düzeltildi (`scripts/ml/head-train.py`,
+  rapor `docs/kendi-model.md`). Elle değiştirme. Etiket tanımları `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`.
+  Katalog veya etiket değişirse önce metin gömmeleri, sonra başlık yeniden üretilir; `tests/unit/vision.test.ts` tutarlılığı denetler.
+- `scripts/eval-set.json` fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
+- Tabaktaki yiyecekler kendiliğinden ayrılmaz. Kullanıcı dokunur, dokunulan yerin karesi incelenir (`src/lib/visionCrop.ts`). SlimSAM ve otomatik
+  ayırma denendi, eklenmedi. Fotoğraftan gram tahmini Nutrition5k'te denendi (`docs/nutrition5k.md`), Türk yemeğiyle ölçülmediği için eklenmedi.
+- Etiket okuma (Ayarlar > Fotoğraftan öneri ve etiket okuma, varsayılan kapalı): `src/lib/ocr.ts`, `src/lib/labelParser.ts`, Tesseract dosyaları
+  `scripts/copy-ocr.mjs` ile `public/ocr/<sürüm>/` (gitignore). Gerçek fotoğrafta başarısı düşük (`docs/etiket-okuma.md`): `suspect` sonuç forma YAZILMAZ.
 - Worker `src/workers/vision.worker.ts`. Ön işleme el ile: ana iş parçacığında RGBA'ya çözme, worker'da
   224×224 bicubic (`src/lib/resize.ts`), (x/255−0,5)/0,5 ve CHW tensör. transformers.js işlemcisi/RawImage KULLANMA: worker'da
   OffscreenCanvas istiyor, WebKit'te çalışmadı.

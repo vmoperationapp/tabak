@@ -28,7 +28,7 @@ function init(base: string) {
       onnx.wasm.wasmPaths = { mjs: `${dir}ort-wasm-simd-threaded.mjs`, wasm: `${dir}ort-wasm-simd-threaded.wasm` };
       if (!self.crossOriginIsolated) onnx.wasm.numThreads = 1;
     }
-    const res = await fetch(`${base}models/siglip-labels.json`);
+    const res = await fetch(`${base}models/tabak-labels.json`);
     if (!res.ok) throw new Error('Etiket dosyası yüklenemedi');
     labels = decodeLabels(await res.json());
     const progress_callback = (p: { status: string; file?: string; loaded?: number; total?: number }) => {

@@ -1,0 +1,597 @@
+{
+ "aciklama": "Çok yiyecekli tabak sınaması: her yiyecek için dokunulan nokta (görselin genişlik/yükseklik oranı) ve katalog kimliği. Etiketler model sonucu görülmeden, gözle verildi; katalogda karşılığı olmayan ya da emin olunamayan yiyecekler yazılmadı. Görseller depoda değildir.",
+ "gorseller": {
+  "bacon-and-eggs_00.jpg": {
+   "baslik": "File:Big brekkie at La Cachette cafe December 2022.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Nick-D",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Big_brekkie_at_La_Cachette_cafe_December_2022.jpg/960px-Big_brekkie_at_La_Cachette_cafe_December_2022.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.3,
+     "y": 0.6
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.35,
+     "y": 0.33
+    },
+    {
+     "id": "domates",
+     "x": 0.44,
+     "y": 0.48
+    },
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.75,
+     "y": 0.45
+    }
+   ]
+  },
+  "bacon-and-eggs_02.jpg": {
+   "baslik": "File:-2019-08-15 Poached egg on muffin, bacon, tomatos, mushrooms and watercress, Cromer.JPG",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Kolforn",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/-2019-08-15_Poached_egg_on_muffin%2C_bacon%2C_tomatos%2C_mushrooms_and_watercress%2C_Cromer.JPG/960px--2019-08-15_Poached_egg_on_muffin%2C_bacon%2C_tomatos%2C_mushrooms_and_watercress%2C_Cromer.JPG",
+   "yiyecekler": [
+    {
+     "id": "us-bacon",
+     "x": 0.5,
+     "y": 0.72
+    },
+    {
+     "id": "domates",
+     "x": 0.17,
+     "y": 0.46
+    }
+   ]
+  },
+  "bacon-and-eggs_03.jpg": {
+   "baslik": "File:Two Farm Eggs and KY Broadbent Black Pepper Bacon (15815316348).jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Creator:City Foodsters",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Two_Farm_Eggs_and_KY_Broadbent_Black_Pepper_Bacon_%2815815316348%29.jpg/960px-Two_Farm_Eggs_and_KY_Broadbent_Black_Pepper_Bacon_%2815815316348%29.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.36,
+     "y": 0.52
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.6,
+     "y": 0.58
+    }
+   ]
+  },
+  "bacon-and-eggs_05.jpg": {
+   "baslik": "File:Chicago (9989899454).jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Wagner Tamanaha from Sao Paulo, Brazil",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Chicago_%289989899454%29.jpg/960px-Chicago_%289989899454%29.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.55,
+     "y": 0.55
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.73,
+     "y": 0.4
+    },
+    {
+     "id": "us-pancake",
+     "x": 0.12,
+     "y": 0.22
+    }
+   ]
+  },
+  "bacon-and-eggs_09.jpg": {
+   "baslik": "File:Bacon and Eggs closeup.jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "paleosafe",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Bacon_and_Eggs_closeup.jpg/960px-Bacon_and_Eggs_closeup.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-bacon",
+     "x": 0.35,
+     "y": 0.4
+    },
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.75,
+     "y": 0.5
+    }
+   ]
+  },
+  "bacon-and-eggs_13.jpg": {
+   "baslik": "File:2021-10-10 08 20 35 Denny’s French toast slam at the Denny's in Kailua-Kona, Hawaii County, Hawaii.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Famartin",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/2021-10-10_08_20_35_Denny%E2%80%99s_French_toast_slam_at_the_Denny%27s_in_Kailua-Kona%2C_Hawaii_County%2C_Hawaii.jpg/960px-2021-10-10_08_20_35_Denny%E2%80%99s_French_toast_slam_at_the_Denny%27s_in_Kailua-Kona%2C_Hawaii_County%2C_Hawaii.jpg",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta",
+     "x": 0.72,
+     "y": 0.4
+    },
+    {
+     "id": "us-yumurtali-ekmek",
+     "x": 0.22,
+     "y": 0.38
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.62,
+     "y": 0.8
+    }
+   ]
+  },
+  "bacon-and-eggs_22.jpg": {
+   "baslik": "File:9853Cuisine of the Philippines in Poblacion, Baliuag 02.jpg",
+   "lisans": "CC0",
+   "yazar": "Judgefloro",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/9853Cuisine_of_the_Philippines_in_Poblacion%2C_Baliuag_02.jpg/960px-9853Cuisine_of_the_Philippines_in_Poblacion%2C_Baliuag_02.jpg",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.57,
+     "y": 0.3
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.32,
+     "y": 0.55
+    },
+    {
+     "id": "sahanda-yumurta",
+     "x": 0.62,
+     "y": 0.68
+    }
+   ]
+  },
+  "bacon-and-eggs_23.jpg": {
+   "baslik": "File:Holiday Inn American Breakfast.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "RightCowLeftCoast",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Holiday_Inn_American_Breakfast.jpg/960px-Holiday_Inn_American_Breakfast.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.68,
+     "y": 0.38
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.6,
+     "y": 0.78
+    }
+   ]
+  },
+  "breakfast-in-turkey_00.jpg": {
+   "baslik": "File:Breakfast in Turkey.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Breakfast_in_Turkey.jpg/960px-Breakfast_in_Turkey.jpg",
+   "yiyecekler": [
+    {
+     "id": "simit",
+     "x": 0.69,
+     "y": 0.1
+    },
+    {
+     "id": "domates",
+     "x": 0.495,
+     "y": 0.5
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.82,
+     "y": 0.5
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.85,
+     "y": 0.3
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.41,
+     "y": 0.73
+    },
+    {
+     "id": "us-badem",
+     "x": 0.586,
+     "y": 0.63
+    },
+    {
+     "id": "cay",
+     "x": 0.214,
+     "y": 0.234
+    },
+    {
+     "id": "kasar",
+     "x": 0.96,
+     "y": 0.58
+    }
+   ]
+  },
+  "breakfast-in-turkey_03.jpg": {
+   "baslik": "File:Istanbul (29).jpg",
+   "lisans": "CC BY 3.0",
+   "yazar": "Mostafameraji",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Istanbul_%2829%29.jpg/960px-Istanbul_%2829%29.jpg",
+   "yiyecekler": [
+    {
+     "id": "beyaz-peynir",
+     "x": 0.13,
+     "y": 0.36
+    },
+    {
+     "id": "domates",
+     "x": 0.33,
+     "y": 0.56
+    },
+    {
+     "id": "portakal-suyu",
+     "x": 0.445,
+     "y": 0.81
+    }
+   ]
+  },
+  "breakfast-in-turkey_04.jpg": {
+   "baslik": "File:Vankahvalti.jpg",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Tanyel",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Vankahvalti.jpg/960px-Vankahvalti.jpg",
+   "yiyecekler": [
+    {
+     "id": "domates",
+     "x": 0.625,
+     "y": 0.473
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.71,
+     "y": 0.785
+    },
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.906,
+     "y": 0.79
+    },
+    {
+     "id": "sahanda-yumurta",
+     "x": 0.28,
+     "y": 0.47
+    },
+    {
+     "id": "cay",
+     "x": 0.055,
+     "y": 0.577
+    }
+   ]
+  },
+  "breakfast-in-turkey_07.jpg": {
+   "baslik": "File:Turkish breakfast photo2.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Sami Mlouhi",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Turkish_breakfast_photo2.jpg/960px-Turkish_breakfast_photo2.jpg",
+   "yiyecekler": [
+    {
+     "id": "portakal-suyu",
+     "x": 0.242,
+     "y": 0.254
+    },
+    {
+     "id": "salatalik",
+     "x": 0.555,
+     "y": 0.473
+    },
+    {
+     "id": "yumurta-haslama",
+     "x": 0.578,
+     "y": 0.598
+    },
+    {
+     "id": "sut",
+     "x": 0.555,
+     "y": 0.275
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.465,
+     "y": 0.46
+    }
+   ]
+  },
+  "breakfast-in-turkey_12.jpg": {
+   "baslik": "File:Antalya, Turkey meal March 2022 - 03.jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Sharon Hahn Darlin",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Antalya%2C_Turkey_meal_March_2022_-_03.jpg/960px-Antalya%2C_Turkey_meal_March_2022_-_03.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.34,
+     "y": 0.63
+    },
+    {
+     "id": "cay",
+     "x": 0.89,
+     "y": 0.65
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.72,
+     "y": 0.583
+    },
+    {
+     "id": "domates",
+     "x": 0.195,
+     "y": 0.433
+    },
+    {
+     "id": "portakal",
+     "x": 0.17,
+     "y": 0.525
+    }
+   ]
+  },
+  "breakfast-in-turkey_14.jpg": {
+   "baslik": "File:Dalyan, Turkey March 2022 - Breakfast.jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Sharon Hahn Darlin",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Dalyan%2C_Turkey_March_2022_-_Breakfast.jpg/960px-Dalyan%2C_Turkey_March_2022_-_Breakfast.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.094,
+     "y": 0.525
+    },
+    {
+     "id": "domates",
+     "x": 0.648,
+     "y": 0.28
+    },
+    {
+     "id": "salatalik",
+     "x": 0.684,
+     "y": 0.3625
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.4375,
+     "y": 0.358
+    },
+    {
+     "id": "kasar",
+     "x": 0.586,
+     "y": 0.52
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.31,
+     "y": 0.733
+    },
+    {
+     "id": "bal",
+     "x": 0.65,
+     "y": 0.733
+    }
+   ]
+  },
+  "breakfast-in-turkey_18.jpg": {
+   "baslik": "File:Antalya, Turkey meal March 2022 - 01.jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Sharon Hahn Darlin",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Antalya%2C_Turkey_meal_March_2022_-_01.jpg/960px-Antalya%2C_Turkey_meal_March_2022_-_01.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.297,
+     "y": 0.75
+    },
+    {
+     "id": "domates",
+     "x": 0.29,
+     "y": 0.478
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.61,
+     "y": 0.685
+    },
+    {
+     "id": "us-peynirli-tost",
+     "x": 0.14,
+     "y": 0.548
+    }
+   ]
+  },
+  "breakfast-in-turkey_22.jpg": {
+   "baslik": "File:Turkish Breakfast Spread.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Glassmug29",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Turkish_Breakfast_Spread.jpg/960px-Turkish_Breakfast_Spread.jpg",
+   "yiyecekler": [
+    {
+     "id": "siyah-zeytin",
+     "x": 0.148,
+     "y": 0.7
+    },
+    {
+     "id": "domates",
+     "x": 0.656,
+     "y": 0.67
+    }
+   ]
+  },
+  "breakfast-in-izmir_00.jpg": {
+   "baslik": "File:Breakfast in Izmir 2.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Samizambak",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Breakfast_in_Izmir_2.jpg/960px-Breakfast_in_Izmir_2.jpg",
+   "yiyecekler": [
+    {
+     "id": "recel",
+     "x": 0.47,
+     "y": 0.297
+    },
+    {
+     "id": "bal",
+     "x": 0.39,
+     "y": 0.645
+    },
+    {
+     "id": "coban-salatasi",
+     "x": 0.84,
+     "y": 0.297
+    }
+   ]
+  },
+  "breakfast-in-izmir_05.jpg": {
+   "baslik": "File:Breakfast in Izmir 1.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Samizambak",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Breakfast_in_Izmir_1.jpg/960px-Breakfast_in_Izmir_1.jpg",
+   "yiyecekler": [
+    {
+     "id": "beyaz-peynir",
+     "x": 0.234,
+     "y": 0.144
+    },
+    {
+     "id": "coban-salatasi",
+     "x": 0.67,
+     "y": 0.59
+    }
+   ]
+  },
+  "lunch-in-turkey_12.jpg": {
+   "baslik": "File:My favourite summer lunch combination.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/My_favourite_summer_lunch_combination.jpg/960px-My_favourite_summer_lunch_combination.jpg",
+   "yiyecekler": [
+    {
+     "id": "karniyarik",
+     "x": 0.26,
+     "y": 0.455
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.75,
+     "y": 0.81
+    },
+    {
+     "id": "cacik",
+     "x": 0.61,
+     "y": 0.052
+    }
+   ]
+  },
+  "lunch-in-turkey_13.jpg": {
+   "baslik": "File:Chef Omar Restaurant Meal Istanbul.png",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "F.albatran",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Chef_Omar_Restaurant_Meal_Istanbul.png/960px-Chef_Omar_Restaurant_Meal_Istanbul.png",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.8,
+     "y": 0.533
+    }
+   ]
+  },
+  "lunch-in-turkey_15.jpg": {
+   "baslik": "File:Patlıcan kebap and company.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Patl%C4%B1can_kebap_and_company.jpg/960px-Patl%C4%B1can_kebap_and_company.jpg",
+   "yiyecekler": [
+    {
+     "id": "coban-salatasi",
+     "x": 0.1,
+     "y": 0.15
+    },
+    {
+     "id": "domates",
+     "x": 0.32,
+     "y": 0.483
+    }
+   ]
+  },
+  "lunch-in-turkey_16.jpg": {
+   "baslik": "File:Summer meal.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Summer_meal.jpg/960px-Summer_meal.jpg",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.867,
+     "y": 0.69
+    },
+    {
+     "id": "cacik",
+     "x": 0.67,
+     "y": 0.2
+    },
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.26,
+     "y": 0.11
+    }
+   ]
+  },
+  "lunch-in-turkey_17.jpg": {
+   "baslik": "File:Kuru-pilav ve cacık.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Kuru-pilav_ve_cac%C4%B1k.jpg/960px-Kuru-pilav_ve_cac%C4%B1k.jpg",
+   "yiyecekler": [
+    {
+     "id": "kuru-fasulye",
+     "x": 0.18,
+     "y": 0.525
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.805,
+     "y": 0.483
+    },
+    {
+     "id": "cacik",
+     "x": 0.53,
+     "y": 0.067
+    }
+   ]
+  },
+  "lunch-in-turkey_20.jpg": {
+   "baslik": "File:Pilav, nohut yahni, chicken, potatoes etc.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Pilav%2C_nohut_yahni%2C_chicken%2C_potatoes_etc.jpg/960px-Pilav%2C_nohut_yahni%2C_chicken%2C_potatoes_etc.jpg",
+   "yiyecekler": [
+    {
+     "id": "nohut",
+     "x": 0.414,
+     "y": 0.62
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.22,
+     "y": 0.754
+    },
+    {
+     "id": "domates",
+     "x": 0.14,
+     "y": 0.275
+    }
+   ]
+  }
+ }
+}

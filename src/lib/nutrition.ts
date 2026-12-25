@@ -53,6 +53,14 @@ export const SOURCES = [
     url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459',
   },
   {
+    label: t('EFSA. Dietary Reference Values for nutrients: Summary report. 2017 (lif, vitamin ve mineral referansları); sodyum için EFSA Journal 2019;17(9):5778.'),
+    url: 'https://www.efsa.europa.eu/en/supporting/pub/e15121',
+  },
+  {
+    label: t('USDA FoodData Central: SR Legacy ve FNDDS (malzeme, vitamin ve mineral değerleri).'),
+    url: 'https://fdc.nal.usda.gov/',
+  },
+  {
     label: t('Hall KD ve ark. Quantification of the effect of energy imbalance on bodyweight. Lancet 2011;378:826–837 (7700 kcal/kg kuralının uzun vadede kaybı abarttığı).'),
     url: 'https://pubmed.ncbi.nlm.nih.gov/21872751/',
   },

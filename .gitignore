@@ -2,6 +2,7 @@ node_modules/
 dist/
 dev-dist/
 coverage/
+.vitest/
 test-results/
 playwright-report/
 blob-report/
@@ -11,6 +12,9 @@ blob-report/
 .env.*
 # Yerel değerlendirme fotoğrafları depoya girmez (telif / kişisel veri)
 eval/photos/
+eval/plates/
 # Derleme öncesi node_modules'tan kopyalanan ONNX Runtime WASM dosyaları
 public/ort/
+# Derleme öncesi node_modules'tan kopyalanan etiket okuma (Tesseract) dosyaları
+public/ocr/
 .claude/settings.local.json

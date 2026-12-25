@@ -9,13 +9,20 @@ import { dayNutrients, describePortion, mealNutrients } from '../lib/portions';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER, mealTypeForTime, suggestMeals } from '../lib/suggestions';
 import { BLOCK_REASON_TEXT, type TargetResult } from '../lib/nutrition';
 import { href, navigate } from '../lib/router';
-import { setSetting } from '../lib/db';
+import { db, setSetting } from '../lib/db';
 import { setPendingPhoto } from '../lib/pendingPhoto';
 import type { Meal, MealType, Nutrients, Profile } from '../lib/types';
 import { useAllFoods, useObjectUrl, usePhoto, useProfile, useSetting, useTargets } from '../hooks/useData';
+import { useEatPlan } from '../hooks/useEatPlan';
 import { WaterPanel } from '../components/WaterPanel';
 import { DayNotePanel } from '../components/DayNotePanel';
-import { IconCamera, IconChevronLeft, IconChevronRight, IconImage, IconInfo, IconPlus, LogoMark } from '../components/Icons';
+import { IconBasket, IconBook, IconCalendar, IconCamera, IconChevronLeft, IconChevronRight, IconImage, IconInfo, IconPlus, LogoMark } from '../components/Icons';
+
+const TOOLS = [
+  { to: '/tarif', label: t('Tarifler'), Icon: IconBook },
+  { to: '/plan', label: t('Haftalık plan'), Icon: IconCalendar },
+  { to: '/alisveris', label: t('Alışveriş listesi'), Icon: IconBasket },
+];
 
 const CTA_LABEL: Record<MealType, string> = {
   kahvalti: t('Kahvaltı ekle'),
@@ -76,6 +83,8 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
       <Hero consumed={consumed} targets={targets} profile={profile} isToday={isToday} />
 
       <MealsSection meals={meals ?? []} date={date} />
+
+      <PlannedSection date={date} today={today} />
 
       {isToday && <SuggestionsSection consumed={consumed} targets={targets} profile={profile} date={date} />}
 
@@ -313,6 +322,39 @@ function MealRow({ meal }: { meal: Meal }) {
   );
 }
 
+/** Bugün (veya geçmiş bir gün) için planlanan ama henüz "yedim" denmemiş öğünler */
+function PlannedSection({ date, today }: { date: string; today: string }) {
+  const plans = useLiveQuery(() => db.plans.where('date').equals(date).toArray(), [date]);
+  const eat = useEatPlan();
+  if (!plans?.length) return null;
+  const sorted = [...plans].sort((a, b) => MEAL_TYPE_ORDER.indexOf(a.type) - MEAL_TYPE_ORDER.indexOf(b.type));
+  return (
+    <section className="section" aria-labelledby="plan-h">
+      <div className="section-head">
+        <h2 id="plan-h">{t('Planladıklarınız')}</h2>
+        <a className="meta" href={href('/plan')}>{t('Haftalık plan')}</a>
+      </div>
+      <ul className="list">
+        {sorted.map((p) => (
+          <li key={p.id} className="list-row">
+            <span className="grow">
+              <span className="sub" style={{ display: 'block' }}>
+                {MEAL_TYPE_LABELS[p.type]}, {fmtKcal(mealNutrients(p).kcal)}
+              </span>
+              <span className="title" style={{ display: 'block' }}>{p.items.map((i) => itemName(i).replace(/ \(.*\)$/, '')).join(', ')}</span>
+            </span>
+            {date <= today && (
+              <button type="button" className="btn btn-secondary" onClick={() => void eat(p.id, today)} aria-label={t('{0}: yedim, günlüğe ekle', MEAL_TYPE_LABELS[p.type])}>
+                {t('Yedim')}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function SuggestionsSection({
   consumed,
   targets,
@@ -402,6 +444,17 @@ function SuggestionsSection({
           ))}
         </div>
       )}
+      <ul className="list tool-links" style={{ marginTop: 14 }}>
+        {TOOLS.map(({ to, label, Icon }) => (
+          <li key={to}>
+            <a className="list-row" href={href(to)}>
+              <Icon />
+              <span className="grow">{label}</span>
+              <IconChevronRight className="chev" />
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Food } from '../lib/types';
 import type { VisionGuess } from '../lib/visionScore';
 import { classifyPhoto } from '../lib/vision';
+import type { Spot } from '../lib/visionCrop';
 import { fmt1 } from '../lib/format';
 import { href } from '../lib/router';
 import { IconCheck, IconInfo, IconPlus, IconSparkle } from './Icons';
@@ -21,12 +22,20 @@ export function VisionSuggestions({
   blob,
   foods,
   selected,
+  spot,
+  picking,
+  onPicking,
   onToggle,
 }: {
   blob: Blob;
   foods: Map<string, Food>;
   /** Öğünde olan yemek kimlikleri */
   selected: Set<string>;
+  /** Fotoğrafta dokunulan yer; yoksa bütün fotoğraf incelenir */
+  spot?: Spot;
+  /** Fotoğraf dokunmaya açık mı */
+  picking: boolean;
+  onPicking: (on: boolean) => void;
   onToggle: (f: Food) => void;
 }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
@@ -34,7 +43,7 @@ export function VisionSuggestions({
   useEffect(() => {
     let alive = true;
     setState({ kind: 'loading' });
-    classifyPhoto(blob)
+    classifyPhoto(blob, spot)
       .then((r) => alive && setState({ kind: 'done', guesses: r.guesses, ms: r.ms }))
       .catch((e) => {
         console.warn(t('Görsel model hatası:'), e);
@@ -49,19 +58,19 @@ export function VisionSuggestions({
     return () => {
       alive = false;
     };
-  }, [blob]);
+  }, [blob, spot]);
 
   return (
     <div className="panel" style={{ marginTop: 12 }} aria-live="polite">
       <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <IconSparkle width={20} height={20} aria-hidden="true" />{' '}{t('Fotoğraftan olası yemekler')}</h3>
+        <IconSparkle width={20} height={20} aria-hidden="true" />{' '}{spot ? t('Dokunduğunuz yerdeki olası yemekler') : t('Fotoğraftan olası yemekler')}</h3>
       {state.kind === 'loading' && (
         <p className="muted" style={{ marginTop: 6 }} aria-busy="true">{t('Fotoğraf bu cihazda inceleniyor…')}</p>
       )}
       {state.kind === 'error' && <p style={{ marginTop: 6 }}>{state.message}</p>}
       {state.kind === 'done' &&
         (state.guesses.length === 0 ? (
-          <p style={{ marginTop: 6 }}>{t('Fotoğrafta katalogdaki bir yemek tanınamadı. Yemeği aşağıdan arayarak ekleyin.')}</p>
+          <p style={{ marginTop: 6 }}>{spot ? t('Burada katalogdaki bir yemek tanınamadı. Başka bir yere dokunun ya da yemeği aşağıdan arayın.') : t('Fotoğrafta katalogdaki bir yemek tanınamadı. Yemeği aşağıdan arayarak ekleyin.')}</p>
         ) : (
           <>
             <div className="chips" style={{ marginTop: 10 }} role="group" aria-label={t('Olası yemekler')}>
@@ -83,6 +92,15 @@ export function VisionSuggestions({
             </p>
             <p className="muted small" style={{ marginTop: 6 }}>{t('İnceleme {0} sn sürdü.', fmt1(state.ms / 1000))}</p>
           </>
+        ))}
+      {state.kind !== 'error' &&
+        (picking ? (
+          <>
+            {!spot && <p style={{ marginTop: 10 }}>{t('Yukarıdaki fotoğrafta bir yiyeceğin ortasına dokunun.')}</p>}
+            <button type="button" className="btn btn-quiet btn-block" style={{ marginTop: 8 }} onClick={() => onPicking(false)}>{t('Bütün fotoğrafa dön')}</button>
+          </>
+        ) : (
+          <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 10 }} onClick={() => onPicking(true)}>{t('Tabaktaki yiyeceklere tek tek dokun')}</button>
         ))}
     </div>
   );

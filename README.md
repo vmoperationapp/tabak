@@ -15,17 +15,25 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
   ölçüleri (kase, dilim, kaşık…), yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
 - **Besin kaynakları:** Türk mutfağı kataloğu, ABD'de yaygın 88 yemek (USDA, uygulamaya gömülü) ve barkodla paketli
   ürünler (Open Food Facts; kamerayla okutma ya da numarayı yazma). Favoriler ve son kullanılanlar.
-- **Geçmiş:** aylık takvim ve gün listesi.
+- **Yazarak veya söyleyerek ekleme:** “2 yumurta, 1 dilim ekmek ve çay” gibi bir cümleden yemekleri bulur; onaylamadan
+  eklemez. Ses, destekleyen tarayıcıda cihazda çözülür; diğerlerinde klavyenin mikrofon tuşu kullanılır.
+- **Geçmiş ve rapor:** aylık takvim, gün listesi, haftalık ve aylık rapor; lif, vitamin ve mineraller; CSV dışa aktarma.
+- **Tarifler:** 23 ev yemeği tarifi, kendi tarifini ekleme, evdeki malzemeye göre sıralama.
+- **Haftalık plan ve alışveriş listesi:** boş öğünleri tercihlere göre doldurur; malzemeleri kişi sayısına göre toplar.
+- **Hatırlatıcılar:** öğün ve su saatleri telefonun takvimine eklenir.
 - **Dil ve tema:** Türkçe ve İngilizce; açık, koyu veya cihaz ayarı.
 - **Fotoğraf:** kamera veya galeri; fotoğraf cihazda 1024 px'e küçültülür ve öğünle saklanır.
-- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası 3 yemeği önerir;
-  tabakta olanları kullanıcı seçer, tipik porsiyonla eklenir ve gramı kullanıcı düzeltir. Ayrıntı: [docs/gorsel-model.md](docs/gorsel-model.md).
+- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası 3 yemeği önerir (164 fotoğrafın %91'inde doğru
+  yemek ilk 3'te). Tabaktaki yiyeceklere tek tek dokunularak ayrı ayrı tanıtılır. Gram fotoğraftan tahmin edilmez; tipik porsiyon gelir,
+  kullanıcı düzeltir. Ayrıntı: [docs/kendi-model.md](docs/kendi-model.md).
+- **Besin etiketi okuma (deneysel, isteğe bağlı):** cihazda çalışır; gerçek ambalaj fotoğraflarında başarısı düşüktür
+  ([docs/etiket-okuma.md](docs/etiket-okuma.md)). Emin olunamayan sonuç forma yazılmaz.
 - **Ne yesem?:** kalan enerji, öğün saati, vejetaryen tercihi, alerjenler ve evdeki malzemelere göre
   katalogdan 2–3 örnek tabak; porsiyon ve tahmini değerleriyle. Hedef aşıldığında telafi önerilmez.
 - **Su:** hızlı ekleme, özel miktar, günlük hedef; hekimin belirlediği alt veya üst sınır. İsteğe bağlı şişkinlik notu.
-- **Kilo:** ölçüm kaydı, grafik, yeterli ölçüm varsa 7 günlük ortalama.
-- **Veriler:** sürümlü JSON yedek (fotoğraflı/fotoğrafsız ya da yalnız özel yemekler), doğrulamalı geri
-  yükleme, tüm verileri silme.
+- **Kilo:** ölçüm kaydı, grafik, yeterli ölçüm varsa 7 günlük ortalama; Apple Sağlık dışa aktarımından veya CSV'den geçmiş alma.
+- **Veriler:** sürümlü JSON yedek (fotoğraflı/fotoğrafsız ya da yalnız özel yemekler), isteğe bağlı parola ile şifreleme,
+  doğrulamalı geri yükleme, tüm verileri silme.
 
 ## Yerelde çalıştırma
 
@@ -122,7 +130,8 @@ Her iki durumda da ilk açılıştan sonra uygulama internetsiz çalışır.
 - **Ayarlar → Yedekleme, geri yükleme ve silme → Yedeği indir.** Ekran, dosyanın kişisel kayıt ve
   fotoğraf içerip içermediğini açıkça gösterir. iPhone'da “Paylaş veya Dosyalar'a kaydet” ile iCloud
   Drive'a ya da Dosyalar'a kaydedebilirsiniz.
-- Yedek sağlık bilgisi içerir ve şifrelenmez; güvendiğiniz yerde saklayın.
+- Yedek sağlık bilgisi içerir. **Parola ile şifrele** seçilirse dosya parolasız açılamaz; parola hiçbir yerde
+  saklanmaz, unutulursa yedek açılamaz. Şifresiz yedeği güvendiğiniz yerde saklayın.
 - **Yalnızca özel yemeklerim** seçeneği kişisel kayıt içermez; aile içinde kendi yemek listenizi
   paylaşmak için kullanılabilir (geri yüklenince mevcut listeye eklenir).
 - **Geri yükleme:** dosya önce tamamen doğrulanır ve içeriği gösterilir; onaylamadan hiçbir şey
@@ -145,24 +154,29 @@ Her iki durumda da ilk açılıştan sonra uygulama internetsiz çalışır.
 ```text
 src/
   App.tsx              kabuk, sekmeler, çevrimdışı/güncelleme şeritleri
-  screens/             Bugün, Öğün ekle, Geçmiş, Kilo, Ayarlar, Profil, Yedek, Görsel model
+  screens/             Bugün, Öğün ekle, Geçmiş, Rapor, Plan, Alışveriş, Tarifler, Kilo, Ayarlar…
   components/          alt sayfa, form alanları, su paneli, grafik, öneriler…
   lib/                 hesaplar, porsiyon, arama, öneri, tarih, yedek, veritabanı, görsel model
   workers/             görsel model worker'ı
   locales/             İngilizce metinler ve yemek adları
-  data/                yemek kataloğu, USDA yemekleri, öneri şablonları, görsel etiket tanımları
-public/models/         görsel model etiket gömmeleri (derlemeyle üretilir, depoda)
+  data/                yemek kataloğu, USDA yemekleri, tarifler, malzemeler, vitamin ve mineraller, öneri şablonları
+public/models/         yemek etiketlerinin vektörleri (fotoğraflarla düzeltilmiş; docs/kendi-model.md)
 scripts/               ORT kopyalama, görsel gömme üretimi ve değerlendirme betikleri
 tests/unit, tests/e2e  Vitest ve Playwright testleri
+PROGRESS.md            her görevin durumu, yararlanılan kaynak, test sonucu, kalan eksik
 docs/                  yol haritası, arayüz denetimi, görsel model raporu, ticari karar
 .claude/skills/        frontend-design, web-design-guidelines, webapp-testing (kaynak: SOURCES.md)
 ```
 
 ## Lisanslar
 
-USDA FoodData Central verisi kamu malıdır. Open Food Facts verisi Open Database License (ODbL) ile sunulur ve
+Uygulama tasarlanırken incelenen açık kaynak projeler ve lisansları PROGRESS.md'de; onlardan kod kopyalanmadı.
+
+USDA FoodData Central verisi (FNDDS ve SR Legacy) kamu malıdır. Open Food Facts verisi Open Database License (ODbL) ile sunulur ve
 kaynağı uygulamada gösterilir. Barkod çözücü zxing-wasm ve barcode-detector (MIT).
 
 Uygulama kodu bu depoda. Yazı tipleri (Atkinson Hyperlegible Next, Bricolage Grotesque) SIL Open Font
 License ile npm paketlerinden gelir. İsteğe bağlı görsel model Google SigLIP base (Apache-2.0),
-Xenova'nın ONNX dönüşümüdür ve yalnız kullanıcı açarsa Hugging Face'ten indirilir.
+Xenova'nın ONNX dönüşümüdür ve yalnız kullanıcı açarsa Hugging Face'ten indirilir. Yemekleri ayıran katman Wikimedia Commons
+fotoğraflarıyla eğitildi; başlık, lisans ve yazar listesi `scripts/ml/train-set.json` içindedir (fotoğraflar depoda değil). Etiket okuma
+Tesseract kullanır (Apache-2.0).

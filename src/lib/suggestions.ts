@@ -14,6 +14,9 @@ export const MEAL_TYPE_LABELS: Record<MealType, string> = {
 
 export const MEAL_TYPE_ORDER: MealType[] = ['kahvalti', 'ogle', 'aksam', 'ara'];
 
+/** Bugün dışındaki günlere eklenen öğünlerin varsayılan saati */
+export const DEFAULT_TIME: Record<MealType, string> = { kahvalti: '08:30', ogle: '13:00', aksam: '19:00', ara: '16:00' };
+
 export function mealTypeForTime(d: Date): MealType {
   const h = d.getHours() + d.getMinutes() / 60;
   if (h >= 5 && h < 10.5) return 'kahvalti';
@@ -88,11 +91,34 @@ function build(tpl: MealTemplate, fs: Food[], scale: number): { items: MealItem[
   return { items, nutrients: mealNutrients({ items }) };
 }
 
-function pantryMatches(fs: Food[], pantry: string[]): string[] {
+export function pantryMatches(fs: Food[], pantry: string[]): string[] {
   const words = pantry.map((p) => ({ raw: p, n: normalizeTr(p) })).filter((p) => p.n.length >= 2);
   if (words.length === 0) return [];
   const hay = fs.flatMap((f) => [normalizeTr(f.name), ...(f.aliases ?? []).map(normalizeTr)]).join(' ').split(' ');
   return words.filter((w) => hay.some((h) => h.startsWith(w.n) || (h.length >= 4 && w.n.startsWith(h)))).map((w) => w.raw);
+}
+
+export interface PoolEntry {
+  template: MealTemplate;
+  foods: Food[];
+  pantryMatches: string[];
+}
+
+/** Tercih ve alerjenlere uyan şablonlar (haftalık plan için). */
+export function suggestionPool(type: MealType, input: Pick<SuggestionInput, 'foods' | 'vegetarian' | 'allergens' | 'pantry'>): PoolEntry[] {
+  return TEMPLATES.filter((tpl) => tpl.mealTypes.includes(type)).flatMap((template) => {
+    const fs = templateFoods(template, input.foods);
+    return fs && allowed(fs, input.vegetarian, input.allergens) ? [{ template, foods: fs, pantryMatches: pantryMatches(fs, input.pantry) }] : [];
+  });
+}
+
+/** Şablonu enerji payına en yakın ölçekte kurar. Pay yoksa tipik porsiyon. `miss` göreli sapmadır. */
+export function buildFit(entry: PoolEntry, budget: number | undefined, type: MealType): { items: MealItem[]; miss: number } {
+  if (budget === undefined) return { items: build(entry.template, entry.foods, 1).items, miss: 0 };
+  return (type === 'ara' ? SCALES.filter((s) => s <= 1) : SCALES)
+    .map((s) => build(entry.template, entry.foods, s))
+    .map((b) => ({ items: b.items, miss: Math.abs(b.nutrients.kcal - budget) / budget }))
+    .sort((a, b) => a.miss - b.miss)[0];
 }
 
 /** Öneri bağlantısından (şablon + ölçek) öğün kalemlerini yeniden kurar. */

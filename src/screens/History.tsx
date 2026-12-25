@@ -6,7 +6,7 @@ import { fmtDateLong, fmtG, fmtKcal, fmtKg, fmtMl } from '../lib/format';
 import { dayNutrients } from '../lib/portions';
 import { href } from '../lib/router';
 import { useProfile, useTargets } from '../hooks/useData';
-import { IconChevronRight } from '../components/Icons';
+import { IconChart, IconChevronRight } from '../components/Icons';
 import { MonthCalendar } from '../components/MonthCalendar';
 import type { Meal, Nutrients } from '../lib/types';
 
@@ -64,6 +64,9 @@ export function HistoryScreen({ today }: { today: string }) {
         </div>
       ) : (
         <>
+          <a className="btn btn-secondary btn-block" style={{ marginBottom: 16 }} href={href('/rapor')}>
+            <IconChart /> {t('Haftalık ve aylık rapor')}
+          </a>
           <MonthCalendar today={today} days={calendarDays} />
           <h2 style={{ marginBottom: 6 }}>{t('Kayıtlı günler')}</h2>
           <p className="muted" style={{ marginBottom: 10 }}>{t('Bir güne dokunarak öğünlerini görün, düzenleyin ya da o güne yeni kayıt ekleyin.')}</p>

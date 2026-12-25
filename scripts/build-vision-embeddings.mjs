@@ -1,4 +1,4 @@
-// Katalog etiketlerinin SigLIP metin gömmelerini üretir → public/models/siglip-labels.json
+// Katalog etiketlerinin SigLIP metin gömmelerini üretir → scripts/ml/text-labels.json
 // Cihazda yalnız görüntü kodlayıcı çalışır; metin tarafı burada bir kez hesaplanır.
 // Kullanım: node scripts/build-vision-embeddings.mjs
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -32,7 +32,7 @@ for (const id of [...LABEL_IDS, ...US_LABEL_IDS]) {
 
 await mkdir('public/models', { recursive: true });
 await writeFile(
-  'public/models/siglip-labels.json',
+  'scripts/ml/text-labels.json',
   JSON.stringify({
     model: VISION_MODEL.id,
     revision: VISION_MODEL.revision,

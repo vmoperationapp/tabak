@@ -11,7 +11,7 @@ import { FOOD_NOTES_EN, MEASURES_EN } from '../../src/locales/foods-en';
 
 const list = (dir: string, re: RegExp) => readdirSync(dir).filter((f) => re.test(f)).map((f) => `${dir}/${f}`);
 const ui = ['src', 'src/screens', 'src/components'].flatMap((d) => list(d, /\.tsx$/));
-const all = [...ui, ...list('src/lib', /\.ts$/), 'src/data/catalog.ts'];
+const all = [...ui, ...list('src/lib', /\.ts$/), ...list('src/hooks', /\.ts$/), 'src/data/catalog.ts', 'src/data/ingredientFoods.ts'];
 const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;
 
 describe('çeviriler', () => {
@@ -29,7 +29,7 @@ describe('çeviriler', () => {
 
   it('arayüzde t() dışında kalmış metin yoktur', () => {
     // Marka adları ve dillerin kendi adları çevrilmez
-    const allowed = new Set(['Open Food Facts', 'iPhone (Safari):', 'Android (Chrome):', 'Türkçe', 'Türkçe kullan']);
+    const allowed = new Set(['Open Food Facts', 'iPhone (Safari):', 'Android (Chrome):', 'iPhone:', 'Android:', 'Türkçe', 'Türkçe kullan']);
     const files = [...ui, 'src/lib/nutrition.ts', 'src/lib/suggestions.ts', 'src/lib/backup.ts', 'src/lib/photos.ts'];
     expect(files.flatMap((f) => uiText(f).filter((x) => !allowed.has(x.text)).map((x) => `${f}:${x.line} ${x.text}`))).toEqual([]);
   });

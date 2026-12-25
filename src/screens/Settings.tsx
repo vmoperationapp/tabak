@@ -1,5 +1,7 @@
 import { lang, setLang, t, type Lang } from '../lib/i18n';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { db } from '../lib/db';
 import { useProfile, useTargets, useCustomFoods, useSetting } from '../hooks/useData';
 import { href, navigate } from '../lib/router';
 import { fmtDateTime, fmtKcal, fmtMl, parseDecimal } from '../lib/format';
@@ -19,6 +21,8 @@ import { isStandalone } from '../lib/storage';
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from '../lib/theme';
 
 // Yedekleme (zod doğrulaması) ayrı parçada; yalnız bu ekran açılınca yüklenir
+const RemindersScreen = lazy(() => import('./Reminders').then((m) => ({ default: m.RemindersScreen })));
+const ErrorLogScreen = lazy(() => import('./ErrorLog').then((m) => ({ default: m.ErrorLogScreen })));
 const BackupScreen = lazy(() => import('./Backup').then((m) => ({ default: m.BackupScreen })));
 
 export function SettingsScreen({ sub, query, today }: { sub?: string; query: URLSearchParams; today: string }) {
@@ -58,9 +62,21 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
           </Suspense>
         </SubPage>
       );
+    case 'hatirlatici':
+      return (
+        <SubPage title={t('Hatırlatıcılar')}>
+          <RemindersScreen today={today} />
+        </SubPage>
+      );
+    case 'hatalar':
+      return (
+        <SubPage title={t('Hata kayıtları')}>
+          <ErrorLogScreen />
+        </SubPage>
+      );
     case 'gorsel':
       return (
-        <SubPage title={t('Fotoğraftan öneri')}>
+        <SubPage title={t('Fotoğraftan öneri ve etiket okuma')}>
           <VisionSettings />
         </SubPage>
       );
@@ -130,6 +146,8 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
   const foods = useCustomFoods();
   const lastBackup = useSetting<number | null>('lastBackupAt', null);
   const vision = useSetting('visionEnabled', false);
+  const labelReading = useSetting('labelReadingEnabled', false);
+  const errors = useLiveQuery(() => db.errors.count(), [], 0) ?? 0;
   const installed = isStandalone();
 
   const targetText = !profile
@@ -162,7 +180,8 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
           }
         />
         <Row to="/ayarlar/yemekler" title={t('Özel yemeklerim')} sub={foods.length ? t('{0} yemek', foods.length) : t('Katalogda olmayan yemekleriniz')} />
-        <Row to="/ayarlar/gorsel" title={t('Fotoğraftan öneri (deneysel)')} sub={vision ? t('Açık') : t('Kapalı')} />
+        <Row to="/ayarlar/hatirlatici" title={t('Hatırlatıcılar')} sub={t('Öğün ve su saatleri, takviminiz üzerinden')} />
+        <Row to="/ayarlar/gorsel" title={t('Fotoğraftan öneri ve etiket okuma')} sub={[vision && t('Fotoğraftan öneri açık'), labelReading && t('Etiket okuma açık')].filter(Boolean).join(', ') || t('Kapalı')} />
       </ul>
 
       <LanguagePicker />
@@ -172,6 +191,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
       <ul className="list">
         <Row to="/ayarlar/yedek" title={t('Yedekleme, geri yükleme ve silme')} sub={lastBackup ? t('Son yedek: {0}', fmtDateTime(lastBackup)) : t('Henüz yedek alınmadı')} />
         <Row to="/ayarlar/hakkinda" title={t('Yöntem, kaynaklar ve gizlilik')} sub={t('Hesaplar nasıl yapılıyor, veriler nerede')} />
+        {errors > 0 && <Row to="/ayarlar/hatalar" title={t('Hata kayıtları')} sub={t('{0} kayıt, yalnız bu cihazda', errors)} />}
       </ul>
 
       {!installed && <InstallHelp />}
@@ -370,7 +390,7 @@ function PreferencesForm({ profile }: { profile: Profile }) {
 
   return (
     <>
-      <p className="muted">{t('Bu bilgiler yalnızca “Ne yesem?” önerilerinde kullanılır.')}</p>
+      <p className="muted">{t('Bu bilgiler önerilerde, haftalık planda, tariflerde ve yemek aramasındaki uyarılarda kullanılır; cihazınızdan çıkmaz.')}</p>
       <label className="choice" style={{ marginTop: 16 }}>
         <input type="checkbox" name="vegetarian" checked={veg} onChange={(e) => setVeg(e.target.checked)} />
         <span className="text">
@@ -471,7 +491,7 @@ function CustomFoods() {
                       {f.measures[0] ? `1 ${f.measures[0].label}` : '100 g'} = {fmtKcal(f.measures[0] ? itemNutrients(makeItem(f, 0, 1)).kcal : f.per100.kcal)}
                     </span>
                   </span>
-                  <button type="button" className="icon-btn" aria-label={t('{0} yemeğini düzenle', f.name)} onClick={() => setEditing(f)}>
+                  <button type="button" className="icon-btn" aria-label={t('{0} yemeğini düzenle', f.name)} onClick={() => (f.recipe ? navigate(`/tarif/${f.id}/duzenle`) : setEditing(f))}>
                     <IconEdit />
                   </button>
                   <button type="button" className="icon-btn" aria-label={t('{0} yemeğini sil', f.name)} onClick={() => setDeleting(f)}>
@@ -535,6 +555,7 @@ function About() {
 
       <section className="prose">
         <h2>{t('Yemek kataloğu')}</h2>
+        <p>{t('Lif, vitamin ve mineraller USDA kayıtlarından gelir; ev yemeklerinde tarifteki malzemelerden hesaplanır ve pişirmede C vitamininin %40’ının, folatın %30’unun kaybolduğu varsayılır. Karşılığı bulunamayan yemekte değer boş bırakılır, sıfır sayılmaz.')}</p>
         <p>{t('Katalogdaki değerler 100 g yenebilir kısım için yaklaşık değerlerdir. Standart ev tarifleri ile genel besin bileşim tablolarından (USDA FoodData Central, TürKomp gibi) derlenmiş tahminlerdir; laboratuvar ölçümü değildir. Ev tarifleri yağ miktarı ve porsiyona göre %20–30 farklı olabilir. Ev ölçüsü gramajları (kase, dilim, kaşık) her yemekte varsayım olarak gösterilir.')}</p>
       </section>
 
@@ -542,7 +563,7 @@ function About() {
         <h2>{t('Gizlilik')}</h2>
         <ul>
           <li>{t('Profil, öğün, fotoğraf, su, kilo ve notlarınız yalnızca bu cihazın tarayıcı veritabanında (IndexedDB) saklanır.')}</li>
-          <li>{t('Sunucu, hesap, reklam veya analiz servisi yoktur; kayıtlarınız hiçbir yere gönderilmez. Barkod aradığınızda yalnız barkod numarası Open Food Facts’e gider; fotoğraftan öneriyi açarsanız model dosyası Hugging Face’ten indirilir. Bu iki istekte karşı taraf, her web sitesi gibi IP adresinizi görür.')}</li>
+          <li>{t('Sunucu, hesap, reklam veya analiz servisi yoktur; kayıtlarınız hiçbir yere gönderilmez. Barkod aradığınızda yalnız barkod numarası Open Food Facts’e gider; fotoğraftan öneriyi açarsanız model dosyası Hugging Face’ten indirilir. Bu iki istekte karşı taraf, her web sitesi gibi IP adresinizi görür. Söyleyerek eklemede konuşma paketini isterseniz onu uygulama değil tarayıcınız kendi üreticisinden indirir; ses cihazda çözülür.')}</li>
           <li>{t('Aynı bağlantıyı açan herkes kendi cihazında kendi kayıtlarını görür; kayıtlar cihazlar arasında paylaşılmaz.')}</li>
           <li>{t('Tarayıcı verilerini silmek kayıtlarınızı da siler. Düzenli yedek alın.')}</li>
         </ul>

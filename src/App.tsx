@@ -1,5 +1,5 @@
 import { t } from './lib/i18n';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { href, useRoute } from './lib/router';
 import { useOnline } from './hooks/useData';
@@ -13,6 +13,12 @@ import { HistoryScreen } from './screens/History';
 import { WeightScreen } from './screens/Weight';
 import { SettingsScreen } from './screens/Settings';
 import { NotFound } from './screens/NotFound';
+import { ErrorBoundary } from './components/ErrorBoundary';
+
+const ReportScreen = lazy(() => import('./screens/Report').then((m) => ({ default: m.ReportScreen })));
+const RecipesScreen = lazy(() => import('./screens/Recipes').then((m) => ({ default: m.RecipesScreen })));
+const PlanScreen = lazy(() => import('./screens/Plan').then((m) => ({ default: m.PlanScreen })));
+const ShoppingScreen = lazy(() => import('./screens/Shopping').then((m) => ({ default: m.ShoppingScreen })));
 
 type Tab = 'bugun' | 'gecmis' | 'kilo' | 'ayarlar';
 
@@ -59,7 +65,7 @@ export default function App() {
     mainRef.current?.focus({ preventScroll: true });
   }, [routeKey]);
 
-  const [first, second] = route.segments;
+  const [first, second, third] = route.segments;
   let screen: React.ReactNode;
   let tab: Tab | null = 'bugun';
   let layout: 'cta' | 'plain' | 'savebar' = 'plain';
@@ -89,6 +95,19 @@ export default function App() {
     case 'gecmis':
       screen = <HistoryScreen today={today} />;
       tab = 'gecmis';
+      break;
+    case 'rapor':
+      screen = <ReportScreen today={today} query={route.query} />;
+      tab = 'gecmis';
+      break;
+    case 'tarif':
+      screen = <RecipesScreen key={route.path} today={today} id={second} action={third} />;
+      break;
+    case 'plan':
+      screen = <PlanScreen today={today} query={route.query} />;
+      break;
+    case 'alisveris':
+      screen = <ShoppingScreen />;
       break;
     case 'kilo':
       screen = <WeightScreen today={today} />;
@@ -124,7 +143,9 @@ export default function App() {
           </div>
         )}
         <main id="main" ref={mainRef} tabIndex={-1}>
-          {screen}
+          <ErrorBoundary resetKey={routeKey}>
+            <Suspense fallback={<p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>}>{screen}</Suspense>
+          </ErrorBoundary>
         </main>
       </div>
       {tab && (

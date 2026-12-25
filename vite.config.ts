@@ -48,6 +48,13 @@ export default defineConfig({
         background_color: '#f3f6f8',
         theme_color: '#f3f6f8',
         categories: ['health', 'food', 'lifestyle'],
+        // Uygulama simgesine uzun basınca (Android) çıkan kısayollar
+        shortcuts: [
+          { name: 'Öğün ekle', short_name: 'Öğün', url: `${base}#/ekle` },
+          { name: 'Kilo gir', short_name: 'Kilo', url: `${base}#/kilo` },
+          { name: 'Haftalık plan', short_name: 'Plan', url: `${base}#/plan` },
+          { name: 'Alışveriş listesi', short_name: 'Alışveriş', url: `${base}#/alisveris` },
+        ].map((s) => ({ ...s, icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] })),
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -58,7 +65,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest,json}'],
         // Görsel model dosyaları büyük; yalnızca kullanıcı açarsa indirilip ayrı önbelleğe alınır.
-        globIgnores: ['**/models/**', '**/ort/**', '**/vision.worker-*.js'],
+        globIgnores: ['**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
@@ -79,6 +86,12 @@ export default defineConfig({
             urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/zxing_reader-'),
             handler: 'CacheFirst',
             options: { cacheName: 'tabak-barkod', expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [200] } },
+          },
+          {
+            // Besin etiketi okuma: ilk taramada iner, sonra çevrimdışı çalışır
+            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/ocr/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'tabak-etiket-okuma', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [200] } },
           },
           {
             // Etiket gömmeleri küçük; çevrimdışı çalışır, çevrimiçiyken arka planda yenilenir

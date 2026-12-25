@@ -1,5 +1,6 @@
 import type { VisionGuess } from './visionScore';
 import { MODEL_CACHE } from './visionConfig';
+import { tapSquare, type Spot } from './visionCrop';
 
 /**
  * Görsel model worker'ı için ana iş parçacığı arayüzü. Worker yalnız kullanıcı özelliği
@@ -65,7 +66,7 @@ export function prepareVision(onProgress?: (p: Progress) => void): Promise<numbe
  * 1024 px). Küçültme worker'da, her tarayıcıda aynı bicubic yöntemle yapılır; worker'da
  * OffscreenCanvas gerekmediği için eski Safari sürümlerinde de çalışır.
  */
-async function toPixels(blob: Blob, maxEdge = 1024): Promise<{ pixels: ArrayBuffer; width: number; height: number }> {
+async function toPixels(blob: Blob, spot?: Spot, maxEdge = 1024): Promise<{ pixels: ArrayBuffer; width: number; height: number }> {
   const url = URL.createObjectURL(blob);
   try {
     const img = new Image();
@@ -82,16 +83,19 @@ async function toPixels(blob: Blob, maxEdge = 1024): Promise<{ pixels: ArrayBuff
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, width, height);
-    return { pixels: ctx.getImageData(0, 0, width, height).data.buffer as ArrayBuffer, width, height };
+    const cut = spot ? tapSquare(width, height, spot) : null;
+    const [x, y, w, h] = cut ? [cut.x, cut.y, cut.size, cut.size] : [0, 0, width, height];
+    return { pixels: ctx.getImageData(x, y, w, h).data.buffer as ArrayBuffer, width: w, height: h };
   } finally {
     URL.revokeObjectURL(url);
   }
 }
 
-export async function classifyPhoto(blob: Blob): Promise<{ guesses: VisionGuess[]; ms: number }> {
+/** `spot` verilirse yalnız dokunulan yiyeceğin çevresi incelenir. */
+export async function classifyPhoto(blob: Blob, spot?: Spot): Promise<{ guesses: VisionGuess[]; ms: number }> {
   await prepareVision();
   const id = ++seq;
-  const { pixels, width, height } = await toPixels(blob);
+  const { pixels, width, height } = await toPixels(blob, spot);
   return new Promise((resolve, reject) => {
     const l: Listener = (m) => {
       if (m.type !== 'error' && (m.type !== 'result' || m.id !== id)) return;

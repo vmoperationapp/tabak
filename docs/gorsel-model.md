@@ -4,12 +4,16 @@ Tarih: 2026-11-30, son ölçüm 2026-12-25. Amaç: ücretsiz, cihazda (tarayıc�
 fotoğraftan önerecek kadar iyi olup olmadığını küçük bir örnek setle sınamak. Kural: sahte tanıma
 sonucu üretmemek; model yeterli değilse yalnız fotoğraf + elle giriş akışını bırakmak.
 
+> **Güncel durum (2026-12-25):** Etiket gömmeleri artık fotoğraflarla düzeltiliyor. Aynı 164 fotoğrafta uygulama içi sonuç ilk 3'te
+> **%91 (149/164)**, ilk sırada **%76 (124/164)**. Yöntem ve veri: [kendi-model.md](kendi-model.md). Aşağıdaki rapor önceki, yalnız metin
+> gömmeli sürümün (1.1.0) ölçümüdür ve karşılaştırma tabanı olarak durur.
+
 ## Yöntem
 
 - **Sıfır atış (zero-shot) eşleştirme.** Katalogdaki 71 Türk mutfağı kaydı ve 73 USDA yemeği (yağ, sos, şeker gibi tek başına
   fotoğraflanmayan kalemler hariç) İngilizce betimlenir (`src/data/visionLabels.ts`); her biri için 3
   istem (`scripts/vision-labels.mjs`) metin kodlayıcıdan geçirilip ortalaması alınır. Bu metin
-  gömmeleri derleme sırasında bir kez hesaplanır (`public/models/siglip-labels.json`, 594 KB).
+  gömmeleri derleme sırasında bir kez hesaplanır (bugün `scripts/ml/text-labels.json`, 594 KB).
 - Cihazda yalnız görüntü kodlayıcı çalışır; fotoğrafın gömmesi ile 144 etiket arasındaki kosinüs
   benzerliğine göre en olası 3 yemek önerilir. En iyi skor 0,04'ün altındaysa "tanınamadı" denir.
 - Fotoğraf cihazdan çıkmaz. Model dosyası kullanıcı özelliği açınca Hugging Face'ten bir kez indirilir
@@ -54,7 +58,7 @@ Uygulamanın gerçek yolu: galeriden seçme, 1024 px JPEG'e küçültme, worker'
 
 - İlk raporda 50 görselle %86 yazıyordu; daha büyük ve daha zor sette oran %78'e indi.
 - Uygulama Node'dan düşük. Fotoğrafın yeniden sıkıştırılması ve küçültme yöntemi ayrı ayrı sınandı, ikisi de
-  sonucu belirgin değiştirmedi. Geriye tarayıcıdaki WASM çalışma motoru kalıyor; bu kesinleştirilmedi.
+  sonucu belirgin değiştirmedi. Çalışma motoru da neden değil: WASM ve Node aynı gömmeyi veriyor (kosinüs 1,0000). Neden kesinleşmedi.
 - **Süre:** bu masaüstü bilgisayarda tek başına yaklaşık 1,1 sn, model açılışı yaklaşık 3 sn (indirme hariç).
   **Telefonda ölçülmedi.** Önceki sürümde "telefon hızına yakın" denen 2–3 sn yanlıştı: Chromium'un işlemci
   yavaşlatması modelin çalıştığı worker'ı etkilemiyor (×20'de süre aynı kaldı).
@@ -118,4 +122,5 @@ $env:VISION_E2E = '1'; npx playwright test vision
 
 Değerlendirme görselleri `node scripts/fetch-eval-photos.mjs` ile yeniden indirilebilir (Wikimedia
 Commons araması; arama sonuçları zamanla değişebilir, dışlama listesini temas sayfasıyla gözden geçirin).
-Katalog veya etiket tanımları değişirse `npm run vision:embeddings` ile gömmeleri yeniden üretin.
+Katalog veya etiket tanımları değişirse `npm run vision:embeddings` ile metin gömmelerini, sonra [kendi-model.md](kendi-model.md)'deki
+adımlarla başlığı yeniden üretin.

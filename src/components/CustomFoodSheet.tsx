@@ -1,11 +1,15 @@
 import { t } from '../lib/i18n';
 import { useState } from 'react';
-import type { Food } from '../lib/types';
+import { ALLERGEN_LABELS } from '../data/catalog';
+import type { AllergenId, Food, Micros } from '../lib/types';
+import type { LabelResult, MainField } from '../lib/labelParser';
 import { parseDecimal, toInputNumber } from '../lib/format';
 import { newId } from '../lib/ids';
 import { saveCustomFood } from '../lib/repo';
+import { useSetting } from '../hooks/useData';
 import { Sheet } from './Sheet';
 import { FieldError, NumberField } from './Fields';
+import { LabelReader } from './LabelReader';
 
 type Basis = 'portion' | 'per100';
 
@@ -52,8 +56,33 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
   const [carb, setCarb] = useState(initial ? toInputNumber(initial.per100.carb) : '');
   const [fat, setFat] = useState(initial ? toInputNumber(initial.per100.fat) : '');
   const [vegetarian, setVegetarian] = useState(initial?.vegetarian ?? false);
+  /** undefined: kullanıcı belirtmedi, "bilinmiyor" kalır */
+  const [allergens, setAllergens] = useState<AllergenId[] | undefined>(initial?.allergens);
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
+  const labelReading = useSetting('labelReadingEnabled', false);
+  /** Etiketten okunamayan ana değerler: boş bırakılırsa 0 sayılmaz, istenir */
+  const [unread, setUnread] = useState<MainField[]>([]);
+  const [labelMicros, setLabelMicros] = useState<Micros>();
+
+  function fillFromLabel(r: LabelResult) {
+    const v = r.per100;
+    const str = (n: number | undefined) => (n === undefined ? '' : toInputNumber(n));
+    setBasis('per100');
+    setKcal(str(v.kcal));
+    setProtein(str(v.protein));
+    setCarb(str(v.carb));
+    setFat(str(v.fat));
+    if (r.servingGrams && !portionGrams.trim()) setPortionGrams(toInputNumber(r.servingGrams));
+    setUnread(r.missing);
+    const m: Micros = {};
+    if (v.fiber !== undefined) m.fiber = v.fiber;
+    if (v.satFat !== undefined) m.satFat = v.satFat;
+    // Etikette tuz yazar; sodyum = tuz / 2,5 (AB 1169/2011)
+    if (v.salt !== undefined) m.sodium = Math.round((v.salt / 2.5) * 1000);
+    setLabelMicros(Object.keys(m).length ? m : undefined);
+    setErrors({});
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -70,7 +99,9 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
     if (basis === 'portion' || portionGrams.trim()) {
       if (!Number.isFinite(g) || g <= 0 || g > 5000) err.portionGrams = t('1 ile 5.000 g arasında bir gramaj girin.');
     }
-    if (!Number.isFinite(k) || k < 0) err.kcal = t('Enerji değerini sayı olarak girin.');
+    const blank: Record<MainField, string> = { kcal, protein, carb, fat };
+    for (const key of unread) if (!blank[key].trim()) err[key] = t('Etikette okunamadı; paketten yazın.');
+    if (!err.kcal && (!Number.isFinite(k) || k < 0)) err.kcal = t('Enerji değerini sayı olarak girin.');
     if (!Number.isFinite(p) || p < 0) err.protein = t('Geçerli bir sayı girin.');
     if (!Number.isFinite(c) || c < 0) err.carb = t('Geçerli bir sayı girin.');
     if (!Number.isFinite(f) || f < 0) err.fat = t('Geçerli bir sayı girin.');
@@ -96,6 +127,8 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
           },
           measures: [{ label: portionLabel.trim(), grams: measureGrams }],
           vegetarian,
+          ...(labelMicros ? { micros: labelMicros } : {}),
+          ...(allergens ? { allergens } : {}),
         });
         setSaving(false);
         onSaved(food);
@@ -130,6 +163,8 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
         />
         <FieldError id="cf-name-err">{errors.name}</FieldError>
       </div>
+
+      {labelReading && <LabelReader onResult={fillFromLabel} />}
 
       <div className="grid-2" style={{ marginTop: 16 }}>
         <div className="field">
@@ -174,7 +209,7 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
         <NumberField name="carb" label={t('Karb.')} unit="g" value={carb} onChange={setCarb} error={errors.carb} />
         <NumberField name="fat" label={t('Yağ')} unit="g" value={fat} onChange={setFat} error={errors.fat} />
       </div>
-      <p className="hint" style={{ marginTop: 6 }}>{t('Bilmediğiniz makroları boş bırakabilirsiniz; 0 kabul edilir.')}</p>
+      {unread.length === 0 && <p className="hint" style={{ marginTop: 6 }}>{t('Bilmediğiniz makroları boş bırakabilirsiniz; 0 kabul edilir.')}</p>}
       <FieldError id="cf-total-err">{errors.total}</FieldError>
 
       <label className="choice" style={{ marginTop: 16 }}>
@@ -184,6 +219,21 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
           <span>{t('Vejetaryen önerilerde kullanılır.')}</span>
         </span>
       </label>
+
+      <details className="explain" open={!!allergens?.length}>
+        <summary>{t('Alerjenler (isteğe bağlı)')}</summary>
+        <div className="chips" role="group" aria-label={t('Alerjenler')}>
+          {(Object.keys(ALLERGEN_LABELS) as AllergenId[]).map((a) => (
+            <button key={a} type="button" className="chip" aria-pressed={!!allergens?.includes(a)} onClick={() => setAllergens((l = []) => (l.includes(a) ? l.filter((x) => x !== a) : [...l, a]))}>
+              {ALLERGEN_LABELS[a]}
+            </button>
+          ))}
+          <button type="button" className="chip" aria-pressed={allergens?.length === 0} onClick={() => setAllergens((l) => (l?.length === 0 ? undefined : []))}>
+            {t('Hiçbiri yok')}
+          </button>
+        </div>
+        <p className="hint" style={{ marginTop: 8 }}>{t('Seçmezseniz bu yemek “alerjen bilgisi yok” diye işaretlenir.')}</p>
+      </details>
 
       <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }} disabled={saving}>
         {saving ? t('Kaydediliyor…') : t('Yemeği kaydet')}
