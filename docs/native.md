@@ -5,7 +5,7 @@ Durum (26 Aralık 2026, 1.6.0): **iki uygulama da derleniyor ve sanal telefonda 
 
 ## Sanal telefonda denenenler
 
-Android 15 öykünücüsü (Pixel, x86_64; [çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/51987618861)), gerçek APK, `tests/native/android.mjs`: **11 denemenin 11'i geçti.**
+Android 15 öykünücüsü (Pixel, x86_64; [çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/51993711680)), gerçek APK, `tests/native/android.mjs`: **11 denemenin 11'i geçti.**
 
 | Deneme | Sonuç |
 |---|---|
@@ -14,14 +14,14 @@ Android 15 öykünücüsü (Pixel, x86_64; [çalıştırma](https://github.com/v
 | Kamera düğmesi telefonun kamerasını açıyor, çekilen fotoğraf öğüne geliyor | ✅ |
 | Galeri düğmesi sistemin fotoğraf seçicisini açıyor | ✅ |
 | Barkod ekranında canlı kamera görüntüsü (480×640) | ✅ Gerçek bir barkod okutulmadı |
-| Fotoğraf modeli paketten yükleniyor, fotoğrafı inceliyor | ✅ 6,9 sn; öykünücü süresi, telefon hızı değildir |
+| Fotoğraf modeli paketten yükleniyor, fotoğrafı inceliyor | ✅ 7–10 sn; öykünücü süresi, telefon hızı değildir |
 | Hatırlatıcı bildirimi, uygulama kapalıyken saatinde | ✅ |
 | Health Connect izin ekranı açılıyor; izin yoksa kilo uydurulmuyor | ✅ Gerçek kilo verisiyle denenmedi |
 | Yedek dosyası paylaşım menüsüne veriliyor | ✅ |
 | Çökme | Yok |
 
 iPhone simülatörü (`tests/native/ios.yaml`, Maestro): iPhone 17 Pro, iOS 26.5'te açılış, profilsiz başlama, Bugün, öğün ekleme ekranı ve kapatıp
-açınca kaydın durması geçti ([çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/51985822422)). Kamera, bildirim ve Sağlık simülatörde denenmedi.
+açınca kaydın durması geçti ([çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/51993711680)). Kamera, bildirim ve Sağlık simülatörde denenmedi.
 
 Öykünücünün yakaladığı iki uygulama hatası düzeltildi: Android 11 ve sonrasında "Fotoğraf çek" kamera yerine galeriyi açıyordu (manifestte `queries` eksikti);
 hatırlatıcı kurulurken telefonun "Alarmlar ve hatırlatıcılar" ayar ekranı açılıyordu. İki başarısız deneme ise uygulamadan değil, sınama betiğinin yanlış düğmeyi aramasındandı.

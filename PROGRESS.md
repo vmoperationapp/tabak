@@ -56,7 +56,7 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 
 | Görev | Durum | Yararlanılan kaynak | Gerçek test sonucu | Kalan eksik |
 |---|---|---|---|---|
-| Analiz ortalama 5 sn veya daha az | 🟡 Kısmi | — | Fotoğraftan öneri, masaüstünde ortanca 1,4 sn, Android öykünücüsünde 6,9 sn; etiket okuma ortanca 5,3 sn | Telefonda ölçülmedi |
+| Analiz ortalama 5 sn veya daha az | 🟡 Kısmi | — | Fotoğraftan öneri, masaüstünde ortanca 1,4 sn, Android öykünücüsünde 7–10 sn; etiket okuma ortanca 5,3 sn | Telefonda ölçülmedi |
 | Fotoğraftan kayda en fazla 3 etkileşim | ✅ Tamam | — | `photo-flow.spec.ts` | Çekim ve onay dokunuşları hariç |
 | Yemek ve gram düzenlenebilir | ✅ Tamam | — | `photo-flow.spec.ts` | Yok |
 | Belirsizlik açıkça gösterilir | ✅ Tamam | — | Tahmini miktarda kalori aralığı, emin olunmayan yiyecekte soru, ölçülen doğruluk ekranda | Yok |

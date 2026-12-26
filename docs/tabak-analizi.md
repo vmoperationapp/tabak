@@ -138,7 +138,7 @@ setinin yeniden dağıtım izni belirsiz olduğu için yalnız ölçümde kullan
 - Üst üste binen, sosa gömülü ve küçük yiyecekleri (garnitür, zeytin) kaçırabilir.
 - Yalnız tanıdığı 272 yemeği sorar. Listede olmayan bir yiyeceğe benzer bir ad yakıştırabilir; kalan yanlışların çoğu budur.
 - **Dokunarak tanıtma** 80 yiyeceğin 69'unu (%86) öneriler arasına getiriyor; 1.5.0'da 68'di, yani değişmedi.
-- Süre gerçek telefonda **ölçülmedi**; Android öykünücüsünde bütün inceleme 5–7 sn sürdü.
+- Süre gerçek telefonda **ölçülmedi**; Android öykünücüsünde bütün inceleme 5–10 sn sürdü.
 - Eğitim verisinden CAFSD'nin görselleri webden toplanmış; lisansı CC BY 4.0 yazıyor ama görsellerin tek tek hakları doğrulanmadı. Görseller dağıtılmıyor.
 
 ## Yeniden üretme
