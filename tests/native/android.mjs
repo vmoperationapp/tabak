@@ -79,9 +79,11 @@ sh('pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS');
 
 await step('Uygulama açılıyor, Türkçe ekran geliyor', async () => {
   await open();
+  // Öykünücü İngilizce: dili kaydedip sayfayı yenile. Süreci hemen öldürmek localStorage'ı diske yazılmadan siler.
   await page.evaluate(() => localStorage.setItem('tabak-dil', 'tr'));
-  await open();
+  await page.reload();
   await page.getByRole('button', { name: 'Profilsiz başla' }).waitFor();
+  await wait(8000); // sonraki adımlar uygulamayı kapatıyor; dil diske yazılsın
   return `${await page.evaluate(() => `${innerWidth}x${innerHeight}`)} ${page.url()}`;
 });
 await step('Öğün kaydı', async () => {
@@ -109,8 +111,7 @@ await step('Kamera düğmesi telefonun kamerasını açıyor, çekilen fotoğraf
   await go('#/ekle');
   await page.locator('input[name="photo-camera"]').waitFor({ state: 'attached' });
   // Gerçek dokunma: dosya seçici yalnız kişi dokununca açılır
-  const box = await page.locator('label:has(input[name="photo-camera"])').boundingBox();
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.locator('label:has(input[name="photo-camera"])').click();
   const app = await opens('kamera', /camera/i);
   await wait(4000);
   sh('input', 'keyevent', '27');
@@ -123,8 +124,7 @@ await step('Kamera düğmesi telefonun kamerasını açıyor, çekilen fotoğraf
 await step('Galeri düğmesi fotoğraf seçiciyi açıyor', async () => {
   await go('#/');
   await go('#/ekle?ogun=ogle');
-  const box = await page.locator('label:has(input[name="photo-gallery"])').boundingBox();
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.locator('label:has(input[name="photo-gallery"])').click();
   const app = await opens('seçici', /photopicker|documentsui|providers\.media|gallery|chooser|resolver/i);
   await back();
   return app;

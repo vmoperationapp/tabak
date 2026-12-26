@@ -15,7 +15,8 @@ import { BackHead } from '../components/BackHead';
 import { FieldError, NumberField, Stepper } from '../components/Fields';
 import { foodFromItem, PortionSheet } from '../components/PortionSheet';
 import { useToast } from '../components/Toast';
-import { IconChevronRight, IconTrash } from '../components/Icons';
+import { IconChevronRight, IconText, IconTrash } from '../components/Icons';
+import { TextAddSheet } from '../components/TextAddSheet';
 
 const MAX_ITEMS = 60;
 
@@ -50,6 +51,7 @@ export function RecipeForm({ source }: { source?: Food }) {
   const [yieldText, setYieldText] = useState(init.yieldText);
   const [steps, setSteps] = useState(init.steps);
   const [q, setQ] = useState('');
+  const [listOpen, setListOpen] = useState(false);
   const [portion, setPortion] = useState<{ food: Food; initial?: MealItem } | null>(null);
   const [errors, setErrors] = useState<{ name?: string; items?: string; yield?: string }>({});
   const [saving, setSaving] = useState(false);
@@ -172,6 +174,11 @@ export function RecipeForm({ source }: { source?: Food }) {
           <input id="r-search" name="ingredient-search" type="search" autoComplete="off" value={q} placeholder={t('ör. soğan, pirinç, zeytinyağı…')} aria-invalid={errors.items ? true : undefined} aria-describedby={errors.items ? 'r-items-err' : undefined} onChange={(e) => setQ(e.target.value)} />
           <FieldError id="r-items-err">{errors.items}</FieldError>
         </div>
+        {!q.trim() && (
+          <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 10 }} onClick={() => setListOpen(true)}>
+            <IconText /> {t('Listeyi yazın ya da yapıştırın')}
+          </button>
+        )}
         {q.trim() && (
           <ul className="list search-results" aria-label={t('Arama sonuçları')}>
             {results.map((f) => (
@@ -244,6 +251,18 @@ export function RecipeForm({ source }: { source?: Food }) {
           touch();
         }}
         onClose={() => setPortion(null)}
+      />
+      <TextAddSheet
+        recipe
+        open={listOpen}
+        foods={pool}
+        onClose={() => setListOpen(false)}
+        onAdd={(list) => {
+          // Tarifte "az, orta, bol" yoktur: miktarı yazılmamış malzeme sıradan kalem olur, listede düzeltilir
+          setItems((l) => [...l, ...list.map(({ guess: _, ...i }) => i)].slice(0, MAX_ITEMS));
+          setListOpen(false);
+          touch();
+        }}
       />
     </>
   );

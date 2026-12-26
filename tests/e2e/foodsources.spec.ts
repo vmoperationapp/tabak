@@ -117,8 +117,12 @@ test('USDA yemeği ve favoriler', async ({ page }) => {
 
   await openAddMeal(page);
   await expect(page.getByRole('heading', { name: 'Favorileriniz' })).toBeVisible();
+  // Tek dokunuş: son yenen miktarla eklenir, geri alınabilir
   await page.locator('#food-results').getByRole('button', { name: 'Çizburger' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Öğüne ekle' }).click();
+  await expect(page.locator('.selected-items .list > li')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Geri al' }).click();
+  await expect(page.locator('.selected-items .list > li')).toHaveCount(0);
+  await page.locator('#food-results').getByRole('button', { name: 'Çizburger' }).click();
   await addFood(page, 'ayran', 'Ayran');
   await saveMeal(page);
   await expect(heroNumber(page)).toContainText('1.051'); // 488,4 × 2 + 74

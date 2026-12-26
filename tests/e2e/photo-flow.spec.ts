@@ -30,7 +30,7 @@ test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon dü
 
   // 2: öneri
   await guesses.getByRole('button', { name: 'Kuru fasulye' }).click();
-  await expect(page.locator('.selected-items')).toContainText('1 porsiyon (220 g), miktar tahmini');
+  await expect(page.locator('.selected-items')).toContainText('yaklaşık 1 porsiyon (220 g)');
   await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
 
   // Miktar tahmindir: olası aralık yazılır, tek dokunuşla küçülür ya da büyür
@@ -54,7 +54,7 @@ test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon dü
   await page.getByRole('dialog').getByText('Gram', { exact: true }).click();
   await page.getByRole('dialog').getByLabel('Miktar').fill('300');
   await page.getByRole('dialog').getByRole('button', { name: 'Porsiyonu güncelle' }).click();
-  await expect(page.locator('.selected-items')).not.toContainText('miktar tahmini');
+  await expect(page.locator('.selected-items')).not.toContainText('yaklaşık');
 
   // 3: kaydet
   await page.locator('.savebar').getByRole('button', { name: 'Öğünü kaydet' }).click();
@@ -130,7 +130,7 @@ test('tabakta ayrı ayrı görünen yiyecekler numarayla gösterilir; dokunmadan
   await expect(page.locator('.savebar .totals strong')).toHaveText('0 kcal');
 
   await parts.getByRole('button', { name: 'Kuru fasulye' }).click();
-  await expect(page.locator('.selected-items')).toContainText('miktar tahmini');
+  await expect(page.locator('.selected-items')).toContainText('yaklaşık');
   await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
 });
 

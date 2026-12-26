@@ -138,6 +138,23 @@ test('kendi tarifi: oluştur → öğüne ekle → düzenleyince tarif kaybolmaz
   await expect(page.locator('main')).toContainText('Tereyağlı pilavım');
 });
 
+test('tarif malzemeleri liste olarak yapıştırılır', async ({ page }) => {
+  await startWithoutProfile(page);
+  await page.goto('./#/tarif/yeni');
+  await page.getByLabel('Tarifin adı').fill('Kek');
+  await page.getByRole('button', { name: 'Listeyi yazın ya da yapıştırın' }).click();
+  const d = page.getByRole('dialog');
+  await d.getByLabel('Malzeme listesi').fill('3 yumurta\n1 su bardağı şeker\n2 su bardağı un\n1 çay bardağı sıvı yağ\n1 paket vanilya');
+  await d.getByRole('button', { name: 'Malzemeleri bul' }).click();
+  await expect(d.getByText(/Anlaşılamayan: .*vanilya/)).toBeVisible();
+  await d.getByRole('button', { name: '4 malzemeyi ekle' }).click();
+  await expect(d).toBeHidden();
+  await page.getByLabel(/Pişmiş toplam ağırlık/).fill('600');
+  await page.getByRole('button', { name: 'Tarifi kaydet' }).click();
+  await expect(page.getByRole('heading', { name: 'Kek', level: 1 })).toBeVisible();
+  await expect(page.locator('main')).toContainText('150 g');
+});
+
 test('yazarak ekleme: bulunanlar onaydan sonra eklenir, anlaşılamayan söylenir', async ({ page }) => {
   await createProfile(page, person);
   await openAddMeal(page);

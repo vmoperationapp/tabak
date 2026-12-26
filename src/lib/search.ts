@@ -1,4 +1,5 @@
 import type { Food } from './types';
+import { wordScore } from './words';
 
 const FOLD: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', i: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
 
@@ -83,6 +84,41 @@ export function searchFoods(query: string, foods: Food[], limit = 30): Food[] {
       scored.push({ food, score: total });
     }
   }
+  if (!scored.length && q.length >= 3) return similarFoods(tokens, foods, limit);
   scored.sort((a, b) => b.score - a.score || a.food.name.length - b.food.name.length || a.food.name.localeCompare(b.food.name, 'tr'));
   return scored.slice(0, limit).map((x) => x.food);
+}
+
+/** Hiç sonuç yoksa: yazım hatası ("lahmacum", "karnıyarik") ve ek ("böreği", "mantıyı") hoş görülür. Her sözcük tutmalıdır. */
+function similarFoods(tokens: string[], foods: Food[], limit: number): Food[] {
+  // "türk kahvesi" ile "turkkahvesi" aynı sayılır
+  const joined = tokens.join('');
+  const scored: { food: Food; score: number }[] = [];
+  for (const food of foods) {
+    const ix = index(food);
+    let best = 0;
+    for (const [i, name] of [ix.name, ...ix.aliases].entries()) {
+      const words = name.split(' ');
+      let sum = 0;
+      for (const t of tokens) {
+        const s = Math.max(...words.map((w) => wordScore(t, w)));
+        if (!s) {
+          sum = 0;
+          break;
+        }
+        sum += s;
+      }
+      const whole = words.length > 1 || tokens.length > 1 ? wordScore(joined, words.join('')) * tokens.length : 0;
+      // Ek adla ve uzun adla eşleşme, yemeğin kendi adından sonra gelir
+      const score = Math.max(sum, whole);
+      if (score) best = Math.max(best, score - Math.max(0, words.length - tokens.length) * 0.05 - (i ? 0.1 : 0));
+    }
+    if (best > 0) scored.push({ food, score: best + (food.source === 'usda' ? 0 : 0.05) });
+  }
+  const top = Math.max(0, ...scored.map((x) => x.score));
+  return scored
+    .filter((x) => x.score >= top - 0.35)
+    .sort((a, b) => b.score - a.score || a.food.name.length - b.food.name.length)
+    .slice(0, Math.min(limit, 8))
+    .map((x) => x.food);
 }

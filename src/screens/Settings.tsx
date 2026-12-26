@@ -177,7 +177,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
         <Row
           to="/ayarlar/su"
           title={t('Su hedefi')}
-          sub={profile ? `${profile.water.source === 'doctor' ? t('Hekim ') : ''}${profile.water.doctorKind === 'max' ? t('sınırı') : t('hedefi')} ${fmtMl(profile.water.goalMl)}` : t('Varsayılan {0}', fmtMl(DEFAULT_WATER_ML))}
+          sub={profile ? `${profile.water.source === 'doctor' ? `${t('Hekim ')}${profile.water.doctorKind === 'max' ? t('sınırı') : t('hedefi')} ` : ''}${fmtMl(profile.water.goalMl)}` : t('Varsayılan {0}', fmtMl(DEFAULT_WATER_ML))}
         />
         <Row
           to="/ayarlar/tercihler"

@@ -177,22 +177,15 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     return () => window.removeEventListener('beforeunload', h);
   }, [dirty]);
 
-  const recentFoods = useLiveQuery(async () => {
+  /** Her yemeğin en son yenen miktarı, yeniden eskiye */
+  const lastItems = useLiveQuery(async () => {
     const meals = await db.meals.toArray();
     meals.sort((a, b) => b.updatedAt - a.updatedAt);
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const m of meals) {
-      for (const it of m.items) {
-        if (!seen.has(it.foodId)) {
-          seen.add(it.foodId);
-          out.push(it.foodId);
-        }
-        if (out.length >= 8) return out;
-      }
-    }
+    const out = new Map<string, MealItem>();
+    for (const m of meals) for (const it of m.items) if (!out.has(it.foodId)) out.set(it.foodId, it);
     return out;
   }, []);
+  const recentFoods = useMemo(() => [...(lastItems?.keys() ?? [])].slice(0, 8), [lastItems]);
 
   const pool = useMemo(() => (hideUnfit ? foods.list.filter((f) => fits(foodFit(f, profile))) : foods.list), [hideUnfit, foods.list, profile]);
   const results = useMemo(() => searchFoods(q, pool, 25), [q, pool]);
@@ -280,6 +273,18 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   function resize(uid: string, guess: PortionGuess) {
     setItems((l) => l.map((i) => (i.uid === uid ? resizeGuess(i, guess) : i)));
     setDirty(true);
+  }
+
+  /** Favori ya da son yenen: en son yediği miktarla ekler; hiç yenmediyse tipik porsiyonla (tahmin diye işaretli) */
+  function addAgain(food: Food) {
+    const last = lastItems?.get(food.id);
+    const p = typicalPortion(food);
+    const base = last ?? asGuess(makeItem(food, p.measure, p.quantity));
+    const item: MealItem = { ...base, uid: newId(), name: food.name, per100: { ...food.per100 }, ...(food.micros ? { micros: food.micros } : {}) };
+    setItems((l) => [...l, item]);
+    setDirty(true);
+    setFormError(undefined);
+    toast.show(t('{0} eklendi ({1}).', food.name, describePortion(item)), { actionLabel: t('Geri al'), onAction: () => setItems((l) => l.filter((x) => x.uid !== item.uid)) });
   }
 
   function addQuick(foodId: string, measureIndex: number, quantity: number) {
@@ -511,8 +516,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
                           {itemName(it)}
                         </span>
                         <span className="sub">
-                          {describePortion(it)}
-                          {it.guess && t(', miktar tahmini')}
+                          {it.guess ? t('yaklaşık {0}', describePortion(it)) : describePortion(it)}
                         </span>
                       </span>
                       <span className="end">{fmtKcal(n.kcal)}</span>
@@ -591,7 +595,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
 
         <div id="food-results" aria-live="polite">
-          {!showSearchResults && <FoodChips title={t('Favorileriniz')} ids={favorites} foods={foods.byId} onPick={openFood} />}
+          {!showSearchResults && <FoodChips title={t('Favorileriniz')} ids={favorites} foods={foods.byId} onPick={addAgain} />}
           {showSearchResults ? (
             results.length > 0 ? (
               <ul className="list search-results" aria-label={t('Arama sonuçları')}>
@@ -610,7 +614,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
               </div>
             )
           ) : (
-            <FoodChips title={t('Son kullandıklarınız')} ids={(recentFoods ?? []).filter((id) => !favorites.includes(id))} foods={foods.byId} onPick={openFood} />
+            <FoodChips title={t('Son kullandıklarınız')} ids={recentFoods.filter((id) => !favorites.includes(id))} foods={foods.byId} onPick={addAgain} />
           )}
         </div>
 
@@ -767,6 +771,7 @@ function FoodChips({ title, ids, foods, onPick }: { title: string; ids: string[]
       <div className="chips">
         {list.map((f) => (
           <button key={f.id} type="button" className="chip" onClick={() => onPick(f)}>
+            <IconPlus />
             {f.name}
           </button>
         ))}

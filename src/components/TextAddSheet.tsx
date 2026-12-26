@@ -10,15 +10,15 @@ import { IconInfo, IconMic, IconTrash } from './Icons';
 import { Sheet } from './Sheet';
 
 /** Yazarak ya da söyleyerek ekleme. Bulunanlar önce listelenir; kullanıcı onaylamadan öğüne girmez. */
-export function TextAddSheet({ open, foods, onClose, onAdd }: { open: boolean; foods: Food[]; onClose: () => void; onAdd: (items: MealItem[]) => void }) {
+export function TextAddSheet({ open, foods, recipe, onClose, onAdd }: { open: boolean; foods: Food[]; /** Tarifin malzeme listesi */ recipe?: boolean; onClose: () => void; onAdd: (items: MealItem[]) => void }) {
   return (
-    <Sheet open={open} title={t('Yazarak veya söyleyerek ekle')} onClose={onClose}>
-      {open && <TextAddForm foods={foods} onAdd={onAdd} />}
+    <Sheet open={open} title={recipe ? t('Malzemeleri yazarak ekle') : t('Yazarak veya söyleyerek ekle')} onClose={onClose}>
+      {open && <TextAddForm foods={foods} recipe={recipe} onAdd={onAdd} />}
     </Sheet>
   );
 }
 
-function TextAddForm({ foods, onAdd }: { foods: Food[]; onAdd: (items: MealItem[]) => void }) {
+function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean; onAdd: (items: MealItem[]) => void }) {
   const [text, setText] = useState('');
   const [rows, setRows] = useState<ParsedItem[] | null>(null);
   const [unknown, setUnknown] = useState<string[]>([]);
@@ -95,14 +95,14 @@ function TextAddForm({ foods, onAdd }: { foods: Food[]; onAdd: (items: MealItem[
       }}
     >
       <div className="field">
-        <label htmlFor="free-text">{t('Ne yediniz?')}</label>
+        <label htmlFor="free-text">{recipe ? t('Malzeme listesi') : t('Ne yediniz?')}</label>
         <textarea
           id="free-text"
           name="free-text"
-          rows={3}
-          maxLength={500}
+          rows={recipe ? 6 : 3}
+          maxLength={recipe ? 2000 : 500}
           value={text}
-          placeholder={t('ör. 2 yumurta, 1 dilim ekmek ve bir bardak çay…')}
+          placeholder={recipe ? t('ör. 500 g kıyma, 2 soğan, 1 yemek kaşığı salça…') : t('ör. 2 yumurta, 1 dilim ekmek ve bir bardak çay…')}
           onChange={(e) => {
             setText(e.target.value);
             setRows(null);
@@ -122,11 +122,11 @@ function TextAddForm({ foods, onAdd }: { foods: Food[]; onAdd: (items: MealItem[
         </p>
       )}
       <button type="submit" className={`btn btn-block ${rows?.length ? 'btn-secondary' : 'btn-primary btn-big'}`} style={{ marginTop: 12 }} disabled={!text.trim()}>
-        {t('Yemekleri bul')}
+        {recipe ? t('Malzemeleri bul') : t('Yemekleri bul')}
       </button>
 
       <div aria-live="polite">
-        {rows && rows.length === 0 && <p style={{ marginTop: 14 }}>{t('Bilinen bir yemek bulunamadı. Yemek adını daha kısa yazmayı ya da aramayı deneyin.')}</p>}
+        {rows && rows.length === 0 && <p style={{ marginTop: 14 }}>{recipe ? t('Bilinen bir malzeme bulunamadı. Daha kısa yazmayı ya da aramayı deneyin.') : t('Bilinen bir yemek bulunamadı. Yemek adını daha kısa yazmayı ya da aramayı deneyin.')}</p>}
         {rows && rows.length > 0 && (
           <>
             <ul className="list" style={{ marginTop: 14 }} aria-label={t('Bulunan yemekler')}>
@@ -167,7 +167,7 @@ function TextAddForm({ foods, onAdd }: { foods: Food[]; onAdd: (items: MealItem[
             </ul>
             <p className="note" style={{ marginTop: 12 }}>
               <IconInfo />
-              <span>{t('Eşleşmeler yazdıklarınızdan tahmin edildi; kontrol edin. Porsiyonları öğün ekranında düzeltebilirsiniz.')}</span>
+              <span>{recipe ? t('Eşleşmeler yazdıklarınızdan tahmin edildi; kontrol edin. Miktarları tarifte düzeltebilirsiniz.') : t('Eşleşmeler yazdıklarınızdan tahmin edildi; kontrol edin. Porsiyonları öğün ekranında düzeltebilirsiniz.')}</span>
             </p>
           </>
         )}
@@ -175,7 +175,7 @@ function TextAddForm({ foods, onAdd }: { foods: Food[]; onAdd: (items: MealItem[
       </div>
       {rows && rows.length > 0 && (
         <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 14 }} onClick={() => onAdd(rows.map((r) => (r.assumed ? asGuess(r.item) : r.item)))}>
-          {t('{0} yemeği ekle', rows.length)}
+          {recipe ? t('{0} malzemeyi ekle', rows.length) : t('{0} yemeği ekle', rows.length)}
         </button>
       )}
     </form>

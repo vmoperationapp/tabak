@@ -97,7 +97,8 @@ export function describePortion(item: Pick<MealItem, 'measureLabel' | 'measureGr
   if (item.measureLabel === 'gram') return `${fmt1(item.grams)} g`;
   // İngilizcede çoğul eki gerekmesin diye "2 × slice"
   const label = lang === 'en' ? `× ${MEASURES_EN[item.measureLabel] ?? item.measureLabel}` : item.measureLabel;
-  return `${fmt2(item.quantity)} ${label} (${fmt1(item.grams)} g)`;
+  const quantity = lang !== 'en' && item.quantity === 0.5 ? 'yarım' : fmt2(item.quantity);
+  return `${quantity} ${label} (${fmt1(item.grams)} g)`;
 }
 
 /** Ölçü seçeneğinin açıklaması: "kase = 250 g" */

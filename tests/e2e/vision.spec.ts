@@ -68,7 +68,7 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
 
     // Öneriye dokununca tipik porsiyonla eklenir, miktarı tahmin diye işaretlenir
     await page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button').first().click();
-    await expect(page.locator('.selected-items')).toContainText('miktar tahmini');
+    await expect(page.locator('.selected-items')).toContainText('yaklaşık');
   });
 }
 
