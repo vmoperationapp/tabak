@@ -1,0 +1,179 @@
+// Android uygulamasını (deneme APK'sı) öykünücüde ya da USB'yle bağlı telefonda dener. Playwright, WebView'e adb üzerinden bağlanır.
+// Kullanım: node tests/native/android.mjs [çıktı_klasörü]      (adb yolda olmalı, uygulama kurulu olmalı; UYGULAMANIN VERİSİNİ SİLER)
+// Yalnız sentetik veri kullanır. Sonuç: sonuc.json ve ekran görüntüleri.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { _android } from 'playwright';
+import sharp from 'sharp';
+
+const PKG = 'io.github.vmoperationapp.tabak';
+const out = process.argv[2] ?? 'test-results/android';
+mkdirSync(out, { recursive: true });
+const sh = (...a) => execFileSync('adb', ['shell', ...a], { encoding: 'utf8' });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function until(what, fn, ms = 30_000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() > end) throw new Error(`olmadı: ${what}`);
+    await wait(500);
+  }
+}
+const top = () => sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)[^\n]*/)?.[0] ?? '';
+
+const [device] = await _android.devices();
+if (!device) throw new Error('Bağlı telefon ya da öykünücü yok');
+device.setDefaultTimeout(60_000);
+const results = [];
+let page;
+
+async function open() {
+  sh('am', 'force-stop', PKG);
+  sh('am', 'start', '-W', '-n', `${PKG}/.MainActivity`);
+  page = await (await device.webView({ pkg: PKG })).page();
+  page.setDefaultTimeout(30_000);
+  await page.waitForSelector('#root *');
+}
+async function step(name, fn) {
+  const t = Date.now();
+  let r;
+  try {
+    r = { ad: name, sonuc: 'geçti', bilgi: (await fn()) ?? undefined };
+  } catch (e) {
+    r = { ad: name, sonuc: 'KALDI', bilgi: String(e?.message ?? e).split('\n').slice(0, 6).join(' | ') };
+  }
+  r.sn = +((Date.now() - t) / 1000).toFixed(1);
+  results.push(r);
+  console.log(`${r.sonuc.padEnd(6)} ${name} (${r.sn} sn)${r.bilgi ? `: ${r.bilgi}` : ''}`);
+  await device.screenshot({ path: join(out, `${String(results.length).padStart(2, '0')}.png`) }).catch(() => undefined);
+}
+const go = (hash) => page.evaluate((h) => void (location.hash = h), hash);
+/** Başka uygulama (kamera, dosya seçici, paylaşım) öne geldi mi; geldiyse geri dön */
+async function opens(what, pattern) {
+  const a = await until(what, () => (pattern.test(top()) ? top() : ''), 20_000);
+  return a.match(/[\w.]+\/[\w.$]+/)?.[0];
+}
+async function back() {
+  for (let i = 0; i < 4 && !top().includes(PKG); i++) {
+    sh('input', 'keyevent', '4');
+    await wait(1200);
+  }
+  if (!top().includes(PKG)) sh('am', 'start', '-n', `${PKG}/.MainActivity`);
+}
+
+console.log('cihaz', device.model(), 'Android', sh('getprop', 'ro.build.version.release').trim(), 'WebView', sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*/)?.[0]);
+sh('pm', 'clear', PKG);
+sh('pm', 'grant', PKG, 'android.permission.CAMERA');
+sh('pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS');
+
+await step('Uygulama açılıyor, Türkçe ekran geliyor', async () => {
+  await open();
+  await page.evaluate(() => localStorage.setItem('tabak-dil', 'tr'));
+  await open();
+  await page.getByRole('button', { name: 'Profilsiz başla' }).waitFor();
+  return `${await page.evaluate(() => `${innerWidth}x${innerHeight}`)} ${page.url()}`;
+});
+await step('Öğün kaydı', async () => {
+  await page.getByRole('button', { name: 'Profilsiz başla' }).click();
+  await page.locator('.cta-dock a').click();
+  await page.getByLabel('Yemek ara').fill('mercimek corbasi');
+  await page.getByRole('button', { name: /Mercimek çorbası/ }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /ekle/i }).last().click();
+  await page.locator('.savebar button').last().click();
+  await page.locator('a.list-row', { hasText: 'Mercimek çorbası' }).waitFor();
+});
+await step('Kayıt, uygulama kapatılıp internet kesilince de duruyor', async () => {
+  sh('svc', 'wifi', 'disable');
+  sh('svc', 'data', 'disable');
+  try {
+    await open();
+    await page.locator('a.list-row', { hasText: 'Mercimek çorbası' }).waitFor();
+  } finally {
+    sh('svc', 'wifi', 'enable');
+    sh('svc', 'data', 'enable');
+  }
+  return page.evaluate(async () => `kalıcı depolama: ${await navigator.storage.persisted()}, kota ${Math.round((await navigator.storage.estimate()).quota / 1e6)} MB`);
+});
+await step('Kamera düğmesi telefonun kamerasını açıyor, çekilen fotoğraf öğüne geliyor', async () => {
+  await go('#/ekle');
+  await page.locator('input[name="photo-camera"]').waitFor({ state: 'attached' });
+  // Gerçek dokunma: dosya seçici yalnız kişi dokununca açılır
+  const box = await page.locator('label:has(input[name="photo-camera"])').boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  const app = await opens('kamera', /camera/i);
+  await wait(4000);
+  sh('input', 'keyevent', '27');
+  await wait(3000);
+  await device.tap({ res: /.*:id\/(done_button|shutter_button|btn_done)/ }, { timeout: 15_000 }).catch(() => undefined);
+  await until('uygulamaya dönüş', () => top().includes(PKG), 15_000).catch(back);
+  await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).waitFor({ timeout: 15_000 });
+  return app;
+});
+await step('Galeri düğmesi fotoğraf seçiciyi açıyor', async () => {
+  await go('#/');
+  await go('#/ekle?ogun=ogle');
+  const box = await page.locator('label:has(input[name="photo-gallery"])').boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  const app = await opens('seçici', /photopicker|documentsui|providers\.media|gallery|chooser|resolver/i);
+  await back();
+  return app;
+});
+await step('Barkod ekranında kamera görüntüsü geliyor', async () => {
+  await go('#/');
+  await go('#/ekle');
+  await page.getByRole('button', { name: 'Barkodla ekle' }).click();
+  await page.waitForFunction(() => document.querySelector('video')?.videoWidth > 0);
+  await wait(2500); // tarayıcı (WASM) yüklensin, birkaç kare incelensin
+  const info = await page.evaluate(() => `${document.querySelector('video').videoWidth}x${document.querySelector('video').videoHeight}`);
+  await page.keyboard.press('Escape');
+  return info;
+});
+await step('Fotoğraf modeli paketten yükleniyor ve çalışıyor', async () => {
+  await go('#/ayarlar/gorsel');
+  await page.getByRole('button', { name: /öneriyi aç|indir ve aç/ }).click();
+  await page.getByRole('button', { name: 'Kapat ve modeli sil' }).waitFor({ timeout: 180_000 });
+  // Sentetik görüntü: sonuç doğruluğu değil, modelin çalışması denenir
+  const plate = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#caa57a"/><circle cx="400" cy="300" r="240" fill="#f4f4f2"/><circle cx="400" cy="300" r="150" fill="#c8561e"/></svg>')).jpeg().toBuffer();
+  await go('#/ekle?ogun=ara');
+  await page.locator('input[name="photo-gallery"]').setInputFiles({ name: 'deneme.jpg', mimeType: 'image/jpeg', buffer: plate });
+  const t = Date.now();
+  const busy = page.getByText('Fotoğraf bu cihazda inceleniyor…');
+  await busy.waitFor();
+  await busy.waitFor({ state: 'detached', timeout: 180_000 });
+  if (await page.getByText(/incelenemedi|yüklenemedi/).count()) throw new Error('inceleme hatası');
+  return `inceleme ${((Date.now() - t) / 1000).toFixed(1)} sn (öykünücü; telefon hızı değildir)`;
+});
+await step('Hatırlatıcı bildirimi saatinde geliyor', async () => {
+  await go('#/ayarlar/hatirlatici');
+  const now = sh('date', '+%H:%M:%S').trim().split(':').map(Number);
+  const at = new Date(2000, 0, 1, now[0], now[1] + (now[2] > 30 ? 2 : 1));
+  const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  await page.locator('input[type="time"]').first().fill(time);
+  await page.getByRole('button', { name: 'Kaydet' }).click();
+  await page.getByText(/hatırlatıcı kuruldu/).waitFor();
+  const alarms = sh('dumpsys alarm').split('\n').filter((l) => l.includes(PKG) && /RTC|tag=/.test(l)).length;
+  sh('input', 'keyevent', '3'); // uygulama arka plandayken gelmeli
+  const n = await until('bildirim', () => sh('dumpsys', 'notification', '--noredact').match(/android\.title=String \((Tabak:[^)]*)\)/)?.[1], 240_000);
+  sh('am', 'start', '-n', `${PKG}/.MainActivity`);
+  return `${time} için "${n}", kurulu alarm satırı ${alarms}`;
+});
+await step('Yedek dosyası paylaşım menüsüne veriliyor', async () => {
+  await go('#/ayarlar/yedek');
+  await page.getByRole('button', { name: 'Yedeği indir' }).click();
+  const app = await opens('paylaşım menüsü', /chooser|resolver|intentresolver/i);
+  await back();
+  return app;
+});
+await step('Çökme yok', async () => {
+  const log = execFileSync('adb', ['logcat', '-d', '-s', 'AndroidRuntime:E', 'chromium:E', 'Capacitor/Console:E'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  writeFileSync(join(out, 'logcat.txt'), log);
+  if (/FATAL EXCEPTION[\s\S]{0,300}tabak/.test(log)) throw new Error(log.match(/FATAL EXCEPTION[\s\S]{0,400}/)[0]);
+});
+
+writeFileSync(join(out, 'sonuc.json'), JSON.stringify({ cihaz: device.model(), android: sh('getprop', 'ro.build.version.release').trim(), sonuclar: results }, null, 1));
+await device.close();
+const failed = results.filter((r) => r.sonuc !== 'geçti').length;
+console.log(`${results.length - failed}/${results.length} adım geçti`);
+process.exit(failed ? 1 : 0);

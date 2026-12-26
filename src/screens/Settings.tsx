@@ -191,7 +191,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
           }
         />
         <Row to="/ayarlar/yemekler" title={t('Özel yemeklerim')} sub={foods.length ? t('{0} yemek', foods.length) : t('Katalogda olmayan yemekleriniz')} />
-        <Row to="/ayarlar/hatirlatici" title={t('Hatırlatıcılar')} sub={t('Öğün ve su saatleri, takviminiz üzerinden')} />
+        <Row to="/ayarlar/hatirlatici" title={t('Hatırlatıcılar')} sub={__NATIVE__ ? t('Öğün ve su saatleri') : t('Öğün ve su saatleri, takviminiz üzerinden')} />
         <Row to="/ayarlar/gorsel" title={t('Fotoğraftan öneri ve etiket okuma')} sub={[vision && t('Fotoğraftan öneri açık'), labelReading && t('Etiket okuma açık')].filter(Boolean).join(', ') || t('Kapalı')} />
       </ul>
 

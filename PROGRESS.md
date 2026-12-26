@@ -91,6 +91,11 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
   sürümlerin birim testleri GitHub'da, Actions sekmesindeki yayın çalıştırmasında bağımsız olarak görülebilir.
 - Hiçbiri gerçek telefonda yapılmadı.
 
+## 1.5.0 yayınlandıktan sonra düzeltilen hata
+
+- **"Profilsiz başla"dan sonra Bugün ekranı ortasından açılıyordu.** Karşılama ekranında aşağı kaydıran kişi tabağın alt yarısını görüyordu. Yalnız ilk açılışta olur;
+  aynı kod 1.4.0'da da vardı. `core.spec.ts` artık bunu sınıyor.
+
 ## 1.5.0'da bulunup düzeltilen hatalar
 
 - **Hazır 4 bit model dosyası fotoğraf özetini bozuyordu**; aynı boyut sınıfında doğruluğun bir kısmı bu yüzden kayıptı. Hata 1.4.0'da var; 8 bit dosyayla düzeldi.

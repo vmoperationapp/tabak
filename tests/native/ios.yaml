@@ -1,0 +1,26 @@
+# iPhone simülatöründe temel akış (Maestro, Apache-2.0). Yalnız sentetik veri.
+appId: io.github.vmoperationapp.tabak
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Profilsiz başla|Start without a profile"
+    timeout: 60000
+- takeScreenshot: 01-ilk-ekran
+- tapOn: "Profilsiz başla|Start without a profile"
+- extendedWaitUntil:
+    visible: "Bugün|Today"
+    timeout: 20000
+- takeScreenshot: 02-bugun
+- tapOn:
+    text: ".*(Kahvaltı|Öğle|Akşam|Ara öğün|öğün|breakfast|lunch|dinner|snack).*(ekle)?.*"
+    index: 0
+- takeScreenshot: 03-ogun
+# Kapatıp açınca kayıtlar duruyor: ilk ekran yeniden gelmemeli
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Bugün|Today"
+    timeout: 60000
+- assertNotVisible: "Profilsiz başla|Start without a profile"
+- takeScreenshot: 04-yeniden-acilis

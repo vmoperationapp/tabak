@@ -24,22 +24,39 @@ if (mode === 'tabak') {
   const raw = JSON.parse(readFileSync(truthFile, 'utf8'));
   const truth = Object.entries(raw.gorseller ?? raw).filter(([f]) => existsSync(join(dir, `${f}.bin`)));
   const c = { total: 0, whole: 0, wholeExtra: 0, parts: 0, partsExtra: 0, both: 0, near: 0, located: 0 };
+  const groups = {};
   for (const [f, v] of truth) {
     const foods = v.yiyecekler ?? v.map((id) => ({ id }));
-    const want = new Set(foods.map((x) => x.id));
+    // kabul: gözle ayırt edilemeyen, doğru sayılan adlar; belirsiz: önerilirse ne doğru ne yanlış (plate-hard-set.json)
+    const want = [...new Map(foods.map((x) => [x.id, [x.id, ...(x.kabul ?? [])]])).values()];
+    const fine = new Set([...want.flat(), ...(v.belirsiz ?? [])]);
+    const has = (got, ids) => ids.some((id) => same(got, id));
     const { whole, parts } = read(f);
     const got = new Set(parts.map((p) => p.id));
-    c.total += want.size;
-    for (const id of want) (c.whole += same(whole, id)), (c.parts += same(got, id)), (c.both += same(whole, id) || same(got, id));
-    c.wholeExtra += whole.filter((id) => !same(want, id)).length;
-    c.partsExtra += [...got].filter((id) => !same(want, id)).length;
+    const g = (groups[v.grup ?? ''] ??= { photos: 0, total: 0, parts: 0, partsExtra: 0, both: 0 });
+    g.photos++;
+    c.total += want.length;
+    g.total += want.length;
+    for (const ids of want) {
+      const [w, p] = [has(whole, ids), has(got, ids)];
+      c.whole += w;
+      c.parts += p;
+      g.parts += p;
+      c.both += w || p;
+      g.both += w || p;
+    }
+    c.wholeExtra += whole.filter((id) => !same(fine, id)).length;
+    const extra = [...got].filter((id) => !same(fine, id)).length;
+    c.partsExtra += extra;
+    g.partsExtra += extra;
     for (const p of parts) {
-      const at = foods.filter((x) => x.id === p.id && x.x !== undefined);
+      const at = foods.filter((x) => x.x !== undefined && [x.id, ...(x.kabul ?? [])].some((id) => same([p.id], id)));
       if (!at.length) continue;
       c.located++;
       c.near += at.some((x) => Math.hypot(x.x - p.x, x.y - p.y) < 0.2);
     }
   }
+  if (Object.keys(groups).length > 1) for (const [g, n] of Object.entries(groups)) console.log(`  ${g}: ${n.photos} fotoğraf, ${n.total} yiyecek: ayırma ${n.parts} (+${n.partsExtra}) | öneriyle birlikte ${n.both}`);
   console.log(`${truth.length} fotoğraf, ${c.total} yiyecek: bütün fotoğraf ${c.whole} (+${c.wholeExtra} yanlış) | otomatik ayırma ${c.parts} (+${c.partsExtra} yanlış) | ikisi birlikte ${c.both} | yeri doğru ${c.near}/${c.located}`);
 } else {
   const n = { photos: 0, whole: 0, both: 0, multi: 0, extra: 0 };

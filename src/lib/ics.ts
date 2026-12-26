@@ -4,8 +4,9 @@ import { MEAL_TYPE_LABELS } from './suggestions';
 import type { MealType } from './types';
 
 /**
- * Öğün ve su hatırlatıcıları. Sunucusuz bir web uygulaması kapalıyken bildirim gönderemez; bu yüzden
- * hatırlatıcılar kullanıcının kendi takvimine her gün yinelenen, alarmlı etkinlik olarak eklenir.
+ * Öğün ve su hatırlatıcıları. Sunucusuz bir web uygulaması kapalıyken bildirim gönderemez; bu yüzden web
+ * sürümünde kullanıcının kendi takvimine her gün yinelenen, alarmlı etkinlik olarak eklenir. iOS/Android uygulamasında
+ * telefonun kendi bildirimi kullanılır (`scheduleReminders`, native.ts).
  */
 export interface Reminders {
   meals: Partial<Record<MealType, string>>;
@@ -19,14 +20,16 @@ export const WATER_TIMES = ['10:00', '12:00', '14:00', '16:00', '18:00'];
 export interface ReminderEvent {
   uid: string;
   title: string;
+  /** Bildirimde başlığın altındaki satır */
+  body: string;
   time: string;
 }
 
 export function reminderEvents(r: Reminders): ReminderEvent[] {
   const meals = (Object.entries(r.meals) as [MealType, string | undefined][])
     .filter((e): e is [MealType, string] => !!e[1] && isValidTimeKey(e[1]))
-    .map(([type, time]) => ({ uid: `ogun-${type}`, title: t('Tabak: {0} zamanı', MEAL_TYPE_LABELS[type]), time }));
-  const water = r.water.filter(isValidTimeKey).map((time, i) => ({ uid: `su-${i + 1}`, title: t('Tabak: su molası'), time }));
+    .map(([type, time]) => ({ uid: `ogun-${type}`, title: t('Tabak: {0} zamanı', MEAL_TYPE_LABELS[type]), body: t('Öğününüzü eklemek için dokunun.'), time }));
+  const water = r.water.filter(isValidTimeKey).map((time, i) => ({ uid: `su-${i + 1}`, title: t('Tabak: su molası'), body: t('Su eklemek için dokunun.'), time }));
   return [...meals, ...water].sort((a, b) => a.time.localeCompare(b.time));
 }
 

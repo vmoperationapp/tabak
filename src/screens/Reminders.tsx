@@ -29,9 +29,22 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
     }
   }
 
+  /** iOS/Android uygulaması: telefonun kendi bildirimi */
+  async function toNotifications() {
+    try {
+      const { scheduleReminders } = await import('../lib/native');
+      const ok = await scheduleReminders(events, t('Öğün ve su hatırlatıcıları'));
+      if (!ok) return toast.show(t('Bildirim izni kapalı. Telefon ayarlarından Tabak için bildirimleri açın.'));
+      await setSetting('reminders', r);
+      toast.show(events.length ? t('{0} hatırlatıcı kuruldu.', events.length) : t('Hatırlatıcılar kapatıldı.'));
+    } catch {
+      toast.show(t('Hatırlatıcılar kurulamadı. Tekrar deneyin.'));
+    }
+  }
+
   return (
     <>
-      <p className="muted">{t('Seçtiğiniz saatler telefonunuzun takvimine her gün yinelenen, uyarılı etkinlik olarak eklenir. Uyarıyı uygulama değil takviminiz verir; bu yüzden uygulama kapalıyken de çalışır.')}</p>
+      <p className="muted">{__NATIVE__ ? t('Seçtiğiniz saatlerde telefonunuz bildirim gösterir. Uygulama kapalıyken de çalışır.') : t('Seçtiğiniz saatler telefonunuzun takvimine her gün yinelenen, uyarılı etkinlik olarak eklenir. Uyarıyı uygulama değil takviminiz verir; bu yüzden uygulama kapalıyken de çalışır.')}</p>
       <fieldset>
         <legend>{t('Öğün hatırlatıcıları')}</legend>
         <div className="choices">
@@ -64,13 +77,19 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
           <span>{t('Gün içinde {0}. Hekiminiz sıvı sınırı verdiyse açmayın.', WATER_TIMES.join(', '))}</span>
         </span>
       </label>
-      <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }} disabled={events.length === 0} onClick={toCalendar}>
-        <IconCalendar /> {t('Takvime ekle ({0} hatırlatıcı)', events.length)}
-      </button>
-      <p className="note" style={{ marginTop: 14 }}>
+      {__NATIVE__ ? (
+        <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }} onClick={toNotifications}>
+          {t('Kaydet')}
+        </button>
+      ) : (
+        <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }} disabled={events.length === 0} onClick={toCalendar}>
+          <IconCalendar /> {t('Takvime ekle ({0} hatırlatıcı)', events.length)}
+        </button>
+      )}
+      {!__NATIVE__ && <p className="note" style={{ marginTop: 14 }}>
         <IconInfo />
         <span>{t('iPhone’da dosyaya dokununca “Tümünü Ekle” çıkar. Android’de indirilen dosyayı takvim uygulamanızla açın. Saatleri değiştirirseniz takviminizdeki eski “Tabak” etkinliklerini silip yeniden ekleyin; kaldırmak için de etkinliği takvimden silmeniz yeterli.')}</span>
-      </p>
+      </p>}
     </>
   );
 }

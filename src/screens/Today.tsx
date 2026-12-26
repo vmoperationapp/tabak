@@ -1,7 +1,7 @@
 import { lang, setLang, t } from '../lib/i18n';
 import { itemName } from '../data/foodNames';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { mealsForDate } from '../lib/repo';
 import { addDays } from '../lib/dates';
 import { fmt0, fmtDateLong, fmtG, fmtKcal } from '../lib/format';
@@ -143,6 +143,8 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
 const SAMPLE = Array.from({ length: PETALS }, (_, i) => MEAL_TYPE_ORDER[Math.floor(i / 3) % MEAL_TYPE_ORDER.length]);
 
 function Welcome() {
+  // Bugün ekranı aynı adreste açılır; yönlendirici kaydırmayı sıfırlamadığı için burada sıfırlanır
+  useLayoutEffect(() => () => window.scrollTo(0, 0), []);
   return (
     <section className="today-top welcome" aria-labelledby="welcome-h">
       <Plate petals={SAMPLE} label="">

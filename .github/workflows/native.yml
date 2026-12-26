@@ -1,15 +1,24 @@
 name: iOS ve Android derlemesi
 
-# Yalnız elle başlatılır; mağazaya hiçbir şey göndermez, imza anahtarı istemez.
-# Android: deneme APK'sı (debug imzalı). iOS: yalnız simülatör derlemesi (telefona kurmak Apple üyeliği ister).
+# Elle başlatılır veya native/** dallarında çalışır; mağazaya hiçbir şey göndermez, imza anahtarı istemez.
+# Android: deneme APK'sı (debug imzalı) ve öykünücüde gerçek kullanım denemesi (tests/native/android.mjs).
+# iOS: imzasız simülatör derlemesi ve simülatörde deneme (tests/native/ios.yaml, Maestro). Telefona kurmak Apple üyeliği ister.
 on:
   workflow_dispatch:
+    inputs:
+      ios_runner:
+        description: macOS makinesi
+        default: macos-latest
+      parts:
+        description: hepsi, android veya ios
+        default: hepsi
 
 permissions:
   contents: read
 
 jobs:
   android:
+    if: inputs.parts != 'ios'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -21,6 +30,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - run: npm ci
       - run: npm run build:native
       - name: Deneme APK'sı
@@ -32,8 +42,54 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
+  android-deneme:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # GitHub makinesinde lisansı zaten kabul edilmiş SDK; burada yeni lisans kabul edilmez
+      IMAGE: system-images;android-35;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v5
+        with:
+          name: tabak-android-deneme
+          path: apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Öykünücü
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager "$IMAGE" emulator platform-tools < /dev/null | tail -2
+          echo no | avdmanager create avd -n deneme -k "$IMAGE" -d pixel_7
+          nohup emulator -avd deneme -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated -memory 4096 -cores 4 > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb install -r apk/*.apk
+      - name: Kullanım denemesi
+        run: node tests/native/android.mjs test-results/android
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-deneme-sonucu
+          path: |
+            test-results/android
+            emulator.log
+          retention-days: 14
+
   ios:
-    runs-on: macos-latest
+    if: inputs.parts != 'android'
+    runs-on: ${{ inputs.ios_runner }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -45,4 +101,26 @@ jobs:
       - name: Simülatör derlemesi (imzasız)
         run: >
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug
-          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Simülatörde açılış
+        run: |
+          mkdir -p test-results/ios
+          UDID=$(xcrun simctl list devices available -j | node -e "const d=JSON.parse(require('fs').readFileSync(0));const a=Object.entries(d.devices).filter(([k])=>k.includes('iOS')).sort(([a],[b])=>b.localeCompare(a,undefined,{numeric:true})).flatMap(([,v])=>v).find(x=>/^iPhone/.test(x.name));console.log(a.udid)")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" io.github.vmoperationapp.tabak
+          sleep 12
+          xcrun simctl io "$UDID" screenshot test-results/ios/acilis.png
+          xcrun simctl list devices booted
+      - name: Kullanım denemesi (Maestro)
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$PATH:$HOME/.maestro/bin"
+          cd test-results/ios && maestro --device "$UDID" test ../../tests/native/ios.yaml --format junit --output sonuc.xml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-deneme-sonucu
+          path: test-results/ios
+          retention-days: 14

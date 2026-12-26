@@ -193,3 +193,15 @@ test.describe('uygunluk', () => {
     await expect(page.getByText('Hamilelik veya emzirme döneminde otomatik enerji hedefi')).toBeVisible();
   });
 });
+
+test('profilsiz başlayınca Bugün ekranı en üstten açılır', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 }); // düğme ekranın altında kalır, kişi kaydırarak ulaşır
+  await page.goto('./');
+  const start = page.getByRole('button', { name: 'Profilsiz başla' });
+  await start.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await start.click();
+  await expect(page.getByRole('heading', { name: 'Bugün', level: 1 })).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
