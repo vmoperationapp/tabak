@@ -38,11 +38,14 @@ export function VisionSuggestions({
   onPicking: (on: boolean) => void;
   onToggle: (f: Food) => void;
 }) {
-  const [state, setState] = useState<State>({ kind: 'loading' });
+  // Sonuç, ait olduğu fotoğraf ve dokunuşla birlikte tutulur: yeni bir yere dokunulunca önceki yerin önerileri bir an bile
+  // görünmesin (o anda dokunan yanlış yemeği eklerdi)
+  const [last, setLast] = useState<{ blob: Blob; spot?: Spot; state: State }>();
+  const state: State = last && last.blob === blob && last.spot === spot ? last.state : { kind: 'loading' };
 
   useEffect(() => {
     let alive = true;
-    setState({ kind: 'loading' });
+    const setState = (s: State) => setLast({ blob, spot, state: s });
     classifyPhoto(blob, spot)
       .then((r) => alive && setState({ kind: 'done', guesses: r.guesses, ms: r.ms }))
       .catch((e) => {

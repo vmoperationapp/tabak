@@ -59,8 +59,8 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   (okunaklılık), başlık/rakam Bricolage Grotesque; yazı tipleri pakete gömülü (çevrimdışı).
   Tek cesur öğe: Bugün ekranındaki büyük "Kalan" rakamı. Kart kitinden kaçınıldı.
 
-- USDA: ABD'de yaygın 88 yemek `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31). Elle
-  değiştirme; seçim `scripts/build-usda.mjs` içinde, kaynak dosyayı indirip betiği çalıştır. API anahtarı yok.
+- USDA: 88 ABD (`us-`) ve 64 dünya mutfağı (`dy-`) yemeği `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31 ve SR Legacy). Elle
+  değiştirme; seçim `scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>` içinde. API anahtarı yok.
   USDA karbonhidratından lif çıkarılır (katalogla aynı tanım). Betik alerjen işaretlerini kayıttaki
   malzemelerle karşılaştırır, çelişkide durur.
 - Alerjenler temkinlidir: tarifte sık görülen alerjen de işaretlenir. Bilinmeyen alerjen `undefined` kalır,
@@ -104,17 +104,22 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Model: `Xenova/siglip-base-patch16-224` (Apache-2.0), revizyon sabit, 4-bit görüntü kodlayıcı
   (~64 MB), Hugging Face'ten kullanıcı açınca bir kez indirilir (transformers.js tarayıcı önbelleği).
   Ayarlar `src/lib/visionConfig.ts`; değerlendirme raporu `docs/gorsel-model.md`.
-- Sonuç (164 görsel, uygulama içi): ilk 3 öneride %91, ilk sırada %76; çok yiyecekli tabakta dokunarak ilk 3'te %80 (64/80). Telefonda süre ÖLÇÜLMEDİ; Chromium'un
+- Sonuç (uygulama içi, gösterilen 4 öneride): Türk 92/105, ABD 56/59, dünya 155/163; çok yiyecekli tabakta dokunarak 65/80. Telefonda süre ÖLÇÜLMEDİ; Chromium'un
   işlemci yavaşlatması worker'ı etkilemez, onunla telefon hızı iddiasında bulunma.
-- Aday: 71 katalog + 73 USDA etiketi. Uygulama `public/models/tabak-labels.json` dosyasını kullanır: metin gömmeleri
-  (`npm run vision:embeddings` → `scripts/ml/text-labels.json`) 623 Commons fotoğrafıyla düzeltildi (`scripts/ml/head-train.py`,
-  rapor `docs/kendi-model.md`). Elle değiştirme. Etiket tanımları `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`.
+- Aday 208: 71 katalog + 73 ABD (`us-`) + 64 dünya mutfağı (`dy-`). Uygulama `public/models/tabak-labels.json` dosyasını kullanır: metin
+  gömmeleri (`npm run vision:embeddings` → `scripts/ml/text-labels.json`) 930 Commons fotoğrafıyla düzeltildi (`scripts/ml/head-train.py`,
+  rapor `docs/kendi-model.md`). Eğitim iki aşamalıdır: önce Türk ve ABD, sonra onlar sabitken dünya (çarpan 0,9); birlikte eğitilince Türk
+  yemekleri geriliyor. Ekranda 4 öneri var (`TOP_K`). Elle değiştirme. Etiket tanımları `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`.
   Katalog veya etiket değişirse önce metin gömmeleri, sonra başlık yeniden üretilir; `tests/unit/vision.test.ts` tutarlılığı denetler.
 - `scripts/eval-set.json` fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
 - Tabaktaki yiyecekler kendiliğinden ayrılmaz. Kullanıcı dokunur, dokunulan yerin karesi incelenir (`src/lib/visionCrop.ts`). SlimSAM ve otomatik
   ayırma denendi, eklenmedi. Fotoğraftan gram tahmini Nutrition5k'te denendi (`docs/nutrition5k.md`), Türk yemeğiyle ölçülmediği için eklenmedi.
-- Etiket okuma (Ayarlar > Fotoğraftan öneri ve etiket okuma, varsayılan kapalı): `src/lib/ocr.ts`, `src/lib/labelParser.ts`, Tesseract dosyaları
-  `scripts/copy-ocr.mjs` ile `public/ocr/<sürüm>/` (gitignore). Gerçek fotoğrafta başarısı düşük (`docs/etiket-okuma.md`): `suspect` sonuç forma YAZILMAZ.
+- Etiket okuma (Ayarlar > Fotoğraftan öneri ve etiket okuma, varsayılan kapalı): PaddleOCR modelleri `public/ocr/ppocr-1/` (depoda, 4,5 MB;
+  `scripts/ml/ocr-shrink.py` üretir, değişirse klasör adını artır, yolu `ocr.worker.ts` içinde). Akış: `src/lib/ocr.ts` (ana iş parçacığı) →
+  `src/workers/ocr.worker.ts` → `labelScan.ts` (arama) → `ppocr.ts` (kutu ve satır) → `labelLayout.ts` (sütun–satır eşleme) → `labelParser.ts`
+  (değerler). ONNX Runtime dosyası görsel modelle ortaktır. `suspect` sonuç forma YAZILMAZ.
+- Etiket okuyucuyu değiştirirken: başarı yalnız koda bakılmadan ölçülen setle söylenir. Son kör ölçüm 27/40 (`docs/etiket-okuma.md`); geliştirme
+  setindeki oran hep daha yüksek çıkıyor. "0 yanlış `verified`" kuralını bozan değişikliği alma. Fotoğraf setleri depo dışındadır.
 - Worker `src/workers/vision.worker.ts`. Ön işleme el ile: ana iş parçacığında RGBA'ya çözme, worker'da
   224×224 bicubic (`src/lib/resize.ts`), (x/255−0,5)/0,5 ve CHW tensör. transformers.js işlemcisi/RawImage KULLANMA: worker'da
   OffscreenCanvas istiyor, WebKit'te çalışmadı.

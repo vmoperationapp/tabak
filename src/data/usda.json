@@ -1,5 +1,5 @@
 {
- "source": "USDA FoodData Central, FNDDS",
+ "source": "USDA FoodData Central, FNDDS (dy-falafel: SR Legacy 2018-04)",
  "release": "2024-10-31",
  "foods": [
   {
@@ -2417,6 +2417,1889 @@
    ],
    "vegetarian": true,
    "fdcId": 2705513
+  },
+  {
+   "id": "dy-gnocchi",
+   "name": "Gnocchi (patatesli makarna)",
+   "nameEn": "Potato gnocchi",
+   "category": "tahil",
+   "per100": {
+    "kcal": 135,
+    "protein": 2.4,
+    "carb": 16.2,
+    "fat": 6.3
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 188
+    },
+    {
+     "label": "adet",
+     "labelEn": "piece",
+     "grams": 26
+    }
+   ],
+   "aliases": [
+    "nyoki"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708722
+  },
+  {
+   "id": "dy-ravioli",
+   "name": "Peynirli ravioli (domates soslu)",
+   "nameEn": "Cheese ravioli with tomato sauce",
+   "category": "tahil",
+   "per100": {
+    "kcal": 98,
+    "protein": 4,
+    "carb": 14,
+    "fat": 2.3
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 250
+    },
+    {
+     "label": "adet",
+     "labelEn": "piece",
+     "grams": 38
+    }
+   ],
+   "aliases": [
+    "ravyoli"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708768
+  },
+  {
+   "id": "dy-bolonez",
+   "name": "Bolonez makarna (kıymalı domates soslu)",
+   "nameEn": "Pasta with meat sauce",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 125,
+    "protein": 5.9,
+    "carb": 17.6,
+    "fat": 2.6
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 250
+    }
+   ],
+   "aliases": [
+    "bolognese",
+    "spagetti",
+    "kiymali makarna"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708838
+  },
+  {
+   "id": "dy-kremali-makarna",
+   "name": "Kremalı makarna",
+   "nameEn": "Pasta with cream sauce",
+   "category": "tahil",
+   "per100": {
+    "kcal": 154,
+    "protein": 4,
+    "carb": 15.9,
+    "fat": 7.7
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 250
+    }
+   ],
+   "aliases": [
+    "alfredo",
+    "carbonara",
+    "spagetti"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708856
+  },
+  {
+   "id": "dy-minestrone",
+   "name": "Minestrone (İtalyan sebze çorbası)",
+   "nameEn": "Minestrone soup",
+   "category": "corba",
+   "per100": {
+    "kcal": 40,
+    "protein": 1.7,
+    "carb": 5.8,
+    "fat": 0.5
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 245
+    }
+   ],
+   "aliases": [
+    "sebze corbasi"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "vegetarian": false,
+   "fdcId": 2710114
+  },
+  {
+   "id": "dy-bruschetta",
+   "name": "Bruschetta (domatesli kızarmış ekmek)",
+   "nameEn": "Bruschetta",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 171,
+    "protein": 4.3,
+    "carb": 19.8,
+    "fat": 7.6
+   },
+   "measures": [
+    {
+     "label": "dilim",
+     "labelEn": "slice",
+     "grams": 43
+    }
+   ],
+   "aliases": [
+    "brusketta"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "vegetarian": true,
+   "fdcId": 2707652
+  },
+  {
+   "id": "dy-calzone",
+   "name": "Calzone (kapalı pizza, domuz sosisli)",
+   "nameEn": "Calzone with sausage and cheese",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 343,
+    "protein": 14.8,
+    "carb": 29.9,
+    "fat": 17.7
+   },
+   "measures": [
+    {
+     "label": "küçük boy",
+     "labelEn": "small",
+     "grams": 217
+    },
+    {
+     "label": "büyük boy",
+     "labelEn": "large",
+     "grams": 424
+    }
+   ],
+   "aliases": [
+    "kapali pizza"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708685
+  },
+  {
+   "id": "dy-tiramisu",
+   "name": "Tiramisu",
+   "nameEn": "Tiramisu",
+   "category": "tatli",
+   "per100": {
+    "kcal": 353,
+    "protein": 5.7,
+    "carb": 28.8,
+    "fat": 23.9
+   },
+   "measures": [
+    {
+     "label": "dilim",
+     "labelEn": "piece",
+     "grams": 175
+    }
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2705702
+  },
+  {
+   "id": "dy-tempura",
+   "name": "Sebze tempura",
+   "nameEn": "Vegetable tempura",
+   "category": "sebze",
+   "per100": {
+    "kcal": 239,
+    "protein": 3.8,
+    "carb": 18.8,
+    "fat": 15.8
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 63
+    },
+    {
+     "label": "parça",
+     "labelEn": "piece",
+     "grams": 7
+    }
+   ],
+   "allergens": [
+    "gluten",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2710065
+  },
+  {
+   "id": "dy-miso",
+   "name": "Miso çorbası",
+   "nameEn": "Miso soup",
+   "category": "corba",
+   "per100": {
+    "kcal": 24,
+    "protein": 2.2,
+    "carb": 1.7,
+    "fat": 0.9
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 245
+    }
+   ],
+   "allergens": [
+    "soya",
+    "balik"
+   ],
+   "vegetarian": false,
+   "fdcId": 2707455
+  },
+  {
+   "id": "dy-teriyaki",
+   "name": "Teriyaki soslu tavuk",
+   "nameEn": "Chicken teriyaki",
+   "category": "et_balik",
+   "per100": {
+    "kcal": 163,
+    "protein": 25.7,
+    "carb": 1.6,
+    "fat": 6
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 244
+    },
+    {
+     "label": "but",
+     "labelEn": "thigh",
+     "grams": 76
+    }
+   ],
+   "allergens": [
+    "soya",
+    "gluten"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706433
+  },
+  {
+   "id": "dy-edamame",
+   "name": "Edamame (haşlanmış taze soya)",
+   "nameEn": "Edamame, cooked",
+   "category": "sebze",
+   "per100": {
+    "kcal": 140,
+    "protein": 11.5,
+    "carb": 3.6,
+    "fat": 7.6
+   },
+   "measures": [
+    {
+     "label": "cup (ayıklanmış)",
+     "labelEn": "cup, shelled",
+     "grams": 160
+    },
+    {
+     "label": "bakla",
+     "labelEn": "pod",
+     "grams": 2
+    }
+   ],
+   "aliases": [
+    "soya fasulyesi"
+   ],
+   "allergens": [
+    "soya",
+    "sut"
+   ],
+   "vegetarian": true,
+   "fdcId": 2707436
+  },
+  {
+   "id": "dy-cin-mantisi",
+   "name": "Çin mantısı (buharda, domuz etli)",
+   "nameEn": "Steamed dumplings with pork",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 113,
+    "protein": 6.9,
+    "carb": 9.9,
+    "fat": 4.6
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "dumpling",
+     "grams": 25
+    }
+   ],
+   "aliases": [
+    "dumpling",
+    "gyoza",
+    "dim sum"
+   ],
+   "allergens": [
+    "gluten",
+    "soya",
+    "susam",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708708
+  },
+  {
+   "id": "dy-wonton-corbasi",
+   "name": "Wonton çorbası (domuz etli)",
+   "nameEn": "Wonton soup with pork",
+   "category": "corba",
+   "per100": {
+    "kcal": 33,
+    "protein": 2.4,
+    "carb": 2.7,
+    "fat": 1.3
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 245
+    }
+   ],
+   "allergens": [
+    "gluten",
+    "soya",
+    "susam",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2709160
+  },
+  {
+   "id": "dy-bao",
+   "name": "Bao (buharda çörek, domuz etli)",
+   "nameEn": "Bao bun with pork",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 273,
+    "protein": 11.2,
+    "carb": 38.6,
+    "fat": 7.6
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "bun",
+     "grams": 100
+    }
+   ],
+   "aliases": [
+    "baozi"
+   ],
+   "allergens": [
+    "gluten",
+    "soya",
+    "susam"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708724
+  },
+  {
+   "id": "dy-kung-pao",
+   "name": "Kung pao tavuk",
+   "nameEn": "Kung pao chicken",
+   "category": "et_balik",
+   "per100": {
+    "kcal": 129,
+    "protein": 9.8,
+    "carb": 5.4,
+    "fat": 7
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 162
+    }
+   ],
+   "aliases": [
+    "cin tavugu"
+   ],
+   "allergens": [
+    "yer_fistigi",
+    "soya",
+    "gluten"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706796
+  },
+  {
+   "id": "dy-brokolili-dana",
+   "name": "Brokolili dana (soya soslu)",
+   "nameEn": "Beef and broccoli",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 160,
+    "protein": 10.4,
+    "carb": 3.8,
+    "fat": 10.6
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 217
+    }
+   ],
+   "aliases": [
+    "cin usulu et"
+   ],
+   "allergens": [
+    "soya",
+    "gluten"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706738
+  },
+  {
+   "id": "dy-tavuk-kori",
+   "name": "Körili tavuk",
+   "nameEn": "Chicken curry",
+   "category": "et_balik",
+   "per100": {
+    "kcal": 107,
+    "protein": 6.5,
+    "carb": 5.1,
+    "fat": 6.5
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 240
+    }
+   ],
+   "aliases": [
+    "kori",
+    "curry"
+   ],
+   "allergens": [
+    "sut"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706437
+  },
+  {
+   "id": "dy-samosa",
+   "name": "Samosa (patatesli)",
+   "nameEn": "Samosa",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 310,
+    "protein": 5.1,
+    "carb": 31.4,
+    "fat": 17.5
+   },
+   "measures": [
+    {
+     "label": "büyük boy",
+     "labelEn": "large",
+     "grams": 100
+    },
+    {
+     "label": "küçük boy",
+     "labelEn": "small",
+     "grams": 25
+    }
+   ],
+   "aliases": [
+    "hint boregi"
+   ],
+   "allergens": [
+    "gluten",
+    "sut"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708730
+  },
+  {
+   "id": "dy-naan",
+   "name": "Naan (Hint pidesi)",
+   "nameEn": "Naan bread",
+   "category": "tahil",
+   "per100": {
+    "kcal": 311,
+    "protein": 11.1,
+    "carb": 45,
+    "fat": 7.3
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "naan",
+     "grams": 177
+    },
+    {
+     "label": "çeyrek",
+     "labelEn": "quarter",
+     "grams": 44
+    }
+   ],
+   "aliases": [
+    "nan",
+    "pide"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2707613
+  },
+  {
+   "id": "dy-palak-paneer",
+   "name": "Palak paneer (peynirli ıspanak)",
+   "nameEn": "Palak paneer",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 101,
+    "protein": 5.4,
+    "carb": 3.4,
+    "fat": 7
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 200
+    }
+   ],
+   "aliases": [
+    "ispanak"
+   ],
+   "allergens": [
+    "sut"
+   ],
+   "vegetarian": true,
+   "fdcId": 2709631
+  },
+  {
+   "id": "dy-biryani",
+   "name": "Tavuklu biryani",
+   "nameEn": "Chicken biryani",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 104,
+    "protein": 7.2,
+    "carb": 12.5,
+    "fat": 2.4
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 196
+    }
+   ],
+   "aliases": [
+    "biryani",
+    "hint pilavi"
+   ],
+   "allergens": [
+    "sut"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706538
+  },
+  {
+   "id": "dy-dal",
+   "name": "Dal (Hint mercimeği)",
+   "nameEn": "Dal",
+   "category": "corba",
+   "per100": {
+    "kcal": 145,
+    "protein": 8.6,
+    "carb": 11.7,
+    "fat": 4.3
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 240
+    }
+   ],
+   "aliases": [
+    "mercimek",
+    "daal"
+   ],
+   "allergens": [
+    "sut"
+   ],
+   "vegetarian": true,
+   "fdcId": 2707427
+  },
+  {
+   "id": "dy-dosa",
+   "name": "Dosa (içi sebzeli)",
+   "nameEn": "Dosa with filling",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 184,
+    "protein": 5.5,
+    "carb": 28.6,
+    "fat": 4.3
+   },
+   "measures": [
+    {
+     "label": "küçük boy",
+     "labelEn": "small",
+     "grams": 113
+    },
+    {
+     "label": "orta boy",
+     "labelEn": "medium",
+     "grams": 267
+    }
+   ],
+   "vegetarian": true,
+   "fdcId": 2709129
+  },
+  {
+   "id": "dy-idli",
+   "name": "Idli (buharda pirinç keki)",
+   "nameEn": "Idli",
+   "category": "tahil",
+   "per100": {
+    "kcal": 128,
+    "protein": 6.4,
+    "carb": 19.2,
+    "fat": 0.4
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "idli",
+     "grams": 38
+    }
+   ],
+   "vegetarian": true,
+   "fdcId": 2708346
+  },
+  {
+   "id": "dy-pad-thai",
+   "name": "Tavuklu pad thai",
+   "nameEn": "Chicken pad thai",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 154,
+    "protein": 8.1,
+    "carb": 13.2,
+    "fat": 7.5
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 200
+    }
+   ],
+   "aliases": [
+    "tay eristesi",
+    "noodle"
+   ],
+   "allergens": [
+    "yer_fistigi",
+    "yumurta",
+    "balik",
+    "soya"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708806
+  },
+  {
+   "id": "dy-pho",
+   "name": "Pho (etli Vietnam çorbası)",
+   "nameEn": "Pho with meat",
+   "category": "corba",
+   "per100": {
+    "kcal": 77,
+    "protein": 5.8,
+    "carb": 5.2,
+    "fat": 3.3
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 245
+    }
+   ],
+   "aliases": [
+    "vietnam",
+    "noodle"
+   ],
+   "allergens": [
+    "balik"
+   ],
+   "vegetarian": false,
+   "fdcId": 2707124
+  },
+  {
+   "id": "dy-bibimbap",
+   "name": "Bibimbap (Kore usulü pirinç)",
+   "nameEn": "Bibimbap",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 76,
+    "protein": 5.5,
+    "carb": 7,
+    "fat": 2.4
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 162
+    }
+   ],
+   "aliases": [
+    "kore"
+   ],
+   "allergens": [
+    "susam",
+    "soya",
+    "gluten",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708950
+  },
+  {
+   "id": "dy-kimchi",
+   "name": "Kimchi (Kore turşusu)",
+   "nameEn": "Kimchi",
+   "category": "salata_meze",
+   "per100": {
+    "kcal": 15,
+    "protein": 1.1,
+    "carb": 0.8,
+    "fat": 0.5
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 150
+    }
+   ],
+   "aliases": [
+    "kimci",
+    "tursu"
+   ],
+   "allergens": [
+    "balik"
+   ],
+   "vegetarian": false,
+   "fdcId": 2710077
+  },
+  {
+   "id": "dy-falafel",
+   "name": "Falafel",
+   "nameEn": "Falafel",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 333,
+    "protein": 13.3,
+    "carb": 27,
+    "fat": 17.8
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "patty",
+     "grams": 17
+    }
+   ],
+   "allergens": [
+    "gluten",
+    "susam"
+   ],
+   "vegetarian": true,
+   "fdcId": 172455
+  },
+  {
+   "id": "dy-tabbule",
+   "name": "Tabbule (maydanozlu bulgur salatası)",
+   "nameEn": "Tabbouleh",
+   "category": "salata_meze",
+   "per100": {
+    "kcal": 127,
+    "protein": 1.6,
+    "carb": 7.9,
+    "fat": 9.7
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 160
+    }
+   ],
+   "aliases": [
+    "tabule"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "vegetarian": true,
+   "fdcId": 2709131
+  },
+  {
+   "id": "dy-kuskus",
+   "name": "Haşlanmış kuskus (sade)",
+   "nameEn": "Couscous, cooked",
+   "category": "tahil",
+   "per100": {
+    "kcal": 111,
+    "protein": 3.8,
+    "carb": 21.7,
+    "fat": 0.2
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 160
+    }
+   ],
+   "aliases": [
+    "couscous"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708441
+  },
+  {
+   "id": "dy-gyro",
+   "name": "Gyro (Yunan döneri, pide içinde)",
+   "nameEn": "Gyro sandwich",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 184,
+    "protein": 11.2,
+    "carb": 17.8,
+    "fat": 6.8
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "sandwich",
+     "grams": 200
+    }
+   ],
+   "aliases": [
+    "yunan doneri"
+   ],
+   "allergens": [
+    "gluten",
+    "sut"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706962
+  },
+  {
+   "id": "dy-yunan-salatasi",
+   "name": "Yunan salatası (sossuz)",
+   "nameEn": "Greek salad, no dressing",
+   "category": "salata_meze",
+   "per100": {
+    "kcal": 48,
+    "protein": 2.8,
+    "carb": 2.8,
+    "fat": 2.3
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 105
+    }
+   ],
+   "aliases": [
+    "feta"
+   ],
+   "allergens": [
+    "sut",
+    "balik"
+   ],
+   "vegetarian": false,
+   "note": "Sos ayrıca eklenmelidir.",
+   "fdcId": 2709830
+  },
+  {
+   "id": "dy-spanakopita",
+   "name": "Spanakopita (Yunan ıspanaklı böreği)",
+   "nameEn": "Spanakopita",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 212,
+    "protein": 8.3,
+    "carb": 9.4,
+    "fat": 15.2
+   },
+   "measures": [
+    {
+     "label": "dilim",
+     "labelEn": "piece",
+     "grams": 120
+    },
+    {
+     "label": "küçük boy",
+     "labelEn": "small",
+     "grams": 30
+    }
+   ],
+   "aliases": [
+    "ispanakli borek"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708729
+  },
+  {
+   "id": "dy-paella",
+   "name": "Deniz ürünlü paella (domuz salamlı)",
+   "nameEn": "Seafood paella with salami",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 143,
+    "protein": 8,
+    "carb": 15.7,
+    "fat": 4.8
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 240
+    }
+   ],
+   "aliases": [
+    "ispanyol pilavi"
+   ],
+   "allergens": [
+    "balik"
+   ],
+   "vegetarian": false,
+   "note": "Kabuklu deniz ürünü içerir.",
+   "fdcId": 2706711
+  },
+  {
+   "id": "dy-patatesli-omlet",
+   "name": "Patatesli omlet (İspanyol tortillası)",
+   "nameEn": "Omelet with potatoes",
+   "category": "kahvalti",
+   "per100": {
+    "kcal": 172,
+    "protein": 10.4,
+    "carb": 2.7,
+    "fat": 13.2
+   },
+   "measures": [
+    {
+     "label": "yumurta",
+     "labelEn": "egg",
+     "grams": 75
+    },
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 135
+    }
+   ],
+   "aliases": [
+    "tortilla",
+    "omlet"
+   ],
+   "allergens": [
+    "yumurta",
+    "sut"
+   ],
+   "vegetarian": true,
+   "fdcId": 2707277
+  },
+  {
+   "id": "dy-gazpacho",
+   "name": "Gazpacho (soğuk domates çorbası)",
+   "nameEn": "Gazpacho",
+   "category": "corba",
+   "per100": {
+    "kcal": 26,
+    "protein": 0.8,
+    "carb": 3.5,
+    "fat": 0.6
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 245
+    }
+   ],
+   "aliases": [
+    "gaspaco"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "vegetarian": true,
+   "fdcId": 2710106
+  },
+  {
+   "id": "dy-churros",
+   "name": "Churros",
+   "nameEn": "Churros",
+   "category": "tatli",
+   "per100": {
+    "kcal": 419,
+    "protein": 6.1,
+    "carb": 46.3,
+    "fat": 22.2
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "churro",
+     "grams": 45
+    }
+   ],
+   "aliases": [
+    "curos",
+    "halka tatli"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708070
+  },
+  {
+   "id": "dy-krem-karamel",
+   "name": "Krem karamel",
+   "nameEn": "Flan (creme caramel)",
+   "category": "tatli",
+   "per100": {
+    "kcal": 178,
+    "protein": 5.2,
+    "carb": 28.2,
+    "fat": 4.9
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 260
+    }
+   ],
+   "aliases": [
+    "flan",
+    "creme caramel"
+   ],
+   "allergens": [
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2705683
+  },
+  {
+   "id": "dy-ceviche",
+   "name": "Ceviche (limonlu çiğ balık)",
+   "nameEn": "Ceviche",
+   "category": "et_balik",
+   "per100": {
+    "kcal": 63,
+    "protein": 10.5,
+    "carb": 3.1,
+    "fat": 0.8
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 250
+    }
+   ],
+   "aliases": [
+    "sevice"
+   ],
+   "allergens": [
+    "balik"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706463
+  },
+  {
+   "id": "dy-empanada",
+   "name": "Dana etli empanada",
+   "nameEn": "Beef empanada",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 333,
+    "protein": 12.1,
+    "carb": 25.8,
+    "fat": 19.2
+   },
+   "measures": [
+    {
+     "label": "büyük boy",
+     "labelEn": "large",
+     "grams": 130
+    },
+    {
+     "label": "küçük boy",
+     "labelEn": "small",
+     "grams": 35
+    }
+   ],
+   "aliases": [
+    "etli borek"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708711
+  },
+  {
+   "id": "dy-tamale",
+   "name": "Tamale (mısır hamuru, domuz etli)",
+   "nameEn": "Pork tamale",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 174,
+    "protein": 7.4,
+    "carb": 13.4,
+    "fat": 9
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "tamale",
+     "grams": 140
+    }
+   ],
+   "vegetarian": false,
+   "fdcId": 2708572
+  },
+  {
+   "id": "dy-plantain",
+   "name": "Kızarmış plantain (pişirmelik muz)",
+   "nameEn": "Fried plantain",
+   "category": "sebze",
+   "per100": {
+    "kcal": 144,
+    "protein": 1.3,
+    "carb": 29.3,
+    "fat": 3.2
+   },
+   "measures": [
+    {
+     "label": "dilim",
+     "labelEn": "slice",
+     "grams": 25
+    },
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 170
+    }
+   ],
+   "aliases": [
+    "tostones",
+    "muz kizartmasi"
+   ],
+   "vegetarian": true,
+   "fdcId": 2709559
+  },
+  {
+   "id": "dy-kruvasan",
+   "name": "Kruvasan",
+   "nameEn": "Croissant",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 406,
+    "protein": 8.2,
+    "carb": 43.2,
+    "fat": 21
+   },
+   "measures": [
+    {
+     "label": "orta boy",
+     "labelEn": "medium",
+     "grams": 57
+    },
+    {
+     "label": "büyük boy",
+     "labelEn": "large",
+     "grams": 73
+    }
+   ],
+   "aliases": [
+    "croissant"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2707678
+  },
+  {
+   "id": "dy-kis",
+   "name": "Kiş (peynirli, etsiz)",
+   "nameEn": "Cheese quiche",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 365,
+    "protein": 11.9,
+    "carb": 12.9,
+    "fat": 29.2
+   },
+   "measures": [
+    {
+     "label": "dilim",
+     "labelEn": "slice",
+     "grams": 192
+    },
+    {
+     "label": "küçük boy",
+     "labelEn": "individual quiche",
+     "grams": 113
+    }
+   ],
+   "aliases": [
+    "quiche"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708733
+  },
+  {
+   "id": "dy-krep",
+   "name": "Krep (sade)",
+   "nameEn": "Crepe, plain",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 224,
+    "protein": 8.9,
+    "carb": 21.4,
+    "fat": 11.3
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "crepe",
+     "grams": 65
+    }
+   ],
+   "aliases": [
+    "crepe",
+    "akitma"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708342
+  },
+  {
+   "id": "dy-sogan-corbasi",
+   "name": "Fransız soğan çorbası",
+   "nameEn": "French onion soup",
+   "category": "corba",
+   "per100": {
+    "kcal": 108,
+    "protein": 5.5,
+    "carb": 10.7,
+    "fat": 4.5
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 245
+    }
+   ],
+   "aliases": [
+    "onion soup"
+   ],
+   "allergens": [
+    "gluten",
+    "sut"
+   ],
+   "vegetarian": false,
+   "fdcId": 2710108
+  },
+  {
+   "id": "dy-ratatouille",
+   "name": "Ratatouille (Fransız sebze yemeği)",
+   "nameEn": "Ratatouille",
+   "category": "sebze",
+   "per100": {
+    "kcal": 67,
+    "protein": 1.1,
+    "carb": 3.9,
+    "fat": 4.7
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 215
+    }
+   ],
+   "aliases": [
+    "ratatuy",
+    "turlu"
+   ],
+   "vegetarian": true,
+   "fdcId": 2710028
+  },
+  {
+   "id": "dy-ekler",
+   "name": "Ekler",
+   "nameEn": "Eclair",
+   "category": "tatli",
+   "per100": {
+    "kcal": 334,
+    "protein": 4.4,
+    "carb": 36.5,
+    "fat": 18.5
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "eclair",
+     "grams": 102
+    }
+   ],
+   "aliases": [
+    "eclair",
+    "profiterol"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708031
+  },
+  {
+   "id": "dy-borscht",
+   "name": "Borş çorbası (pancar)",
+   "nameEn": "Borscht",
+   "category": "corba",
+   "per100": {
+    "kcal": 20,
+    "protein": 0.5,
+    "carb": 3.1,
+    "fat": 0.4
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 245
+    }
+   ],
+   "aliases": [
+    "borsc",
+    "pancar corbasi"
+   ],
+   "allergens": [
+    "sut"
+   ],
+   "vegetarian": false,
+   "fdcId": 2710105
+  },
+  {
+   "id": "dy-pierogi",
+   "name": "Pierogi (Polonya mantısı)",
+   "nameEn": "Pierogi",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 195,
+    "protein": 5.3,
+    "carb": 28.7,
+    "fat": 6.1
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "pierogi",
+     "grams": 40
+    }
+   ],
+   "aliases": [
+    "piyerogi",
+    "varenik"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2708720
+  },
+  {
+   "id": "dy-stroganof",
+   "name": "Dana stroganof (kremalı mantarlı)",
+   "nameEn": "Beef stroganoff",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 150,
+    "protein": 10.1,
+    "carb": 5.5,
+    "fat": 9.3
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 256
+    }
+   ],
+   "aliases": [
+    "stroganoff",
+    "mantarli et"
+   ],
+   "allergens": [
+    "gluten",
+    "sut"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706382
+  },
+  {
+   "id": "dy-bratwurst",
+   "name": "Bratwurst (Alman domuz sosisi)",
+   "nameEn": "Bratwurst",
+   "category": "et_balik",
+   "per100": {
+    "kcal": 333,
+    "protein": 13.7,
+    "carb": 2.9,
+    "fat": 29.2
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "link",
+     "grams": 75
+    }
+   ],
+   "aliases": [
+    "alman sosisi"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706174
+  },
+  {
+   "id": "dy-lahana-tursusu",
+   "name": "Lahana turşusu (sauerkraut)",
+   "nameEn": "Sauerkraut",
+   "category": "salata_meze",
+   "per100": {
+    "kcal": 40,
+    "protein": 0.9,
+    "carb": 1.4,
+    "fat": 2.5
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 140
+    }
+   ],
+   "aliases": [
+    "tursu",
+    "eksi lahana"
+   ],
+   "allergens": [
+    "sut"
+   ],
+   "vegetarian": true,
+   "fdcId": 2709982
+  },
+  {
+   "id": "dy-pretzel",
+   "name": "Yumuşak pretzel (tuzlu, tereyağlı)",
+   "nameEn": "Soft pretzel, buttered",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 345,
+    "protein": 8,
+    "carb": 67.7,
+    "fat": 4
+   },
+   "measures": [
+    {
+     "label": "orta boy",
+     "labelEn": "medium",
+     "grams": 120
+    },
+    {
+     "label": "küçük boy",
+     "labelEn": "small",
+     "grams": 62
+    }
+   ],
+   "aliases": [
+    "brezel",
+    "alman simidi"
+   ],
+   "allergens": [
+    "gluten",
+    "sut"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708269
+  },
+  {
+   "id": "dy-elmali-strudel",
+   "name": "Elmalı strudel",
+   "nameEn": "Apple strudel",
+   "category": "tatli",
+   "per100": {
+    "kcal": 281,
+    "protein": 2,
+    "carb": 36.4,
+    "fat": 14.1
+   },
+   "measures": [
+    {
+     "label": "dilim",
+     "labelEn": "piece",
+     "grams": 125
+    }
+   ],
+   "aliases": [
+    "strudel"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2708039
+  },
+  {
+   "id": "dy-patates-mucveri",
+   "name": "Patates mücveri",
+   "nameEn": "Potato pancake",
+   "category": "sebze",
+   "per100": {
+    "kcal": 196,
+    "protein": 4.5,
+    "carb": 18.4,
+    "fat": 10.8
+   },
+   "measures": [
+    {
+     "label": "orta boy",
+     "labelEn": "medium",
+     "grams": 70
+    },
+    {
+     "label": "küçük boy",
+     "labelEn": "small",
+     "grams": 25
+    }
+   ],
+   "aliases": [
+    "latke",
+    "mucver"
+   ],
+   "allergens": [
+    "yumurta",
+    "gluten"
+   ],
+   "vegetarian": true,
+   "fdcId": 2709552
+  },
+  {
+   "id": "dy-lahana-sarmasi",
+   "name": "Etli lahana sarması",
+   "nameEn": "Stuffed cabbage rolls",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 114,
+    "protein": 8.3,
+    "carb": 7.5,
+    "fat": 5.1
+   },
+   "measures": [
+    {
+     "label": "adet (büyük)",
+     "labelEn": "roll",
+     "grams": 103
+    }
+   ],
+   "aliases": [
+    "lahana dolmasi",
+    "golabki"
+   ],
+   "allergens": [
+    "yumurta"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706620
+  },
+  {
+   "id": "dy-coban-turtasi",
+   "name": "Çoban turtası (kıymalı, patates püreli)",
+   "nameEn": "Shepherd's pie",
+   "category": "ana_yemek",
+   "per100": {
+    "kcal": 123,
+    "protein": 7.6,
+    "carb": 7.2,
+    "fat": 6.3
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 200
+    },
+    {
+     "label": "adet",
+     "labelEn": "individual pie",
+     "grams": 250
+    }
+   ],
+   "aliases": [
+    "shepherds pie",
+    "cottage pie"
+   ],
+   "allergens": [
+    "sut",
+    "gluten"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706594
+  },
+  {
+   "id": "dy-kizarmis-balik",
+   "name": "Kaplamalı kızarmış morina",
+   "nameEn": "Fried cod, battered",
+   "category": "et_balik",
+   "per100": {
+    "kcal": 217,
+    "protein": 13.5,
+    "carb": 11.2,
+    "fat": 12.5
+   },
+   "measures": [
+    {
+     "label": "fileto",
+     "labelEn": "fillet",
+     "grams": 140
+    }
+   ],
+   "aliases": [
+    "fish and chips",
+    "balik tava"
+   ],
+   "allergens": [
+    "balik",
+    "gluten",
+    "yumurta",
+    "sut"
+   ],
+   "vegetarian": false,
+   "fdcId": 2706244
+  },
+  {
+   "id": "dy-scone",
+   "name": "Scone",
+   "nameEn": "Scone",
+   "category": "hamur_isi",
+   "per100": {
+    "kcal": 382,
+    "protein": 6.7,
+    "carb": 46.9,
+    "fat": 18.4
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "scone",
+     "grams": 70
+    }
+   ],
+   "aliases": [
+    "skon",
+    "ingiliz corek"
+   ],
+   "allergens": [
+    "gluten",
+    "sut",
+    "yumurta"
+   ],
+   "vegetarian": true,
+   "fdcId": 2707808
+  },
+  {
+   "id": "dy-kalamar",
+   "name": "Kalamar tava",
+   "nameEn": "Fried calamari",
+   "category": "et_balik",
+   "per100": {
+    "kcal": 234,
+    "protein": 13.8,
+    "carb": 13.6,
+    "fat": 13.2
+   },
+   "measures": [
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 135
+    },
+    {
+     "label": "halka",
+     "labelEn": "ring",
+     "grams": 15
+    }
+   ],
+   "aliases": [
+    "calamari"
+   ],
+   "allergens": [
+    "gluten",
+    "yumurta",
+    "sut"
+   ],
+   "vegetarian": false,
+   "note": "Kabuklu deniz ürünü içerir.",
+   "fdcId": 2706334
+  },
+  {
+   "id": "dy-midye",
+   "name": "Pişmiş midye (ayıklanmış)",
+   "nameEn": "Mussels, cooked",
+   "category": "et_balik",
+   "per100": {
+    "kcal": 109,
+    "protein": 15.1,
+    "carb": 4.7,
+    "fat": 2.8
+   },
+   "measures": [
+    {
+     "label": "adet",
+     "labelEn": "mussel",
+     "grams": 15
+    },
+    {
+     "label": "cup (240 ml)",
+     "labelEn": "cup",
+     "grams": 135
+    }
+   ],
+   "aliases": [
+    "mussel"
+   ],
+   "vegetarian": false,
+   "note": "Kabuklu deniz ürünü içerir.",
+   "fdcId": 2706350
   }
  ]
 }

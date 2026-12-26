@@ -12,6 +12,8 @@ import { NON_FOOD, PLATES, SOURCES } from './head-sources.mjs';
 
 const W = process.argv[2];
 const PER = { train: 11, holdout: 2 };
+/** Dünya mutfağının (dy-) eski değerlendirme seti yok; sınaması bütünüyle bu ayrılan görsellerden, o yüzden daha çok */
+const PER_WORLD = { train: 10, holdout: 6 };
 const PER_USER = { train: 2, holdout: 1 };
 const UA = 'food-photo-eval/1.0 (non-commercial evaluation script)';
 const FREE = /^(cc0|cc[- ]by(-sa)?([- ]\d|$)|public domain|pd\b|no restrictions)/i;
@@ -131,7 +133,7 @@ for (const [i, [id, ks]] of jobs.entries()) {
   const items = [];
   const users = {};
   const neg = id.startsWith('neg:');
-  const want = neg ? { train: 2, holdout: 1 } : PER;
+  const want = neg ? { train: 2, holdout: 1 } : id.startsWith('dy-') ? PER_WORLD : PER;
   const n = { train: 0, holdout: 0 };
   for (const k of ks) {
     if (n.train >= want.train && n.holdout >= want.holdout) break;

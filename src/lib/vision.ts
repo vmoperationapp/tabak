@@ -108,8 +108,8 @@ export async function classifyPhoto(blob: Blob, spot?: Spot): Promise<{ guesses:
   });
 }
 
-/** Modeli ve önbelleğe alınmış dosyaları siler. */
-export async function removeVisionModel(): Promise<void> {
+/** Modeli ve önbelleğe alınmış dosyaları siler. Etiket okuma açıksa ortak model çalıştırıcı (/ort/) kalır. */
+export async function removeVisionModel(keepRuntime = false): Promise<void> {
   worker?.terminate();
   worker = null;
   readyPromise = null;
@@ -117,7 +117,12 @@ export async function removeVisionModel(): Promise<void> {
   if ('caches' in window) {
     for (const name of await caches.keys()) {
       // Yalnız bu uygulamanın önbellekleri (aynı kökteki başka uygulamalara dokunma)
-      if (name === MODEL_CACHE || name.startsWith('tabak-gorsel')) await caches.delete(name);
+      if (name !== MODEL_CACHE && !name.startsWith('tabak-gorsel')) continue;
+      const cache = await caches.open(name);
+      const all = await cache.keys();
+      const gone = keepRuntime ? all.filter((r) => !new URL(r.url).pathname.includes('/ort/')) : all;
+      if (gone.length === all.length) await caches.delete(name);
+      else for (const r of gone) await cache.delete(r);
     }
   }
 }

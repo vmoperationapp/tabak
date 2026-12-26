@@ -2,7 +2,9 @@
 #   skor(foto, yemek) = foto · W[yemek],  W = T + D   (T: bugünkü metin gömmesi, D: öğrenilen fark, 0'a doğru cezalı)
 # "Tanınamadı" sınıfının skoru sabit 0,04'tür (MIN_SCORE); yemek olmayan görsellerle birlikte eğitilir. Böylece dosya biçimi ve
 # eşik değişmez. Ayarlar YALNIZ eğitim görsellerinde, yükleyene göre 5 katlı çapraz doğrulamayla seçilir.
-# Kullanım: python head-train.py <çalışma_klasörü> cv|final|eval
+# İki aşama: önce Türk ve ABD yemekleri kendi aralarında öğrenilir, sonra onlar sabitken dünya mutfağı (dy-) eklenir ve skoru
+# PRIOR ile çarpılır. Birlikte eğitilince Türk yemeklerinde ilk sıra başarısı düşüyordu (docs/kendi-model.md).
+# Kullanım: python head-train.py <çalışma_klasörü> cv|cv-dunya|final|eval
 import base64, json, os, sys
 from math import comb
 import numpy as np
@@ -16,7 +18,10 @@ lab = J(os.path.join(R, 'scripts/ml/text-labels.json'))
 ids = [l['id'] for l in lab['labels']]
 ix = {k: i for i, k in enumerate(ids)}
 T = np.stack([np.frombuffer(base64.b64decode(l['emb']), '<f4') for l in lab['labels']])
-US = np.array([k.startswith('us-') for k in ids])
+GRP = np.array(['ABD' if k.startswith('us-') else 'DÜNYA' if k.startswith('dy-') else 'TR' for k in ids])
+GROUPS = ('TR', 'ABD', 'DÜNYA')
+WORLD = GRP == 'DÜNYA'
+PRIOR = 0.9  # uygulama en çok Türk yemeğiyle kullanılır; cv-dunya ile seçildi
 dev = 'cpu'
 torch.set_num_threads(4)
 
@@ -47,20 +52,28 @@ def data(side, emb=None):
     return n, X[keep], y, np.array(u)
 
 
-def fit(X, y, N, lam, tau, negw, proto):
-    """Dengeli çapraz entropi + ret sınıfı; D üzerinde L2."""
-    X, N, t = (torch.tensor(a, dtype=torch.float32) for a in (X, N, T))
-    yy = torch.tensor(y)
-    cnt = torch.bincount(yy, minlength=len(ids)).float()
+def fit(X, y, N, lam, tau, negw, base=None, free=None):
+    """Dengeli çapraz entropi + ret sınıfı; fark (D) üzerinde L2. `free` satırları öğrenilir, kalanı `base` içinde sabittir;
+    base verilmezse yalnız Türk ve ABD etiketleri vardır."""
+    use = np.ones(len(ids), bool) if base is not None else ~WORLD
+    rows = np.where(use)[0]
+    pos = np.full(len(ids), -1); pos[rows] = np.arange(len(rows))
+    m = use[y]
+    start = T.copy() if base is None else np.where(free[:, None], T, base)
+    fr = torch.arange(len(rows)) if free is None else torch.tensor(pos[np.where(free)[0]])
+    X, N, t = (torch.tensor(a, dtype=torch.float32) for a in (X[m], N, start[rows]))
+    yy = torch.tensor(pos[y[m]])
+    cnt = torch.bincount(yy, minlength=len(rows)).float()
     w = 1 / (cnt[yy] + 2)
     w = w / w.sum()
-    D = torch.zeros_like(t, requires_grad=True)
+    D = torch.zeros((len(fr), t.shape[1]), requires_grad=True)
     opt = torch.optim.LBFGS([D], lr=1, max_iter=120, line_search_fn='strong_wolfe')
-    rej = torch.full((1,), len(ids), dtype=torch.long)
+    rej = torch.full((1,), len(rows), dtype=torch.long)
+    full = lambda: t.index_add(0, fr, D)
 
     def loss():
         opt.zero_grad()
-        A = t + D
+        A = full()
         L = torch.cat([X @ A.T, torch.full((len(X), 1), TH)], 1) * tau
         l = (torch.nn.functional.cross_entropy(L, yy, reduction='none') * w).sum()
         if negw:
@@ -71,7 +84,9 @@ def fit(X, y, N, lam, tau, negw, proto):
         return l
 
     opt.step(loss)
-    return (t + D).detach().numpy()
+    out = np.zeros_like(T)
+    out[rows] = full().detach().numpy()
+    return out
 
 
 def ranks(X, A):
@@ -89,9 +104,9 @@ def hits(X, y, A):
 
 def line(name, X, y, A):
     a, b = hits(X, y, A)
-    u = US[y]
+    g = GRP[y]
     f = lambda m: f'{a[m].sum()}/{m.sum()} ({a[m].mean():.0%})  {b[m].sum()}/{m.sum()} ({b[m].mean():.0%})' if m.sum() else '-'
-    print(f'{name:34s} toplam {f(np.ones(len(y), bool))} | TR {f(~u)} | ABD {f(u)}')
+    print(f'{name:34s} toplam {f(np.ones(len(y), bool))} | ' + ' | '.join(f'{k} {f(g == k)}' for k in GROUPS))
     return a, b
 
 
@@ -102,36 +117,70 @@ def folds(u, seed, k=5):
     return np.array([m[x] for x in u])
 
 
+def cross(X, y, u, N, nu, make):
+    """5 kat, yükleyene göre: görmediği görsellerin skorları"""
+    f, g = folds(u, 0), folds(nu, 1)
+    S, SN = np.zeros((len(y), len(ids))), np.zeros((len(N), len(ids)))
+    for k in range(5):
+        A = make(k, X[f != k], y[f != k], N[g != k])
+        S[f == k], SN[g == k] = X[f == k] @ A.T, N[g == k] @ A.T
+    return S, SN
+
+
+def summary(S, y):
+    o = np.argsort(-S, 1)[:, :TOPK]
+    o = np.where(np.take_along_axis(S, o, 1) >= TH, o, -1)
+    return o[:, 0] == y, (o == y[:, None]).any(1)
+
+
 if MODE == 'cv':
-    emb = sys.argv[3] if len(sys.argv) > 3 else None
-    n, X, y, u = data('train', emb)
-    nn, N, _, nu = data('neg-train', emb and emb.replace('train', 'neg-train'))
-    print('eğitim', len(y), 'etiket', len(np.unique(y)), 'yemek olmayan', len(N), 'etiket başına ortanca', np.median(np.bincount(y, minlength=len(ids))))
-    line('bugünkü (metin)', X, y, T)
-    print('   yemek olmayanda öneri çıkan', (ranks(N, T)[1] >= TH).sum(), '/', len(N))
+    n, X, y, u = data('train')
+    nn, N, _, nu = data('neg-train')
+    m = ~WORLD[y]
+    X, y, u = X[m], y[m], u[m]
+    base = (ranks(N, T[~WORLD])[1] >= TH).sum()
     res = []
     for tau in (50, 100, 200):
         for lam in (0.003, 0.01, 0.03, 0.1, 0.3):
             for negw in (0.1, 0.3):
-                a = np.zeros(len(y), bool); b = a.copy(); r = 0
-                f, g = folds(u, 0), folds(nu, 1)
-                for k in range(5):
-                    A = fit(X[f != k], y[f != k], N[g != k], lam, tau, negw, 0)
-                    a[f == k], b[f == k] = hits(X[f == k], y[f == k], A)
-                    r += (ranks(N[g == k], A)[1] >= TH).sum()
-                us = US[y]
-                res.append((b.mean() + a.mean() / 2, tau, lam, negw, a.mean(), b.mean(), b[~us].mean(), b[us].mean(), r))
+                S, SN = cross(X, y, u, N, nu, lambda k, X, y, N: fit(X, y, N, lam, tau, negw))
+                a, b = summary(S, y)
+                res.append((float(b.mean() + a.mean() / 2), tau, lam, negw, float(a.mean()), float(b.mean()), int((SN.max(1) >= TH).sum())))
     for q in sorted(res, reverse=True)[:12]:
-        print('tau %d lam %.3f neg %.1f  ilk1 %.3f ilk3 %.3f  TR %.3f ABD %.3f  yanlış öneri %d' % q[1:])
-    ok = [q for q in res if q[8] <= (ranks(N, T)[1] >= TH).sum()]
-    best = max(ok or res)
+        print('tau %d lam %.3f neg %.1f  ilk1 %.3f ilk3 %.3f  yanlış öneri %d' % q[1:])
+    best = max([q for q in res if q[-1] <= base] or res)
     json.dump(dict(tau=best[1], lam=best[2], negw=best[3]), open(os.path.join(W, 'best.json'), 'w'))
     print('seçilen', best[1:4])
+
+if MODE == 'cv-dunya':
+    h = J(os.path.join(W, 'best.json'))
+    n, X, y, u = data('train')
+    nn, N, _, nu = data('neg-train')
+    first = {}
+
+    def stage1(k, X, y, N):
+        if k not in first:
+            first[k] = fit(X, y, N, h['lam'], h['tau'], h['negw'])
+        return first[k]
+
+    def show(name, S, SN):
+        a, b = summary(S, y)
+        print(f'{name:34s}', ' | '.join(f'{k} {a[GRP[y] == k].mean():.1%} {b[GRP[y] == k].mean():.1%}' for k in GROUPS), ' yanlış öneri', (SN.max(1) >= TH).sum(), '/', len(N), flush=True)
+
+    show('dünya mutfağı yok', *cross(X, y, u, N, nu, stage1))
+    for tau, lam in ((h['tau'], h['lam']), (200, 0.01)):
+        S, SN = cross(X, y, u, N, nu, lambda k, X, y, N: fit(X, y, N, lam, tau, h['negw'], stage1(k, X, y, N), WORLD))
+        for c in (1, 0.95, 0.9, 0.85):
+            k = np.where(WORLD, c, 1)
+            show(f'dünya tau {tau} lam {lam} çarpan {c}', S * k, SN * k)
 
 if MODE == 'final':
     h = J(os.path.join(W, 'best.json'))
     n, X, y, u = data('train'); nn, N, _, _ = data('neg-train')
-    A = fit(X, y, N, h['lam'], h['tau'], h['negw'], 0).astype('<f2')
+    A = fit(X, y, N, h['lam'], h['tau'], h['negw'])
+    A = fit(X, y, N, h['lam'], h['tau'], h['negw'], A, WORLD)
+    A[WORLD] *= PRIOR
+    A = A.astype('<f2')
     out = {**{k: lab[k] for k in ('model', 'revision', 'dtype', 'dim')}, 'kind': 'head', 'encoding': 'f16', 'prompts': 'scripts/ml/head-train.py',
            'labels': [{'id': k, 'emb': base64.b64encode(A[i].tobytes()).decode()} for i, k in enumerate(ids)]}
     p = os.path.join(W, 'siglip-head.json')
@@ -147,9 +196,13 @@ if MODE == 'eval':
 
     def compare(name, X, y):
         print(f'== {name}: {len(y)} görsel, {len(np.unique(y))} yemek')
-        B, C = line('bugünkü (metin)', X, y, T), line('kendi başlığımız', X, y, A)
+        B, C = line('yalnız metin', X, y, T), line('kendi başlığımız', X, y, A)
+        if (~WORLD[y]).any():
+            line('  dünya mutfağı kapalıyken', X, y, np.where(WORLD[:, None], 0, A))
         for t, b, c in (('ilk 1', B[0], C[0]), ('ilk 3', B[1], C[1])):
-            for g, m in (('toplam', np.ones(len(y), bool)), ('TR', ~US[y]), ('ABD', US[y])):
+            for g, m in (('toplam', np.ones(len(y), bool)), *((k, GRP[y] == k) for k in GROUPS)):
+                if not m.any():
+                    continue
                 d = c[m].astype(int) - b[m]
                 bs = d[rng.integers(0, len(d), (10000, len(d)))].mean(1)
                 p, q = (d > 0).sum(), (d < 0).sum()
@@ -170,6 +223,6 @@ if MODE == 'eval':
     o = [k for k, f in enumerate(n) if f in ex['kapsam_disi']]
     _, NX, _, _ = data('neg-test')
     for nme, Z in (('eski kapsam dışı görseller', X[o]), ('yeni yemek olmayan', NX)):
-        print(nme, 'öneri çıkan: bugünkü', (ranks(Z, T)[1] >= TH).sum(), ' başlık', (ranks(Z, A)[1] >= TH).sum(), '/', len(Z))
+        print(nme, 'öneri çıkan: metin', (ranks(Z, T)[1] >= TH).sum(), ' başlık', (ranks(Z, A)[1] >= TH).sum(), '/', len(Z))
     for nme, Z, yy in (('eski set', X[i], None), ('yeni set', HX, None)):
-        print(nme, 'yemekte "tanınamadı": bugünkü', (ranks(Z, T)[1] < TH).sum(), ' başlık', (ranks(Z, A)[1] < TH).sum(), '/', len(Z))
+        print(nme, 'yemekte "tanınamadı": metin', (ranks(Z, T)[1] < TH).sum(), ' başlık', (ranks(Z, A)[1] < TH).sum(), '/', len(Z))

@@ -1,6 +1,7 @@
 import Dexie from 'dexie';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG } from '../../src/data/catalog';
+import micros from '../../src/data/micros.json' with { type: 'json' };
 import { USDA_FOODS } from '../../src/data/usda';
 import { createBackup, deleteAllData, parseBackup, restoreBackup } from '../../src/lib/backup';
 import { db, TabakDB } from '../../src/lib/db';
@@ -90,8 +91,9 @@ describe('USDA yemekleri', () => {
   it('enerji, lif çıkarılmış makrolarla tutarlıdır', () => {
     for (const f of USDA_FOODS) {
       const { kcal, protein, carb, fat } = f.per100;
-      const calc = protein * 4 + carb * 4 + fat * 9;
-      // Lif enerjisi (yaklaşık 2 kcal/g) ve besine özgü çarpanlar için pay
+      const fiber = (micros.foods as Record<string, (number | null)[]>)[f.id]?.[0] ?? 0;
+      // Lif enerjisi yaklaşık 2 kcal/g; besine özgü çarpanlar için pay bırakılır
+      const calc = protein * 4 + carb * 4 + fat * 9 + fiber * 2;
       expect(Math.abs(calc - kcal), `${f.name}: ${calc.toFixed(0)} / ${kcal}`).toBeLessThanOrEqual(Math.max(15, kcal * 0.15));
     }
   });

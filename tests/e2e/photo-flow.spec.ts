@@ -85,6 +85,16 @@ test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim kor
   await expect(page.locator('.selected-items')).toContainText('Kuru fasulye');
   await expect(page.locator('.selected-items')).toContainText('Cacık');
 
+  // Başka bir yere dokunulduğu anda önceki yerin önerileri ekrandan kalkar; yoksa o anda dokunan yanlış yemeği ekler
+  const stale = await layer.evaluate(async (el: HTMLElement) => {
+    el.click();
+    await new Promise<void>((r) => queueMicrotask(r));
+    return { spot: document.querySelector<HTMLElement>('.spot')!.style.top, guesses: document.querySelectorAll('[role=group][aria-label="Olası yemekler"] button').length };
+  });
+  expect(parseFloat(stale.spot)).toBeLessThan(50); // çerçeve yeni yere geçti
+  expect(stale.guesses).toBe(0);
+  await expect(guesses.getByRole('button')).toHaveText(['Cacık']);
+
   await page.getByRole('button', { name: 'Bütün fotoğrafa dön' }).click();
   await expect(guesses.getByRole('button')).toHaveCount(3);
 });

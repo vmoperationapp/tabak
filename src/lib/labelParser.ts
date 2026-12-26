@@ -79,6 +79,11 @@ function within(a: string, b: string, max: number): boolean {
 const wordCache = new Map<string, Key | null>();
 function keyOfWord(w: string): Key | null {
   if (w.length < 3) return null;
+  // Bitişik okunmuş "doymuşyağ"
+  if (/^[do]?oymu[sg]?y/.test(w)) return 'satFat';
+  if (w.length === 4 && w.endsWith('yag')) return 'fat';
+  // Kıvrılan kenarda başı görünmeyen "karbonhidrat"
+  if (/^[bon]{0,3}h[iy]drat/.test(w)) return 'carb';
   const hit = wordCache.get(w);
   if (hit !== undefined) return hit;
   let found: Key | null = null;
@@ -168,6 +173,8 @@ interface Num {
   paren: boolean;
   start: number;
   end: number;
+  /** Satır numarası: aynı satırda uzak duran iki sayı ayrı sütunlardır */
+  row: number;
 }
 
 /** O/0, l/1, S/5 karışmalarını yalnız sayı bağlamında düzeltir; uzunluk değişmez. */
@@ -183,13 +190,19 @@ function fixDigits(f: string): string {
     .replace(/(?<![a-z])s(?=[.,]?\d)/g, '5')
     // "2,1 9g": g harfi bir kez de 9 diye okunmuş
     .replace(/(?<=\d)(\s)9g(?![a-z])/g, '$1g ')
-    .replace(/(?<=\d)[:;'"`´‘’](?=\d)/g, ',');
+    .replace(/(?<=\d)[:;'"`´‘’](?=\d)/g, ',')
+    // "Fat (9   11": birim parantezi kapanmadan ve g'si 9 okunmuş
+    .replace(/\(9(?=\)|\s|$)/g, '(g')
+    // "1.932 / 462": binlik ayırıcı (enerji üç ondalıkla yazılmaz)
+    .replace(/(?<![\d.,])([1-3])[.,](\d{3})(?=\s?(?:kj)?\s?\/\s?\d)/g, '$1$2 ')
+    // "193 kl": j harfi l veya i okunmuş
+    .replace(/(?<=\d\s?)k[li|](?![a-z])/g, 'kj');
 }
 
-function numbersIn(row: string): Num[] {
+function numbersIn(row: string, index = 0): Num[] {
   const f = fixDigits(fold(row));
   const out: Num[] = [];
-  const re = /(\d+(?:\s?[.,]\s?\d+)?)\s?(%|kkal|kcal|kca|keal|kj|mcg|ug|mg|ml|gr(?![a-z])|g(?![a-z]))?/g;
+  const re = /(\d+(?:\s?[.,]\s?\d+)?)\s?(?:(%|kkal|kcal|kca|keal|kj|mcg|ug|mg|ml|gr(?![a-z])|g(?![a-z]))|\((kcal|kj|mcg|ug|mg|g)\)?)?/g;
   for (const m of f.matchAll(re)) {
     const start = m.index;
     let digits = m[1].replace(/\s/g, '').replace(',', '.');
@@ -201,10 +214,12 @@ function numbersIn(row: string): Num[] {
       end = start + list[1].length;
       re.lastIndex = end;
     }
-    const u = m[2] ?? '';
+    const u = m[2] ?? m[3] ?? '';
     const before = f.slice(0, start);
     const pct = /%\s*$/.test(before) || u === '%';
-    const open = before.lastIndexOf('(') > before.lastIndexOf(')');
+    const at = before.lastIndexOf('(');
+    // "Enerji (kJ ve    181/43": kapanmamış parantezden sonra yeni sütun başlamış
+    const open = at > before.lastIndexOf(')') && !/\s{3}/.test(before.slice(at));
     const damaged = u === '' && (/^\s?\/(?!\s*\d)|^[.,/]?\s?[a-z]{1,2}(?![a-z\d])/.test(f.slice(end)) || /(?:^|\s)[a-z][.,/\s]{0,2}$/.test(before));
     out.push({
       digits,
@@ -213,13 +228,14 @@ function numbersIn(row: string): Num[] {
       paren: open,
       start,
       end,
+      row: index,
     });
   }
   return out;
 }
 
-const PER100 = /(?<![\d.,])1[0o]{2}\s?(g|gr|gram|ml|mi|m1|[978](?=\s*(?:ic[il]n|['’´`]?\s?d[ae](?![a-z])|\s{2}|$|[|/)])))(?![a-z\d])/g;
-const PER100_LOOSE = /(?:per|pro|pour)\s1[0o]{2}(?![\d.,])/g;
+const PER100 = /(?<![\d.,])1[0o]{2}\s?(m(?=\s+ml)|[yq](?=\s)|g(?=ic[il]n)|g|gr|gram|ml|mi|m1|[978](?=\s*(?:ic[il]n|['’´`]?\s?d[ae](?![a-z])|\s{2}|$|[|/)])))(?=ic[il]n|[^a-z\d]|$)/g;
+const PER100_LOOSE = /(?:per|pro|pour)\s?1[0o]{2}(?![\d.,])|(?<![\d.,])1[0o]{2}(?=ic[il]n)/g;
 const SERVING = /porsiyon|portion|serving|paket|pack(?!ag)|adet|dilim|slice|servis|\bbar\b|\bcup\b|kase|bardak|sise|tuketim birimi/;
 
 interface Header {
@@ -242,6 +258,8 @@ function headersIn(f: string): Header[] {
       if (!out.some((h) => Math.abs(h.x - x) < 6)) out.push({ x, kind: m[1]?.startsWith('m') ? '100ml' : '100g' });
     }
   }
+  // Birimi okunamamış sütun başlığı: satırda yalnız "100"
+  if (!out.length && /^\D{0,12}\s{3,}1[0o]{2}\s*$|^\s*1[0o]{2}\s*$/.test(f) && !/%/.test(f)) out.push({ x: f.indexOf('1') + 1.5, kind: '100g' });
   for (const m of f.matchAll(/(?<![\d.,/%])(\d{1,3}(?:[.,]\d)?)\s?(g|gr|ml)(?![a-z])/g)) {
     const grams = Number(m[1].replace(',', '.'));
     if (grams >= 2 && grams !== 100) out.push({ x: m.index + m[0].length / 2, kind: 'serving', grams, named });
@@ -292,12 +310,31 @@ function sections(rows: string[]): Section[] {
     cur = { cells: [], headers: [], fields: 0 };
     last = null;
   };
-  for (const row of rows) {
-    const f = fold(row);
-    const labels = isTitle(f) && !/\d{2,4}\s?(kj|kcal|\/)/.test(f) ? [] : labelsIn(f);
+  /** Bölümün son değerinden sonra görülen porsiyon başlığı ("1 porsiyon için (250 ml)"): alttaki ikinci tabloya aittir */
+  let pending: Header[] = [];
+  const next = () => {
+    const heads = pending;
+    flush();
+    cur.headers.push(...heads);
+    pending = [];
+  };
+  for (const [index, raw] of rows.entries()) {
+    const row = /en[eo]r|cal/i.test(raw) ? raw.replace(/(?<![\d.,/])\d{5,8}(?![\d.,/])/g, (d) => energyPair(d)?.join('/').padEnd(d.length) ?? d) : raw;
+    let f = fold(row).replace(/(?<=[a-z]{3}\)?)\s7\s(?=[a-z]{4})/g, ' / ');
+    // Düz metin etiket: "Enerji ve Besin Öğeleri (100 g için): Enerji 552 (kcal) Yağ 42 (g) …" başlık ve değerler aynı satırda
+    const rest = f.replace(/en\w{2,5}\s?ve\s?b[eo]sin\s?og[a-z]*/g, (m) => ' '.repeat(m.length));
+    const flowing = isTitle(f) && labelsIn(rest).filter((l) => FIELD_KEYS.has(l.key) && /^[^a-z\d]{0,4}\d/.test(rest.slice(l.end))).length >= 2;
+    if (flowing) f = rest;
+    const labels = isTitle(f) && !flowing && !/\d{2,4}\s?(kj|kcal|\/)/.test(f) ? [] : labelsIn(f);
+    // İçindekiler metninde geçen "protein (%3)" gibi adlar tablodan sayılmasın: tablo başlığı temiz sayfa açar
+    if (/b[eo]sin|og[ea]?l[ea]r|nutrition(?:al)?\s(?:info|val)/.test(f) && !cur.headers.length && cur.cells.filter((c) => c.nums.length && FIELD_KEYS.has(c.key)).length < 3) cur.cells = [];
+    // "Eneni 374 kcal": ad bozuk okunmuş ama birimi belli
+    const named = /^\s*e[a-z]{3,6}\s/.test(f) && numbersIn(row).some((n) => n.unit === 'kcal' || n.unit === 'kj');
+    if (!labels.length && !has('kcal') && (named || isEnergyRow(row))) labels.push({ key: 'kcal', start: 0, end: 0 });
     const heads = headersIn(f);
-    const nums = numbersIn(row);
+    const nums = numbersIn(row, index);
     if (!labels.length) {
+      if (heads.some((h) => h.kind === 'serving' && h.named) && !nums.some((n) => n.unit === 'kcal' || n.unit === 'kj')) pending = heads;
       if (heads.length && (heads.some((h) => h.kind !== 'serving') || SERVING.test(f) || !nums.some((n) => n.unit === 'kcal' || n.unit === 'kj'))) {
         if (cur.fields === 0 && cur.cells.filter((c) => c.nums.length).length >= 4 && heads.some((h) => h.kind !== 'serving')) flush();
         if (!cur.cells.some((c) => c.nums.length)) {
@@ -323,20 +360,23 @@ function sections(rows: string[]): Section[] {
     if (lead.length && own && own.nums.length === 0) own.nums.push(...lead);
     // Satır içi başlık: "Enerji ve Besin Öğeleri (100 mL için): Enerji …"
     const inline = heads.filter((h) => h.kind !== 'serving' || SERVING.test(f));
-    if (inline.length && f.search(/\d/) >= 0 && inline[0].x < labels[labels.length - 1].start && has('kcal') && has(labels[0].key)) flush();
+    if (inline.length && f.search(/\d/) >= 0 && inline[0].x < labels[labels.length - 1].start && has('kcal') && has(labels[0].key)) next();
     if (inline.length && !cur.cells.some((c) => c.nums.length)) cur.headers.push(...inline);
     labels.forEach((l, i) => {
       const to = i + 1 < labels.length ? labels[i + 1].start : f.length;
       const text = f.slice(l.end, to);
       const mine = nums.filter((n) => n.start >= l.end && n.start < to);
       const gram = headersIn(f).some((h) => h.kind !== 'serving') ? mine.filter((n) => !(n.digits === '100' && (n.unit === 'g' || n.unit === 'ml'))) : mine;
+      // "ENERJİ ve ⏎ BESİN ÖĞELERİ" başlığı iki satıra bölünmüş: yanındaki "100 g" ve porsiyon gramı kalori değildir
+      const title = (n: Num) => l.key === 'kcal' && heads.some((h) => Math.abs((n.start + n.end) / 2 - h.x) < 5 && (n.digits === '100' || Number(n.digits) === h.grams));
       const cell: Cell = {
         key: l.key,
-        nums: gram.filter((n) => n.unit !== '%' && !n.paren),
+        nums: gram.filter((n) => n.unit !== '%' && !n.paren && !title(n)),
         unitInLabel: /^[^\d]*[(,\s[]\s?(g|9|q|gr|kj|kcal)\s?[)\]:,]|^\s?,\s?g\b|^[^\d]*\(g/.test(text),
         pct: Number(gram.find((n) => n.unit === '%')?.digits ?? NaN),
       };
-      if (has('kcal') && l.key === 'kcal' && cell.nums.length && cur.cells.filter((c) => c.nums.length).length >= 4) flush();
+      if (has('kcal') && l.key === 'kcal' && cell.nums.length && cur.cells.filter((c) => c.nums.length).length >= 4) next();
+      if (cell.nums.length) pending = [];
       cur.cells.push(cell);
       last = cell;
     });
@@ -393,6 +433,13 @@ interface Energy {
 
 const ratioOk = (kj: number, kcal: number) => kcal > 0 && Math.abs(kj - kcal * 4.184) <= kj * 0.03 + 3;
 
+/** Eğik çizgisi 1 veya 7 okunmuş "23471570" → [2347, 570]; oran tek bir yerde tutmuyorsa null */
+function energyPair(d: string): [number, number] | null {
+  const cuts = [2, 3, 4].filter((i) => /[17]/.test(d[i] ?? '')).map((i): [number, number] => [Number(d.slice(0, i)), Number(d.slice(i + 1))]);
+  const fits = cuts.filter(([kj, kcal]) => kj >= 40 && ratioOk(kj, kcal));
+  return fits.length === 1 ? fits[0] : null;
+}
+
 function energies(cell: Cell): Energy[] {
   const ns = cell.nums.map((n) => ({ ...n, v: Number(n.digits) }));
   const out: Energy[] = [];
@@ -417,6 +464,9 @@ function energies(cell: Cell): Energy[] {
     for (let j = 0; j < ns.length; j++) {
       if (i === j || used.has(j) || ns[i].unit === 'kcal' || ns[j].unit === 'kj') continue;
       if (!ratioOk(ns[i].v, ns[j].v)) continue;
+      // 25 g'lık porsiyonda 100 g'ın kalorisi porsiyonunkinin 4 katıdır, kJ/kcal oranına benzer: yalnız aynı hücredeki
+      // çift sayılır. Aynı satırda uzak duran iki sayı ayrı sütunlardır.
+      if (ns[i].row === ns[j].row && !ns[i].unit && !ns[j].unit && (j < i || ns[j].start - ns[i].end > 4)) continue;
       const d = (k: number) => Math.abs(ns[k].start - ns[i].start) + Math.abs(k - i);
       if (best < 0 || d(j) < d(best)) best = j;
     }
@@ -434,6 +484,15 @@ function energies(cell: Cell): Energy[] {
   return out;
 }
 
+/** Adı okunamamış enerji satırı: kJ ve kcal yan yana, oranı 4,184 ("Enei 2348/561") */
+function isEnergyRow(row: string): boolean {
+  const ns = numbersIn(row).filter((n) => n.unit !== '%' && !n.paren && !n.digits.includes('.'));
+  return ns.some((n, i) => {
+    const next = ns[i + 1];
+    return !!next && Number(n.digits) >= 80 && Number(n.digits) <= 3900 && /^\s?(?:kj)?\s?\/?\s*$/i.test(fold(row).slice(n.end, next.start).replace(/k[jli]/, '')) && ratioOk(Number(n.digits), Number(next.digits));
+  });
+}
+
 /* ---------- Birleştirme ---------- */
 
 const round = (v: number, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
@@ -442,17 +501,37 @@ const EMPTY: LabelResult = { per100: {}, basis: 'unknown', missing: [...MAIN_FIE
 /** ABD günlük değerleri (g; sodyum mg): yüzde sütunu değeri doğrulamak için */
 const DAILY: Partial<Record<Key, number[]>> = { fat: [78, 65], satFat: [20], carb: [275, 300], fiber: [28, 25], sodium: [2300, 2400], protein: [50] };
 
+/** "100 g" birden çok yerde yazabilir (yandaki vitamin tablosu, içindekiler): değer sütununun üstündeki seçilir */
+function tableHead(s: Section, wholeText: string): Header | undefined {
+  const heads = s.headers.filter((h) => h.kind !== 'serving');
+  if (heads.length < 2 || !/\S {3,}\S/.test(wholeText)) return heads[0];
+  const rows = s.cells.filter((c) => FIELD_KEYS.has(c.key) && c.key !== 'kcal' && c.nums.length);
+  const off = (h: Header) => {
+    const d = rows.map((c) => Math.min(...c.nums.map((n) => Math.abs((n.start + n.end) / 2 - h.x)))).sort((a, b) => a - b);
+    return d[d.length >> 1] ?? 0;
+  };
+  return heads.map((h) => ({ h, d: off(h) })).reduce((a, b) => (b.d < a.d - 3 ? b : a)).h;
+}
+
 function parseSection(s: Section, wholeText: string): LabelResult {
   const f = fold(wholeText);
-  const per100Head = s.headers.find((h) => h.kind !== 'serving');
+  // İki ürünün değerleri yan yana ("Light 100 g", "Klasik 100 g"): ilk sütun alınır ama kullanıcı denetler
+  const twins = s.headers.filter((h) => h.kind !== 'serving' && s.cells.filter((c) => c.nums.length > 1 && c.nums.some((n) => Math.abs((n.start + n.end) / 2 - h.x) < 6)).length >= 3);
+  const twin = twins.length > 1 && !s.headers.some((h) => h.kind === 'serving') && s.cells.filter((c) => c.nums.length > 1 && c.nums[0].digits !== c.nums[1].digits).length >= 3;
+  const per100Head = twin ? twins.reduce((a, b) => (b.x < a.x ? b : a)) : tableHead(s, wholeText);
   const servingSize = /serving\s?size[^\n]*|serv\.?\s?size[^\n]*|\bper\s[^\n]*\(\s?\d+\s?(?:g|ml)\s?\)/.exec(f)?.[0];
   const us = !per100Head && (/calories|serving\s?size|daily value|total fat|amount per/.test(f) || !!servingSize);
 
   // Porsiyon miktarı
-  let serving = s.headers.find((h) => h.kind === 'serving' && h.grams && (per100Head || h.named))?.grams;
+  const portion = s.headers.filter((h) => h.kind === 'serving' && h.grams && (per100Head || h.named));
+  let serving = (portion.find((h) => h.named) ?? portion[0])?.grams;
   let servingMl = false;
   if (us && servingSize) {
-    const m = /(\d+(?:[.,]\d+)?)\s?(g|ml)(?![a-z])/.exec(fixDigits(servingSize)) ?? /\((\d{1,3})9[)/]/.exec(servingSize);
+    const m =
+      /(\d+(?:[.,]\d+)?)\s?(g|ml)(?![a-z])/.exec(fixDigits(servingSize)) ??
+      /\((\d{1,3})9[)/]/.exec(servingSize) ??
+      // Yatay ABD tablosunda miktar alt satırdadır: "Serving size ⏎ 1 Tbsp (17g)"
+      /\((\d{1,3})\s?(g|ml)\)/.exec(f.slice(f.indexOf(servingSize), f.indexOf(servingSize) + 600));
     serving = m ? Number(m[1].replace(',', '.')) : undefined;
     servingMl = m?.[2] === 'ml';
   }
@@ -463,12 +542,24 @@ function parseSection(s: Section, wholeText: string): LabelResult {
   const width = (n: { start: number; end: number }) => (n.start + n.end) / 2;
   const valueCells = s.cells.filter((c) => FIELD_KEYS.has(c.key) && c.nums.length);
   const maxCols = Math.max(0, ...valueCells.filter((c) => c.key !== 'kcal').map((c) => c.nums.length));
-  const energyCell = valueCells.find((c) => c.key === 'kcal');
+  const energyCell = valueCells.find((c) => c.key === 'kcal' && energies(c).length) ?? valueCells.find((c) => c.key === 'kcal');
   const en = energyCell ? energies(energyCell) : [];
   const colCount = Math.max(maxCols, en.filter((e) => e.paired).length);
   const headIndex = per100Head ? cols.filter((h, i) => cols.findIndex((o) => Math.abs(o.x - h.x) < 3) === i).indexOf(per100Head) : -1;
-  const servHead = cols.find((h) => h.kind === 'serving' && Math.abs(h.x - (per100Head?.x ?? -99)) > 5);
-  let columnUnsure = false;
+  const apart = (h: Header) => h.kind === 'serving' && Math.abs(h.x - (per100Head?.x ?? -99)) > 5;
+  // Aynı yazı tablonun üstünde de geçebilir ("110 kcal PER PORTION"); gramı yazan başlık sütunun kendisidir
+  const portions = cols.filter((h) => apart(h) && h.grams);
+  const second = (h: Header) => {
+    // Porsiyon sütunu, "100 g" sütununun yanındakidir; paragrafta geçen "(250 ml)" başlık değildir
+    const d = valueCells
+      .filter((c) => c.key !== 'kcal' && c.nums.length > 1 && per100Head)
+      .map((c) => [...c.nums].sort((p, q) => Math.abs(width(p) - per100Head!.x) - Math.abs(width(q) - per100Head!.x)).slice(1).map((n) => Math.abs(width(n) - h.x)))
+      .map((list) => Math.min(...list))
+      .sort((p, q) => p - q);
+    return d[d.length >> 1] ?? 0;
+  };
+  const servHead = portions.length > 1 && layout ? portions.map((h) => ({ h, d: second(h) })).reduce((a, b) => (b.d < a.d - 3 ? b : a)).h : (portions[0] ?? cols.find(apart));
+  let columnUnsure = twin;
 
   const pick = (nums: Num[]): { main?: Num; other?: Num } => {
     if (!nums.length) return {};
@@ -482,6 +573,10 @@ function parseSection(s: Section, wholeText: string): LabelResult {
       const mine = nums.filter((n) => near(n) < 0).sort((a, b) => Math.abs(width(a) - per100Head.x) - Math.abs(width(b) - per100Head.x));
       const rest = nums.filter((n) => near(n) >= 0).sort((a, b) => Math.abs(width(a) - servHead.x) - Math.abs(width(b) - servHead.x));
       if (mine.length + rest.length === 1 || (mine.length && rest.length)) return { main: mine[0], other: rest[0] };
+    }
+    if (layout && !servHead) {
+      const [a, b] = [...nums].sort((p, q) => Math.abs(width(p) - per100Head.x) - Math.abs(width(q) - per100Head.x));
+      if (!b || Math.abs(width(b) - per100Head.x) - Math.abs(width(a) - per100Head.x) > 6) return { main: a, other: b };
     }
     if (nums.length < colCount) return {}; // hangi sütun olduğu belli değil → eksik
     const i = servHead ? (per100Head.x < servHead.x ? 0 : 1) : Math.max(0, headIndex);
@@ -508,6 +603,7 @@ function parseSection(s: Section, wholeText: string): LabelResult {
         kcal = list[i];
         kcalOther = list[1 - i];
       }
+      if (!kcal && layout && !servHead && per100Head) kcal = [...list].sort((a, b) => Math.abs(a.x - per100Head.x) - Math.abs(b.x - per100Head.x))[0];
       if (!kcal && list.length === 1 && !servHead) kcal = list[0];
     } else {
       // Birim yazmıyor: "Enerji (kcal) 138 395" veya ABD "Calories 290"
@@ -688,7 +784,8 @@ function overEnergy(p: LabelResult['per100']): boolean {
   return 4 * (p.protein ?? 0) + 4 * (p.carb ?? 0) + 9 * (p.fat ?? 0) > p.kcal * 1.12 + 12;
 }
 
-const rank = (r: LabelResult) => (r.verified ? 100 : 0) - r.missing.length * 10 - (r.suspect ? 5 : 0) - r.doubtful.length + Object.keys(r.per100).length * 0.1 + (r.basis === 'serving' || r.basis === 'unknown' ? -0.5 : 0);
+// Porsiyondan çevirmek yuvarlama hatasını büyütür: 100 g tablosu tam okunduysa o kullanılır
+const rank = (r: LabelResult) => (r.verified && r.basis !== 'serving' ? 100 : 0) - r.missing.length * 10 - (r.suspect ? 5 : 0) - r.doubtful.length + Object.keys(r.per100).length * 0.1 + (r.basis === 'serving' || r.basis === 'unknown' ? -4.5 : 0);
 
 function parseOne(text: string, _i: number, reads: string[]): LabelResult {
   const rows = text.split(/\r?\n/).filter((r) => r.trim());
@@ -698,7 +795,10 @@ function parseOne(text: string, _i: number, reads: string[]): LabelResult {
   let all = rows.flatMap((r) => headersIn(fold(r)));
   // Bu okumada hiç yoksa aynı fotoğrafın öteki okumasındaki kayıt geçerlidir
   if (!all.some((h) => h.kind !== 'serving')) all = reads.flatMap((t) => t.split(/\r?\n/)).flatMap((r) => headersIn(fold(r)));
+  const titled = list.some((s) => s.headers.some((h) => h.kind !== 'serving'));
   for (const s of list) {
+    // Kendi porsiyon başlığı olan ikinci tablo, birincinin "100 g" başlığını almaz
+    if (titled && s.headers.some((h) => h.kind === 'serving' && h.named)) continue;
     if (!s.headers.some((h) => h.kind !== 'serving')) {
       const own = all.filter((h) => h.kind !== 'serving');
       if (own.length && !/calories|daily value/.test(fold(text))) s.headers.push(own[0]);
@@ -734,10 +834,10 @@ export function parseLabel(text: string): LabelResult {
   }
   if (MAIN_FIELDS.some((k) => out.doubtful.includes(k))) out.verified = false;
   // Yanlış porsiyon gramı bütün değerleri aynı oranda kaydırır, enerji dengesi bozulmaz. Bu yüzden porsiyondan
-  // çevrilen sonuç hiç "doğrulanmış" sayılmaz; gramı bağımsız okuma (ocr.ts'te sonuncu) doğrulamazsa şüphelidir.
+  // çevrilen sonuç hiç "doğrulanmış" sayılmaz; gramı başka ölçekteki okuma (labelScan.ts) doğrulamazsa şüphelidir.
   if (out.basis === 'serving' && Object.keys(out.per100).length > 0) {
-    const other = reads[reads.length - 1] === best ? reads[0] : reads[reads.length - 1];
-    if (reads.length < 3 || other.servingGrams === undefined || other.servingGrams !== out.servingGrams) out.suspect = true;
+    const grams = reads.flatMap((r) => r.servingGrams ?? []);
+    if (grams.length < 2 || grams.some((g) => g !== out.servingGrams)) out.suspect = true;
     out.verified = false;
   }
   return out;

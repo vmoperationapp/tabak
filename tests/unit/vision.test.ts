@@ -5,7 +5,7 @@ import { decodeLabels, rankLabels } from '../../src/lib/visionScore';
 import { resizeBicubicRGB, toSiglipCHW } from '../../src/lib/resize';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
 import { USDA_BY_ID } from '../../src/data/usda';
-import { VISION_LABELS, VISION_LABELS_US } from '../../src/data/visionLabels';
+import { VISION_LABELS, VISION_LABELS_US, VISION_LABELS_WORLD } from '../../src/data/visionLabels';
 import { VISION_MODEL } from '../../src/lib/visionConfig';
 
 const enc = (v: number[]) => Buffer.from(Float32Array.from(v).buffer).toString('base64');
@@ -100,15 +100,17 @@ describe('etiket dosyası', () => {
     expect(json.revision).toBe(VISION_MODEL.revision);
     expect(json.dtype).toBe(VISION_MODEL.dtype);
     const ids = json.labels.map((l: { id: string }) => l.id);
-    expect(ids).toEqual([...Object.keys(VISION_LABELS), ...Object.keys(VISION_LABELS_US)]);
+    expect(ids).toEqual([...Object.keys(VISION_LABELS), ...Object.keys(VISION_LABELS_US), ...Object.keys(VISION_LABELS_WORLD)]);
     for (const id of ids) expect(CATALOG_BY_ID.has(id) || USDA_BY_ID.has(id), id).toBe(true);
   });
 
   it('gömmelerin boyu 1’e yakındır (fotoğraflarla düzeltilen vektörler tam birim değildir)', () => {
     for (const l of decodeLabels(json)) {
       const n = Math.hypot(...l.v);
-      expect(n).toBeGreaterThan(0.95);
-      expect(n).toBeLessThan(1.05);
+      // Dünya mutfağının skoru bilerek 0,9 ile çarpılır (scripts/ml/head-train.py, PRIOR)
+      const k = l.id.startsWith('dy-') ? 0.9 : 1;
+      expect(n / k, l.id).toBeGreaterThan(0.95);
+      expect(n / k, l.id).toBeLessThan(1.05);
     }
   });
 });

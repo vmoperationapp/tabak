@@ -1,110 +1,112 @@
 # Besin etiketini fotoğraftan okuma: yöntem ve ölçüm
 
-Son ölçüm: 2026-12-25. Kısa sonuç: **gerçek ambalaj fotoğraflarında çoğu etiket eksik ya da yanlış okunuyor.**
-Geliştirmede bakılmayan 25 fotoğrafın 5'inde dört ana değer birden doğru çıktı. Düz, net, bilgisayarda çizilmiş etiketlerin
-tümü okundu. Özellik elle girişin yerini tutmaz; yalnız `suspect` olmayan sonuç formu doldurmaya uygun.
+Son ölçüm: 2026-12-26. Kısa sonuç: **hiç görülmemiş 40 gerçek ambalaj fotoğrafının 27'sinde (%68) enerji, protein,
+karbonhidrat ve yağın dördü de doğru okundu.** Önceki okuyucu (Tesseract) kendi sınamasında 25 fotoğrafın 5'inde başarılıydı.
+Kalan üçte birde değer eksik ya da yanlış çıkıyor; uygulama bunları şüpheli sayıp forma yazmıyor. Özellik deneysel ve varsayılan kapalı.
 
 ## Yöntem
 
-- Tesseract (tesseract.js 7.0.0, Apache-2.0), yalnız LSTM çekirdeği ve yalnız Türkçe dil verisi. Bütün dosyalar uygulamayla
-  aynı adresten gelir (`scripts/copy-ocr.mjs` → `public/ocr/<sürüm>/`), fotoğraf cihazdan çıkmaz.
-- İngilizce veri yok: Türkçe model İngilizce etiketi de okuyor, İngilizce eklenince ondalık virgüller kayboluyordu.
-- `src/lib/ocr.ts`: fotoğraf en çok 2000 px'e küçültülür, yazı satırları bulunup düz bir sayfaya dizilir ve okunur. Sayı hücreleri bir
-  de yan yana dizilip okunur. Sonuç doğrulanamazsa fotoğraf olduğu gibi bir kez daha okunur.
-- `src/lib/labelParser.ts`: metinden 100 g/ml değerlerini çıkarır, okumaları karşılaştırır, enerjiyi makrolarla sınar.
-  Okunamayan değer boş kalır, 0 sayılmaz.
+- **Yazıyı bulma ve okuma:** PaddleOCR modelleri (Apache-2.0): `PP-OCRv5_mobile_det` (yazı kutuları) ve `PP-OCRv6_small_rec` (satır okuma).
+  `scripts/ml/ocr-shrink.py` okuyucunun binlerce karakterlik çıkışını Türkçe ve İngilizce etikette geçen 332 karaktere indirir ve ağırlıkları
+  8 bite çevirir: 25,4 MB → 4,5 MB. Küçültme geliştirme setinde hiçbir etiketi kaybettirmedi (17/23 → 17/23).
+- **Çalıştırma:** ONNX Runtime Web, fotoğraf önerisiyle aynı WASM dosyası, ayrı bir worker'da (`src/workers/ocr.worker.ts`). Bütün dosyalar
+  uygulamayla aynı adresten gelir (`public/ocr/ppocr-1/`); fotoğraf cihazdan çıkmaz.
+- **Akış** (`src/lib/labelScan.ts`): yan veya baş aşağı fotoğraf çevrilir, yazılar bulunur, besin adlarının olduğu bölge büyütülüp ikinci
+  kez okunur. Tablo bulunamazsa fotoğraf dört parçada ayrı ayrı aranır. Ön ve son işlem kodu bizimdir (`src/lib/ppocr.ts`).
+- **Yerleşim** (`src/lib/labelLayout.ts`): kıvrık pakette sayı sütunu adlara göre kayar. Sayılar en yakın satıra tek tek atılmaz; sütunun tamamı
+  sırası bozulmadan satırlara eşlenir.
+- **Anlama** (`src/lib/labelParser.ts`): 100 g/ml değerlerini çıkarır, iki okumayı karşılaştırır, enerjiyi makrolarla sınar. Okunamayan değer boş
+  kalır, 0 sayılmaz.
 
 Uyarı alanları: `missing` (okunamadı), `doubtful` (bu alana özellikle bakılmalı), `suspect` (sonuç sınanamadı veya tutmuyor),
-`verified` (dört ana alan okundu, enerji tuttu, okumalar uyuştu).
+`verified` (dört ana alan okundu, enerji tuttu, okumalar uyuştu). `suspect` sonuç forma yazılmaz.
 
 ## İndirme boyutu
 
-Kullanıcı ilk taramada bir kez **yaklaşık 3,3 MB** indirir (sıkıştırılmış): dil verisi 2,14 MB, WASM çekirdek 1,06 MB, betikler 0,07 MB.
-Sunucu WASM'ı sıkıştırmazsa 5,2 MB. `public/ocr` 8,2 MB'tır; SIMD'li ve SIMD'siz çekirdekten cihaz yalnız birini indirir.
+İlk kullanımda okuma modelleri 4,5 MB, ortak çalışma dosyası (WASM) sıkıştırılmış 3,7 MB: **yaklaşık 8 MB**. Fotoğraf önerisini daha önce
+açmış cihazda WASM zaten vardır. Sonra çevrimdışı çalışır (`tabak-etiket-okuma` ve `tabak-gorsel-model` önbellekleri).
 
 ## Veri
 
-Open Food Facts'teki herkese açık besin tablosu fotoğrafları, 55 ürün. 48'inde okunur tablo var (33 Türkiye, 10 ABD/Kanada, 5
-Birleşik Krallık); 7'sinde yok, bunlar "değer uydurmamalı" sınaması. Doğru değerler fotoğrafa bakılarak yazıldı; veritabanı 10
-üründe fotoğrafla uyuşmuyordu. Fotoğraflar depoya girmez.
+Open Food Facts'teki herkese açık besin tablosu fotoğrafları. Doğru değerler, okuyucu çalıştırılmadan önce fotoğrafa gözle bakılarak yazıldı.
+Fotoğraflar depoya girmez. Tablosu olmayan veya insanın da okuyamadığı fotoğraflar "değer uydurmamalı" sınamasıdır.
 
-- **Bakılan yarı** (23 + 3): kod bunlara bakılarak geliştirildi.
-- **Bakılmayan yarı** (25 + 4): okuyucu bunlarda kod dondurulana kadar çalıştırılmadı (doğru değerleri yazmak için fotoğraflar görülmüştü).
-
-Doğru sayma ölçütü: ±%5 veya ±0,5 g/kcal. Ana alanlar: enerji, protein, karbonhidrat, yağ.
-
-## Sonuç (son kod)
-
-| | Bakılan, Chromium | Bakılmayan, Chromium | Bakılmayan, WebKit |
+| Set | Tablolu | Tablosuz | Nasıl kullanıldı |
 |---|---|---|---|
-| Dört ana alanı doğru ürün | 2 / 23 | 5 / 25 | 4 / 25 |
-| Ana alan: doğru | 29 / 92 | 38 / 100 | 37 / 100 |
-| Ana alan: yanlış | 15 | 16 | 14 |
-| Ana alan: okunamadı | 48 | 46 | 49 |
-| **Uyarısız yanlış** (sekiz alanda) | 0 | 0 | 0 |
-| `verified` sonuç | 0 | 0 | 0 |
-| Süre, ortanca / en uzun | 3,2 / 8,3 sn | 2,9 / 14,3 sn | 5,1 / 37,7 sn |
+| Geliştirme | 23 | 3 | Kod bunlara bakılarak yazıldı |
+| Eski sınama | 25 | 4 | Önce sınama, sonra hataları incelendi |
+| 1. kör set | 35 | 2 | Kod dondurulup bir kez ölçüldü, sonra hataları incelendi |
+| **2. kör set** | **40** | **5** | Kod dondurulup bir kez ölçüldü: aşağıdaki asıl sonuç |
 
-Tablosuz 7 fotoğrafın hiçbirinden değer üretilmedi. Türkiye ürünlerinde tam okunan 33'te 2.
+Doğru sayma ölçütü: ±%5 veya ±0,5 g/kcal.
 
-Bakılmayan yarı, Chromium, alan başına:
+## Sonuç: 2. kör set, dondurulmuş kod, Chromium
 
-| Alan | Doğru | Yanlış (hepsi uyarılı) | Okunamadı | Toplam |
+31 Türkiye, 5 ABD, 4 Birleşik Krallık ürünü.
+
+| | Sonuç |
+|---|---|
+| Dört ana alanı doğru ürün | **27 / 40** (Türkiye 19/31, ABD 5/5, BK 3/4) |
+| Ana alan: doğru / yanlış / okunamadı | 130 / 13 / 17 (160 alan) |
+| `verified` denen sonuç | 11, hiçbiri yanlış değil |
+| Uyarısız yanlış ana alan | 1 (aşağıda) |
+| Tablosuz 5 fotoğraf | hiçbirinden değer üretilmedi |
+| Süre, ortanca / en uzun | 5,3 / 12,0 sn (masaüstü, dört tarayıcı aynı anda) |
+
+| Alan | Doğru | Yanlış | Okunamadı | Toplam |
 |---|---|---|---|---|
-| Enerji | 11 | 3 | 11 | 25 |
-| Protein | 10 | 4 | 11 | 25 |
-| Karbonhidrat | 8 | 6 | 11 | 25 |
-| Yağ | 9 | 3 | 13 | 25 |
-| Lif | 4 | 1 | 11 | 16 |
-| Şeker | 8 | 5 | 12 | 25 |
-| Doymuş yağ | 10 | 1 | 14 | 25 |
-| Tuz | 6 | 3 | 16 | 25 |
+| Enerji | 33 | 2 | 5 | 40 |
+| Protein | 33 | 3 | 4 | 40 |
+| Karbonhidrat | 32 | 4 | 4 | 40 |
+| Yağ | 32 | 4 | 4 | 40 |
+| Lif | 14 | 1 | 1 | 16 |
+| Şeker | 30 | 3 | 7 | 40 |
+| Doymuş yağ | 27 | 1 | 12 | 40 |
+| Tuz | 31 | 0 | 9 | 40 |
 
-### Kör sonuç ve sonrasındaki düzeltme
+**Uyarısız yanlış:** iki ürünün değerlerini yan yana yazan bir mayonez etiketinde komşu ürünün sütunu alındı; enerjiye uyarı konmamıştı.
+Artık böyle etikette ilk sütun alınıyor ve sonuç şüpheli sayılıyor.
 
-Yukarıdaki "bakılmayan" sayılar tam kör değildir. Kod dondurulup ilk kez çalıştırıldığında sonuç şuydu: tam doğru 4 / 25
-(WebKit 3 / 25), ana alanlarda 36 doğru, 18 yanlış, **2'si uyarısız (1 ürün, `verified` görünüyordu)**. Nedeni: kapaktaki "250 ml" net miktarı
-porsiyon sanıldı, bütün değerler 25 kat küçüldü, enerji dengesi bozulmadığı için yakalanmadı. Bunun üzerine tek kural
-eklendi: porsiyon miktarı yalnız porsiyonu adıyla anan satırdan alınır, porsiyondan çevrilen sonuç hiç `verified` olmaz ve
-miktarı bağımsız okuma doğrulamazsa `suspect` olur. Yeni fotoğraflarla kör ölçüm yinelenmedi: "0 uyarısız yanlış" garanti değildir.
+### 1. kör setten sonra ne değişti?
 
-### Uyarı işe yarıyor mu?
+İlk kör ölçüm çok daha düşüktü: **13 / 35**, `verified` denen 5 sonuçtan 1'i yanlış. Geliştirme setindeki 17/23 yanıltıcıydı. İki ana neden bulundu:
 
-Gerçek fotoğrafların hepsinde bir uyarı çıktı; uyarının varlığı tek başına ayırt etmiyor. `suspect` ise ayırıyor (Chromium, iki yarı birlikte):
+- Satır arası dar sütunlarda alt alta sayılar tek kutu sanılıyordu; böyle kutular artık yazı şeritlerine göre bölünüyor (`splitTall`).
+- Alt alta iki tablo, iki satıra bölünmüş başlık, düz yazı biçimindeki etiket ve "%5" yerine "965" okunması ayrı ayrı ele alındı.
 
-| | Ürün | Ana alan doğru | Yanlış |
+### Son kodla bütün setler
+
+2. kör setten sonra küçük düzeltmeler yapıldı (yan yana iki ürün, birimi kaybolmuş "100 için" başlığı, eğik çizgisi 1 okunmuş enerji).
+Aşağıdaki sayılar bu yüzden **kör değildir**; yalnız gerileme olmadığını gösterir.
+
+| Set | Dört ana alanı doğru | `verified` (yanlış olan) | Şüpheli sayılmayan (tam doğru) |
 |---|---|---|---|
-| `suspect` değil | 5 | 20 | 0 |
-| `suspect` | 34 | 47 | 31 |
-| Ana alan okunamadı | 9 | – | – |
+| Geliştirme | 19 / 23 | 8 (0) | 15 (15) |
+| Eski sınama | 20 / 25 | 8 (0) | 19 (18) |
+| 1. kör set | 30 / 35 | 15 (0) | 29 (28) |
+| 2. kör set | 31 / 40 | 13 (0) | 24 (24) |
 
-WebKit'te (bakılmayan yarı) `suspect` olmayan 4 üründe 15 doğru, 1 yanlış vardı; yanlış alan `doubtful` işaretliydi. Örnek küçük.
-Öneri: `suspect` sonuç formu kendiliğinden doldurmasın.
+Şüpheli sayılmayan 87 sonucun 85'inde dört ana alan da doğru; öteki ikisinde ana değerlerin hiçbiri okunamadı. Yan alanlarda (şeker, tuz) 2 uyarısız
+yanlış var; form yalnız dört ana alanı doldurur.
 
-## Kaybolan ondalık (7,4 → 7)
-
-Temiz bir sentetik etikette "7,4" okunamıyordu. İki neden vardı: kısa adların sonundaki "(g)" taban çizgisini yana yatırıyor, ad ile değer ayrı satıra
-düşüyordu; tek başına kalan "7,4"ü de Tesseract harf sanıyordu ("7 A", "TA"). Taban çizgisi artık harflerin çoğuna
-oturtuluyor ve sayılar yan yana okunuyor. Altışar dizilen 300 uydurma sayının dar
-aralıkla 299'u, geniş aralıkla 252'si doğru okundu (on ikişer ve dar: 300).
-
-- 6 sentetik etiket (3 yazı tipi, 24–46 px), Chromium ve WebKit'te çizilip iki tarayıcıda okundu: 24 okumanın 24'ünde ana alanlar doğru.
-- Sayının artığı harf kaldıysa değer okunmamış sayılır; yazım biçimi komşularından ayrılan değer (hepsi ondalıklıyken tam sayı) `doubtful` olur.
-- Birim testinde 5 etiketin her alanına 4 bozulma uygulanıyor; hiçbiri uyarısız geçmiyor.
+Bu tablo okumaların Node'da yeniden değerlendirilmesidir. Son kod uygulamanın kendisiyle WebKit'te de baştan çalıştırıldı (2. kör set):
+31/40 ürün tam doğru, 12 `verified` sonucun hepsi doğru, uyarısız yanlış yok, tablosuz 5 fotoğraftan değer üretilmedi. Süre ortancası 7,3 sn,
+en uzunu 17,8 sn (başka ölçümlerle aynı anda).
 
 ## Sınırlar
 
-- Kıvrık, parlak, küçük yazılı veya desenli zeminli ambalaj; 90° dönük fotoğraf (düzeltilmiyor); üst üste binen sütunlar okunmuyor.
-- Rakam yanlışı enerji payının içindeyse (7,4 → 7,1) ve iki okuma da aynı yanlışı yaparsa yakalanamaz.
-- Süreler masaüstü bilgisayarda (i7-12650H, tek iş parçacığı) ölçüldü. **Telefonda süre ve bellek ölçülmedi.** Gerçek iPhone
-  Safari'de denenmedi; WebKit sonucu Playwright'ın Windows sürümündendir.
-- İnternetteki fotoğraflar kullanıcının özenle çekeceği yakın çekimi temsil etmeyebilir; öyle bir setle ölçülmedi.
+- Okunamayanlar: tablonun kadrajda çok küçük kaldığı uzak çekim, bulanık veya parlayan yüzey, şişe kenarında kaybolan adlar, tablosu metne göre 90° dönük
+  paket, Kiril ve Gürcü harfli çok dilli etiket.
+- Rakam yanlışı enerji payının içindeyse (7,4 → 7,1) ve iki okuma da aynı yanlışı yaparsa yakalanamaz: "0 uyarısız yanlış" garanti değildir.
+- Süreler masaüstü bilgisayarda ölçüldü. **Telefonda süre ve bellek ölçülmedi.** WebKit sonucu Playwright'ın Windows sürümündendir.
+- 40 fotoğrafta %68'in güven aralığı yaklaşık %52–80'dir.
 
 ## Komutlar
 
 ```
-node scripts/copy-ocr.mjs
-npx vitest run tests/unit/labelParser.test.ts
+python scripts/ml/ocr-shrink.py <det.onnx> <rec.onnx> <rec.yml> public/ocr/ppocr-1   # modeller değişirse
+npx vitest run tests/unit/labelParser.test.ts tests/unit/labelScan.test.ts
+node scripts/copy-ort.mjs
 node scripts/ml/ocr-eval.mjs <veri-klasörü> --split dev|test --browser chromium|webkit
 node scripts/ml/ocr-eval.mjs <veri-klasörü> --split test --score <okuma.json>
 ```

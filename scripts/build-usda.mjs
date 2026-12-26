@@ -1,14 +1,16 @@
-// USDA FoodData Central (FNDDS / Survey Foods) verisinden ABD'de yaygın yemekleri seçip
+// USDA FoodData Central (FNDDS / Survey Foods) verisinden ABD'de yaygın yemekleri ve dünya mutfağını seçip
 // src/data/usda.json dosyasını üretir. Besin değerleri ve gramajlar kayıttan aynen alınır;
 // burada yalnız seçim, ad çevirisi, kategori ve tipik alerjen bilgisi vardır.
 //
 // Veri kamu malıdır (CC0). Kaynak dosya depoya girmez; şuradan indirilir:
 // https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_json_2024-10-31.zip
-// Kullanım: node scripts/build-usda.mjs <surveyDownload.json yolu>
+// Kaydı tutarsız olan tek yemek (falafel) SR Legacy'den alınır:
+// https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip
+// Kullanım: node scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>
 import { readFile, writeFile } from 'node:fs/promises';
 
-const src = process.argv[2];
-if (!src) throw new Error('Kullanım: node scripts/build-usda.mjs <surveyDownload.json yolu>');
+const [src, srSrc] = process.argv.slice(2);
+if (!src || !srSrc) throw new Error('Kullanım: node scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>');
 const RELEASE = '2024-10-31';
 
 const G = 'gluten';
@@ -19,8 +21,10 @@ const CUP = ['1 cup', 'cup (240 ml)', 'cup'];
 const TBSP = ['1 tablespoon', 'yemek kaşığı', 'tablespoon'];
 const SANDWICH = ['1 sandwich, any size', 'adet', 'sandwich'];
 
+const SHELL = 'Kabuklu deniz ürünü içerir.';
+
 // [FNDDS kodu, kimlik, Türkçe ad, İngilizce ad, kategori, ölçüler, { veg, a: alerjenler, al: aramada ek adlar }]
-// Ölçü: [kayıttaki portionDescription, Türkçe etiket, İngilizce etiket]
+// Ölçü: [kayıttaki portionDescription, Türkçe etiket, İngilizce etiket]. 'sr:<no>' SR Legacy kaydıdır; orada lif yoksa { fiber } verilir.
 const PICKS = [
   // Burger, sandviç, fast food
   [27510155, 'us-cheeseburger', 'Çizburger', 'Cheeseburger', 'ana_yemek', [['1 cheeseburger', 'adet', 'burger']], { a: [G, S], al: ['burger', 'cheeseburger'] }],
@@ -127,6 +131,89 @@ const PICKS = [
   [92101900, 'us-latte', 'Latte', 'Latte', 'icecek', [['1 medium', 'orta boy (480 g)', 'medium'], ['1 cup (8 fl oz)', 'küçük boy (240 g)', 'cup (8 fl oz)']], { veg: 1, a: [S], al: ['kahve', 'sutlu kahve'] }],
   [11541110, 'us-milkshake', 'Çikolatalı milkshake (ev yapımı)', 'Chocolate milkshake, homemade', 'icecek', [['1 milkshake (10 fl oz)', 'bardak (300 ml)', 'milkshake']], { veg: 1, a: [S], al: ['milkshake'] }],
   [11553100, 'us-smoothie', 'Meyveli smoothie', 'Fruit smoothie', 'icecek', [CUP], { veg: 1, a: [S] }],
+
+  // Dünya mutfağı. Domuz eti USDA tarifinde varsa adda yazar.
+  // İtalya
+  [58122220, 'dy-gnocchi', 'Gnocchi (patatesli makarna)', 'Potato gnocchi', 'tahil', [CUP, ['1 piece', 'adet', 'piece']], { veg: 1, a: [G, S, Y], al: ['nyoki'] }],
+  [58131520, 'dy-ravioli', 'Peynirli ravioli (domates soslu)', 'Cheese ravioli with tomato sauce', 'tahil', [CUP, ['1 piece', 'adet', 'piece']], { a: [G, S, Y], al: ['ravyoli'] }],
+  [58146322, 'dy-bolonez', 'Bolonez makarna (kıymalı domates soslu)', 'Pasta with meat sauce', 'ana_yemek', [CUP], { a: [G], al: ['bolognese', 'spagetti', 'kiymali makarna'] }],
+  [58146382, 'dy-kremali-makarna', 'Kremalı makarna', 'Pasta with cream sauce', 'tahil', [CUP], { a: [G, S, Y], al: ['alfredo', 'carbonara', 'spagetti'] }],
+  [75651000, 'dy-minestrone', 'Minestrone (İtalyan sebze çorbası)', 'Minestrone soup', 'corba', [CUP], { a: [G], al: ['sebze corbasi'] }],
+  [51136000, 'dy-bruschetta', 'Bruschetta (domatesli kızarmış ekmek)', 'Bruschetta', 'hamur_isi', [['1 medium or regular slice', 'dilim', 'slice']], { veg: 1, a: [G], al: ['brusketta'] }],
+  [58108010, 'dy-calzone', 'Calzone (kapalı pizza, domuz sosisli)', 'Calzone with sausage and cheese', 'hamur_isi', [['1 Calizza', 'küçük boy', 'small'], ['1 calzone or stromboli', 'büyük boy', 'large']], { a: [G, S, Y], al: ['kapali pizza'] }],
+  [13252600, 'dy-tiramisu', 'Tiramisu', 'Tiramisu', 'tatli', [['1 piece', 'dilim', 'piece']], { a: [G, S, Y] }],
+
+  // Japonya, Çin
+  [75440200, 'dy-tempura', 'Sebze tempura', 'Vegetable tempura', 'sebze', [CUP, ['1 piece', 'parça', 'piece']], { veg: 1, a: [G, Y] }],
+  [41601070, 'dy-miso', 'Miso çorbası', 'Miso soup', 'corba', [CUP], { a: [SOY, 'balik'] }],
+  [27145000, 'dy-teriyaki', 'Teriyaki soslu tavuk', 'Chicken teriyaki', 'et_balik', [CUP, ['1 chicken thigh with sauce', 'but', 'thigh']], { a: [SOY, G] }],
+  [41420020, 'dy-edamame', 'Edamame (haşlanmış taze soya)', 'Edamame, cooked', 'sebze', [['1 cup', 'cup (ayıklanmış)', 'cup, shelled'], ['1 pod, yields', 'bakla', 'pod']], { veg: 1, a: [SOY, S], al: ['soya fasulyesi'] }],
+  [58112510, 'dy-cin-mantisi', 'Çin mantısı (buharda, domuz etli)', 'Steamed dumplings with pork', 'hamur_isi', [['1 item, any size', 'adet', 'dumpling']], { a: [G, SOY, 'susam', Y], al: ['dumpling', 'gyoza', 'dim sum'] }],
+  [58408010, 'dy-wonton-corbasi', 'Wonton çorbası (domuz etli)', 'Wonton soup with pork', 'corba', [CUP], { a: [G, SOY, 'susam', Y] }],
+  [58123110, 'dy-bao', 'Bao (buharda çörek, domuz etli)', 'Bao bun with pork', 'hamur_isi', [['1 item, any size', 'adet', 'bun']], { a: [G, SOY, 'susam'], al: ['baozi'] }],
+  [27445220, 'dy-kung-pao', 'Kung pao tavuk', 'Kung pao chicken', 'et_balik', [CUP], { a: ['yer_fistigi', SOY, G], al: ['cin tavugu'] }],
+  [27415110, 'dy-brokolili-dana', 'Brokolili dana (soya soslu)', 'Beef and broccoli', 'ana_yemek', [CUP], { a: [SOY, G], al: ['cin usulu et'] }],
+
+  // Hindistan
+  [27146150, 'dy-tavuk-kori', 'Körili tavuk', 'Chicken curry', 'et_balik', [CUP], { a: [S], al: ['kori', 'curry'] }],
+  [58124500, 'dy-samosa', 'Samosa (patatesli)', 'Samosa', 'hamur_isi', [['1 regular/large', 'büyük boy', 'large'], ['1 small/individual', 'küçük boy', 'small']], { veg: 1, a: [G, S], al: ['hint boregi'] }],
+  [51108100, 'dy-naan', 'Naan (Hint pidesi)', 'Naan bread', 'tahil', [['1 Naan (10" dia)', 'adet', 'naan'], ['1 piece (1/4 of 10" dia)', 'çeyrek', 'quarter']], { veg: 1, a: [G, S, Y], al: ['nan', 'pide'] }],
+  [72125310, 'dy-palak-paneer', 'Palak paneer (peynirli ıspanak)', 'Palak paneer', 'ana_yemek', [CUP], { veg: 1, a: [S], al: ['ispanak'] }],
+  [27243100, 'dy-biryani', 'Tavuklu biryani', 'Chicken biryani', 'ana_yemek', [CUP], { a: [S], al: ['biryani', 'hint pilavi'] }],
+  [41305050, 'dy-dal', 'Dal (Hint mercimeği)', 'Dal', 'corba', [CUP], { veg: 1, a: [S], al: ['mercimek', 'daal'] }],
+  [58174100, 'dy-dosa', 'Dosa (içi sebzeli)', 'Dosa with filling', 'hamur_isi', [['1 small', 'küçük boy', 'small'], ['1 medium', 'orta boy', 'medium']], { veg: 1 }],
+  [55702000, 'dy-idli', 'Idli (buharda pirinç keki)', 'Idli', 'tahil', [['1 item', 'adet', 'idli']], { veg: 1 }],
+
+  // Güneydoğu Asya, Kore
+  [58137230, 'dy-pad-thai', 'Tavuklu pad thai', 'Chicken pad thai', 'ana_yemek', [CUP], { a: ['yer_fistigi', Y, 'balik', SOY], al: ['tay eristesi', 'noodle'] }],
+  [28310330, 'dy-pho', 'Pho (etli Vietnam çorbası)', 'Pho with meat', 'corba', [CUP], { a: ['balik'], al: ['vietnam', 'noodle'] }],
+  [58150100, 'dy-bibimbap', 'Bibimbap (Kore usulü pirinç)', 'Bibimbap', 'ana_yemek', [CUP], { a: ['susam', SOY, G, Y], al: ['kore'] }],
+  [75502520, 'dy-kimchi', 'Kimchi (Kore turşusu)', 'Kimchi', 'salata_meze', [CUP], { a: ['balik'], al: ['kimci', 'tursu'] }],
+
+  // Orta Doğu, Yunanistan
+  ['sr:16138', 'dy-falafel', 'Falafel', 'Falafel', 'ana_yemek', [['patty (approx 2-1/4" dia)', 'adet', 'patty']], { veg: 1, a: [G, 'susam'], fiber: 4.8 }],
+  [58175110, 'dy-tabbule', 'Tabbule (maydanozlu bulgur salatası)', 'Tabbouleh', 'salata_meze', [CUP], { veg: 1, a: [G], al: ['tabule'] }],
+  [56207160, 'dy-kuskus', 'Haşlanmış kuskus (sade)', 'Couscous, cooked', 'tahil', [['1 cup, cooked', 'cup (240 ml)', 'cup']], { veg: 1, a: [G], al: ['couscous'] }],
+  [27516010, 'dy-gyro', 'Gyro (Yunan döneri, pide içinde)', 'Gyro sandwich', 'ana_yemek', [['1 sandwich, any size', 'adet', 'sandwich']], { a: [G, S], al: ['yunan doneri'] }],
+  [75146000, 'dy-yunan-salatasi', 'Yunan salatası (sossuz)', 'Greek salad, no dressing', 'salata_meze', [CUP], { a: [S, 'balik'], al: ['feta'], note: 'Sos ayrıca eklenmelidir.' }],
+  [58124250, 'dy-spanakopita', 'Spanakopita (Yunan ıspanaklı böreği)', 'Spanakopita', 'hamur_isi', [['1 regular/large', 'dilim', 'piece'], ['1 small/individual', 'küçük boy', 'small']], { veg: 1, a: [G, S, Y], al: ['ispanakli borek'] }],
+
+  // İspanya, Latin Amerika
+  [27350020, 'dy-paella', 'Deniz ürünlü paella (domuz salamlı)', 'Seafood paella with salami', 'ana_yemek', [CUP], { a: ['balik'], al: ['ispanyol pilavi'], note: SHELL }],
+  [32131200, 'dy-patatesli-omlet', 'Patatesli omlet (İspanyol tortillası)', 'Omelet with potatoes', 'kahvalti', [['1 egg', 'yumurta', 'egg'], CUP], { veg: 1, a: [Y, S], al: ['tortilla', 'omlet'] }],
+  [75604600, 'dy-gazpacho', 'Gazpacho (soğuk domates çorbası)', 'Gazpacho', 'corba', [CUP], { veg: 1, a: [G], al: ['gaspaco'] }],
+  [53520200, 'dy-churros', 'Churros', 'Churros', 'tatli', [['1 regular', 'adet', 'churro']], { veg: 1, a: [G, S, Y], al: ['curos', 'halka tatli'] }],
+  [13210350, 'dy-krem-karamel', 'Krem karamel', 'Flan (creme caramel)', 'tatli', [CUP], { veg: 1, a: [S, Y], al: ['flan', 'creme caramel'] }],
+  [27151030, 'dy-ceviche', 'Ceviche (limonlu çiğ balık)', 'Ceviche', 'et_balik', [CUP], { a: ['balik'], al: ['sevice'] }],
+  [58116117, 'dy-empanada', 'Dana etli empanada', 'Beef empanada', 'hamur_isi', [['1 regular/large', 'büyük boy', 'large'], ['1 small/individual', 'küçük boy', 'small']], { a: [G, S, Y], al: ['etli borek'] }],
+  [58103125, 'dy-tamale', 'Tamale (mısır hamuru, domuz etli)', 'Pork tamale', 'ana_yemek', [['1 item, any size', 'adet', 'tamale']], {}],
+  [71900200, 'dy-plantain', 'Kızarmış plantain (pişirmelik muz)', 'Fried plantain', 'sebze', [['1 slice', 'dilim', 'slice'], CUP], { veg: 1, al: ['tostones', 'muz kizartmasi'] }],
+
+  // Fransa
+  [51166000, 'dy-kruvasan', 'Kruvasan', 'Croissant', 'hamur_isi', [['1 medium croissant', 'orta boy', 'medium'], ['1 large croissant', 'büyük boy', 'large']], { veg: 1, a: [G, S, Y], al: ['croissant'] }],
+  [58125180, 'dy-kis', 'Kiş (peynirli, etsiz)', 'Cheese quiche', 'hamur_isi', [['1 piece (1/8 of 9" dia)', 'dilim', 'slice'], ['1 individual quiche', 'küçük boy', 'individual quiche']], { veg: 1, a: [G, S, Y], al: ['quiche'] }],
+  [55401000, 'dy-krep', 'Krep (sade)', 'Crepe, plain', 'hamur_isi', [['1 crepe, any size', 'adet', 'crepe']], { veg: 1, a: [G, S, Y], al: ['crepe', 'akitma'] }],
+  [75608100, 'dy-sogan-corbasi', 'Fransız soğan çorbası', 'French onion soup', 'corba', [CUP], { a: [G, S], al: ['onion soup'] }],
+  [75316050, 'dy-ratatouille', 'Ratatouille (Fransız sebze yemeği)', 'Ratatouille', 'sebze', [CUP], { veg: 1, al: ['ratatuy', 'turlu'] }],
+  [53420200, 'dy-ekler', 'Ekler', 'Eclair', 'tatli', [['1 eclair (5" x 2" x 1-3/4")', 'adet', 'eclair']], { veg: 1, a: [G, S, Y], al: ['eclair', 'profiterol'] }],
+
+  // Doğu Avrupa, Almanya, Britanya
+  [75601100, 'dy-borscht', 'Borş çorbası (pancar)', 'Borscht', 'corba', [CUP], { a: [S], al: ['borsc', 'pancar corbasi'] }],
+  [58121610, 'dy-pierogi', 'Pierogi (Polonya mantısı)', 'Pierogi', 'hamur_isi', [['1 item, any size', 'adet', 'pierogi']], { a: [G, S, Y], al: ['piyerogi', 'varenik'] }],
+  [27113100, 'dy-stroganof', 'Dana stroganof (kremalı mantarlı)', 'Beef stroganoff', 'ana_yemek', [CUP], { a: [G, S], al: ['stroganoff', 'mantarli et'] }],
+  [25220350, 'dy-bratwurst', 'Bratwurst (Alman domuz sosisi)', 'Bratwurst', 'et_balik', [['1 bun-size or griller link', 'adet', 'link']], { al: ['alman sosisi'] }],
+  [75230000, 'dy-lahana-tursusu', 'Lahana turşusu (sauerkraut)', 'Sauerkraut', 'salata_meze', [CUP], { veg: 1, a: [S], al: ['tursu', 'eksi lahana'] }],
+  [54408410, 'dy-pretzel', 'Yumuşak pretzel (tuzlu, tereyağlı)', 'Soft pretzel, buttered', 'hamur_isi', [['1 medium/regular', 'orta boy', 'medium'], ['1 small', 'küçük boy', 'small']], { veg: 1, a: [G, S], al: ['brezel', 'alman simidi'] }],
+  [53440000, 'dy-elmali-strudel', 'Elmalı strudel', 'Apple strudel', 'tatli', [['1 piece', 'dilim', 'piece']], { veg: 1, a: [G, S, Y], al: ['strudel'] }],
+  [71701000, 'dy-patates-mucveri', 'Patates mücveri', 'Potato pancake', 'sebze', [['1 medium pancake', 'orta boy', 'medium'], ['1 small pancake', 'küçük boy', 'small']], { veg: 1, a: [Y, G], al: ['latke', 'mucver'] }],
+  [27315250, 'dy-lahana-sarmasi', 'Etli lahana sarması', 'Stuffed cabbage rolls', 'ana_yemek', [['1 cabbage roll', 'adet (büyük)', 'roll']], { a: [Y], al: ['lahana dolmasi', 'golabki'] }],
+  [27311510, 'dy-coban-turtasi', 'Çoban turtası (kıymalı, patates püreli)', "Shepherd's pie", 'ana_yemek', [CUP, ['1 individual pie', 'adet', 'individual pie']], { a: [S, G], al: ['shepherds pie', 'cottage pie'] }],
+  [26109140, 'dy-kizarmis-balik', 'Kaplamalı kızarmış morina', 'Fried cod, battered', 'et_balik', [['1 small/regular fillet', 'fileto', 'fillet']], { a: ['balik', G, Y, S], al: ['fish and chips', 'balik tava'] }],
+  [52105100, 'dy-scone', 'Scone', 'Scone', 'hamur_isi', [['1 regular', 'adet', 'scone']], { veg: 1, a: [G, S, Y], al: ['skon', 'ingiliz corek'] }],
+
+  // Deniz ürünü
+  [26213140, 'dy-kalamar', 'Kalamar tava', 'Fried calamari', 'et_balik', [CUP, ['1 item', 'halka', 'ring']], { a: [G, Y, S], al: ['calamari'], note: SHELL }],
+  [26313110, 'dy-midye', 'Pişmiş midye (ayıklanmış)', 'Mussels, cooked', 'et_balik', [['1 mussel', 'adet', 'mussel'], CUP], { al: ['mussel'], note: SHELL }],
 ];
 
 const NUTRIENT = { kcal: '208', protein: '203', carb: '205', fat: '204', fiber: '291' };
@@ -134,6 +221,9 @@ const r1 = (n) => Math.round(n * 10) / 10;
 
 const raw = JSON.parse(await readFile(src, 'utf8'));
 const byCode = new Map(raw.SurveyFoods.map((f) => [String(f.foodCode), f]));
+for (const f of JSON.parse(await readFile(srSrc, 'utf8')).SRLegacyFoods) {
+  if (PICKS.some(([code]) => code === `sr:${f.ndbNumber}`)) byCode.set(`sr:${f.ndbNumber}`, { ...f, foodPortions: f.foodPortions.map((p) => ({ ...p, portionDescription: p.modifier })) });
+}
 const problems = [];
 const foods = [];
 
@@ -170,6 +260,13 @@ function checkAllergens(id, f, marked, ok) {
   }
 }
 
+// Domuz eti içeren yemeğin adında yazmalıdır (dünya mutfağı)
+const PORK = /\b(pork|bacon|ham|salami|sausage|lard|prosciutto|chorizo)\b/i;
+function checkPork(id, f, name) {
+  const hit = ingredients(f).find((x) => PORK.test(x) && !/without|beef sausage|turkey/i.test(x));
+  if (hit && id.startsWith('dy-') && !/domuz/i.test(name)) problems.push(`${id}: adında domuz geçmiyor ama malzemede var: ${hit}`);
+}
+
 for (const [code, id, name, nameEn, category, measures, o = {}] of PICKS) {
   const f = byCode.get(String(code));
   if (!f) {
@@ -178,10 +275,12 @@ for (const [code, id, name, nameEn, category, measures, o = {}] of PICKS) {
   }
   const amount = (key) => f.foodNutrients.find((n) => String(n.nutrient.number) === NUTRIENT[key])?.amount;
   const v = Object.fromEntries(Object.keys(NUTRIENT).map((k) => [k, amount(k)]));
+  if (typeof v.fiber !== 'number' && o.fiber !== undefined) v.fiber = o.fiber;
   const absent = Object.keys(v).filter((k) => typeof v[k] !== 'number');
   if (absent.length) problems.push(`${id}: eksik besin değeri (${absent.join(', ')})`);
 
   checkAllergens(id, f, o.a ?? [], o.ok ?? []);
+  checkPork(id, f, name);
 
   const outMeasures = [];
   for (const [desc, label, labelEn] of measures) {
@@ -218,5 +317,5 @@ if (problems.length) {
   console.error(`\n${problems.length} sorun; dosya yazılmadı.`);
   process.exit(1);
 }
-await writeFile('src/data/usda.json', `${JSON.stringify({ source: 'USDA FoodData Central, FNDDS', release: RELEASE, foods }, null, 1)}\n`);
+await writeFile('src/data/usda.json', `${JSON.stringify({ source: 'USDA FoodData Central, FNDDS (dy-falafel: SR Legacy 2018-04)', release: RELEASE, foods }, null, 1)}\n`);
 console.log(`${foods.length} yemek yazıldı → src/data/usda.json`);

@@ -13,7 +13,7 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
   zayıflama hedefi üretilmez. Uzmanın verdiği hedef elle girilebilir.
 - **Öğün ekleme:** ~75 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
   ölçüleri (kase, dilim, kaşık…), yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
-- **Besin kaynakları:** Türk mutfağı kataloğu, ABD'de yaygın 88 yemek (USDA, uygulamaya gömülü) ve barkodla paketli
+- **Besin kaynakları:** Türk mutfağı kataloğu, ABD'de yaygın 88 yemek ve dünya mutfağından 64 yemek (USDA, uygulamaya gömülü) ve barkodla paketli
   ürünler (Open Food Facts; kamerayla okutma ya da numarayı yazma). Favoriler ve son kullanılanlar.
 - **Yazarak veya söyleyerek ekleme:** “2 yumurta, 1 dilim ekmek ve çay” gibi bir cümleden yemekleri bulur; onaylamadan
   eklemez. Ses, destekleyen tarayıcıda cihazda çözülür; diğerlerinde klavyenin mikrofon tuşu kullanılır.
@@ -23,10 +23,10 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
 - **Hatırlatıcılar:** öğün ve su saatleri telefonun takvimine eklenir.
 - **Dil ve tema:** Türkçe ve İngilizce; açık, koyu veya cihaz ayarı.
 - **Fotoğraf:** kamera veya galeri; fotoğraf cihazda 1024 px'e küçültülür ve öğünle saklanır.
-- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası 3 yemeği önerir (164 fotoğrafın %91'inde doğru
-  yemek ilk 3'te). Tabaktaki yiyeceklere tek tek dokunularak ayrı ayrı tanıtılır. Gram fotoğraftan tahmin edilmez; tipik porsiyon gelir,
+- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası 4 yemeği önerir (doğru yemek Türk mutfağı
+  fotoğraflarının %88'inde, ABD ve dünya mutfağının %95'inde bu dördün içinde). Tabaktaki yiyeceklere tek tek dokunularak ayrı ayrı tanıtılır. Gram fotoğraftan tahmin edilmez; tipik porsiyon gelir,
   kullanıcı düzeltir. Ayrıntı: [docs/kendi-model.md](docs/kendi-model.md).
-- **Besin etiketi okuma (deneysel, isteğe bağlı):** cihazda çalışır; gerçek ambalaj fotoğraflarında başarısı düşüktür
+- **Besin etiketi okuma (deneysel, isteğe bağlı):** cihazda çalışır; gerçek ambalaj fotoğraflarının yaklaşık üçte ikisini tam okur
   ([docs/etiket-okuma.md](docs/etiket-okuma.md)). Emin olunamayan sonuç forma yazılmaz.
 - **Ne yesem?:** kalan enerji, öğün saati, vejetaryen tercihi, alerjenler ve evdeki malzemelere göre
   katalogdan 2–3 örnek tabak; porsiyon ve tahmini değerleriyle. Hedef aşıldığında telafi önerilmez.
@@ -179,4 +179,4 @@ Uygulama kodu bu depoda. Yazı tipleri (Atkinson Hyperlegible Next, Bricolage Gr
 License ile npm paketlerinden gelir. İsteğe bağlı görsel model Google SigLIP base (Apache-2.0),
 Xenova'nın ONNX dönüşümüdür ve yalnız kullanıcı açarsa Hugging Face'ten indirilir. Yemekleri ayıran katman Wikimedia Commons
 fotoğraflarıyla eğitildi; başlık, lisans ve yazar listesi `scripts/ml/train-set.json` içindedir (fotoğraflar depoda değil). Etiket okuma
-Tesseract kullanır (Apache-2.0).
+PaddleOCR'ın PP-OCRv5 ve PP-OCRv6 modellerini kullanır (Apache-2.0; küçültülmüş hâlleri ve lisans metni `public/ocr/ppocr-1/` içinde).

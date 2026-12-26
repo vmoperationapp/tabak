@@ -3,7 +3,7 @@ import type { Food } from '../lib/types';
 import data from './usda.json' with { type: 'json' };
 
 /**
- * ABD'de yaygın yemekler: USDA FoodData Central (FNDDS), kamu malı.
+ * ABD'de yaygın yemekler (us-) ve dünya mutfağı (dy-): USDA FoodData Central (FNDDS), kamu malı.
  * Dosya scripts/build-usda.mjs ile üretilir; elle değiştirmeyin.
  */
 export const USDA_RELEASE: string = data.release;

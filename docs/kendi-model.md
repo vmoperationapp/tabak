@@ -1,6 +1,6 @@
 # Kendi tanıma başlığımız ve tabak ayırma denemesi
 
-Tarih: 2026-12-25. İki soru: (1) Uygulamadaki SigLIP modelinin üstüne kendi eğittiğimiz küçük bir sınıflandırıcı öneriyi
+Tarih: 2026-12-25; dünya mutfağı 2026-12-26'da eklendi (3. bölüm, **uygulamadaki güncel sürüm odur**). İki soru: (1) Uygulamadaki SigLIP modelinin üstüne kendi eğittiğimiz küçük bir sınıflandırıcı öneriyi
 iyileştirir mi? (2) Tabaktaki tek bir yiyeceğe dokununca onu ayırıp tanımak işe yarar mı?
 
 **Kısa sonuç:** (1) Evet, iki ayrı sınama setinde de; dosya boyutu ve kod değişmiyor. (2) Dokunulan yerin çevresinden kare
@@ -113,6 +113,49 @@ görselinde dört küçültme yöntemi ilk 3'te 252–254 aralığında kaldı; 
 | 80 yiyecek, bütün fotoğraf: ilk sırada / ilk 3'te | 10 / 24 | 10 / 24 |
 | 80 yiyecek, dokunarak: ilk sırada / ilk 3'te | 49 / 64 (%80) | 47 / 64 (%80) |
 
+## 3. Dünya mutfağı (2026-12-26)
+
+İlk sürüm yalnız Türk ve ABD yemeklerini tanıyordu. 64 dünya yemeği eklendi (İtalyan, Çin, Japon, Kore, Tayland, Vietnam, Hint, Orta Doğu,
+Yunan, İspanyol, Latin Amerika, Fransız, Doğu Avrupa ve Alman mutfağı). Besin değerleri USDA'dandır (`scripts/build-usda.mjs`, kimlikler `dy-`).
+Aday yemek sayısı 144'ten **208'e** çıktı.
+
+**Veri.** Eğitim 930 fotoğraf (Türk 255, ABD 368, dünya 307), 24 yemek olmayan görsel. Sınama 254 fotoğraf (Türk 38, ABD 53, dünya 163; 58 dünya
+yemeği), 12 yemek olmayan görsel. Dünya fotoğrafları da Wikimedia Commons'tan alındı, model sonucu görülmeden gözle ayıklandı. Lisanslar (1220 görsel):
+CC BY-SA 793, CC BY 268, CC0 120, kamu malı 37, "No restrictions" 2.
+
+**Yöntem değişikliği.** Bütün yemekler birlikte eğitilince Türk yemeklerinde ilk sıra başarısı düşüyordu. Bu yüzden önce Türk ve ABD yemekleri
+eskisi gibi eğitilir, sonra onlar sabitken dünya yemekleri eklenir ve skorları 0,9 ile çarpılır (uygulama en çok Türk yemeğiyle kullanılır).
+Çarpan eğitim görsellerinde çapraz doğrulamayla seçildi.
+
+**4 öneri.** Aday sayısı artınca eski setteki Türk yemeklerinde ilk 3 başarısı %89'dan %84'e indi. Ekrandaki öneri sayısı 3'ten 4'e çıkarıldı
+(`TOP_K`); dört öneriyle oran yine %89. Yani Türk ve ABD tarafında kazanç yok, dünya mutfağının bedeli bir fazla öneridir.
+
+**Uygulama içinde ölçüm** (gerçek model; galeri → 1024 px JPEG → worker → ekrandaki öneri). Hiçbir fotoğraf eğitimde kullanılmadı:
+
+| Set | Tarayıcı | İlk sırada | İlk 3'te | Gösterilen 4 öneride |
+|---|---|---|---|---|
+| Dünya, 163 fotoğraf | Chromium ve WebKit | 140 (%86) | 152 (%93) | **155 (%95)** |
+| Eski set, Türk 105 | Chromium | 69 (%66) | 88 (%84) | **92 (%88)** |
+| | WebKit | 69 (%66) | 88 (%84) | **93 (%89)** |
+| Eski set, ABD 59 | Chromium ve WebKit | 52 (%88) | 56 (%95) | **56 (%95)** |
+| Ek sınama, Türk 38 | Chromium ve WebKit | 35 (%92) | 38 (%100) | **38 (%100)** |
+| Ek sınama, ABD 53 | Chromium ve WebKit | 45 (%85) | 48 (%91) | **49 (%92)** |
+| 80 yiyecek, bütün fotoğraf | Chromium ve WebKit | 10 (%12) | | 25 (%31) |
+| 80 yiyecek, dokunarak | Chromium | 49 (%61) | 64 (%80) | **66 (%82)** |
+| | WebKit | 48 (%60) | 64 (%80) | **65 (%81)** |
+
+- **1.2.0 ile karşılaştırma (eski set):** 1.2.0'da üç öneriyle Türk 93/105, ABD 56/59; şimdi dört öneriyle 92–93/105 ve 56/59. İlk sıradaki doğru
+  yanıt toplamda 124'ten 121'e indi.
+- Türk tarafında karışan yeni komşular: kısır ↔ tabbule, bazlama ↔ naan, mercimek köftesi ↔ falafel, et döner ↔ gyro.
+- **Ölçüm bir hata buldu:** ikinci bir yiyeceğe dokununca önceki yerin önerileri bir an ekranda kalıyordu. İlk Chromium ölçümünde bu yüzden 43/80
+  çıktı; düzeltmeden sonra yukarıdaki değerler geldi. Hata 1.2.0'da da vardı, 1.3.0 ile düzeldi.
+
+- **Kapsam dışı görsel:** yemek olmayan yeni 12 görselin hiçbirinde öneri çıkmadı; eski kapsam dışı setin 31 görselinin 11'inde çıktı
+  (çoğu yemekle ilgili sahne).
+- **Sınırlar:** Sınama fotoğrafları temiz ve çoğu tek yemekli; telefonda sofrada çekilmiş fotoğrafta oran daha düşük olabilir. 6 dünya yemeğinin sınama
+  fotoğrafı yok, 4 yemekte yalnız 1 eğitim görseli var. Değerler USDA'nın ABD tarifidir; bazı yemekler domuz etli tariftir ve adında yazar.
+- Afrika mutfağı ve bu listede olmayan bölgesel yemekler ölçülmedi.
+
 ## Komutlar
 
 `W` geçici çalışma klasörüdür. Adımlar yarıda kalırsa sürer. Commons içeriği değişebilir; birebir aynı küme için `train-set.json` başlıkları esastır.
@@ -124,7 +167,7 @@ python scripts/ml/head-sheets.py W/photos/train W/sheets  # gözle ayıklama say
 node scripts/ml/head-manifest.mjs W                  # train-set.json
 node scripts/ml/head-embed.mjs W/photos/train W/train.bin        # holdout, neg-train, neg-test, eval/photos → eval-wasm.bin için de
 python scripts/ml/head-hash.py W/hash.json eval/photos W/photos/train W/photos/holdout
-python scripts/ml/head-train.py W cv | final | eval
+python scripts/ml/head-train.py W cv | cv-dunya | final | eval
 node scripts/ml/segment-embed.mjs W --part 0/1 --auto
 python scripts/ml/segment-score.py W [etiket_dosyası]
 node scripts/ml/segment-time.mjs W

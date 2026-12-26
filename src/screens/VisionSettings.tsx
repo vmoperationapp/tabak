@@ -10,19 +10,19 @@ import { IconAlert, IconInfo } from '../components/Icons';
 
 const mb = (b: number) => fmt0(b / (1024 * 1024));
 
-/** Etiket okuma: gerçek fotoğraflarda başarısı düşük olduğu için varsayılan kapalı */
+/** Etiket okuma: gerçek fotoğrafların üçte birinde eksik veya yanlış okuduğu için varsayılan kapalı */
 function LabelReadingSettings() {
   const enabled = useSetting('labelReadingEnabled', false) ?? false;
   return (
     <section style={{ marginTop: 28 }} aria-labelledby="label-reading-h">
       <h2 id="label-reading-h">{t('Besin etiketini okuma (deneysel)')}</h2>
       <p style={{ marginTop: 8 }}>{t('Özel yemek eklerken paketin besin tablosunu çekersiniz; okunabilen değerler forma yazılır, siz paketle karşılaştırıp kaydedersiniz. Fotoğraf cihazınızda okunur ve saklanmaz.')}</p>
-      <p style={{ marginTop: 10 }}>{t('Çoğu fotoğrafta işe yaramıyor: 25 gerçek paket fotoğrafının yalnız 5’inde enerji, protein, karbonhidrat ve yağın dördü de doğru okundu. Emin olunamayan sonuç forma yazılmaz. Düz, net ve yakından çekilmiş tablolarda şansı daha yüksektir.')}</p>
+      <p style={{ marginTop: 10 }}>{t('Her fotoğrafta işe yaramaz: daha önce görülmemiş 40 gerçek paket fotoğrafının 27’sinde enerji, protein, karbonhidrat ve yağın dördü de doğru okundu. Emin olunamayan sonuç forma yazılmaz. Düz, net ve yakından çekilmiş tablolarda şansı daha yüksektir.')}</p>
       <label className="choice" style={{ marginTop: 14 }}>
         <input type="checkbox" name="label-reading" checked={enabled} onChange={(e) => void setSetting('labelReadingEnabled', e.target.checked)} />
         <span className="text">
           <strong>{t('Özel yemek formunda göster')}</strong>
-          <span>{t('İlk kullanımda yaklaşık 5 MB okuma dosyası iner.')}</span>
+          <span>{t('İlk kullanımda yaklaşık 8 MB okuma dosyası iner; sonra çevrimdışı da çalışır.')}</span>
         </span>
       </label>
     </section>
@@ -31,6 +31,7 @@ function LabelReadingSettings() {
 
 export function VisionSettings() {
   const enabled = useSetting('visionEnabled', false);
+  const labelReading = useSetting('labelReadingEnabled', false) ?? false;
   const online = useOnline();
   const toast = useToast();
   const [cached, setCached] = useState<boolean>();
@@ -64,24 +65,24 @@ export function VisionSettings() {
 
   async function disable() {
     await setSetting('visionEnabled', false);
-    await removeVisionModel();
+    await removeVisionModel(labelReading);
     setCached(false);
     toast.show(t('Fotoğraftan öneri kapatıldı ve model silindi.'));
   }
 
   return (
     <div className="prose">
-      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model katalogdaki yemeklerden en olası 3 tanesini önerir. Tabakta birden çok yiyecek varsa fotoğrafta tek tek dokunursunuz; uygulama kendiliğinden ayırmaz. Seçtikleriniz tipik porsiyonla eklenir; gram fotoğraftan tahmin edilmez, siz düzeltirsiniz.')}</p>
+      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model katalogdaki yemeklerden en olası 4 tanesini önerir. Tabakta birden çok yiyecek varsa fotoğrafta tek tek dokunursunuz; uygulama kendiliğinden ayırmaz. Seçtikleriniz tipik porsiyonla eklenir; gram fotoğraftan tahmin edilmez, siz düzeltirsiniz.')}</p>
       <ul>
         <li>{t('Fotoğrafınız cihazdan çıkmaz; inceleme tarayıcıda yapılır.')}</li>
-        <li>{t('İlk açılışta yaklaşık {0} MB model ve çalışma dosyası indirilir (model Hugging Face’ten, sürümü sabit). Sonra çevrimdışı da çalışır. Wi-Fi önerilir.', VISION_MODEL.approxDownloadMb + 14)}</li>
+        <li>{t('İlk açılışta yaklaşık {0} MB model ve çalışma dosyası indirilir (model Hugging Face’ten, sürümü sabit). Sonra çevrimdışı da çalışır. Wi-Fi önerilir.', VISION_MODEL.approxDownloadMb + 4)}</li>
         <li>{t('Yalnız katalogdaki yemekleri tanıyabilir; kendi eklediğiniz yemekleri tanımaz.')}</li>
       </ul>
 
       <div className="panel">
         <h2 style={{ fontSize: '1.1rem' }}>{t('Ölçülen doğruluk')}</h2>
-        <p style={{ marginTop: 6 }}>{t('Uygulamanın içinde, 61 yemeğin 164 fotoğrafıyla ölçüldü (144 aday yemek). Doğru yemek önerilen ilk 3 içinde 149 fotoğrafta (%91), ilk sırada 124 fotoğrafta (%76) çıktı. İlk 3 oranı Türk yemeklerinde %89, ABD yemeklerinde %95. Birden çok yiyecekli 24 tabakta dokunulan 80 yiyeceğin 64’ü (%80) ilk 3 öneride çıktı. Özellikle yayla çorbası, kısır, karnıyarık ve lahmacun karışabiliyor. İnceleme süresi telefona göre değişir; her fotoğrafta ekranda yazar.')}</p>
-        <p className="muted small" style={{ marginTop: 6 }}>{t('Model: Google SigLIP base (Apache-2.0), 4 bit. Yemekleri ayıran katman, Wikimedia Commons’taki 623 fotoğrafla bu uygulama için eğitildi.')}</p>
+        <p style={{ marginTop: 6 }}>{t('Uygulamanın içinde, eğitimde kullanılmamış fotoğraflarla ölçüldü (208 aday yemek). Doğru yemek önerilen 4 yemeğin içindeydi: Türk mutfağında 105 fotoğrafın 92’si (%88), ABD mutfağında 59 fotoğrafın 56’sı (%95), dünya mutfağında 163 fotoğrafın 155’i (%95). Birden çok yiyecekli 24 tabakta dokunulan 80 yiyeceğin 65 tanesi (%81) dört öneri içinde çıktı. Özellikle yayla çorbası, kısır ve mercimek köftesi karışabiliyor. İnceleme süresi telefona göre değişir; her fotoğrafta ekranda yazar.')}</p>
+        <p className="muted small" style={{ marginTop: 6 }}>{t('Model: Google SigLIP base (Apache-2.0), 4 bit. Yemekleri ayıran katman, Wikimedia Commons’taki 930 fotoğrafla bu uygulama için eğitildi.')}</p>
       </div>
 
       {lowMemory && (

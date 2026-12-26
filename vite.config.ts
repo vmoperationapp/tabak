@@ -65,13 +65,14 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest,json}'],
         // Görsel model dosyaları büyük; yalnızca kullanıcı açarsa indirilip ayrı önbelleğe alınır.
-        globIgnores: ['**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js'],
+        globIgnores: ['**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js', '**/ocr.worker-*.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {
             // Sürümlü/hash'li büyük dosyalar: bir kez indir, önbellekten kullan
+            // (/ort/ model çalıştırıcısıdır; etiket okuma da kullanır, bkz. removeVisionModel)
             urlPattern: ({ url }) =>
               url.origin === self.location.origin && (url.pathname.includes('/ort/') || url.pathname.includes('/vision.worker-')),
             handler: 'CacheFirst',
@@ -88,10 +89,11 @@ export default defineConfig({
             options: { cacheName: 'tabak-barkod', expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [200] } },
           },
           {
-            // Besin etiketi okuma: ilk taramada iner, sonra çevrimdışı çalışır
-            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/ocr/'),
+            // Besin etiketi okuma: ilk taramada iner, sonra çevrimdışı çalışır. Dört dosya: iki model, harf listesi ve
+            // worker; sınır dört olduğu için önceki sürümün dosyaları silinir
+            urlPattern: ({ url }) => url.origin === self.location.origin && (url.pathname.includes('/ocr/') || url.pathname.includes('/ocr.worker-')),
             handler: 'CacheFirst',
-            options: { cacheName: 'tabak-etiket-okuma', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [200] } },
+            options: { cacheName: 'tabak-etiket-okuma', expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [200] } },
           },
           {
             // Etiket gömmeleri küçük; çevrimdışı çalışır, çevrimiçiyken arka planda yenilenir

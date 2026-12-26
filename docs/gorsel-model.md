@@ -4,8 +4,8 @@ Tarih: 2026-11-30, son ölçüm 2026-12-25. Amaç: ücretsiz, cihazda (tarayıc�
 fotoğraftan önerecek kadar iyi olup olmadığını küçük bir örnek setle sınamak. Kural: sahte tanıma
 sonucu üretmemek; model yeterli değilse yalnız fotoğraf + elle giriş akışını bırakmak.
 
-> **Güncel durum (2026-12-25):** Etiket gömmeleri artık fotoğraflarla düzeltiliyor. Aynı 164 fotoğrafta uygulama içi sonuç ilk 3'te
-> **%91 (149/164)**, ilk sırada **%76 (124/164)**. Yöntem ve veri: [kendi-model.md](kendi-model.md). Aşağıdaki rapor önceki, yalnız metin
+> **Güncel durum (2026-12-26):** Etiket gömmeleri artık fotoğraflarla düzeltiliyor, aday sayısı 208 ve ekranda 4 öneri var. Doğru yemek bu dördün
+> içinde: Türk 92/105 (%88), ABD 56/59 (%95), dünya mutfağı 155/163 (%95). Yöntem ve veri: [kendi-model.md](kendi-model.md). Aşağıdaki rapor önceki, yalnız metin
 > gömmeli sürümün (1.1.0) ölçümüdür ve karşılaştırma tabanı olarak durur.
 
 ## Yöntem
@@ -93,7 +93,7 @@ Model, **yalnızca öneri** olarak yeterli bulundu: doğru yemek fotoğrafların
 sıradaki tahmin ancak %61 doğru olduğu için hiçbir şey kendiliğinden eklenmez:
 
 1. Özellik varsayılan **kapalı**; Ayarlar → Fotoğraftan öneri ekranında ölçülen doğruluk ve indirme
-   boyutu (~78 MB: model 64 MB + çalışma dosyası 14 MB) gösterilerek açılır.
+   boyutu (~68 MB: model 64 MB + sıkıştırılmış çalışma dosyası 4 MB) gösterilerek açılır.
 2. Fotoğraf eklenince 3 olası yemek düğme olarak gösterilir; kullanıcı tabağında olanları seçer (birden çok
    olabilir). Yemek tipik porsiyonla eklenir ve öyle işaretlenir; gramı ve ekleri kullanıcı düzeltir.
 3. Eşik altı skorlarda "tanınamadı" denir; model hiç yüklenemezse fotoğraf + elle giriş akışı aynen çalışır.

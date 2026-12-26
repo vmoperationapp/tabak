@@ -1,0 +1,8 @@
+det.onnx, rec.onnx and chars.json are modified copies of PaddleOCR models by the PaddlePaddle Authors,
+licensed under the Apache License, Version 2.0 (see LICENSE in this folder).
+
+  det.onnx  https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx  revision e6f4fa85f00e168c862bc462aebca69eef9b3d3d
+  rec.onnx  https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx   revision b8f84f0b80c529de40b4fbb3544b84fa7233a513
+
+Changes: weights are stored as 8-bit integers; the output of rec.onnx is limited to Latin letters, digits and
+common symbols (18,710 classes reduced to 333). Made with scripts/ml/ocr-shrink.py.

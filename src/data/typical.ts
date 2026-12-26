@@ -36,6 +36,19 @@ const TYPICAL: Record<string, [measure: number, quantity: number]> = {
   'us-cilek': [1, 1],
   'us-avokado': [0, 4],
   'us-hindi': [0, 2],
+  'dy-bruschetta': [0, 2],
+  'dy-cin-mantisi': [0, 6],
+  'dy-idli': [0, 2],
+  'dy-falafel': [0, 4],
+  'dy-patatesli-omlet': [0, 2],
+  'dy-churros': [0, 3],
+  'dy-tamale': [0, 2],
+  'dy-plantain': [0, 4],
+  'dy-krep': [0, 2],
+  'dy-pierogi': [0, 6],
+  'dy-patates-mucveri': [0, 2],
+  'dy-lahana-sarmasi': [0, 2],
+  'dy-midye': [0, 10],
 };
 
 export function typicalPortion(food: Food): { measure: number | 'gram'; quantity: number } {

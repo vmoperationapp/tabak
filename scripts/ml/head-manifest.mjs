@@ -15,7 +15,7 @@ for (const [side, ad] of [['train', 'egitim'], ['neg-train', 'egitim_yemek_olmay
     const i = Number(p.file.match(/_(\d+)\.jpg$/)[1]);
     if (!side.startsWith('neg') && !keep[side][p.label]?.includes(i)) continue;
     if (!existsSync(join(W, 'photos', side, p.file))) continue;
-    out[ad][p.file] = [p.title, p.license, p.artist || p.user];
+    out[ad][p.file] = [p.title, p.license, p.artist && !p.artist.includes('@') ? p.artist : p.user];
     const k = p.license.replace(/ \d.*$/, '');
     lic[k] = (lic[k] ?? 0) + 1;
   }

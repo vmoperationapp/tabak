@@ -1,10 +1,10 @@
 // Etiket okumayı gerçek tarayıcıda ölçer: src/lib/ocr.ts Vite ile derlenir, alt yoldan (/alt/) sunulur,
-// fotoğraflar tek tek okunur. Önce: node scripts/copy-ocr.mjs
+// fotoğraflar tek tek okunur. Önce: node scripts/copy-ort.mjs
 //   node scripts/ml/ocr-eval.mjs <veri-klasörü> [--split dev|test] [--browser chromium|webkit] [--ids a,b]
 //   node scripts/ml/ocr-eval.mjs <veri-klasörü> --score <okuma.json>     (okumadan yeniden puanla)
 // Veri klasörü depo dışında: data/set.json (id, group, split, truth, basis) ve photos/<id>.jpg
 import { createServer } from 'node:http';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseLabel } from '../../src/lib/labelParser.ts';
@@ -22,19 +22,19 @@ async function readAll() {
   const pw = await import('@playwright/test');
   const base = '/alt/';
   const built = await build({
-    configFile: false, logLevel: 'error', base, publicDir: false,
-    build: { write: false, target: 'es2022', minify: false, lib: { entry: resolve('src/lib/ocr.ts'), formats: ['es'], fileName: 'ocr-eval' } },
+    configFile: false, logLevel: 'error', base, publicDir: false, worker: { format: 'es' }, define: { __ORT_VERSION__: JSON.stringify(readdirSync('public/ort')[0]) },
+    build: { write: false, target: 'es2022', minify: false, rollupOptions: { input: { 'ocr-eval': resolve('src/lib/ocr.ts') }, preserveEntrySignatures: 'strict', output: { entryFileNames: '[name].js' } } },
   });
   const files = new Map([built].flat().flatMap((b) => b.output).map((o) => [base + o.fileName, o.code ?? o.source]));
   const entry = [...files.keys()].find((k) => k.includes('ocr-eval'));
-  const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.jpg': 'image/jpeg' };
+  const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.json': 'application/json' };
   const outside = [];
   const server = createServer((req, res) => {
     const p = decodeURIComponent(req.url.split('?')[0]);
     const type = mime[extname(p)] ?? 'application/octet-stream';
     if (p === base) return res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>ocr</title>');
     if (files.has(p)) return res.writeHead(200, { 'content-type': type }).end(files.get(p));
-    const file = p.includes('..') ? null : p.startsWith(`${base}ocr/`) ? join('public', p.slice(base.length)) : p.startsWith(`${base}photos/`) ? join(dir, p.slice(base.length)) : null;
+    const file = p.includes('..') ? null : /^\/alt\/(ocr|ort)\//.test(p) ? join('public', p.slice(base.length)) : p.startsWith(`${base}photos/`) ? join(dir, p.slice(base.length)) : null;
     if (!file || !existsSync(file)) return res.writeHead(404).end();
     res.writeHead(200, { 'content-type': type }).end(readFileSync(file));
   });

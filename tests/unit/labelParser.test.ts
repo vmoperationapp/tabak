@@ -64,6 +64,48 @@ describe('parseLabel: İngilizce etiket', () => {
   });
 });
 
+describe('parseLabel: alışılmadık düzenler', () => {
+  it('düz yazı biçimindeki etiketi okur', () => {
+    const r = parseLabel(join('İçindekiler: un, şeker, protein (%3), tuz.', 'Enerji ve Besin Öğeleri (100 g için): Enerji 2098 kJ/501 kcal, Yağ 24 (g), Doymuş Yağ 11 (g), Karbonhidrat', '62,5 (g), Şekerler 30 (g), Lif 3,1 (g), Protein 7,4 (g), Tuz 0,45 (g)'));
+    expect(r.basis).toBe('100g');
+    expect(r.per100).toMatchObject({ kcal: 501, fat: 24, satFat: 11, carb: 62.5, protein: 7.4, salt: 0.45 });
+  });
+
+  it('alt alta iki tabloda 100 ml tablosunu alır, porsiyon tablosuyla karıştırmaz', () => {
+    const r = parseLabel(join(' 100 ml için', 'Enerji:      180 kJ/42,5 kcal', 'Yağ:      0 g', 'Karbonhidrat:      10,1 g', 'Protein:      0 g', ' 1 porsiyon için (250 ml)      %RA', 'Enerji:      450 kJ/106 kcal      %5', 'Yağ:      0 g      %0', 'Karbonhidrat:      25 g      %10', 'Protein:      0 g      %0'));
+    expect(r.basis).toBe('100ml');
+    expect(r.per100).toMatchObject({ kcal: 42.5, fat: 0, carb: 10.1, protein: 0 });
+  });
+
+  it('25 g’lık porsiyonun kalorisini kJ sanmaz (100 g değeri dört katıdır)', () => {
+    const r = parseLabel(join('Besin Öğeleri      1 porsiyon (25 g)      100 g', 'Enerji (kcal)      125      501', 'Yağ (g)      6,0      24,0', 'Karbonhidrat (g)      15,6      62,5', 'Lif (g)      0,8      3,1', 'Protein (g)      1,9      7,4'));
+    expect(r.per100).toMatchObject({ kcal: 501, fat: 24, carb: 62.5, protein: 7.4 });
+  });
+
+  it('"2347/570" bitişik okunduysa kJ/kcal oranından ayırır', () => {
+    const r = parseLabel(join('Besin Öğeleri      100 g', 'Enerji (kJ/kcal)      20981501', 'Yağ (g)      24,0', 'Karbonhidrat (g)      62,5', 'Lif (g)      3,1', 'Protein (g)      7,4'));
+    expect(r.per100.kcal).toBe(501);
+    // Oran tutmuyorsa ayırmaz
+    expect(parseLabel(join('Besin Öğeleri      100 g', 'Enerji (kJ/kcal)      20981333', 'Yağ (g)      24,0', 'Protein (g)      7,4')).per100.kcal).toBeUndefined();
+  });
+
+  it('iki ürünün 100 g sütunları yan yanaysa ilkini alır ve şüpheli sayar', () => {
+    const r = parseLabel(join('Enerji ve            Light          Klasik', 'Besin Öğeleri      100 g için     100 g için', 'Enerji (kJ/kcal)    1260/300       2585/618', 'Yağ (g)               30,0           66,3', 'Karbonhidrat (g)       5,4            4,8', 'Protein (g)            0,6            0,9'));
+    expect(r.per100).toMatchObject({ kcal: 300, fat: 30, carb: 5.4, protein: 0.6 });
+    expect(r).toMatchObject({ suspect: true, verified: false });
+  });
+
+  it('enerjinin adı bozuk okunsa da birimi yazıyorsa tanır', () => {
+    const r = parseLabel(join('Besin Öğeleri      100 g', 'Eneni      374 kcal', '      1581 kJ/', 'Yağ      3,6 g', 'Karbonhidrat      71 g', 'Protein      8,9 g'));
+    expect(r.per100.kcal).toBe(374);
+  });
+
+  it('iki satıra bölünmüş başlıktaki 100 g ve porsiyon gramını kalori sanmaz', () => {
+    const r = parseLabel(join('ENERJİ ve      100 g      1 porsiyon (30 g)', 'BESİN ÖĞELERİ', 'Enerji (kJ/kcal)      1593/376      478/113', 'Yağ (g)      1,2      0,4', 'Karbonhidrat (g)      81,0      24,3', 'Protein (g)      7,6      2,3'));
+    expect(r.per100).toMatchObject({ kcal: 376, fat: 1.2, carb: 81, protein: 7.6 });
+  });
+});
+
 describe('parseLabel: OCR gürültüsü', () => {
   it('okunamayan değer eksik kalır, 0 sayılmaz ve sonuç doğrulanmış olmaz', () => {
     const r = parseLabel(join('Besin Öğeleri      100 g', 'Enerji (kJ/kcal)   2098/501', 'Yağ (g)   ??', 'Karbonhidrat (g)   62,5', 'Protein (g)   7,4'));

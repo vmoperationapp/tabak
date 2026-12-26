@@ -3,7 +3,7 @@
 // Kullanım: node scripts/build-vision-embeddings.mjs
 import { writeFile, mkdir } from 'node:fs/promises';
 import { AutoTokenizer, SiglipTextModel } from '@huggingface/transformers';
-import { LABEL_IDS, US_LABEL_IDS, promptsFor } from './vision-labels.mjs';
+import { LABEL_IDS, US_LABEL_IDS, WORLD_LABEL_IDS, promptsFor } from './vision-labels.mjs';
 import { VISION_MODEL } from '../src/lib/visionConfig.ts';
 
 const tokenizer = await AutoTokenizer.from_pretrained(VISION_MODEL.id, { revision: VISION_MODEL.revision });
@@ -16,7 +16,7 @@ const norm = (v) => {
 
 const labels = [];
 let dim = 0;
-for (const id of [...LABEL_IDS, ...US_LABEL_IDS]) {
+for (const id of [...LABEL_IDS, ...US_LABEL_IDS, ...WORLD_LABEL_IDS]) {
   const prompts = promptsFor(id);
   const out = await textModel(tokenizer(prompts, { padding: 'max_length', truncation: true }));
   const t = out.pooler_output;

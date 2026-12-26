@@ -1,6 +1,6 @@
 # Yol haritası
 
-Son güncelleme: 2026-12-25. Her görevin durumu, kaynağı ve test sonucu [PROGRESS.md](../PROGRESS.md) dosyasındadır; burada yalnız
+Son güncelleme: 2026-12-26. Her görevin durumu, kaynağı ve test sonucu [PROGRESS.md](../PROGRESS.md) dosyasındadır; burada yalnız
 kurallar, kalan işlerin sırası ve 5. bölümün kararı durur.
 
 ## Kurallar

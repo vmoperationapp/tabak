@@ -3,7 +3,7 @@ import { createProfile } from './helpers';
 
 const person = { sex: 'Kadın' as const, age: '35', height: '165', weight: '68' };
 
-/** Sentetik besin etiketi: gerçek okuyucu (Tesseract) gerçek bir PNG üzerinde çalışır. */
+/** Sentetik besin etiketi: gerçek okuyucu (PaddleOCR modelleri) gerçek bir PNG üzerinde çalışır. */
 async function drawLabel(page: import('@playwright/test').Page, rows: [string, string][]): Promise<Buffer> {
   const url = await page.evaluate((lines) => {
     const c = document.createElement('canvas');
@@ -68,6 +68,41 @@ test('besin etiketi okunur, forma yazılır ve kullanıcı onayıyla kaydedilir'
   await expect(page.getByRole('dialog', { name: 'zzz bisküvi' })).toBeVisible();
   // Fotoğraf cihazdan çıkmaz, okuyucu dışarıdan dosya indirmez
   expect(outside).toEqual([]);
+});
+
+test('okuma dosyaları bir kez indikten sonra etiket çevrimdışı da okunur', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Service worker testi yalnız Chromium’da');
+  test.setTimeout(120_000);
+  const rows: [string, string][] = [
+    ['Enerji (kJ/kcal)', '2025 / 484'],
+    ['Yağ (g)', '22,5'],
+    ['Karbonhidrat (g)', '62,0'],
+    ['Lif (g)', '3,2'],
+    ['Protein (g)', '7,4'],
+  ];
+  let dialog = await openCustomFood(page);
+  await page.evaluate(async () => void (await navigator.serviceWorker.ready));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const open = async () => {
+    await page.getByLabel('Yemek ara').fill('zzz bisküvi');
+    await page.getByRole('button', { name: 'Özel yemek ekle' }).click();
+    return page.getByRole('dialog');
+  };
+  dialog = await open();
+  const label = pick(await drawLabel(page, rows));
+  await dialog.getByLabel('Galeriden besin etiketi fotoğrafı seç').setInputFiles(label);
+  await expect(dialog.locator('input[name=kcal]')).toHaveValue('484', { timeout: 60_000 });
+
+  await context.setOffline(true);
+  await page.reload();
+  dialog = await open();
+  await dialog.getByLabel('Galeriden besin etiketi fotoğrafı seç').setInputFiles(label);
+  await expect(dialog.locator('input[name=kcal]')).toHaveValue('484', { timeout: 60_000 });
+  await expect(dialog.locator('input[name=protein]')).toHaveValue('7,4');
+  // Önbellekte yalnız bu sürümün dört dosyası durur
+  expect(await page.evaluate(async () => (await (await caches.open('tabak-etiket-okuma')).keys()).length)).toBe(4);
+  await context.setOffline(false);
 });
 
 test('protein okunamayınca sonuç şüphelidir: forma hiçbir sayı yazılmaz', async ({ page }) => {

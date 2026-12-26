@@ -39,7 +39,7 @@ const SIMPLE = {
 
 const [sr, survey] = await Promise.all([srPath, fnddsPath].map(async (p) => JSON.parse(await readFile(p, 'utf8'))));
 const srBy = new Map((sr.SRLegacyFoods ?? []).map((f) => [String(f.ndbNumber), f]));
-const fnBy = new Map(survey.SurveyFoods.map((f) => [f.fdcId, f]));
+const fnBy = new Map([...survey.SurveyFoods, ...(sr.SRLegacyFoods ?? [])].map((f) => [f.fdcId, f]));
 const amount = (f, no) => f.foodNutrients.find((n) => String(n.nutrient.number) === no)?.amount;
 const problems = [];
 
@@ -61,7 +61,7 @@ const put = (id, v) => (foods[id] = Object.keys(MICROS).map((k) => round(k, v[k]
 const usda = JSON.parse(await readFile('src/data/usda.json', 'utf8'));
 for (const f of usda.foods) {
   const rec = fnBy.get(f.fdcId);
-  if (!rec) problems.push(`${f.id}: FNDDS ${f.fdcId} yok`);
+  if (!rec) problems.push(`${f.id}: USDA ${f.fdcId} yok`);
   else put(f.id, read(rec, MICROS));
 }
 for (const [id, no] of Object.entries(SIMPLE)) {

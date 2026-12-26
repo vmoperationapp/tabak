@@ -98,6 +98,10 @@ export const FOOD_NOTES_EN: Record<string, string> = {
   'us-clam-chowder': 'Contains shellfish.',
   'us-egg-roll': 'Contains shellfish.',
   'us-sezar-salata': 'Add the dressing separately.',
+  'dy-yunan-salatasi': 'Add the dressing separately.',
+  'dy-paella': 'Contains shellfish.',
+  'dy-kalamar': 'Contains shellfish.',
+  'dy-midye': 'Contains shellfish.',
 };
 
 export const MEASURES_EN: Record<string, string> = {

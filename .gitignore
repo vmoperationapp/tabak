@@ -15,6 +15,4 @@ eval/photos/
 eval/plates/
 # Derleme öncesi node_modules'tan kopyalanan ONNX Runtime WASM dosyaları
 public/ort/
-# Derleme öncesi node_modules'tan kopyalanan etiket okuma (Tesseract) dosyaları
-public/ocr/
 .claude/settings.local.json

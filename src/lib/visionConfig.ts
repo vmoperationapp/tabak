@@ -21,7 +21,8 @@ export const VISION_MODEL = {
 export const MIN_SCORE = 0.04;
 /** SigLIP girişi: 224×224, piksel değeri (x/255 − 0,5) / 0,5 (preprocessor_config.json) */
 export const INPUT_SIZE = 224;
-export const TOP_K = 3;
+/** Gösterilen öneri sayısı. Dünya mutfağı eklenince 3'te kalmak Türk yemeklerini geriletiyordu (docs/kendi-model.md). */
+export const TOP_K = 4;
 /**
  * Model dosyalarının önbellek adı. Aynı github.io kökünde başka uygulamalar olabileceği için
  * transformers.js'in genel 'transformers-cache' adı yerine uygulamaya özel ad kullanılır.

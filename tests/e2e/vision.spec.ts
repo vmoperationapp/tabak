@@ -9,7 +9,8 @@ import { openAddMeal, startWithoutProfile } from './helpers';
 // Yerel fotoğraflar (eval/photos) depoda yoktur. Çalıştırma: VISION_E2E=1 npx playwright test vision
 // Süre ölçerken --workers=1 kullanın. Chromium'un işlemci yavaşlatması (setCPUThrottlingRate) modelin
 // çalıştığı worker'ı ETKİLEMEZ (×20'de süre aynı kaldı); telefon hızı ancak gerçek telefonda ölçülür.
-const DIR = 'eval/photos';
+// VISION_DIR: başka bir klasörü ölçmek için (dosya adı: <yemek kimliği>_NN.jpg)
+const DIR = process.env.VISION_DIR ?? 'eval/photos';
 const CHUNKS = Number(process.env.VISION_CHUNKS ?? 4);
 const EXCLUDE = new Set<string>(JSON.parse(readFileSync('scripts/eval-exclude.json', 'utf8')).dosyalar);
 // VISION_NEW=1: yalnız scripts/eval-set.json'da olmayan (henüz ölçülmemiş) görseller
