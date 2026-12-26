@@ -10,7 +10,7 @@ import sharp from 'sharp';
 const PKG = 'io.github.vmoperationapp.tabak';
 const out = process.argv[2] ?? 'test-results/android';
 mkdirSync(out, { recursive: true });
-const sh = (...a) => execFileSync('adb', ['shell', ...a], { encoding: 'utf8' });
+const sh = (...a) => execFileSync('adb', ['shell', ...a], { encoding: 'utf8', timeout: 45_000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(what, fn, ms = 30_000) {
   const end = Date.now() + ms;
@@ -31,23 +31,32 @@ let page;
 
 async function open() {
   sh('am', 'force-stop', PKG);
-  sh('am', 'start', '-W', '-n', `${PKG}/.MainActivity`);
-  page = await (await device.webView({ pkg: PKG })).page();
+  sh('am', 'start', '-n', `${PKG}/.MainActivity`);
+  // Yeniden açılınca eski sürecin penceresi listede bir süre daha durur: yeni sürecin kimliğiyle eşleştir
+  const pid = await until('süreç', () => { try { return Number(sh('pidof', PKG).trim().split(' ')[0]); } catch { return 0; } });
+  const view = await until('pencere', () => device.webViews().find((w) => w.pkg() === PKG && w.pid() === pid), 60_000);
+  page = await limit(view.page(), 60_000, 'pencereye bağlanma');
   page.setDefaultTimeout(30_000);
   await page.waitForSelector('#root *');
 }
-async function step(name, fn) {
+/** Askıda kalan adım bütün denemeyi durdurmasın */
+const limit = (p, ms, what) => Promise.race([p, wait(ms).then(() => { throw new Error(`${what}: ${ms / 1000} sn içinde bitmedi`); })]);
+async function step(name, fn, ms = 180_000) {
   const t = Date.now();
   let r;
   try {
-    r = { ad: name, sonuc: 'geçti', bilgi: (await fn()) ?? undefined };
+    r = { ad: name, sonuc: 'geçti', bilgi: (await limit(fn(), ms, 'adım')) ?? undefined };
   } catch (e) {
     r = { ad: name, sonuc: 'KALDI', bilgi: String(e?.message ?? e).split('\n').slice(0, 6).join(' | ') };
   }
   r.sn = +((Date.now() - t) / 1000).toFixed(1);
   results.push(r);
   console.log(`${r.sonuc.padEnd(6)} ${name} (${r.sn} sn)${r.bilgi ? `: ${r.bilgi}` : ''}`);
-  await device.screenshot({ path: join(out, `${String(results.length).padStart(2, '0')}.png`) }).catch(() => undefined);
+  try {
+    writeFileSync(join(out, `${String(results.length).padStart(2, '0')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26, timeout: 30_000 }));
+  } catch {
+    /* görüntü alınamadı; adımın sonucu değişmez */
+  }
 }
 const go = (hash) => page.evaluate((h) => void (location.hash = h), hash);
 /** Başka uygulama (kamera, dosya seçici, paylaşım) öne geldi mi; geldiyse geri dön */
@@ -144,7 +153,7 @@ await step('Fotoğraf modeli paketten yükleniyor ve çalışıyor', async () =>
   await busy.waitFor({ state: 'detached', timeout: 180_000 });
   if (await page.getByText(/incelenemedi|yüklenemedi/).count()) throw new Error('inceleme hatası');
   return `inceleme ${((Date.now() - t) / 1000).toFixed(1)} sn (öykünücü; telefon hızı değildir)`;
-});
+}, 420_000);
 await step('Hatırlatıcı bildirimi saatinde geliyor', async () => {
   await go('#/ayarlar/hatirlatici');
   const now = sh('date', '+%H:%M:%S').trim().split(':').map(Number);
@@ -158,7 +167,7 @@ await step('Hatırlatıcı bildirimi saatinde geliyor', async () => {
   const n = await until('bildirim', () => sh('dumpsys', 'notification', '--noredact').match(/android\.title=String \((Tabak:[^)]*)\)/)?.[1], 240_000);
   sh('am', 'start', '-n', `${PKG}/.MainActivity`);
   return `${time} için "${n}", kurulu alarm satırı ${alarms}`;
-});
+}, 330_000);
 await step('Yedek dosyası paylaşım menüsüne veriliyor', async () => {
   await go('#/ayarlar/yedek');
   await page.getByRole('button', { name: 'Yedeği indir' }).click();
@@ -173,7 +182,7 @@ await step('Çökme yok', async () => {
 });
 
 writeFileSync(join(out, 'sonuc.json'), JSON.stringify({ cihaz: device.model(), android: sh('getprop', 'ro.build.version.release').trim(), sonuclar: results }, null, 1));
-await device.close();
+await limit(device.close(), 10_000, 'kapanış').catch(() => undefined);
 const failed = results.filter((r) => r.sonuc !== 'geçti').length;
 console.log(`${results.length - failed}/${results.length} adım geçti`);
 process.exit(failed ? 1 : 0);
