@@ -18,7 +18,7 @@ Son güncelleme: 2026-12-26 (sürüm 1.6.0). Soru: telefonda çalışacak bir y�
 gösterilmeyen yiyeceklerin artık soruyla ekrana gelmesinde. Fotoğraf başına kör sette 2,5, zor sette 1,7 soru çıkıyor. Kör sette 88 yiyeceğin 17'si hâlâ
 hiçbir biçimde ekrana gelmiyor.
 
-Bütün sayılar uygulamanın içinde, gerçek modelle, Chromium'da ölçüldü. Hiçbir ad kendiliğinden öğüne eklenmez.
+Bütün sayılar uygulamanın içinde, gerçek modelle, Chromium'da ölçüldü. iPhone'un tarayıcı motorunda (WebKit) kör set: 47 ad, 20 yanlış, seçeneklerle 68, ekranda 71. Hiçbir ad kendiliğinden öğüne eklenmez.
 
 ## Zor set: yemek türüne göre
 

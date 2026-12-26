@@ -94,7 +94,8 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 - **Tarayıcı testleri: 110 geçti, 0 hata, 20 atlandı** (Chromium ve WebKit; `npm run test:e2e`, ayrıntı `playwright-report/`). Atlananlar: elle açılan gerçek model ölçümleri (16)
   ve WebKit'te çalıştırılamayan kamera ile üç çevrimdışı testi.
 - Gerçek modelle uygulama içi ölçüm (Chromium): 471 tek yemekli fotoğraf (Türk 102/105, ABD 59/59, dünya 159/163), dokunarak 69/80, tabak setleri yukarıdaki gibi.
-  Fotoğraf başına ortanca 1,4 sn. **Yeni ayırıcı gerçek modelle WebKit'te bu sürümde ölçülmedi**; WebKit testleri sahte modelle çalışır.
+  Fotoğraf başına ortanca 1,4 sn. WebKit'te (iPhone'un tarayıcı motoru) aynı 88 yiyecek: 47 ad, 20 yanlış, seçeneklerle 68, ekranda 71; dokunarak 68/80;
+  ortanca 2,3 sn. Tek yemekli 471 fotoğraf WebKit'te bu sürümde yeniden ölçülmedi.
 - **1.5.0'dan geçiş denendi:** yayındaki sürüm `/tabak/` altında açılıp öğün, fotoğraf, su ve kilo girildi, 1.6.0'a güncellendi. 12 tablonun hiçbiri değişmedi; eski kullanıcıya
   yalnız 20 MB'lık ek dosya soruldu, sonra çevrimdışı açıldı.
 - Android öykünücüsü 11/11; iPhone simülatörü temel akış (bağlantılar `docs/native.md` içinde).
