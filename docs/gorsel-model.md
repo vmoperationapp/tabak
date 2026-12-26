@@ -4,9 +4,27 @@ Tarih: 2026-11-30, son ölçüm 2026-12-25. Amaç: ücretsiz, cihazda (tarayıc�
 fotoğraftan önerecek kadar iyi olup olmadığını küçük bir örnek setle sınamak. Kural: sahte tanıma
 sonucu üretmemek; model yeterli değilse yalnız fotoğraf + elle giriş akışını bırakmak.
 
-> **Güncel durum (2026-12-26):** Etiket gömmeleri artık fotoğraflarla düzeltiliyor, aday sayısı 208 ve ekranda 4 öneri var. Doğru yemek bu dördün
-> içinde: Türk 92/105 (%88), ABD 56/59 (%95), dünya mutfağı 155/163 (%95). Yöntem ve veri: [kendi-model.md](kendi-model.md). Aşağıdaki rapor önceki, yalnız metin
-> gömmeli sürümün (1.1.0) ölçümüdür ve karşılaştırma tabanı olarak durur.
+> **Güncel durum (1.5.0, 2026-12-26):** Model artık SigLIP 2 base (8 bit, 97 MB), uygulamanın kendi adresinden iner; aday sayısı 272, ekranda 4 öneri var. Doğru yemek bu
+> dördün içinde: Türk 102/105 (%97), ABD 59/59, dünya mutfağı 159/163 (%98). Yöntem ve veri: [kendi-model.md](kendi-model.md), 4. bölüm. Aşağıda "Sıkıştırma" bölümü
+> güncel modeli anlatır; gerisi yalnız metin gömmeli ilk sürümün (1.1.0) ölçümüdür ve karşılaştırma tabanı olarak durur.
+
+## Sıkıştırma (1.5.0)
+
+Önceki 4 bitlik dosya küçüktü ama fotoğraf özetini bozuyordu. Aynı SigLIP 1 modelinin sıkıştırılmamış hâline ne kadar benzediği (kosinüs, 1 = aynı):
+
+| Biçim | Boyut | Benzerlik |
+|---|---|---|
+| 1.4.0'daki hazır 4 bit dosya | 64 MB | 0,97 |
+| 4 bit, 32'lik blok | 69 MB | 0,978 |
+| 4 bit, 16'lık blok | 83 MB | 0,988 |
+| Karışık 4 ve 8 bit | 90–98 MB | 0,992–0,995 |
+| **8 bit, 128'lik blok (seçilen)** | **97 MB** | **0,9994** |
+
+- Süre aynı: bu bilgisayarda tek iş parçacığıyla fotoğraf başına yaklaşık 1,2 sn (4 bit 1,21; 8 bit 1,17). Bellek 344 MB'tan 455 MB'a çıkıyor.
+- Dosyayı `scripts/ml/model-export.py` üretir (`onnx-community/siglip2-base-patch16-224-ONNX`, sürüm sabit). Beş parça hâlinde `public/models/siglip2-1/`
+  altındadır; GitHub'ın dosya sınırı ve yarıda kalan indirmenin sürmesi için bölündü.
+- İndirme (`src/lib/visionDownload.ts`): biten parça yeniden inmez, sonunda SHA-256 denetlenir, bozuk dosya saklanmaz. Eski 64 MB'lık model yenisi inince silinir.
+- Eski sürümde özelliği açmış kişiye habersiz 108 MB indirilmez; ilk fotoğrafta sorulur.
 
 ## Yöntem
 

@@ -1,14 +1,15 @@
 import { t } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { setSetting } from '../lib/db';
-import { isVisionModelCached, prepareVision, removeVisionModel, type Progress } from '../lib/vision';
+import { prepareVision, removeVisionModel, type Progress } from '../lib/vision';
+import { isVisionModelCached } from '../lib/visionDownload';
 import { VISION_MODEL } from '../lib/visionConfig';
 import { fmt0, fmt1 } from '../lib/format';
 import { useOnline, useSetting } from '../hooks/useData';
 import { useToast } from '../components/Toast';
 import { IconAlert, IconInfo } from '../components/Icons';
 
-const mb = (b: number) => fmt0(b / (1024 * 1024));
+const mb = (b: number) => fmt0(b / 1e6);
 
 /** Etiket okuma: gerçek fotoğrafların üçte birinde eksik veya yanlış okuduğu için varsayılan kapalı */
 function LabelReadingSettings() {
@@ -72,17 +73,24 @@ export function VisionSettings() {
 
   return (
     <div className="prose">
-      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model tanıdığı 208 yemekten en olası 4 tanesini önerir. Tabakta birden çok yiyecek seçebilirse onları numarayla ayrıca gösterir; göremediklerine siz dokunursunuz. Seçtikleriniz tipik porsiyonla eklenir; gram fotoğraftan tahmin edilmez, siz düzeltirsiniz.')}</p>
+      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model tanıdığı 272 yemekten en olası 4 tanesini önerir. Tabakta birden çok yiyecek seçebilirse onları numarayla ayrıca gösterir; göremediklerine siz dokunursunuz. Seçtikleriniz tipik porsiyonla eklenir; gram fotoğraftan tahmin edilmez, siz düzeltirsiniz.')}</p>
       <ul>
         <li>{t('Fotoğrafınız cihazdan çıkmaz; inceleme tarayıcıda yapılır.')}</li>
-        <li>{t('İlk açılışta yaklaşık {0} MB model ve çalışma dosyası indirilir (model Hugging Face’ten, sürümü sabit). Sonra çevrimdışı da çalışır. Wi-Fi önerilir.', VISION_MODEL.approxDownloadMb + 10)}</li>
+        {!__NATIVE__ && <li>{t('Açınca yaklaşık {0} MB model ve çalışma dosyası bu uygulamanın kendi adresinden bir kez indirilir. Sonra çevrimdışı da çalışır. Wi-Fi önerilir.', VISION_MODEL.approxDownloadMb)}</li>}
         <li>{t('Katalogdaki her yemeği tanımaz; kendi eklediğiniz yemekleri de tanımaz. Tanımadığını arayarak eklersiniz.')}</li>
       </ul>
 
       <div className="panel">
         <h2 style={{ fontSize: '1.1rem' }}>{t('Ölçülen doğruluk')}</h2>
-        <p style={{ marginTop: 6 }}>{t('Eğitimde kullanılmamış fotoğraflarla ölçüldü. Doğru yemek önerilenlerin içindeydi: Türk mutfağında 105 fotoğrafın 94’ü (%90), bağımsız ikinci bir Türk yemeği setinde 260 fotoğrafın 232’si (%89), ABD mutfağında 59 fotoğrafın 56’sı (%95), dünya mutfağında 163 fotoğrafın 155’i (%95). Çok yiyecekli 28 yeni fotoğraftaki 88 yiyeceğin 37’si (%42) kendiliğinden ayrı ayrı bulundu, 9 yanlış ad eklendi; yiyeceğe dokununca başka bir sette 80 yiyeceğin 65’i (%81) öneriler arasında çıktı. Özellikle kısır, karnıyarık, yayla çorbası ve mercimek köftesi karışabiliyor. İnceleme süresi telefona göre değişir; her fotoğrafta ekranda yazar.')}</p>
-        <p className="muted small" style={{ marginTop: 6 }}>{t('Model: Google SigLIP base (Apache-2.0), 4 bit. Yemekleri ayıran katman, Wikimedia Commons’taki 930 fotoğrafla bu uygulama için eğitildi.')}</p>
+        <p style={{ marginTop: 6 }}>{t('Eğitimde kullanılmamış fotoğraflarda doğru yemek 4 önerinin içindeydi:')}</p>
+        <ul>
+          <li>{t('Türk mutfağı: 105 fotoğrafın 102’si (%97); bağımsız ikinci bir sette 260 fotoğrafın 247’si (%95)')}</li>
+          <li>{t('Son eklenen 64 Türk yemeğinden 9’u bağımsız sette ölçüldü: 180 fotoğrafın 160’ı (%89)')}</li>
+          <li>{t('ABD mutfağı: 59 fotoğrafın 59’u; dünya mutfağı: 163 fotoğrafın 159’u (%98)')}</li>
+        </ul>
+        <p>{t('Çok yiyecekli tabak daha zordur: 28 yeni fotoğraftaki 88 yiyeceğin 48’i (%55) kendiliğinden bulundu, 22 yanlış ad önerildi. Yiyeceğe dokununca başka bir sette 80 yiyeceğin 68’i (%85) öneriler arasında çıktı.')}</p>
+        <p>{t('En çok et sote, lokum, aşure ve karnıyarık karışıyor. İnceleme süresi telefona göre değişir; her fotoğrafta ekranda yazar.')}</p>
+        <p className="muted small">{t('Model: Google SigLIP 2 base (Apache-2.0), 8 bit. Yemekleri ayıran katman, Wikimedia Commons’taki 1.152 fotoğrafla bu uygulama için eğitildi.')}</p>
       </div>
 
       {lowMemory && (
@@ -96,7 +104,7 @@ export function VisionSettings() {
         <>
           <p className="note info">
             <IconInfo />
-            <span>{t('Özellik açık.{0}{1}', cached === false ? t(' Model bir sonraki fotoğrafta indirilecek.') : '', loadMs ? t(' Model {0} sn’de hazırlandı.', fmt1(loadMs / 1000)) : '')}</span>
+            <span>{t('Özellik açık.{0}{1}', cached === false ? t(' Model bu cihazda yok; fotoğraf eklediğinizde indirmek isteyip istemediğiniz sorulur.') : '', loadMs ? t(' Model {0} sn’de hazırlandı.', fmt1(loadMs / 1000)) : '')}</span>
           </p>
           <button type="button" className="btn btn-danger-quiet btn-block" onClick={disable}>{t('Kapat ve modeli sil')}</button>
         </>

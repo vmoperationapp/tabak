@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -10,10 +10,9 @@ import pkg from './package.json' with { type: 'json' };
 const base = process.env.BASE_PATH ?? '/';
 
 // Görsel model için kullanılan ONNX Runtime Web sürümü (WASM yolu sürüme bağlı → eski önbellekle karışmaz)
-const ortPkg = ['node_modules/@huggingface/transformers/node_modules/onnxruntime-web/package.json', 'node_modules/onnxruntime-web/package.json'].find(existsSync);
-const ortVersion: string = ortPkg ? JSON.parse(readFileSync(ortPkg, 'utf8')).version : 'yok';
+const ortVersion: string = JSON.parse(readFileSync('node_modules/onnxruntime-web/package.json', 'utf8')).version;
 
-// transformers.js varsayılan WASM'ı pakete ekliyor; biz public/ort altındaki küçük sürümü kullanıyoruz.
+// ONNX Runtime varsayılan WASM'ı pakete ekliyor; biz public/ort altındaki küçük sürümü kullanıyoruz.
 const dropUnusedOrtWasm = (): Plugin => ({
   name: 'tabak-drop-unused-ort-wasm',
   generateBundle(_opts, bundle) {
@@ -21,15 +20,19 @@ const dropUnusedOrtWasm = (): Plugin => ({
   },
 });
 
-export default defineConfig({
+// `vite build --mode native`: Capacitor'la sarılan iOS/Android uygulaması için derleme (docs/native.md)
+export default defineConfig(({ mode }) => ({
   base,
   define: {
+    __NATIVE__: JSON.stringify(mode === 'native'),
     __APP_VERSION__: JSON.stringify(pkg.version),
     __ORT_VERSION__: JSON.stringify(ortVersion),
   },
   plugins: [
     react(),
     VitePWA({
+      // Uygulama paketinde dosyalar zaten cihazdadır; service worker yalnız web sürümünde
+      disable: mode === 'native',
       registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
@@ -45,8 +48,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f3f6f8',
-        theme_color: '#f3f6f8',
+        background_color: '#fbf8ee',
+        theme_color: '#fbf8ee',
         categories: ['health', 'food', 'lifestyle'],
         // Uygulama simgesine uzun basınca (Android) çıkan kısayollar
         shortcuts: [
@@ -96,8 +99,8 @@ export default defineConfig({
             options: { cacheName: 'tabak-etiket-okuma', expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [200] } },
           },
           {
-            // Etiket gömmeleri küçük; çevrimdışı çalışır, çevrimiçiyken arka planda yenilenir
-            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/models/'),
+            // Modelin kendisini worker saklar (src/lib/visionDownload.ts). Etiket gömmeleri küçük; çevrimdışı çalışır, çevrimiçiyken arka planda yenilenir
+            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/models/tabak-labels'),
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'tabak-gorsel-etiket', cacheableResponse: { statuses: [200] } },
           },
@@ -106,6 +109,7 @@ export default defineConfig({
     }),
   ],
   build: {
+    outDir: mode === 'native' ? 'dist-native' : 'dist',
     target: 'es2022',
     sourcemap: false,
   },
@@ -117,6 +121,8 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/unit/**/*.test.ts'],
     setupFiles: ['tests/unit/setup.ts'],
+    // Her çalışmada yenilenir; eski bir sonucun güncel sanılmaması için (.gitignore'da)
+    reporters: ['default', ['json', { outputFile: '.vitest/json/output.json' }]],
     env: { TZ: 'Europe/Istanbul' },
   },
-});
+}));

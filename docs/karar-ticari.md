@@ -22,6 +22,9 @@ bugünkü gibi çalışır. "Veri cihazdan çıkmaz" ve "ücretli servis yok" ku
 
 ## Öneri: B, ama önce ölçüm
 
+> **26 Aralık 2026:** Ölçüm hazırlandı, ücretli kısmı çalıştırılmadı. Açık modellerin sonucu, güncel maliyetler ve geçilmesi gereken eşikler:
+> [multimodal-karsilastirma.md](multimodal-karsilastirma.md). Üyelik tasarımı: [uyelik-mimarisi.md](uyelik-mimarisi.md). Mağaza uygulaması: [native.md](native.md).
+
 Eksik kalan iki yemek analizi maddesini aylık birkaç dolara deneyebilen tek seçenek B; C'nin sabit gideri ve
 yükümlülükleri ise ödeme yapan kullanıcı olmadan karşılığını vermez.
 

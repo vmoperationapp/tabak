@@ -17,11 +17,14 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Sahte görsel tanıma sonucu üretilmez; model yoksa/yetersizse yalnız fotoğraf + manuel giriş.
 - Arayüz Türkçe ve İngilizce; her görünen metin `t('Türkçe metin')` ile yazılır (aşağıda "Dil"). Sayı/tarih
   `src/lib/format.ts`. Durum yalnız renkle anlatılmaz.
-- Dışarıya giden istekler yalnız ikidir ve Ayarlar > Gizlilik ekranında (`src/screens/Privacy.tsx`) yazılıdır: barkod numarası (Open Food
-  Facts) ve kullanıcı açarsa görsel model indirmesi (Hugging Face). Söyleyerek eklemede konuşma paketini uygulama
+- Başka bir sunucuya giden tek istek barkod numarasıdır (Open Food Facts). Görsel model uygulamanın kendi adresinden, kullanıcı açarsa iner. İkisi de
+  Ayarlar > Gizlilik ekranında (`src/screens/Privacy.tsx`) yazılıdır. Söyleyerek eklemede konuşma paketini uygulama
   değil tarayıcı kendi üreticisinden indirir. Yeni istek eklenirse o metni de güncelle.
-- Üyelik, abonelik, hesap, bulut yapay zekâsı ve analitik bu kurallarla çelişir; kullanıcı açıkça karar
-  vermeden başlama (`docs/yol-haritasi.md` bölüm 5, `docs/karar-ticari.md`).
+- Üyelik, abonelik, hesap, bulut yapay zekâsı ve analitik bu kurallarla çelişir; kullanıcı açıkça karar vermeden AÇMA
+  (`docs/yol-haritasi.md` bölüm 5, `docs/karar-ticari.md`). Üyeliğin yalnız tasarımı ve kapalı çekirdeği var: `src/lib/membership.ts`
+  (`MEMBERSHIP_ENABLED = false`), `docs/uyelik-mimarisi.md`. Bugünkü özelliklerin hiçbiri paralı yapılmaz.
+- `scripts/multimodal-bench.mjs calistir` gerçek para harcar: kullanıcı onayı, onun anahtarı ve `--tavan` olmadan çalıştırma
+  (`docs/multimodal-karsilastirma.md`).
 
 ## Teknik kararlar
 
@@ -57,9 +60,15 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   karışımından hesaplandı (`MIXES`, `scripts/build-micros.mjs`; enerji %15'ten, makro 4 g'dan fazla saparsa betik durur). USDA'nın hazır yemek
   kayıtlarıyla karşılaştırma: `scripts/compare-fndds.mjs` → `docs/katalog-usda.json`.
   Öneri şablonları `src/data/templates.ts`, motor `src/lib/suggestions.ts`.
-- Tasarım: İznik çinisinden kobalt/firuze palet, gövde yazı tipi Atkinson Hyperlegible Next
-  (okunaklılık), başlık/rakam Bricolage Grotesque; yazı tipleri pakete gömülü (çevrimdışı).
-  Tek cesur öğe: Bugün ekranındaki büyük "Kalan" rakamı. Kart kitinden kaçınıldı.
+- Tasarım: günün tabağı. Bugün ekranında dilimli kenarlı bir çini tabak; kenarındaki yapraklar hedefin ne kadarının hangi öğünle dolduğunu gösterir
+  (`src/lib/plate.ts`, `src/components/Plate.tsx`), ortasında "Kalan" rakamı. Tek cesur öğe budur; gerisi sakin kalır. Renkler çini yeşili, krem, limon
+  (yalnız ana eylem) ve dört öğün rengi; öğün rengi başka anlamda kullanılmaz ve yanında hep yazı olur. Başlık ve büyük rakam Young Serif, gövde
+  Atkinson Hyperlegible Next (okunaklılık); ikisi de pakete gömülü. Yön: Gaia Herbs, OLIPOP ve Alison Roman siteleri (yalnız his; görsel, logo veya kod
+  alınmadı). Kart kitinden kaçınıldı. `:hover` yalnız `@media (hover: hover)` içinde: dokunmatikte takılı kalıyor.
+- Yerel uygulama: Capacitor 9 (`capacitor.config.json`, `android/`, `ios/`, `docs/native.md`), web kodunun aynısı. `npm run build:native` →
+  `dist-native`; `__NATIVE__` derleme sabiti service worker'ı ve kurulum yardımını kapatır, paylaşımı `src/lib/native.ts` üzerinden yapar. Simge, açılış
+  ekranı ve sürüm `scripts/native-assets.mjs` ile üretilir; sürüm yükselince yeniden çalıştır. Projeler HİÇ derlenmedi: Android SDK lisansını kullanıcı
+  kabul eder. İmza dosyası depoya girmez.
 
 - USDA: 88 ABD (`us-`) ve 64 dünya mutfağı (`dy-`) yemeği `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31 ve SR Legacy). Elle
   değiştirme; seçim `scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>` içinde. API anahtarı yok.
@@ -111,20 +120,24 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 
 ## Fotoğraftan öneri (deneysel, varsayılan kapalı)
 
-- Model: `Xenova/siglip-base-patch16-224` (Apache-2.0), revizyon sabit, 4-bit görüntü kodlayıcı
-  (~64 MB), Hugging Face'ten kullanıcı açınca bir kez indirilir (transformers.js tarayıcı önbelleği).
-  Ayarlar `src/lib/visionConfig.ts`; değerlendirme raporu `docs/gorsel-model.md`.
-- Sonuç (uygulama içi, gösterilen 4 öneride): Türk 92/105, ABD 56/59, dünya 155/163; çok yiyecekli tabakta dokunarak 65/80. Telefonda süre ÖLÇÜLMEDİ; Chromium'un
-  işlemci yavaşlatması worker'ı etkilemez, onunla telefon hızı iddiasında bulunma.
-- Aday 208: 71 katalog + 73 ABD (`us-`) + 64 dünya mutfağı (`dy-`). Uygulama `public/models/tabak-labels.json` dosyasını kullanır: metin
-  gömmeleri (`npm run vision:embeddings` → `scripts/ml/text-labels.json`) 930 Commons fotoğrafıyla düzeltildi (`scripts/ml/head-train.py`,
-  rapor `docs/kendi-model.md`). Eğitim iki aşamalıdır: önce Türk ve ABD, sonra onlar sabitken dünya (çarpan 0,9); birlikte eğitilince Türk
-  yemekleri geriliyor. Ekranda 4 öneri var (`TOP_K`). Elle değiştirme. Etiket tanımları `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`.
-  Katalog veya etiket değişirse önce metin gömmeleri, sonra başlık yeniden üretilir; `tests/unit/vision.test.ts` tutarlılığı denetler.
-- `scripts/eval-set.json` fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
-- Tabak: `src/lib/visionParts.ts` tek model geçişinden pencere pencere yiyecek arar (`public/models/tabak-pool-1.onnx`; değişirse numarayı artır). Kör ölçüm
-  uygulama içinde 37/88 yiyecek, 9 yanlış (`docs/tabak-analizi.md`); segmentasyon değildir. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`). Kör set
-  `scripts/ml/plate-blind-set.json` ile ayar YAPILMAZ. SlimSAM denendi, eklenmedi. iPhone için Whisper denendi, eklenmedi (`docs/konusma.md`). Fotoğraftan gram tahmini Nutrition5k'te denendi (`docs/nutrition5k.md`), Türk yemeğiyle ölçülmediği için eklenmedi.
+- Model: Google SigLIP 2 base/224 görüntü kodlayıcı (Apache-2.0), 8 bit, 97 MB; `scripts/ml/model-export.py` üretir, `public/models/siglip2-1/`
+  altında beş parça ve `model.json` olarak durur. Uygulamanın kendi adresinden, kullanıcı açınca iner (`src/lib/visionDownload.ts`: biten parça yeniden
+  inmez, SHA-256 denetlenir). Ayarlar `src/lib/visionConfig.ts`. Daha küçük 4 bit dosya doğruluğu düşürüyor (`docs/gorsel-model.md`, "Sıkıştırma").
+- Dosya adındaki numara: model değişirse klasör, `tabak-labels-N.json` ve `tabak-pool-N.onnx` BİRLİKTE yeni numara alır; etiketler yalnız kendi
+  modeliyle anlamlıdır ve eski dosya service worker önbelleğinde kalabilir.
+- Sonuç (uygulama içi, gösterilen 4 öneride): Türk 102/105, ABD 59/59, dünya 159/163, yeni Türk yemekleri 52/53; dokunarak 68/80. Telefonda süre
+  ÖLÇÜLMEDİ; Chromium'un işlemci yavaşlatması worker'ı etkilemez, onunla telefon hızı iddiasında bulunma.
+- Aday 272: 135 katalog + 73 ABD (`us-`) + 64 dünya mutfağı (`dy-`). Metin gömmeleri (`npm run vision:embeddings` → `scripts/ml/text-labels.json`; Python ve
+  torch ister) 1.152 Commons fotoğrafıyla düzeltildi (`scripts/ml/head-train.py`, rapor `docs/kendi-model.md`). Eğitim üç aşamalıdır: ilk Türk ve ABD, sonra
+  yeni Türk (çarpan 0,95), en son dünya (0,9); birlikte eğitilince Türk yemekleri geriliyor. Ekranda 4 öneri var (`TOP_K`). Elle değiştirme. Etiket
+  tanımları `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`. Katalog veya etiket değişirse önce metin gömmeleri, sonra başlık
+  yeniden üretilir; `tests/unit/vision.test.ts` tutarlılığı denetler.
+- Fotoğrafta ayırt edilemeyen yemekler (`src/data/visionTwins.ts`) tek öneride çıkar, türünü kullanıcı seçer.
+- `scripts/eval-set.json` ve sınama fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
+- Tabak: `src/lib/visionParts.ts` tek model geçişinden pencere pencere yiyecek arar. Uygulama içinde kör sette 48/88 yiyecek, 22 yanlış ad (1.4.0: 37 ve 9);
+  segmentasyon değildir. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`). Kör set `scripts/ml/plate-blind-set.json` ile ayar YAPILMAZ.
+  SlimSAM, Grounding DINO, OWLv2 ve Qwen3-VL denendi, eklenmedi (`docs/tabak-analizi.md`). iPhone için Whisper denendi, eklenmedi (`docs/konusma.md`).
+  Fotoğraftan gram tahmini Nutrition5k'te denendi (`docs/nutrition5k.md`), Türk yemeğiyle ölçülmediği için eklenmedi.
 - Etiket okuma (Ayarlar > Fotoğraftan öneri ve etiket okuma, varsayılan kapalı): PaddleOCR modelleri `public/ocr/ppocr-1/` (depoda, 4,5 MB;
   `scripts/ml/ocr-shrink.py` üretir, değişirse klasör adını artır, yolu `ocr.worker.ts` içinde). Akış: `src/lib/ocr.ts` (ana iş parçacığı) →
   `src/workers/ocr.worker.ts` → `labelScan.ts` (arama) → `ppocr.ts` (kutu ve satır) → `labelLayout.ts` (sütun–satır eşleme) → `labelParser.ts`
@@ -132,18 +145,18 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Etiket okuyucuyu değiştirirken: başarı yalnız koda bakılmadan ölçülen setle söylenir. Son kör ölçüm 27/40 (`docs/etiket-okuma.md`); geliştirme
   setindeki oran hep daha yüksek çıkıyor. "0 yanlış `verified`" kuralını bozan değişikliği alma. Fotoğraf setleri depo dışındadır.
 - Worker `src/workers/vision.worker.ts`. Ön işleme el ile: ana iş parçacığında RGBA'ya çözme, worker'da
-  224×224 bicubic (`src/lib/resize.ts`), (x/255−0,5)/0,5 ve CHW tensör. transformers.js işlemcisi/RawImage KULLANMA: worker'da
-  OffscreenCanvas istiyor, WebKit'te çalışmadı.
+  224×224 bicubic (`src/lib/resize.ts`), (x/255−0,5)/0,5 ve CHW tensör; ONNX Runtime doğrudan çağrılır. transformers.js uygulamada YOK, yalnız
+  ölçüm betiklerinde (worker'da OffscreenCanvas istiyor, WebKit'te çalışmadı).
 - ONNX Runtime WASM (tek iş parçacıklı, düz sürüm) `scripts/copy-ort.mjs` ile `public/ort/<sürüm>/`
   altına kopyalanır (gitignore), CDN kullanılmaz. Vite'ın eklediği asyncify WASM derlemeden atılır.
-- Model önbelleği `tabak-transformers` (`MODEL_CACHE`): aynı github.io kökündeki başka uygulamalarla
-  karışmasın diye genel `transformers-cache` kullanılmaz; silme yalnız `tabak-*` önbelleklerine dokunur.
-- Eşik `MIN_SCORE = 0.04` altı → "tanınamadı" (sahte sonuç yok). Önerilen yemek ancak kullanıcı
-  dokununca eklenir.
+- Model önbelleği `tabak-gorsel-siglip2` (`MODEL_CACHE`); eski `tabak-transformers` yenisi inince silinir (`OLD_CACHES`). Aynı github.io kökündeki
+  başka uygulamalarla karışmasın diye silme yalnız `tabak-*` önbelleklerine dokunur. Eski kullanıcıya habersiz yeni model indirilmez, sorulur.
+- Eşik: ilk öneri `MIN_BEST = 0.07` altındaysa "tanınamadı" (sahte sonuç yok), sonrakiler `MIN_SCORE = 0.04`. Yalnız eğitim fotoğraflarıyla seçildi
+  (`head-train.py cv-esik`). Önerilen yemek ancak kullanıcı dokununca eklenir.
 
 ## Testler
 
-- `npm test`: Vitest birim testleri (`tests/unit`, fake-indexeddb, TZ=Europe/Istanbul).
+- `npm test`: Vitest birim testleri (`tests/unit`, fake-indexeddb, TZ=Europe/Istanbul). Ayrıntılı sonuç `.vitest/json/output.json`, her çalıştırmada yenilenir.
 - `npm run test:e2e`: Playwright, Pixel 7 (Chromium) + iPhone 13 (WebKit), üretim derlemesine
   karşı (`npm run build && npm run preview`, port 4173, sunucu her seferinde yeniden kurulur).
   Uygulama ölçümü değil akış testi olan `photo-flow.spec.ts` sahte model worker'ı kullanır.

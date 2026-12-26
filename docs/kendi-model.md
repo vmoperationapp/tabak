@@ -1,6 +1,6 @@
 # Kendi tanıma başlığımız ve tabak ayırma denemesi
 
-Tarih: 2026-12-25; dünya mutfağı 2026-12-26'da eklendi (3. bölüm, **uygulamadaki güncel sürüm odur**). İki soru: (1) Uygulamadaki SigLIP modelinin üstüne kendi eğittiğimiz küçük bir sınıflandırıcı öneriyi
+Tarih: 2026-12-25; dünya mutfağı ve 64 yeni Türk yemeği 2026-12-26'da eklendi. **Uygulamadaki güncel sürüm 4. bölümdedir (1.5.0)**; 1–3 önceki sürümlerin ölçümüdür. İki soru: (1) Uygulamadaki SigLIP modelinin üstüne kendi eğittiğimiz küçük bir sınıflandırıcı öneriyi
 iyileştirir mi? (2) Tabaktaki tek bir yiyeceğe dokununca onu ayırıp tanımak işe yarar mı?
 
 **Kısa sonuç:** (1) Evet, iki ayrı sınama setinde de; dosya boyutu ve kod değişmiyor. (2) Dokunulan yerin çevresinden kare
@@ -96,7 +96,7 @@ görselinde dört küçültme yöntemi ilk 3'te 252–254 aralığında kaldı; 
 
 ## Uygulamaya alındı (2026-12-25)
 
-- Başlık `public/models/tabak-labels.json` dosyasıdır (sha256 `e69cb9ce…1eb39c`). Vektörlerin boyu 0,998–1,022'dir; yeniden boylandırma,
+- Başlık o sürümde `public/models/tabak-labels.json` dosyasıydı (sha256 `e69cb9ce…1eb39c`). Vektörlerin boyu 0,998–1,022'dir; yeniden boylandırma,
   ölçülen aday bu değildir.
 - Metin gömmeleri `scripts/ml/text-labels.json` dosyasına taşındı; `npm run vision:embeddings` yalnız onu yazar. Etiket listesi değişirse
   önce o, sonra aşağıdaki eğitim çalışmalı.
@@ -156,10 +156,54 @@ eskisi gibi eğitilir, sonra onlar sabitken dünya yemekleri eklenir ve skorlar�
   fotoğrafı yok, 4 yemekte yalnız 1 eğitim görseli var. Değerler USDA'nın ABD tarifidir; bazı yemekler domuz etli tariftir ve adında yazar.
 - Afrika mutfağı ve bu listede olmayan bölgesel yemekler ölçülmedi.
 
+## 4. 64 yeni Türk yemeği ve SigLIP 2 (1.5.0, 2026-12-26)
+
+1.4.0'da kataloğa eklenen 64 Türk yemeği tanıma modeline alındı. Aday sayısı 208'den **272'ye** çıktı: 135 Türk, 73 ABD, 64 dünya mutfağı.
+Aynı anda gövde model SigLIP 1 (4 bit, 64 MB) yerine SigLIP 2 (8 bit, 97 MB) oldu; nedeni [gorsel-model.md](gorsel-model.md), "Sıkıştırma".
+
+**Veri.** Eğitim 1.152 fotoğraf (219'u yeni Türk yemekleri), 24 yemek olmayan görsel. Sınama 307 fotoğraf, 12 yemek olmayan görsel. Kaynak yine Wikimedia
+Commons; künyeler `scripts/ml/train-set.json`. 64 yemeğin 55'ine eğitim fotoğrafı bulundu; kalanlar yalnız metinle tanınıyor.
+
+**Yöntem.** Üç aşama: önce ilk 71 Türk ve ABD yemeği, sonra onlar sabitken yeni Türk yemekleri (çarpan 0,95), en son dünya mutfağı (çarpan 0,9). Seçim
+eğitim fotoğraflarında çapraz doğrulamayla yapıldı (tau 200, lam 0,3, neg 0,1).
+
+**"Tanınamadı" eşiği** ilk öneri için 0,04'ten 0,07'ye çıktı (`MIN_BEST`; `head-train.py cv-esik`, yalnız eğitim fotoğrafları). Kapsam dışı 31 görselde öneri 22'den
+13'e indi ve 13'ün 11'i aslında doğru yemekti; sınama fotoğraflarında kaybedilen doğru öneri yok.
+
+**Aynı görünen yemekler.** Et ve tavuk döner dürüm, etli ve etsiz kuru fasulye gibi 6 grup fotoğraftan ayırt edilemiyor. Tek öneri olarak çıkıyor,
+türünü kişi seçiyor (`src/data/visionTwins.ts`). Ölçümde ikizin satırı doğru sayılır.
+
+**Sonuç, ekrandaki öneriler arasında** (uygulamanın içinde, gerçek model, Chromium; hiçbir fotoğraf eğitimde yok):
+
+| Set | 1.4.0 | **1.5.0** |
+|---|---|---|
+| Türk, eski set, 105 | 94 (%90) | **102 (%97)** |
+| ABD, eski set, 59 | 56 (%95) | **59 (%100)** |
+| Dünya, ek sınama, 163 | 155 (%95) | **159 (%98)** |
+| Yeni Türk yemekleri, ek sınama, 53 | 0 | **52 (%98)** |
+| Eski Türk yemekleri, ek sınama, 38 | 38 (%100) | 37 (%97) |
+| ABD, ek sınama, 53 | 49 (%92) | 50 (%94) |
+| TurkishFoods-25, 13 yemek, 260 ¹ | 231 (%89) | **247 (%95)** |
+| TurkishFoods-25, yeni 9 yemek, 180 ¹ | 13 (%7) | **160 (%89)** |
+| Dokunarak, 80 yiyecek | 66 (%82) | **68 (%85)** |
+| Kendiliğinden ayırma, 88 yiyecek | 37 (+9 yanlış) | **48 (+22 yanlış)** |
+
+WebKit'te (iPhone'un tarayıcı motoru) eski set aynı: Türk 102/105, ABD 59/59; dokunarak 67/80, kendiliğinden 48/88 (+22).
+
+¹ Node'da, uygulamanın koduyla.
+
+**İlk sırada doğru** (Node, aynı kod): Türk eski set 69 → 77/105, ABD 52 → 50/59, dünya 140 → 138/163, TurkishFoods 186 → 213/260. ABD ve dünya yemeklerinde ilk
+sıra bir miktar geriledi; doğru yemek dört öneri içinde kalıyor.
+
+**Sınırlar**
+- Ek sınama setindeki yeni Türk yemeği fotoğrafı az (30 yemek, 53 fotoğraf); en zayıf ölçülen yemekler et sote (12/20) ve lokum (15/20).
+- Bağımsız sette yeni yemeklerin yalnız 9'u var; kalanların oranı bilinmiyor.
+- Fotoğraflar çoğunlukla temiz ve tek yemekli. Telefonda çekilmiş sofra fotoğrafı ve gerçek telefonda süre **ölçülmedi**.
+
 ## Komutlar
 
 `W` geçici çalışma klasörüdür. Adımlar yarıda kalırsa sürer. Commons içeriği değişebilir; birebir aynı küme için `train-set.json` başlıkları esastır.
-`final` ve `eval`, `scripts/ml/text-labels.json` dosyasını metin tabanı sayar. `final` çıktısı `W/siglip-labels-head.json`, `public/models/tabak-labels.json` üzerine kopyalanır.
+`final` ve `eval`, `scripts/ml/text-labels.json` dosyasını metin tabanı sayar. `final` çıktısı `W/siglip-labels-head.json`, `public/models/tabak-labels-2.json` üzerine kopyalanır.
 
 ```
 node scripts/ml/head-fetch.mjs W                     # seçim ve indirme (dakikada ~10 istek)
@@ -167,7 +211,7 @@ python scripts/ml/head-sheets.py W/photos/train W/sheets  # gözle ayıklama say
 node scripts/ml/head-manifest.mjs W                  # train-set.json
 node scripts/ml/head-embed.mjs W/photos/train W/train.bin        # holdout, neg-train, neg-test, eval/photos → eval-wasm.bin için de
 python scripts/ml/head-hash.py W/hash.json eval/photos W/photos/train W/photos/holdout
-python scripts/ml/head-train.py W cv | cv-dunya | final | eval
+python scripts/ml/head-train.py W cv | cv-dunya | cv-yeni | cv-esik | final | eval
 node scripts/ml/segment-embed.mjs W --part 0/1 --auto
 python scripts/ml/segment-score.py W [etiket_dosyası]
 node scripts/ml/segment-time.mjs W

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { TAP_SQUARE, tapSquare } from '../../src/lib/visionCrop';
 import { decodeLabels, rankLabels } from '../../src/lib/visionScore';
@@ -6,7 +7,8 @@ import { resizeBicubicRGB, toSiglipCHW } from '../../src/lib/resize';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
 import { USDA_BY_ID } from '../../src/data/usda';
 import { VISION_LABELS, VISION_LABELS_US, VISION_LABELS_WORLD } from '../../src/data/visionLabels';
-import { VISION_MODEL } from '../../src/lib/visionConfig';
+import { MODEL_CACHE, VISION_MODEL } from '../../src/lib/visionConfig';
+import { isVisionModelCached, loadModel } from '../../src/lib/visionDownload';
 
 const enc = (v: number[]) => Buffer.from(Float32Array.from(v).buffer).toString('base64');
 
@@ -30,6 +32,12 @@ describe('görsel puanlama', () => {
     expect(rankLabels([0, 0, 1], labels, 3, 0.04)).toEqual([]);
   });
 
+  it('ilk öneri kendi eşiğini geçemezse sonraki eşikler önemsizdir', () => {
+    const weak = [0.05, 0, 1];
+    expect(rankLabels(weak, labels, 3, 0.04).length).toBeGreaterThan(0);
+    expect(rankLabels(weak, labels, 3, 0.04, 0.07)).toEqual([]);
+  });
+
   it('eşiğin altındaki ikincil adayları atar', () => {
     const r = rankLabels([1, 0, 0.01], labels, 3, 0.5);
     expect(r.map((x) => x.id)).toEqual(['a', 'c']);
@@ -37,6 +45,80 @@ describe('görsel puanlama', () => {
 
   it('boyutu tutmayan gömme reddedilir', () => {
     expect(() => decodeLabels({ dim: 4, labels: [{ id: 'x', emb: enc([1, 2, 3]) }] })).toThrow();
+  });
+});
+
+describe('fotoğrafta ayırt edilemeyen yemekler', () => {
+  it('tek öneri olur, boşalan yere sıradaki yemek gelir', () => {
+    const labels = decodeLabels({ dim: 3, labels: [
+      { id: 'et-doner-durum', emb: enc([1, 0, 0]) }, { id: 'tavuk-doner-durum', emb: enc([0.99, 0.1, 0]) },
+      { id: 'lahmacun', emb: enc([0.8, 0.6, 0]) }, { id: 'simit', emb: enc([0.7, 0.7, 0]) } ] });
+    const r = rankLabels([1, 0, 0], labels, 2, 0.04);
+    expect(r.map((x) => x.id)).toEqual(['et-doner-durum', 'lahmacun']);
+    expect(r[0].twins).toEqual(['tavuk-doner-durum']);
+    expect(r[1].twins).toBeUndefined();
+  });
+});
+
+describe('model indirme', () => {
+  const files: Record<string, Uint8Array> = { '/m/0.bin': Uint8Array.from([1, 2, 3]), '/m/1.bin': Uint8Array.from([4, 5]) };
+  const manifest = JSON.stringify({ bytes: 5, parts: [3, 2], sha256: createHash('sha256').update(Uint8Array.from([1, 2, 3, 4, 5])).digest('hex') });
+  let store: Map<string, Uint8Array | string>;
+  let asked: string[];
+  let broken = '';
+
+  beforeEach(() => {
+    store = new Map();
+    asked = [];
+    broken = '';
+    const cache = {
+      match: async (u: string) => (store.has(u) ? new Response(store.get(u) as BodyInit) : undefined),
+      put: async (u: string, r: Response) => void store.set(u, new Uint8Array(await r.arrayBuffer())),
+      keys: async () => [...store.keys()].map((url) => ({ url })),
+    };
+    vi.stubGlobal('caches', { open: async () => cache, delete: async (n: string) => (n === MODEL_CACHE && store.clear(), true) });
+    vi.stubGlobal('fetch', async (u: string) => {
+      asked.push(u);
+      if (u === broken) throw new TypeError('ağ koptu');
+      return new Response(u.endsWith('.json') ? manifest : (files[u] as BodyInit));
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('yarıda kalan indirme bittiği parçadan sürer; tamamlanmadan indirilmiş sayılmaz', async () => {
+    broken = '/m/1.bin';
+    await expect(loadModel('/m/', () => {})).rejects.toThrow();
+    expect(await isVisionModelCached()).toBe(false);
+    broken = '';
+    asked = [];
+    const seen: number[] = [];
+    expect([...(await loadModel('/m/', (n) => seen.push(n)))]).toEqual([1, 2, 3, 4, 5]);
+    expect(asked).toEqual(['/m/model.json', '/m/1.bin']);
+    expect(seen.at(-1)).toBe(5);
+    expect(await isVisionModelCached()).toBe(true);
+    asked = [];
+    await loadModel('/m/', () => {});
+    expect(asked).toEqual([]); // çevrimdışı
+  });
+
+  it('bozuk inen model saklanmaz', async () => {
+    const good = files['/m/1.bin'];
+    files['/m/1.bin'] = Uint8Array.from([4, 9]);
+    await expect(loadModel('/m/', () => {})).rejects.toThrow('bozuk');
+    expect(store.size).toBe(0);
+    files['/m/1.bin'] = good;
+  });
+
+  it('depodaki model dosyaları kendi künyesiyle tutarlıdır', () => {
+    const dir = `public/models/${VISION_MODEL.dir}/`;
+    const m = JSON.parse(readFileSync(`${dir}model.json`, 'utf8'));
+    const hash = createHash('sha256');
+    for (const [i, size] of m.parts.entries()) {
+      const b = readFileSync(`${dir}${i}.bin`);
+      expect(b.length).toBe(size);
+      hash.update(b);
+    }
+    expect(hash.digest('hex')).toBe(m.sha256);
   });
 });
 
@@ -93,22 +175,21 @@ describe('SigLIP ön işleme', () => {
 });
 
 describe('etiket dosyası', () => {
-  const json = JSON.parse(readFileSync('public/models/tabak-labels.json', 'utf8'));
+  const json = JSON.parse(readFileSync('public/models/tabak-labels-2.json', 'utf8'));
 
   it('yapılandırılmış modelle ve katalogla tutarlıdır', () => {
     expect(json.model).toBe(VISION_MODEL.id);
-    expect(json.revision).toBe(VISION_MODEL.revision);
-    expect(json.dtype).toBe(VISION_MODEL.dtype);
     const ids = json.labels.map((l: { id: string }) => l.id);
     expect(ids).toEqual([...Object.keys(VISION_LABELS), ...Object.keys(VISION_LABELS_US), ...Object.keys(VISION_LABELS_WORLD)]);
     for (const id of ids) expect(CATALOG_BY_ID.has(id) || USDA_BY_ID.has(id), id).toBe(true);
   });
 
   it('gömmelerin boyu 1’e yakındır (fotoğraflarla düzeltilen vektörler tam birim değildir)', () => {
+    const turkish = Object.keys(VISION_LABELS);
     for (const l of decodeLabels(json)) {
       const n = Math.hypot(...l.v);
-      // Dünya mutfağının skoru bilerek 0,9 ile çarpılır (scripts/ml/head-train.py, PRIOR)
-      const k = l.id.startsWith('dy-') ? 0.9 : 1;
+      // Dünya mutfağının skoru bilerek 0,9, yeni Türk yemeklerininki 0,95 ile çarpılır (scripts/ml/head-train.py)
+      const k = l.id.startsWith('dy-') ? 0.9 : l.id.startsWith('us-') || turkish.indexOf(l.id) <= turkish.indexOf('leblebi') ? 1 : 0.95;
       expect(n / k, l.id).toBeGreaterThan(0.95);
       expect(n / k, l.id).toBeLessThan(1.05);
     }

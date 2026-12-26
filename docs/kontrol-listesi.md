@@ -1,6 +1,6 @@
 # Ana geliştirme kontrol listesi
 
-Denetim tarihi: 2026-12-26, sürüm 1.4.0. Durumlar koda, testlere ve ölçümlere bakılarak verildi. Önceki sürüme (1.3.0) göre değişenler listenin sonunda.
+Denetim tarihi: 2026-12-26, sürüm 1.5.0. Durumlar koda, testlere ve ölçümlere bakılarak verildi. Önceki sürüme (1.4.0) göre değişenler listenin sonunda.
 
 Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, dosya aktarımı ve PWA kısayolu asıl görevin yerine geçmez.
 
@@ -20,7 +20,7 @@ Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, do
 | No | Görev | Durum | GitHub reposu | Kod | Test sonucu | Kalan eksik |
 |---|---|---|---|---|---|---|
 | P0.01 | Kamera ve galeriden fotoğraf | ✅ | Yok, kendi kodumuz | `src/screens/AddMeal.tsx`, `src/lib/photos.ts` | `tracking.spec.ts`: galeri ve arka kamera isteği, iki tarayıcı | Gerçek telefon kamerası denenmedi (ek doğrulamalar) |
-| P0.02 | Farklı yiyecekleri otomatik tanıma | 🟡 | huggingface/transformers.js, model `Xenova/siglip` | `src/lib/visionParts.ts`, `src/workers/vision.worker.ts`, `src/components/VisionSuggestions.tsx` | Yeni 28 fotoğraf, 88 yiyecek: kendiliğinden 37'si bulundu, 9 yanlış ad. Dokunarak 80'de 66 | Yiyeceklerin yarıdan fazlası kendiliğinden bulunmuyor; dokunmak veya aramak gerekiyor |
+| P0.02 | Farklı yiyecekleri otomatik tanıma | 🟡 | google-research/big_vision (SigLIP 2), microsoft/onnxruntime | `src/lib/visionParts.ts`, `src/workers/vision.worker.ts`, `src/components/VisionSuggestions.tsx` | Kör set, 28 fotoğraf, 88 yiyecek: kendiliğinden 48'i bulundu (1.4.0: 37), 22 yanlış ad (9). Dokunarak 80'de 68 | Yiyeceklerin %45'i kendiliğinden bulunmuyor, yanlış ad sayısı arttı; dokunmak veya aramak gerekiyor |
 | P0.03 | Fotoğraftan porsiyon ve gramaj | ⛔ | google-research-datasets/Nutrition5k (deneme) | `scripts/ml/nutrition5k.py`, `src/data/typical.ts` | Laboratuvar fotoğraflarında 39–48 g hata (tipik porsiyon 78 g). 261 iPhone fotoğrafında 78 g, tipik porsiyon 85 g; kaloride tipik porsiyondan kötü | Telefon fotoğrafında işe yaramadığı için eklenmedi. Tipik porsiyon gelmesi bu görev sayılmaz |
 | P0.04 | Kalori ve makro hesaplama | ✅ | Yok, kendi kodumuz | `src/lib/portions.ts` | `portions.test.ts`, `core.spec.ts` | Yok |
 | P0.05 | Sonucu elle düzenleme | ✅ | Yok, kendi kodumuz | `src/components/PortionSheet.tsx`, `src/screens/AddMeal.tsx` | `photo-flow.spec.ts`, `core.spec.ts` | Yok |
@@ -42,8 +42,8 @@ Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, do
 | P0.21 | Türkçe ve İngilizce | ✅ | Yok, kendi kodumuz | `src/lib/i18n.ts`, `src/locales/en.ts` | `i18n.test.ts`, `language.spec.ts`: eksik çeviri 0 | Yok |
 | P0.22 | Açık ve koyu tema | ✅ | Yok, kendi kodumuz | `src/lib/theme.ts` | `calendar-theme.spec.ts` | Yok |
 | P0.23 | Hata ve yükleme ekranları | ✅ | Yok, kendi kodumuz | `src/components/ErrorBoundary.tsx`, `src/screens/ErrorLog.tsx` | `data.spec.ts`, `planning.spec.ts`, `offline.spec.ts` | Yok |
-| P0.24 | Ücretsiz ve premium üyelik | 🔵 | — | — | — | Sunucu ve hesap sistemi gerekir |
-| P0.25 | Ücretsiz tarama limiti | 🔵 | — | — | — | Güvenilir limit sunucu ister; analiz cihazda ve ücretsiz olduğu için bugün gereği yok |
+| P0.24 | Ücretsiz ve premium üyelik | 🔵 | Yok, kendi kodumuz | `src/lib/membership.ts` | Mimari ve çevrimdışı imza denetimi hazır, kapalı: `membership.test.ts` (6), `docs/uyelik-mimarisi.md` | Çalışan üyelik yok: sunucu, mağaza hesabı ve kararın gerekir |
+| P0.25 | Ücretsiz tarama limiti | 🔵 | — | `src/lib/membership.ts` | Limitler yalnız tasarımda | Güvenilir limit sunucu ister; analiz cihazda ve ücretsiz olduğu için bugün gereği yok |
 | P0.26 | Mağaza abonelikleri | 🔵 | — | — | — | Apple (yılda 99 $) ve Google (25 $) geliştirici hesabı |
 | P0.27 | Güvenli API anahtarı yönetimi | 🔵 | — | — | Uygulamada anahtar yok | Bulut yapay zekâsı seçilirse gerekir |
 | P0.28 | Gizlilik ve hesap silme | 🟡 | Yok, kendi kodumuz | `src/screens/Privacy.tsx`, `src/screens/Backup.tsx` | `data.spec.ts`: tüm veriler siliniyor; ayrı gizlilik ekranı iki dilde: `language.spec.ts` | Hesap olmadığı için hesap silme yok; üyelik gelirse gerekir |
@@ -82,13 +82,13 @@ Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, do
 
 | No | Görev | Durum | GitHub reposu | Kod | Test sonucu | Kalan eksik |
 |---|---|---|---|---|---|---|
-| P3.01 | Cihazda çevrimdışı yapay zekâ | ✅ | huggingface/transformers.js, microsoft/onnxruntime | `src/workers/vision.worker.ts`, `src/lib/vision.ts` | Uygulama içinde 327 fotoğraf; çevrimdışı açılış: `offline.spec.ts` | Telefon süresi ölçülmedi (ek doğrulamalar) |
-| P3.02 | Özel yemek tanıma modeli | 🟡 | google-research/big_vision (SigLIP) | `scripts/ml/head-train.py`, `public/models/tabak-labels.json` | 208 yemek; Türk 94/105, ABD 56/59, dünya 155/163 | Yalnız son katman bizim eğitimimiz. Kataloğa yeni eklenen 64 yemeği tanımıyor |
-| P3.03 | Segmentasyonla otomatik tabak analizi | 🟡 | czg1225/SlimSAM (denendi); uygulamadaki yöntem kendi kodumuz | `src/lib/visionParts.ts`, `scripts/ml/pool-export.py`, `public/models/tabak-pool-1.onnx` | Yeni yöntem: 88 yiyecekte 37 doğru, 9 yanlış (`docs/tabak-analizi.md`). SlimSAM: 80'de 46 doğru, 108 yanlış | Gerçek segmentasyon değil: yalnız yer ve ad veriyor, sınır çizmiyor |
+| P3.01 | Cihazda çevrimdışı yapay zekâ | ✅ | google-research/big_vision (SigLIP 2), microsoft/onnxruntime | `src/workers/vision.worker.ts`, `src/lib/vision.ts` | Uygulama içinde 471 fotoğraf; çevrimdışı açılış: `offline.spec.ts` | Telefon süresi ölçülmedi (ek doğrulamalar) |
+| P3.02 | Özel yemek tanıma modeli | 🟡 | google-research/big_vision (SigLIP) | `scripts/ml/head-train.py`, `public/models/tabak-labels-2.json` | 272 yemek; Türk 102/105, ABD 59/59, dünya 159/163; 64 yeni Türk yemeği eklendi, sınanan 53 fotoğrafta 52 | Yalnız son katman bizim eğitimimiz. 9 yemeğin eğitim fotoğrafı bulunamadı |
+| P3.03 | Segmentasyonla otomatik tabak analizi | 🟡 | czg1225/SlimSAM, IDEA-Research/GroundingDINO, google-research/scenic (OWLv2), QwenLM/Qwen3-VL (denendi); uygulamadaki yöntem kendi kodumuz | `src/lib/visionParts.ts`, `scripts/ml/pool-export.py`, `scripts/ml/plate-detect.py` | 88 yiyecekte 48 doğru, 22 yanlış. Grounding DINO 38 (+13), OWLv2 38 (+19), Qwen3-VL 4B 59 (+142): `docs/tabak-analizi.md` | Gerçek segmentasyon değil: yalnız yer ve ad veriyor, sınır çizmiyor |
 | P3.04 | Derinlik destekli porsiyon | ⛔ | DepthAnything/Depth-Anything-V2 | `scripts/ml/nutrition5k.py` | 506 tabakta hatayı 4,9 g azalttı; tabak ipucu silinince kazanç kalmadı | Uygulamaya eklenmedi. Web uygulaması telefonun derinlik algılayıcısına erişemez |
-| P3.05 | Birden çok AI sağlayıcısı | 🔵 | — | — | `docs/karar-ticari.md`: 6 modelin maliyeti | Ücretli API gerekir |
+| P3.05 | Birden çok AI sağlayıcısı | 🔵 | — | `scripts/multimodal-bench.mjs` | Test ve maliyet tablosu hazır: 9 bulut modeli; ücretli çağrı yapılmadı (`docs/multimodal-karsilastirma.md`) | API anahtarın ve harcama onayın gerekir |
 | P3.06 | Nutrition5k karşılaştırması | ✅ | google-research-datasets/Nutrition5k | `scripts/ml/nutrition5k.py` | Resmî testin tamamı (506 tabak), 7 yöntem ve 3 taban: `docs/nutrition5k.md` | Uygulamadaki sıkıştırılmış modelle ayrıca ölçülmedi |
-| P3.07 | Türk ve dünya mutfağı iyileştirmeleri | ✅ | Yok, kendi kodumuz | `scripts/ml/head-train.py`, `src/data/visionLabels.ts` | Uygulama içinde Türk 94/105, dünya 155/163; bağımsız 260 Türk yemeği fotoğrafında 232 | Kısır ve karnıyarık zayıf; 8 Türk yemeğinin eğitim fotoğrafı yok. Afrika mutfağı yok |
+| P3.07 | Türk ve dünya mutfağı iyileştirmeleri | ✅ | Yok, kendi kodumuz | `scripts/ml/head-train.py`, `src/data/visionLabels.ts` | Uygulama içinde Türk 102/105, dünya 159/163; bağımsız 13 Türk yemeğinde 247/260, yeni 9 yemekte 160/180 | Et sote ve lokum zayıf. Afrika mutfağı yok |
 
 ## Ek doğrulamalar
 
@@ -96,21 +96,20 @@ Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, do
 |---|---|---|---|---|---|---|
 | E.01 | Gerçek iPhone testi | ❌ | — | — | — | Telefon sende; ben yapamam |
 | E.02 | Gerçek Android testi | ❌ | — | — | — | Telefon sende; ben yapamam |
-| E.03 | Native iOS uygulaması | 🔵 | — | — | — | Mac ve Apple geliştirici hesabı |
-| E.04 | Android mağaza sürümü | 🔵 | — | — | — | Android SDK lisans onayı ve Google hesabı |
+| E.03 | Native iOS uygulaması | 🔵 | ionic-team/capacitor (MIT) | `ios/`, `capacitor.config.json`, `docs/native.md` | Proje hazır; aynı web derlemesi tarayıcıda açıldı. iOS derlemesi hiç çalıştırılmadı | Mac (veya GitHub'ın macOS makinesi) ve Apple geliştirici hesabı |
+| E.04 | Android mağaza sürümü | 🔵 | ionic-team/capacitor (MIT) | `android/`, `.github/workflows/native.yml`, `docs/native.md` | Proje hazır; Android derlemesi hiç çalıştırılmadı | Android SDK lisans onayı; mağaza için Google hesabı |
 | E.05 | Kalori tahmin hatası | 🟡 | google-research-datasets/Nutrition5k; NutriMass (yalnız ölçüm) | `scripts/ml/nutrition5k.py` | En iyi yöntem: laboratuvarda 65 kcal; iPhone fotoğrafında 145 kcal (tipik porsiyon 133) | Türk yemeğiyle ölçülmedi: tartılmış Türk tabağı fotoğrafı gerekiyor |
 | E.06 | Gramaj tahmin hatası | 🟡 | google-research-datasets/Nutrition5k; NutriMass (yalnız ölçüm) | `scripts/ml/nutrition5k.py` | En iyi yöntem: laboratuvarda 39 g; iPhone fotoğrafında 78 g (tipik porsiyon 85) | Türk yemeğiyle ölçülmedi: tartılmış Türk tabağı fotoğrafı gerekiyor |
 | E.07 | Gerçek telefonda analiz süresi | ❌ | — | — | — | Telefon sende; uygulama süreyi her analizde yazıyor |
-| E.08 | Analiz başına API maliyeti | ✅ | — | `docs/karar-ticari.md` | Bugün 0; 6 bulut modeli için 0,0003–0,0071 $ | Bulut seçilirse gerçek faturayla doğrulanmalı |
+| E.08 | Analiz başına API maliyeti | ✅ | — | `docs/multimodal-karsilastirma.md`, `docs/karar-ticari.md` | Bugün 0; 9 bulut modeli için tahmin 0,0007–0,0493 $ (272 yemeklik listeyle) | Bulut seçilirse gerçek faturayla doğrulanmalı |
 | E.09 | Türk yemeklerini güvenilir kaynakla karşılaştırma | 🟡 | Yok, kendi kodumuz | `docs/katalog-denetimi.json`, `docs/katalog-usda.json`, `scripts/compare-fndds.mjs` | 21 yemek USDA'nın hazır yemek kayıtlarıyla karşılaştırıldı: ortanca fark %17, 13'ü ±%20 içinde. 23 yemek tariften: −%11 ile +%11 | USDA kayıtları ABD tarifleri. TürKomp değerleri izinsiz kullanılamıyor |
 | E.10 | Repo ve model lisansları | ✅ | — | `public/lisanslar.txt`, `scripts/build-licenses.mjs` | Kilit dosyasındaki bütün paketler tarandı; uygulamayla gelen 22 paket MIT, Apache-2.0 veya OFL. Metinler uygulamada | Hukuki inceleme değildir |
 | E.11 | Refero referanslarının uygulanması | 🔵 | referodesign/refero_skill (MIT) | — | — | İlk kez bu listede geçti. Referans kitaplığı üyelik ister; stil sitesi yapay zekâ araçlarının taramasını yasaklıyor |
 
-## 1.3.0'dan sonra değişenler
+## 1.4.0'dan sonra değişenler
 
-- **Tamamlandı:** USDA'nın tam listesi (P0.07), beslenme tercihleri (P0.19, P2.09), vitaminler (P2.05), Nutrition5k (P3.06), lisanslar (E.10).
-- **İlerledi, hâlâ kısmi:** kendiliğinden ayırma (P0.02, P3.03), gizlilik ekranı (P0.28), kaynak karşılaştırması (E.09).
-- **Yeniden değerlendirildi:** Fotoğraftan gramaj (P0.03) ❌ idi; telefon fotoğraflarıyla da denendi ve yetersiz kaldı, artık ⛔.
+- **İlerledi, hâlâ kısmi:** yemek tanıma modeli (P3.02; 64 yeni Türk yemeği ve yeni model), kendiliğinden ayırma (P0.02, P3.03).
+- **Altyapısı hazırlandı, kararın bekleniyor:** üyelik (P0.24, P0.25), bulut modeli karşılaştırması (P3.05), iOS ve Android uygulaması (E.03, E.04). Hiçbiri çalışan özellik sayılmaz.
 
 ## Senin yapabileceğin
 

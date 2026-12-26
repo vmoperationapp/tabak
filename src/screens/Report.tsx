@@ -9,6 +9,7 @@ import { mealsToCsv } from '../lib/csv';
 import { fmtDateLong, fmtDateShort, fmtG, fmtKcal, fmtKg, fmtMl, fmtMonth, fmtPct } from '../lib/format';
 import { buildReport, monthPeriod, shiftPeriod, weekPeriod, type Period } from '../lib/report';
 import { href } from '../lib/router';
+import { MealMark } from '../components/Plate';
 import { MEAL_TYPE_LABELS } from '../lib/suggestions';
 import { useProfile, useTargets } from '../hooks/useData';
 import { useToast } from '../components/Toast';
@@ -121,9 +122,9 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
             {report.macroShare && (
               <>
                 <div className="macro-stack" aria-hidden="true">
-                  <span style={{ flexGrow: report.macroShare.protein, background: 'var(--nar)' }} />
-                  <span style={{ flexGrow: report.macroShare.carb, background: 'var(--safran)' }} />
-                  <span style={{ flexGrow: report.macroShare.fat, background: 'var(--zeytin)' }} />
+                  <span style={{ flexGrow: report.macroShare.protein, background: 'var(--protein)' }} />
+                  <span style={{ flexGrow: report.macroShare.carb, background: 'var(--karb)' }} />
+                  <span style={{ flexGrow: report.macroShare.fat, background: 'var(--yag)' }} />
                 </div>
                 <p className="muted small num" style={{ marginTop: 6 }}>
                   {t('Enerji dağılımı: protein {0}, karbonhidrat {1}, yağ {2}.', fmtPct(report.macroShare.protein), fmtPct(report.macroShare.carb), fmtPct(report.macroShare.fat))}
@@ -137,6 +138,7 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
             <ul className="list" style={{ marginTop: 10 }}>
               {report.byMeal.map((m) => (
                 <li key={m.type} className="list-row">
+                  <MealMark type={m.type} />
                   <span className="grow">{MEAL_TYPE_LABELS[m.type]}</span>
                   <span className="sub num">{fmtPct(m.share)}</span>
                   <span className="end">{fmtKcal(m.kcal)}</span>

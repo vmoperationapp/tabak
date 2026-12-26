@@ -1,3 +1,5 @@
+import { twinsOf } from '../data/visionTwins.ts';
+
 /** Görüntü gömmesini etiket gömmeleriyle karşılaştırır (kosinüs benzerliği). */
 export interface LabelVector {
   id: string;
@@ -7,6 +9,8 @@ export interface LabelVector {
 export interface VisionGuess {
   id: string;
   score: number;
+  /** Fotoğrafta aynı görünen öteki yemekler (visionTwins); aralarından kullanıcı seçer */
+  twins?: string[];
 }
 
 export function decodeLabels(json: { dim: number; labels: { id: string; emb: string }[] }): LabelVector[] {
@@ -21,10 +25,11 @@ export function decodeLabels(json: { dim: number; labels: { id: string; emb: str
 }
 
 /**
- * En yüksek k etiketi döndürür. En iyi skor eşiğin altındaysa boş dizi döner
- * ("tanınamadı"); eşiği geçen ilk k içinden eşiğin altındakiler de atılır.
+ * En yüksek k etiketi döndürür. En iyi skor minBest'in altındaysa boş dizi döner
+ * ("tanınamadı"); sonrakilerden minScore altındakiler atılır.
+ * Birbirinden ayrılamayan yemekler tek öneri sayılır, yerlerine sıradaki yemek gelir.
  */
-export function rankLabels(image: ArrayLike<number>, labels: LabelVector[], k: number, minScore: number): VisionGuess[] {
+export function rankLabels(image: ArrayLike<number>, labels: LabelVector[], k: number, minScore: number, minBest = minScore): VisionGuess[] {
   let norm = 0;
   for (let i = 0; i < image.length; i++) norm += image[i] * image[i];
   norm = Math.sqrt(norm) || 1;
@@ -34,6 +39,15 @@ export function rankLabels(image: ArrayLike<number>, labels: LabelVector[], k: n
     return { id: l.id, score: s / norm };
   });
   scores.sort((a, b) => b.score - a.score);
-  if (!scores.length || scores[0].score < minScore) return [];
-  return scores.slice(0, k).filter((s) => s.score >= minScore);
+  if (!scores.length || scores[0].score < minBest) return [];
+  const out: VisionGuess[] = [];
+  const shown = new Set<string>();
+  for (const s of scores) {
+    if (out.length === k || s.score < minScore) break;
+    if (shown.has(s.id)) continue;
+    const twins = twinsOf(s.id).filter((id) => labels.some((l) => l.id === id));
+    out.push(twins.length ? { ...s, twins } : s);
+    twins.forEach((id) => shown.add(id));
+  }
+  return out;
 }

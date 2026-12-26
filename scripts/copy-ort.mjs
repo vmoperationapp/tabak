@@ -3,8 +3,7 @@
 import { access, copyFile, mkdir, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
-// transformers.js'in kullandığı kopyayı tercih et (iç içe kurulmuşsa)
-const candidates = ['node_modules/@huggingface/transformers/node_modules/onnxruntime-web', 'node_modules/onnxruntime-web'];
+const candidates = ['node_modules/onnxruntime-web'];
 let root;
 for (const c of candidates) {
   try {

@@ -5,7 +5,10 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AutoProcessor, AutoTokenizer, RawImage, SiglipTextModel, SiglipVisionModel } from '@huggingface/transformers';
 import { LABEL_IDS, US_LABEL_IDS, promptsFor } from './vision-labels.mjs';
-import { MIN_SCORE, VISION_MODEL } from '../src/lib/visionConfig.ts';
+import { MIN_SCORE } from '../src/lib/visionConfig.ts';
+
+// 1.4.0'a kadar kullanılan model; bu karşılaştırma onunla yapıldı (docs/gorsel-model.md)
+const VISION_MODEL = { id: 'Xenova/siglip-base-patch16-224', revision: '4649052661e53c7000355844105f8a1792088239', dtype: 'q4' };
 
 const args = process.argv.slice(2);
 const detail = args.includes('--ayrinti');

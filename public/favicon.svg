@@ -1,6 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2a4ba0"/>
-  <circle cx="256" cy="256" r="178" fill="#f3f6f8"/>
-  <circle cx="256" cy="256" r="140" fill="none" stroke="#0e8a86" stroke-width="12"/>
-  <polygon fill="#2a4ba0" points="256.0,156.0 275.1,209.8 326.7,185.3 302.2,236.9 356.0,256.0 302.2,275.1 326.7,326.7 275.1,302.2 256.0,356.0 236.9,302.2 185.3,326.7 209.8,275.1 156.0,256.0 209.8,236.9 185.3,185.3 236.9,209.8"/>
+  <rect width="512" height="512" rx="112" fill="#0e4340"/>
+  <g transform="translate(256 256) scale(.88) translate(-256 -256)">
+  <circle cx="256" cy="256" r="222" fill="#fffdf6"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(0)" fill="#f4b63a" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(30)" fill="#e8593a" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(60)" fill="#9c6ac0" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(90)" fill="#35b3a6" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(120)" fill="#f4b63a" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(150)" fill="#e8593a" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(180)" fill="#9c6ac0" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(210)" fill="#35b3a6" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(240)" fill="#f4b63a" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(270)" fill="#e8593a" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(300)" fill="#9c6ac0" stroke="#10302e" stroke-width="5"/>
+  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(330)" fill="#35b3a6" stroke="#10302e" stroke-width="5"/>
+  <circle cx="256" cy="256" r="122" fill="none" stroke="#0e4340" stroke-width="7"/>
+  </g>
 </svg>

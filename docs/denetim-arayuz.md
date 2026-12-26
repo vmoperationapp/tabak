@@ -45,3 +45,14 @@ checkbox `name` eksik                                                           
 - env(safe-area-inset-*), overscroll-behavior: contain (alt sayfalar), touch-action: manipulation.
 - Durum yalnız renkle anlatılmıyor: hedef aşımı metin + çizgili çubuk, su sınırı metinle.
 - Boş durumlar: öğün, geçmiş, kilo, özel yemek, arama sonucu; çevrimdışı şerit; hata uyarıları.
+
+## 1.5.0 tasarımının denetimi (2026-12-26)
+
+Yeni görünüm ("günün tabağı", çini yeşili ve limon, Young Serif) 18 ekranda, açık ve koyu temada, Pixel 7 boyutunda otomatik ölçüldü:
+
+- **Okunurluk:** Yazı ile zemin arasındaki kontrast WCAG AA sınırlarında (küçük yazıda 4,5, büyük yazıda 3). Betiğin işaretlediği üç yazı ("Kalan", rakam, "kcal") SVG
+  tabağın üzerinde duruyor; betik SVG zeminini göremediği için arkadaki rengi ölçtü. Gerçek zemin krem tabak; kontrastları 13,9 ve 6,5.
+- **Taşma:** hiçbir ekranda yatay kayma yok.
+- **Dokunma alanı:** 40 px'ten alçak düğme veya alan yok (cümle içi bağlantılar hariç).
+- Dokunmatik ekranda dokunuştan sonra takılı kalan `:hover` renkleri düzeltildi.
+- Ekran okuyucuyla gerçek cihazda denenmedi.

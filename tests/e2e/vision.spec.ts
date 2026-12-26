@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
 import { USDA_BY_ID } from '../../src/data/usda';
+import { twinsOf } from '../../src/data/visionTwins';
 import { openAddMeal, startWithoutProfile } from './helpers';
 
 // İsteğe bağlı ölçüm: gerçek model, uygulamanın gerçek yolu (galeri → 1024 px JPEG → worker → öneri).
@@ -16,20 +17,13 @@ const EXCLUDE = new Set<string>(JSON.parse(readFileSync('scripts/eval-exclude.js
 // VISION_NEW=1: yalnız scripts/eval-set.json'da olmayan (henüz ölçülmemiş) görseller
 const SKIP = new Set<string>(process.env.VISION_NEW ? Object.keys(JSON.parse(readFileSync('scripts/eval-set.json', 'utf8')).gorseller) : []);
 const PHOTOS = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.jpg') && !EXCLUDE.has(f) && !SKIP.has(f)).sort() : [];
-// Node betiklerinin indirdiği model kopyası varsa ağdan yeniden indirme
-const CACHE = 'node_modules/@huggingface/transformers/.cache';
 
 test.use({ serviceWorkers: 'block' });
 test.skip(!process.env.VISION_E2E, 'VISION_E2E=1 ile çalışır');
 test.setTimeout(600_000);
 
-/** Modeli yerel kopyadan verir, özelliği açar; yükleme süresini döndürür. */
+/** Özelliği açar (model önizleme sunucusundan iner); yükleme süresini döndürür. */
 async function enableVision(page: Page): Promise<number> {
-  await page.context().route('https://huggingface.co/**', (route) => {
-    const m = /huggingface\.co\/(.+?)\/resolve\/([^/]+)\/([^?]+)/.exec(route.request().url());
-    const local = m && [join(CACHE, m[1], m[2], m[3]), join(CACHE, m[1], m[3])].find(existsSync);
-    return local ? route.fulfill({ path: local, headers: { 'access-control-allow-origin': '*' } }) : route.continue();
-  });
   await startWithoutProfile(page);
   await page.goto('./#/ayarlar/gorsel');
   const t0 = Date.now();
@@ -39,15 +33,17 @@ async function enableVision(page: Page): Promise<number> {
 }
 
 async function readPanel(page: Page) {
-  const panel = page.locator('.panel', { hasText: 'olası yemekler' });
+  const panel = page.locator('.guesses');
   await expect(panel.getByText(/İnceleme .* sn sürdü|tanınamadı/)).toBeVisible({ timeout: 120_000 });
   const ms = Number((/İnceleme ([\d,]+) sn/.exec(await panel.innerText())?.[1] ?? 'NaN').replace(',', '.')) * 1000;
-  const read = async (name: string) => (await panel.getByRole('group', { name }).getByRole('button').allInnerTexts()).map((g) => g.replace(/^\s*\d+\s*/, '').trim());
+  const read = async (name: string) => (await panel.getByRole('group', { name }).locator('.name').allInnerTexts()).map((g) => g.trim());
   const parts = await read('Tabakta ayrı ayrı görünenler');
   // Ayrı ayrı bulunanlar "Olası yemekler" listesinde yinelenmez; ekranda gösterilen bütün öneriler ikisinin toplamıdır
   return { ms, parts, guesses: [...(await read('Olası yemekler')), ...parts] };
 }
 
+/** Fotoğrafta ayırt edilemeyen yemekler tek öneridir: doğru yemek, ikizinin satırındaysa bulunmuş sayılır (src/data/visionTwins.ts) */
+const rankOf = (list: string[], id: string) => list.findIndex((n) => [id, ...twinsOf(id)].some((x) => nameOf(x) === n)) + 1;
 const nameOf = (id: string) => (CATALOG_BY_ID.get(id) ?? USDA_BY_ID.get(id))!.name;
 
 for (let chunk = 0; chunk < CHUNKS; chunk++) {
@@ -63,8 +59,7 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
       if (results.length) await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
       await page.getByLabel('Galeriden fotoğraf seç').setInputFiles({ name: file, mimeType: 'image/jpeg', buffer: readFileSync(join(DIR, file)) });
       const { ms, guesses, parts } = await readPanel(page);
-      const truth = nameOf(file.replace(/_\d+\.jpg$/, ''));
-      results.push({ file, ms, guesses, parts: parts.length, rank: guesses.indexOf(truth) + 1 });
+      results.push({ file, ms, guesses, parts: parts.length, rank: rankOf(guesses, file.replace(/_\d+\.jpg$/, '')) });
     }
     console.log(`OLCUM ${JSON.stringify({ browserName, loadMs, results })}`);
 
@@ -96,7 +91,7 @@ for (let part = 0; part < 2; part++) {
         await layer.click({ position: { x: f.x * box.width, y: f.y * box.height } });
         await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerdeki olası yemekler' })).toBeVisible();
         const { guesses } = await readPanel(page);
-        results.push({ file, id: f.id, whole: whole.indexOf(nameOf(f.id)) + 1, tap: guesses.indexOf(nameOf(f.id)) + 1 });
+        results.push({ file, id: f.id, whole: rankOf(whole, f.id), tap: rankOf(guesses, f.id) });
       }
     }
     console.log(`TABAK ${JSON.stringify({ browserName, results })}`);
@@ -117,11 +112,11 @@ for (let part = 0; part < 2; part++) {
       if (i) await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
       await page.getByLabel('Galeriden fotoğraf seç').setInputFiles({ name: file, mimeType: 'image/jpeg', buffer: readFileSync(join(BLIND, file)) });
       const { guesses, parts, ms } = await readPanel(page);
-      const truth = yiyecekler.map((f) => nameOf(f.id));
+      const truth = [...new Set(yiyecekler.map((f) => f.id))];
       c.total += truth.length;
-      c.parts += truth.filter((n) => parts.includes(n)).length;
-      c.partsWrong += parts.filter((n) => !truth.includes(n)).length;
-      c.shown += truth.filter((n) => guesses.includes(n)).length;
+      c.parts += truth.filter((id) => rankOf(parts, id)).length;
+      c.partsWrong += parts.filter((n) => !truth.some((id) => rankOf([n], id))).length;
+      c.shown += truth.filter((id) => rankOf(guesses, id)).length;
       c.ms.push(ms);
     }
     console.log(`AYIRMA ${JSON.stringify(c)}`);

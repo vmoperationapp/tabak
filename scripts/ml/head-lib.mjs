@@ -1,8 +1,8 @@
 // Kendi model denemesi için ortak parçalar: SigLIP görüntü gömmesini UYGULAMANIN yolundan üretir
-// (1024 px JPEG, src/lib/resize.ts ile 224×224, 4-bit ONNX, tek iş parçacıklı ONNX Runtime WASM).
+// (1024 px JPEG, src/lib/resize.ts ile 224×224, 8 bit ONNX, tek iş parçacıklı ONNX Runtime WASM).
 // Node'un yerel motoru (onnxruntime-node) aynı fotoğrafa biraz farklı gömme verdiği için burada kullanılmaz;
 // karşılaştırmak isteyen { runtime: 'node' } verebilir.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
@@ -11,15 +11,12 @@ import { INPUT_SIZE, VISION_MODEL } from '../../src/lib/visionConfig.ts';
 
 export const DIM = 768;
 const ROOT = new URL('../../', import.meta.url);
-const CACHE = new URL(`node_modules/@huggingface/transformers/.cache/${VISION_MODEL.id}/`, ROOT);
 
-/** transformers.js'in indirdiği model dosyası (yoksa önce `node scripts/vision-check.mjs` çalıştırın). */
+/** Uygulamanın görsel modeli: public/models altındaki parçalar birleştirilir. */
 export function visionModelFile() {
-  for (const p of [`${VISION_MODEL.revision}/onnx/vision_model_q4.onnx`, 'onnx/vision_model_q4.onnx']) {
-    const u = new URL(p, CACHE);
-    if (existsSync(u)) return u;
-  }
-  throw new Error('Görüntü modeli önbellekte yok; önce node scripts/vision-check.mjs çalıştırın.');
+  const dir = new URL(`public/models/${VISION_MODEL.dir}/`, ROOT);
+  const { parts } = JSON.parse(readFileSync(new URL('model.json', dir), 'utf8'));
+  return Buffer.concat(parts.map((_, i) => readFileSync(new URL(`${i}.bin`, dir))));
 }
 
 export async function openSession(file, { runtime = 'wasm', threads = 1 } = {}) {
@@ -28,7 +25,7 @@ export async function openSession(file, { runtime = 'wasm', threads = 1 } = {}) 
     ort.env.wasm.numThreads = threads;
     ort.env.logLevel = 'error';
   }
-  const session = await ort.InferenceSession.create(new Uint8Array(readFileSync(file)), {
+  const session = await ort.InferenceSession.create(new Uint8Array(Buffer.isBuffer(file) ? file : readFileSync(file)), {
     executionProviders: [runtime === 'node' ? 'cpu' : 'wasm'],
     logSeverityLevel: 3,
   });

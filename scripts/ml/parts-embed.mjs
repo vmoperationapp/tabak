@@ -1,4 +1,4 @@
-// Otomatik tabak analizi ölçümü, 1. adım: fotoğrafların pencere gömmelerini uygulamanın yolundan üretir (4-bit model, WASM).
+// Otomatik tabak analizi ölçümü, 1. adım: fotoğrafların pencere gömmelerini uygulamanın yolundan üretir (aynı model, WASM).
 // Kullanım: node scripts/ml/parts-embed.mjs <klasör> <çıktı_klasörü> [--jobs 6] [--list dosyalar.json]
 // Çıktı: fotoğraf başına <ad>.bin (Float32: ilk satır bütün fotoğraf, sonra pencereler) ve boyutlar.json. Kalanı yeniden kullanır.
 import { fork } from 'node:child_process';
@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path';
 import { loadRGBA, openSession, visionModelFile } from './head-lib.mjs';
 import { resizeBicubicRGB, toSiglipCHW } from '../../src/lib/resize.ts';
+import { VISION_MODEL } from '../../src/lib/visionConfig.ts';
 import { partWindows } from '../../src/lib/visionParts.ts';
 
 const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
@@ -13,7 +14,7 @@ const [dir, out] = process.argv.slice(2);
 
 if (process.send) {
   const model = await openSession(visionModelFile());
-  const pool = await openSession(new URL('../../public/models/tabak-pool-1.onnx', import.meta.url));
+  const pool = await openSession(new URL(`../../public/models/${VISION_MODEL.pool}`, import.meta.url));
   process.on('message', async (f) => {
     try {
       const im = await loadRGBA(join(dir, f));

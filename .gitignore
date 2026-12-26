@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-native/
 dev-dist/
 coverage/
 .vitest/
@@ -17,3 +18,9 @@ eval/plates-blind/
 # Derleme öncesi node_modules'tan kopyalanan ONNX Runtime WASM dosyaları
 public/ort/
 .claude/settings.local.json
+# Uygulama imzalama anahtarları hiçbir zaman depoya girmez
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+keystore.properties

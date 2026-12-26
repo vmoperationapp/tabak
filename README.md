@@ -23,8 +23,8 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
 - **Hatırlatıcılar:** öğün ve su saatleri telefonun takvimine eklenir.
 - **Dil ve tema:** Türkçe ve İngilizce; açık, koyu veya cihaz ayarı.
 - **Fotoğraf:** kamera veya galeri; fotoğraf cihazda 1024 px'e küçültülür ve öğünle saklanır.
-- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası yemekleri önerir (doğru yemek Türk mutfağı
-  fotoğraflarının yaklaşık %90'ında, ABD ve dünya mutfağının %95'inde önerilerin içinde). Tabaktaki farklı yiyeceklerin bir kısmını kendiliğinden ayırır (kör ölçümde %42); kalanlara dokunulur ([docs/tabak-analizi.md](docs/tabak-analizi.md)). Gram fotoğraftan tahmin edilmez; tipik porsiyon gelir,
+- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model 272 yemek arasından önerir (doğru yemek Türk mutfağı
+  fotoğraflarının %97'sinde, ABD ve dünya mutfağının %98'inde önerilerin içinde; bağımsız Türk yemeği setinde %89–95). Tabaktaki farklı yiyeceklerin yaklaşık yarısını kendiliğinden ayırır (kör ölçümde %55, 22 yanlış adla); kalanlara dokunulur ([docs/tabak-analizi.md](docs/tabak-analizi.md)). Gram fotoğraftan tahmin edilmez; tipik porsiyon gelir,
   kullanıcı düzeltir. Ayrıntı: [docs/kendi-model.md](docs/kendi-model.md).
 - **Besin etiketi okuma (deneysel, isteğe bağlı):** cihazda çalışır; gerçek ambalaj fotoğraflarının yaklaşık üçte ikisini tam okur
   ([docs/etiket-okuma.md](docs/etiket-okuma.md)). Emin olunamayan sonuç forma yazılmaz.
@@ -80,8 +80,10 @@ Uçtan uca testler Pixel 7 (Chromium) ve iPhone 13 (WebKit) boyutunda üretim de
 profil → öğün → toplam → öneri akışı, düzenleme/taşıma/silme, yenileme, uygunluk kısıtları, fotoğraf,
 su, kilo, yedek/geri yükleme, bozuk yedek, gece yarısı ve (Chromium'da) çevrimdışı yeniden açma.
 
-Görsel model ölçümü isteğe bağlıdır; modeli indirir ve depoda olmayan yerel değerlendirme fotoğraflarını
-(`eval/photos/`) kullanır:
+Son birim testi çalıştırmasının ayrıntısı `.vitest/json/output.json`, tarayıcı testlerininki `playwright-report/` içindedir (ikisi de depoya girmez, her
+çalıştırmada yenilenir). Yayınlanan sürümün birim testleri ayrıca GitHub'ın **Actions** sekmesinde görünür.
+
+Görsel model ölçümü isteğe bağlıdır; depoda olmayan yerel değerlendirme fotoğraflarını (`eval/photos/`) kullanır:
 
 ```powershell
 $env:VISION_E2E = '1'; npx playwright test vision
@@ -125,6 +127,15 @@ kullanımda izin ister.
 
 Her iki durumda da ilk açılıştan sonra uygulama internetsiz çalışır.
 
+## iOS ve Android uygulaması (hazırlık)
+
+Aynı kod Capacitor ile yerel uygulama olarak da paketlenebilir. Projeler `android/` ve `ios/` altında; henüz hiç derlenmedi ve mağazaya
+gönderilmedi. Gerekenler, adımlar ve onay bekleyen işler: [docs/native.md](docs/native.md).
+
+```powershell
+npm run build:native
+```
+
 ## Yedekleme ve taşıma
 
 - **Ayarlar → Yedekleme, geri yükleme ve silme → Yedeği indir.** Ekran, dosyanın kişisel kayıt ve
@@ -160,11 +171,12 @@ src/
   workers/             görsel model worker'ı
   locales/             İngilizce metinler ve yemek adları
   data/                yemek kataloğu, USDA yemekleri, tarifler, malzemeler, vitamin ve mineraller, öneri şablonları
-public/models/         yemek etiketlerinin vektörleri (docs/kendi-model.md) ve tabağı ayıran model parçası (docs/tabak-analizi.md)
+public/models/         görsel model (97 MB, 5 parça), yemek etiketlerinin vektörleri (docs/kendi-model.md) ve tabağı ayıran parça (docs/tabak-analizi.md)
+android/, ios/         Capacitor projeleri (docs/native.md)
 scripts/               ORT kopyalama, lisans listesi, besin verisi üretimi, görsel model ve değerlendirme betikleri
 tests/unit, tests/e2e  Vitest ve Playwright testleri
 PROGRESS.md            özet, kabul kriterleri, son test turu, düzeltilen hatalar
-docs/                  kontrol-listesi.md (her görevin durumu, repo, kod, test, eksik), yol haritası, arayüz denetimi, görsel model raporu, ticari karar
+docs/                  kontrol-listesi.md (her görevin durumu, repo, kod, test, eksik), yol haritası, arayüz denetimi, görsel model raporları, bulut modeli karşılaştırması, native plan, üyelik tasarımı, ticari karar
 .claude/skills/        frontend-design, web-design-guidelines, webapp-testing (kaynak: SOURCES.md)
 ```
 
@@ -178,8 +190,8 @@ Uygulama tasarlanırken incelenen açık kaynak projeler ve lisansları PROGRESS
 USDA FoodData Central verisi (FNDDS ve SR Legacy) kamu malıdır. Open Food Facts verisi Open Database License (ODbL) ile sunulur ve
 kaynağı uygulamada gösterilir. Barkod çözücü zxing-wasm ve barcode-detector (MIT).
 
-Uygulama kodu bu depoda. Yazı tipleri (Atkinson Hyperlegible Next, Bricolage Grotesque) SIL Open Font
-License ile npm paketlerinden gelir. İsteğe bağlı görsel model Google SigLIP base (Apache-2.0),
-Xenova'nın ONNX dönüşümüdür ve yalnız kullanıcı açarsa Hugging Face'ten indirilir. Yemekleri ayıran katman Wikimedia Commons
+Uygulama kodu bu depoda. Yazı tipleri (Atkinson Hyperlegible Next, Young Serif) SIL Open Font
+License ile npm paketlerinden gelir. İsteğe bağlı görsel model Google SigLIP 2 base'dir (Apache-2.0;
+onnx-community'nin ONNX dönüşümü, 8 bite sıkıştırıldı) ve yalnız kullanıcı açarsa uygulamanın kendi adresinden indirilir. Yemekleri ayıran katman Wikimedia Commons
 fotoğraflarıyla eğitildi; başlık, lisans ve yazar listesi `scripts/ml/train-set.json` içindedir (fotoğraflar depoda değil). Etiket okuma
 PaddleOCR'ın PP-OCRv5 ve PP-OCRv6 modellerini kullanır (Apache-2.0; küçültülmüş hâlleri ve lisans metni `public/ocr/ppocr-1/` içinde).

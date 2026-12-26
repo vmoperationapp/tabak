@@ -80,7 +80,7 @@ it('fotoğraftan eklenen tipik porsiyon gerçekçidir (tek sarma, tek nugget de�
   };
   expect(kcal('sarma')).toBeCloseTo(198, 0);
   expect(kcal('izgara-kofte')).toBeCloseTo(414, 0);
-  const light = new Set(['cay', 'turk-kahvesi', 'domates', 'salatalik', 'yesil-zeytin', 'siyah-zeytin', 'bal', 'recel', 'pekmez', 'tahin', 'kasar', 'beyaz-ekmek', 'tam-bugday-ekmegi', 'lor', 'us-cilek', 'us-yaban-mersini']);
+  const light = new Set(['cay', 'turk-kahvesi', 'domates', 'salatalik', 'yesil-zeytin', 'siyah-zeytin', 'bal', 'recel', 'pekmez', 'tahin', 'kasar', 'beyaz-ekmek', 'tam-bugday-ekmegi', 'lor', 'pastirma', 'acili-ezme', 'kavun', 'seftali', 'erik', 'us-cilek', 'us-yaban-mersini']);
   expect(Object.keys({ ...VISION_LABELS, ...VISION_LABELS_US }).filter((id) => !light.has(id) && kcal(id) < 60)).toEqual([]);
   expect([...CATALOG, ...USDA_FOODS].filter((f) => itemNutrients(makeItem(f, typicalPortion(f).measure, typicalPortion(f).quantity)).kcal > 1100).map((f) => f.id)).toEqual([]);
 });

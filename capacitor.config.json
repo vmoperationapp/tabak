@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.vmoperationapp.tabak",
+  "appName": "Tabak",
+  "webDir": "dist-native",
+  "backgroundColor": "#fbf8ee",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

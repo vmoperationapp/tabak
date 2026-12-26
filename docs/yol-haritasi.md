@@ -17,12 +17,13 @@ kurallar, kalan işlerin sırası ve 5. bölümün kararı durur.
 2. **TürKomp karşılaştırması.** Türk mutfağı değerleri şimdilik yalnız kendi tariflerimizle ve USDA ile karşılaştırıldı
    (`docs/katalog-denetimi.json`, `docs/katalog-usda.json`). TürKomp değerlerini kullanmak izin ister.
 3. **Bölüm 5 kararı.** Aşağıdaki maddeler karara bağlıdır.
-4. **Yerel uygulama kararı.** Health Connect, gerçek widget, giyilebilir cihazlar ve doğrudan Apple Health bağlantısı web
-   uygulamasından yapılamaz.
+4. **Yerel uygulama.** iOS ve Android projeleri hazır (`android/`, `ios/`, Capacitor), ama hiç derlenmedi: Android SDK lisans onayı ve Mac gerekiyor.
+   Health Connect, gerçek widget, giyilebilir cihazlar ve doğrudan Apple Health ancak bundan sonra yapılabilir. Plan: [native.md](native.md).
 
 ## 5. Ticari altyapı ve bulut: karar bekliyor
 
-Seçenekler ve maliyetler: `docs/karar-ticari.md`. Bu bölüm projenin ilk kurallarıyla çelişir (`CLAUDE.md`, "Kesin kurallar"): sunucu,
+Seçenekler ve maliyetler: `docs/karar-ticari.md`. Üyelik tasarımı hazır ve kapalı ([uyelik-mimarisi.md](uyelik-mimarisi.md)); bulut modellerinin ölçümü hazır,
+ücretli çağrı yapılmadı ([multimodal-karsilastirma.md](multimodal-karsilastirma.md)). Bu bölüm projenin ilk kurallarıyla çelişir (`CLAUDE.md`, "Kesin kurallar"): sunucu,
 hesap, ücretli API, abonelik ve harici analiz yok; kişisel veri cihaz dışına çıkmaz.
 
 | Madde | Neyi değiştirir |

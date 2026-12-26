@@ -20,9 +20,9 @@ export function PrivacyScreen() {
       <section className="prose">
         <h2>{t('Cihazdan dışarı ne gider?')}</h2>
         <ul>
-          <li><strong>{t('Uygulamayı açarken:')}</strong>{' '}{t('dosyalar GitHub Pages’ten gelir. GitHub, her web barındırıcısı gibi IP adresinizi görür; kayıtlarınızı görmez.')}</li>
+          {!__NATIVE__ && <li><strong>{t('Uygulamayı açarken:')}</strong>{' '}{t('dosyalar GitHub Pages’ten gelir. GitHub, her web barındırıcısı gibi IP adresinizi görür; kayıtlarınızı görmez.')}</li>}
           <li><strong>{t('Barkod aradığınızda:')}</strong>{' '}{t('yalnız barkod numarası Open Food Facts’e gider.')}</li>
-          <li><strong>{t('Fotoğraftan öneriyi açarsanız:')}</strong>{' '}{t('model dosyası bir kez Hugging Face’ten indirilir. Fotoğrafınız gönderilmez, cihazınızda incelenir.')}</li>
+          {!__NATIVE__ && <li><strong>{t('Fotoğraftan öneriyi açarsanız:')}</strong>{' '}{t('model dosyası da uygulamayla aynı yerden, bir kez indirilir. Fotoğrafınız gönderilmez, cihazınızda incelenir.')}</li>}
           <li><strong>{t('Söyleyerek eklerseniz:')}</strong>{' '}{t('ses cihazda çözülür. Konuşma paketi eksikse, siz isterseniz onu uygulama değil tarayıcınız kendi üreticisinden indirir.')}</li>
         </ul>
         <p>{t('Bunların dışında istek yapılmaz. Bu isteklerde karşı taraf, her web sitesi gibi IP adresinizi görür.')}</p>

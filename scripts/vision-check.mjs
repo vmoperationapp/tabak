@@ -2,6 +2,7 @@
 // Kullanım: node scripts/vision-check.mjs [foto-klasörü]
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { AutoProcessor, RawImage, SiglipVisionModel } from '@huggingface/transformers';
 
 const dir = process.argv[2] ?? 'eval/photos';
@@ -9,7 +10,8 @@ const ex = JSON.parse(await readFile('scripts/eval-exclude.json', 'utf8'));
 const OUT_OF_SCOPE = new Set(ex.kapsam_disi);
 const AMBIGUOUS = new Set(ex.dosyalar.filter((f) => !OUT_OF_SCOPE.has(f)));
 
-const lab = JSON.parse(await readFile('public/models/tabak-labels.json', 'utf8'));
+// 1.4.0'ın etiketleri ve modeli (4 bit SigLIP); güncel modelin ölçümü: scripts/ml/parts-score.mjs
+const lab = JSON.parse(execFileSync('git', ['show', '415bda4:public/models/tabak-labels.json'], { maxBuffer: 1e8 }).toString());
 const labels = lab.labels.map((l) => ({ id: l.id, v: new Float32Array(Buffer.from(l.emb, 'base64').buffer.slice(0)) }));
 const processor = await AutoProcessor.from_pretrained(lab.model, { revision: lab.revision });
 const model = await SiglipVisionModel.from_pretrained(lab.model, { revision: lab.revision, dtype: lab.dtype });

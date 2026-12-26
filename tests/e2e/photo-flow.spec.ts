@@ -5,7 +5,8 @@ import { heroNumber, startWithoutProfile } from './helpers';
 // Gerçek modelin doğruluğu ve süresi: tests/e2e/vision.spec.ts ve docs/gorsel-model.md
 test.use({ serviceWorkers: 'block' });
 const WORKER = `onmessage = (e) => {
-  if (e.data.type === 'init') postMessage({ type: 'ready', ms: 1 });
+  // Gerçek worker gibi indirmenin bittiğini önbelleğe yazar (src/lib/visionDownload.ts)
+  if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => c.put('/sahte/model.json', new Response('{}'))).then(() => postMessage({ type: 'ready', ms: 1 }));
   // Dokunulan yer kare ve küçük gelir: ona başka yanıt ver
   if (e.data.type === 'classify' && e.data.width === 70 && e.data.height === 70) postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [{ id: 'cacik', score: 0.09 }] });
   else if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [
@@ -77,7 +78,7 @@ test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim kor
   expect(box.height / box.width).toBeCloseTo(2, 1);
   await layer.click({ position: { x: box.width * 0.5, y: box.height * 0.75 } });
   await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerdeki olası yemekler' })).toBeVisible();
-  await expect(guesses.getByRole('button')).toHaveText(['Cacık']);
+  await expect(guesses.getByRole('button')).toHaveText([/^Cacık/]);
   const spot = (await page.locator('.spot').boundingBox())!;
   const now = (await layer.boundingBox())!;
   expect((spot.y + spot.height / 2 - now.y) / now.height).toBeCloseTo(0.75, 1);
@@ -93,7 +94,7 @@ test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim kor
   });
   expect(parseFloat(stale.spot)).toBeLessThan(50); // çerçeve yeni yere geçti
   expect(stale.guesses).toBe(0);
-  await expect(guesses.getByRole('button')).toHaveText(['Cacık']);
+  await expect(guesses.getByRole('button')).toHaveText([/^Cacık/]);
 
   await page.getByRole('button', { name: 'Bütün fotoğrafa dön' }).click();
   await expect(guesses.getByRole('button')).toHaveCount(3);
@@ -120,4 +121,39 @@ test('tabakta ayrı ayrı görünen yiyecekler numarayla gösterilir; dokunmadan
   await parts.getByRole('button', { name: 'Kuru fasulye' }).click();
   await expect(page.locator('.selected-items')).toContainText('tipik porsiyon');
   await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
+});
+
+test('model cihazda yoksa sormadan indirilmez; indirince aynı fotoğraf incelenir', async ({ page }) => {
+  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
+  await startWithoutProfile(page);
+  await page.goto('./#/ayarlar/gorsel');
+  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
+  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  // Eski sürümde özelliği açmış kişi: ayar açık, yeni model yok
+  await page.evaluate(() => caches.delete('tabak-gorsel-siglip2'));
+  await page.goto('./');
+  await page.reload();
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
+  const get = page.getByRole('button', { name: /^Modeli indir \(/ });
+  await expect(get).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Olası yemekler' })).toHaveCount(0);
+  await get.click();
+  await expect(page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button')).toHaveCount(3);
+});
+
+test('fotoğrafta ayırt edilemeyen yemekler tek satırda, türü seçilerek eklenir', async ({ page }) => {
+  const body = WORKER.replace("{ id: 'nohut', score: 0.07 }", "{ id: 'et-doner-durum', score: 0.07, twins: ['tavuk-doner-durum'] }");
+  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  await startWithoutProfile(page);
+  await page.goto('./#/ayarlar/gorsel');
+  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
+  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.goto('./#/');
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
+  await expect(page.locator('.guess')).toHaveCount(3);
+  const twin = page.locator('.twins').getByRole('button', { name: /Tavuk döner dürüm/ });
+  await twin.click();
+  await expect(twin).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.selected-items')).toContainText('Tavuk döner dürüm');
+  await expect(page.locator('.selected-items')).not.toContainText('Et döner dürüm');
 });

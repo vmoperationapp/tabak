@@ -1,16 +1,16 @@
-# SigLIP'in son katmanını (dikkatli havuzlama) ayrı, küçük bir ONNX dosyası yapar. Uygulama bunu fotoğrafın pencerelerine
+# SigLIP 2'nin son katmanını (dikkatli havuzlama) ayrı, küçük bir ONNX dosyası yapar. Uygulama bunu fotoğrafın pencerelerine
 # ayrı ayrı uygular: tek model geçişiyle tabağın farklı yerleri incelenir (src/lib/visionParts.ts).
 # Kullanım: python pool-export.py <çıktı.onnx>       (pip install torch transformers==4.48.0 onnx)
 # Girdi: tokens [196,768] (modelin last_hidden_state çıktısı), mask [n,196] (pencere içinde 0, dışında -1e9). Çıktı: emb [n,768].
-# Ağırlıklar google/siglip-base-patch16-224 (Apache-2.0), kanal başına 8 bit saklanır.
+# Ağırlıklar google/siglip2-base-patch16-224 (Apache-2.0), kanal başına 8 bit saklanır.
 import os, sys
 import numpy as np
 import onnx
 from onnx import helper as H, numpy_helper as NH, TensorProto as TP
 from transformers import SiglipVisionModel
 
-REV = '7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed'
-P = SiglipVisionModel.from_pretrained('google/siglip-base-patch16-224', revision=REV).vision_model.head.state_dict()
+REV = '75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2'
+P = SiglipVisionModel.from_pretrained('google/siglip2-base-patch16-224', revision=REV).vision_model.head.state_dict()
 w = {k: v.float().numpy() for k, v in P.items()}
 D, K = 768, 12
 q, k, v = np.split(w['attention.in_proj_weight'], 3)

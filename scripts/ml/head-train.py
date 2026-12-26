@@ -2,9 +2,9 @@
 #   skor(foto, yemek) = foto · W[yemek],  W = T + D   (T: bugünkü metin gömmesi, D: öğrenilen fark, 0'a doğru cezalı)
 # "Tanınamadı" sınıfının skoru sabit 0,04'tür (MIN_SCORE); yemek olmayan görsellerle birlikte eğitilir. Böylece dosya biçimi ve
 # eşik değişmez. Ayarlar YALNIZ eğitim görsellerinde, yükleyene göre 5 katlı çapraz doğrulamayla seçilir.
-# İki aşama: önce Türk ve ABD yemekleri kendi aralarında öğrenilir, sonra onlar sabitken dünya mutfağı (dy-) eklenir ve skoru
-# PRIOR ile çarpılır. Birlikte eğitilince Türk yemeklerinde ilk sıra başarısı düşüyordu (docs/kendi-model.md).
-# Kullanım: python head-train.py <çalışma_klasörü> cv|cv-dunya|final|eval
+# Üç aşama: önce ilk 71 Türk ve ABD yemeği kendi aralarında öğrenilir, sonra onlar sabitken 64 yeni Türk yemeği, en son dünya
+# mutfağı (dy-) eklenir; sonradan eklenenlerin skoru PRIOR_NEW ve PRIOR ile çarpılır. Birlikte eğitilince Türk yemeklerinde ilk sıra başarısı düşüyordu (docs/kendi-model.md).
+# Kullanım: python head-train.py <çalışma_klasörü> cv|cv-dunya|cv-yeni|cv-esik|final|eval
 import base64, json, os, sys
 from math import comb
 import numpy as np
@@ -12,7 +12,7 @@ import torch
 
 W, MODE = sys.argv[1], sys.argv[2]
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-TH, TOPK = 0.04, 3
+TH, TOPK = 0.04, 4
 J = lambda p: json.load(open(p, encoding='utf8'))
 lab = J(os.path.join(R, 'scripts/ml/text-labels.json'))
 ids = [l['id'] for l in lab['labels']]
@@ -21,7 +21,11 @@ T = np.stack([np.frombuffer(base64.b64decode(l['emb']), '<f4') for l in lab['lab
 GRP = np.array(['ABD' if k.startswith('us-') else 'DÜNYA' if k.startswith('dy-') else 'TR' for k in ids])
 GROUPS = ('TR', 'ABD', 'DÜNYA')
 WORLD = GRP == 'DÜNYA'
+# 1.5.0'da eklenen 64 Türk yemeği: etiket dosyasında leblebi'den sonra gelen Türk yemekleri
+NEW = (GRP == 'TR') & (np.arange(len(ids)) > ix['leblebi'])
+OLD = ~WORLD & ~NEW
 PRIOR = 0.9  # uygulama en çok Türk yemeğiyle kullanılır; cv-dunya ile seçildi
+PRIOR_NEW = 0.95  # yeni Türk yemekleri eskilerin yerini almasın; cv-yeni ile seçildi
 dev = 'cpu'
 torch.set_num_threads(4)
 
@@ -55,11 +59,13 @@ def data(side, emb=None):
 def fit(X, y, N, lam, tau, negw, base=None, free=None):
     """Dengeli çapraz entropi + ret sınıfı; fark (D) üzerinde L2. `free` satırları öğrenilir, kalanı `base` içinde sabittir;
     base verilmezse yalnız Türk ve ABD etiketleri vardır."""
-    use = np.ones(len(ids), bool) if base is not None else ~WORLD
+    use = (OLD if free is None else free) if base is None else (base != 0).any(1) | free
     rows = np.where(use)[0]
     pos = np.full(len(ids), -1); pos[rows] = np.arange(len(rows))
     m = use[y]
     start = T.copy() if base is None else np.where(free[:, None], T, base)
+    if base is None:
+        free = None
     fr = torch.arange(len(rows)) if free is None else torch.tensor(pos[np.where(free)[0]])
     X, N, t = (torch.tensor(a, dtype=torch.float32) for a in (X[m], N, start[rows]))
     yy = torch.tensor(pos[y[m]])
@@ -90,7 +96,7 @@ def fit(X, y, N, lam, tau, negw, base=None, free=None):
 
 
 def ranks(X, A):
-    """Uygulamadaki rankLabels: en iyi 3, eşik altı atılır."""
+    """Uygulamadaki rankLabels: en iyi 4, eşik altı atılır."""
     S = X @ A.T
     o = np.argsort(-S, 1)[:, :TOPK]
     s = np.take_along_axis(S, o, 1)
@@ -147,7 +153,7 @@ if MODE == 'cv':
                 a, b = summary(S, y)
                 res.append((float(b.mean() + a.mean() / 2), tau, lam, negw, float(a.mean()), float(b.mean()), int((SN.max(1) >= TH).sum())))
     for q in sorted(res, reverse=True)[:12]:
-        print('tau %d lam %.3f neg %.1f  ilk1 %.3f ilk3 %.3f  yanlış öneri %d' % q[1:])
+        print('tau %d lam %.3f neg %.1f  ilk1 %.3f ilk4 %.3f  yanlış öneri %d' % q[1:])
     best = max([q for q in res if q[-1] <= base] or res)
     json.dump(dict(tau=best[1], lam=best[2], negw=best[3]), open(os.path.join(W, 'best.json'), 'w'))
     print('seçilen', best[1:4])
@@ -174,14 +180,57 @@ if MODE == 'cv-dunya':
             k = np.where(WORLD, c, 1)
             show(f'dünya tau {tau} lam {lam} çarpan {c}', S * k, SN * k)
 
+if MODE == 'cv-yeni':
+    # Yeni yemekler eskilerle birlikte mi, eskiler sabitken mi öğrenilsin; skor çarpanları ne olsun?
+    h = J(os.path.join(W, 'best.json'))
+    n, X, y, u = data('train')
+    nn, N, _, nu = data('neg-train')
+    memo = {}
+    F = lambda X, y, N, *a: fit(X, y, N, h['lam'], h['tau'], h['negw'], *a)
+
+    def once(ad, k, f):
+        if (ad, k) not in memo:
+            memo[ad, k] = f()
+        return memo[ad, k]
+
+    old = lambda k, X, y, N: once('eski', k, lambda: F(X, y, N))
+    ways = {
+        'yeni yemek yok': lambda k, X, y, N: F(X, y, N, old(k, X, y, N), WORLD),
+        'yeni: yalnız metin': lambda k, X, y, N: np.where(NEW[:, None], T, F(X, y, N, old(k, X, y, N), WORLD)),
+        'hepsi birlikte, sonra dünya': lambda k, X, y, N: F(X, y, N, F(X, y, N, None, ~WORLD), WORLD),
+        'eski → yeni → dünya': lambda k, X, y, N: F(X, y, N, F(X, y, N, old(k, X, y, N), NEW), WORLD),
+        'eski → yeni ve dünya': lambda k, X, y, N: F(X, y, N, old(k, X, y, N), WORLD | NEW),
+    }
+    G = (('eski TR', (GRP == 'TR') & ~NEW), ('ABD', GRP == 'ABD'), ('yeni TR', NEW), ('DÜNYA', WORLD))
+    for ad, make in ways.items():
+        S, SN = cross(X, y, u, N, nu, make)
+        for c in ((1,) if 'yok' in ad else (1, 0.95, 0.9)):
+            q = np.where(WORLD, PRIOR, np.where(NEW, c, 1))
+            a, b = summary(S * q, y)
+            print(f'{ad:30s} x{c:<5}', ' | '.join(f'{g} {a[m[y]].mean():.1%} {b[m[y]].mean():.1%}' for g, m in G), ' yanlış öneri', ((SN * q).max(1) >= TH).sum(), '/', len(N), flush=True)
+
+if MODE == 'cv-esik':
+    # Uygulamadaki "tanınamadı" eşiği (MIN_SCORE): görmediği eğitim fotoğraflarının en çok %0,5'ini kaybettiren en yüksek değer
+    h = J(os.path.join(W, 'best.json'))
+    n, X, y, u = data('train')
+    nn, N, _, nu = data('neg-train')
+    F = lambda X, y, N, *a: fit(X, y, N, h['lam'], h['tau'], h['negw'], *a)
+    S, SN = cross(X, y, u, N, nu, lambda k, X, y, N: F(X, y, N, F(X, y, N, F(X, y, N), NEW), WORLD))
+    q = np.where(WORLD, PRIOR, np.where(NEW, PRIOR_NEW, 1))
+    m, mn = (S * q).max(1), (SN * q).max(1)
+    for t in np.arange(.04, .101, .005):
+        print(f'eşik {t:.3f}  yemekte tanınamadı {(m < t).sum()}/{len(m)} ({(m < t).mean():.2%})  yemek olmayanda öneri {(mn >= t).sum()}/{len(mn)}')
+
 if MODE == 'final':
     h = J(os.path.join(W, 'best.json'))
     n, X, y, u = data('train'); nn, N, _, _ = data('neg-train')
     A = fit(X, y, N, h['lam'], h['tau'], h['negw'])
+    A = fit(X, y, N, h['lam'], h['tau'], h['negw'], A, NEW)
     A = fit(X, y, N, h['lam'], h['tau'], h['negw'], A, WORLD)
     A[WORLD] *= PRIOR
+    A[NEW] *= PRIOR_NEW
     A = A.astype('<f2')
-    out = {**{k: lab[k] for k in ('model', 'revision', 'dtype', 'dim')}, 'kind': 'head', 'encoding': 'f16', 'prompts': 'scripts/ml/head-train.py',
+    out = {**{k: lab[k] for k in ('model', 'revision', 'dim') if k in lab}, 'kind': 'head', 'encoding': 'f16', 'prompts': 'scripts/ml/head-train.py',
            'labels': [{'id': k, 'emb': base64.b64encode(A[i].tobytes()).decode()} for i, k in enumerate(ids)]}
     p = os.path.join(W, 'siglip-head.json')
     json.dump(out, open(p, 'w'), separators=(',', ':'))
@@ -199,7 +248,7 @@ if MODE == 'eval':
         B, C = line('yalnız metin', X, y, T), line('kendi başlığımız', X, y, A)
         if (~WORLD[y]).any():
             line('  dünya mutfağı kapalıyken', X, y, np.where(WORLD[:, None], 0, A))
-        for t, b, c in (('ilk 1', B[0], C[0]), ('ilk 3', B[1], C[1])):
+        for t, b, c in (('ilk 1', B[0], C[0]), ('ilk 4', B[1], C[1])):
             for g, m in (('toplam', np.ones(len(y), bool)), *((k, GRP[y] == k) for k in GROUPS)):
                 if not m.any():
                     continue

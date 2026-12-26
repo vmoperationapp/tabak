@@ -417,16 +417,9 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
   const showSearchResults = q.trim().length > 0;
 
-  return (
-    <>
-      <header className="screen-head">
-        <button type="button" className="back-link" onClick={leave}>
-          <IconChevronLeft width={22} height={22} />{t('Geri')}</button>
-        <h1>{editing ? t('Öğünü düzenle') : planMode ? (planId ? t('Planı düzenle') : t('Plana öğün ekle')) : t('Öğün ekle')}</h1>
-      </header>
-
-      {/* Zaman */}
-      <section aria-labelledby="when-h">
+  // Fotoğraf varsa ekranın başındadır: öneriler kaydırmadan görünür
+  const whenSection = (
+      <section key="when" className={photo ? 'section' : undefined} aria-labelledby="when-h">
         <h2 id="when-h" className="visually-hidden">{t('Öğün zamanı')}</h2>
         <fieldset style={{ marginTop: 0 }}>
           <legend>{t('Öğün')}</legend>
@@ -453,9 +446,8 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         </div>
         {date !== today && !planMode && <p className="hint" style={{ marginTop: 6 }}>{t('{0} gününe kaydedilecek.', fmtDateLong(date, true))}</p>}
       </section>
-
-      {/* Fotoğraf */}
-      {!planMode && <section className="section" aria-labelledby="photo-h">
+  );
+  const photoSection = !planMode && <section key="photo" className={photo ? undefined : 'section'} aria-labelledby="photo-h">
         <div className="section-head">
           <h2 id="photo-h">{t('Fotoğraf')}</h2>
           <span className="meta">{t('İsteğe bağlı, cihazda kalır')}</span>
@@ -501,7 +493,17 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         {photo && items.length === 0 && (
           <p className="hint" style={{ marginTop: 8 }}>{t('Fotoğraftaki yemeği aşağıdan arayıp porsiyonunu seçin; kalori ancak yemek seçilince hesaplanır.')}</p>
         )}
-      </section>}
+      </section>;
+
+  return (
+    <>
+      <header className="screen-head">
+        <button type="button" className="back-link" onClick={leave}>
+          <IconChevronLeft width={22} height={22} />{t('Geri')}</button>
+        <h1>{editing ? t('Öğünü düzenle') : planMode ? (planId ? t('Planı düzenle') : t('Plana öğün ekle')) : t('Öğün ekle')}</h1>
+      </header>
+
+      {photo ? [photoSection, whenSection] : [whenSection, photoSection]}
 
       {/* Yemek arama */}
       <section className="section" aria-labelledby="food-h">

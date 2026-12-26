@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tabak</string>
+    <string name="title_activity_main">Tabak</string>
+    <string name="package_name">io.github.vmoperationapp.tabak</string>
+    <string name="custom_url_scheme">io.github.vmoperationapp.tabak</string>
+</resources>

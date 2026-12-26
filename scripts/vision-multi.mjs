@@ -1,6 +1,7 @@
 // Tabakta birden çok yemek: bütün fotoğraf ile parçalara bölünmüş fotoğrafın karşılaştırması.
 // Etiketler elle verildi (eval/photos içindeki çok yemekli görseller). Kullanım: node scripts/vision-multi.mjs
 import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { AutoProcessor, RawImage, SiglipVisionModel } from '@huggingface/transformers';
 
 const TRUTH = {
@@ -20,7 +21,8 @@ const TRUTH = {
 };
 const CROPS = [[0, 0, 0.6], [0.4, 0, 0.6], [0, 0.4, 0.6], [0.4, 0.4, 0.6], [0.2, 0.2, 0.6]];
 
-const lab = JSON.parse(await readFile('public/models/tabak-labels.json', 'utf8'));
+// 1.4.0'ın etiketleri ve modeli (4 bit SigLIP); güncel modelin ölçümü: scripts/ml/parts-score.mjs
+const lab = JSON.parse(execFileSync('git', ['show', '415bda4:public/models/tabak-labels.json'], { maxBuffer: 1e8 }).toString());
 const labels = lab.labels.map((l) => ({ id: l.id, v: new Float32Array(Buffer.from(l.emb, 'base64').buffer.slice(0)) }));
 const processor = await AutoProcessor.from_pretrained(lab.model, { revision: lab.revision });
 const model = await SiglipVisionModel.from_pretrained(lab.model, { revision: lab.revision, dtype: lab.dtype });

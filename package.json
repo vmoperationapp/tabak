@@ -1,7 +1,7 @@
 {
   "name": "tabak",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "module",
   "description": "Tabak: cihazda çalışan Türkçe beslenme, su ve kilo takip PWA'sı",
   "scripts": {
@@ -10,18 +10,18 @@
     "prebuild": "node scripts/copy-ort.mjs && node scripts/build-licenses.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 4173 --strictPort",
+    "build:native": "node scripts/copy-ort.mjs && node scripts/build-licenses.mjs && tsc -b && vite build --mode native && node scripts/native-assets.mjs && cap sync",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "icons": "pwa-assets-generator",
-    "vision:embeddings": "node scripts/build-vision-embeddings.mjs",
+    "vision:embeddings": "python scripts/ml/text-embed.py",
     "vision:eval": "node scripts/vision-check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "@huggingface/transformers": "^4.3.2",
+    "@fontsource/young-serif": "^6.0.0",
     "barcode-detector": "^3.2.6",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
@@ -32,6 +32,13 @@
     "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.3",
+    "@huggingface/transformers": "^4.3.2",
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
@@ -39,6 +46,7 @@
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "fake-indexeddb": "^6.2.8",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",

@@ -1,6 +1,7 @@
 import type { VisionGuess } from './visionScore';
 import type { Part } from './visionParts';
-import { MODEL_CACHE } from './visionConfig';
+import { MODEL_CACHE, OLD_CACHES } from './visionConfig';
+import { isVisionModelCached } from './visionDownload';
 import { tapSquare, type Spot } from './visionCrop';
 
 /**
@@ -16,6 +17,7 @@ type Listener = (m: { type: string; [k: string]: unknown }) => void;
 
 let worker: Worker | null = null;
 let readyPromise: Promise<number> | null = null;
+let loaded = false;
 const listeners = new Set<Listener>();
 let seq = 0;
 
@@ -49,6 +51,7 @@ export function prepareVision(onProgress?: (p: Progress) => void): Promise<numbe
         onProgress?.({ loaded, total });
       } else if (m.type === 'ready') {
         listeners.delete(l);
+        loaded = true;
         resolve(Number(m.ms));
       } else if (m.type === 'error') {
         listeners.delete(l);
@@ -61,6 +64,9 @@ export function prepareVision(onProgress?: (p: Progress) => void): Promise<numbe
   });
   return readyPromise;
 }
+
+/** İnceleme indirme gerektirmeden başlayabilir mi? (Önbellek kapalıysa bile bu oturumda yüklenen model kullanılır.) */
+export const visionAvailable = async () => loaded || isVisionModelCached();
 
 /**
  * Fotoğrafı ana iş parçacığında çözüp RGBA piksellerini döndürür (fotoğraflar zaten en çok
@@ -114,11 +120,12 @@ export async function removeVisionModel(keepRuntime = false): Promise<void> {
   worker?.terminate();
   worker = null;
   readyPromise = null;
+  loaded = false;
   listeners.clear();
   if ('caches' in window) {
     for (const name of await caches.keys()) {
       // Yalnız bu uygulamanın önbellekleri (aynı kökteki başka uygulamalara dokunma)
-      if (name !== MODEL_CACHE && !name.startsWith('tabak-gorsel')) continue;
+      if (name !== MODEL_CACHE && !OLD_CACHES.includes(name) && !name.startsWith('tabak-gorsel')) continue;
       const cache = await caches.open(name);
       const all = await cache.keys();
       const gone = keepRuntime ? all.filter((r) => !new URL(r.url).pathname.includes('/ort/')) : all;
@@ -126,16 +133,4 @@ export async function removeVisionModel(keepRuntime = false): Promise<void> {
       else for (const r of gone) await cache.delete(r);
     }
   }
-}
-
-/** Model dosyası önbellekte mi (indirilmiş mi)? */
-export async function isVisionModelCached(): Promise<boolean> {
-  if (!('caches' in window)) return false;
-  for (const name of await caches.keys()) {
-    if (name !== MODEL_CACHE) continue;
-    const c = await caches.open(name);
-    const keys = await c.keys();
-    if (keys.some((r) => r.url.includes('vision_model'))) return true;
-  }
-  return false;
 }

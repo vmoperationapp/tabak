@@ -1,7 +1,7 @@
 import { lang, setLang, t } from '../lib/i18n';
 import { itemName } from '../data/foodNames';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { mealsForDate } from '../lib/repo';
 import { addDays } from '../lib/dates';
 import { fmt0, fmtDateLong, fmtG, fmtKcal } from '../lib/format';
@@ -15,9 +15,12 @@ import type { Meal, MealType, Nutrients, Profile } from '../lib/types';
 import { DIET_SHORT, dietOf } from '../lib/foodFit';
 import { useAllFoods, useObjectUrl, usePhoto, useProfile, useSetting, useTargets } from '../hooks/useData';
 import { useEatPlan } from '../hooks/useEatPlan';
+import { MealMark, Plate } from '../components/Plate';
+import { PETALS, platePetals } from '../lib/plate';
+import { setTopColor } from '../lib/theme';
 import { WaterPanel } from '../components/WaterPanel';
 import { DayNotePanel } from '../components/DayNotePanel';
-import { IconBasket, IconBook, IconCalendar, IconCamera, IconChevronLeft, IconChevronRight, IconImage, IconInfo, IconPlus, LogoMark } from '../components/Icons';
+import { IconBasket, IconBook, IconCalendar, IconCamera, IconChevronLeft, IconChevronRight, IconImage, IconInfo, IconPlus } from '../components/Icons';
 
 const TOOLS = [
   { to: '/tarif', label: t('Tarifler'), Icon: IconBook },
@@ -49,6 +52,12 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
     return t !== 'ara' && logged.has(t) ? 'ara' : t;
   }, [isToday, meals]);
 
+  // Ekranın üstü koyu; telefonun durum çubuğu da aynı renge geçer
+  useEffect(() => {
+    setTopColor(true);
+    return () => setTopColor(false);
+  }, []);
+
   if (loading) {
     return <p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>;
   }
@@ -60,6 +69,7 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
 
   return (
     <>
+      <div className="today-top">
       <header className="screen-head date-nav">
         <div className="date-title">
           <h1>{isToday ? t('Bugün') : fmtDateLong(date)}</h1>
@@ -81,7 +91,8 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
         </nav>
       </header>
 
-      <Hero consumed={consumed} targets={targets} profile={profile} isToday={isToday} />
+      <Hero meals={meals ?? []} consumed={consumed} targets={targets} profile={profile} isToday={isToday} />
+      </div>
 
       <MealsSection meals={meals ?? []} date={date} />
 
@@ -105,7 +116,7 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
             <IconPlus />
             {isToday ? CTA_LABEL[nextType] : t('Bu güne öğün ekle')}
           </a>
-          <label className="btn btn-primary btn-big file-btn cta-camera">
+          <label className="btn btn-limon btn-big file-btn cta-camera">
             <IconCamera />
             <input
               type="file"
@@ -128,15 +139,20 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
   );
 }
 
+/** Karşılama ekranındaki örnek tabak: dört öğünün rengi sırayla */
+const SAMPLE = Array.from({ length: PETALS }, (_, i) => MEAL_TYPE_ORDER[Math.floor(i / 3) % MEAL_TYPE_ORDER.length]);
+
 function Welcome() {
   return (
-    <section className="welcome" aria-labelledby="welcome-h">
-      <LogoMark className="mark" />
+    <section className="today-top welcome" aria-labelledby="welcome-h">
+      <Plate petals={SAMPLE} label="">
+        <span aria-hidden="true">Tabak</span>
+      </Plate>
       <h1 id="welcome-h">{t('Tabak’a hoş geldiniz')}</h1>
       <p>{t('Öğünlerinizi, suyunuzu ve kilonuzu kaydedin. Tüm kayıtlar yalnızca bu cihazda tutulur; hesap açmanız gerekmez.')}</p>
       <p className="muted">{t('Kısa bir profil, günlük enerji ve makro hedefinizi yaklaşık olarak hesaplamamızı sağlar. İsterseniz profil olmadan da kayıt tutabilirsiniz.')}</p>
       <div className="row-actions">
-        <a className="btn btn-primary btn-big" href={href('/ayarlar/profil?ilk=1')}>{t('Profil oluştur')}</a>
+        <a className="btn btn-limon btn-big" href={href('/ayarlar/profil?ilk=1')}>{t('Profil oluştur')}</a>
         <button
           type="button"
           className="btn btn-secondary btn-big"
@@ -154,11 +170,13 @@ function Welcome() {
 }
 
 function Hero({
+  meals,
   consumed,
   targets,
   profile,
   isToday,
 }: {
+  meals: Meal[];
   consumed: Nutrients;
   targets: TargetResult | null;
   profile: Profile | null;
@@ -167,19 +185,32 @@ function Hero({
   const target = targets?.targets;
   const dayWord = isToday ? t('Bugün') : t('Bu gün');
 
+  // Öğünlere göre enerji: tabağın yaprakları ve ekran okuyucu metni
+  const byMeal: Partial<Record<MealType, number>> = {};
+  for (const m of meals) byMeal[m.type] = (byMeal[m.type] ?? 0) + mealNutrients(m).kcal;
+  const petals = platePetals(byMeal, target?.kcal);
+  const list = MEAL_TYPE_ORDER.filter((k) => byMeal[k]).map((k) => `${MEAL_TYPE_LABELS[k]} ${fmtKcal(byMeal[k]!)}`);
+  const plateLabel = !list.length
+    ? t('Gün tabağı boş')
+    : target
+      ? t('Gün tabağı, hedefin yüzde {0} kadarı: {1}', fmt0((consumed.kcal / target.kcal) * 100), list.join(', '))
+      : t('Gün tabağı, öğünlerin payı: {0}', list.join(', '));
+
   if (!target) {
     return (
-      <section className="hero" aria-labelledby="hero-label">
-        <p className="hero-label" id="hero-label">{t('{0} alınan', dayWord)}</p>
-        <p className="hero-number">
-          {fmt0(consumed.kcal)}
-          <span className="unit">{t('kcal')}</span>
-        </p>
+      <section aria-labelledby="hero-label">
+        <Plate petals={petals} label={plateLabel}>
+          <p className="hero-label" id="hero-label">{t('{0} alınan', dayWord)}</p>
+          <p className="hero-number">
+            {fmt0(consumed.kcal)}
+            <span className="unit">{t('kcal')}</span>
+          </p>
+        </Plate>
         {profile === null ? (
-          <p className="muted">{t('Günlük hedef görmek için')}{' '}<a href={href('/ayarlar/profil?ilk=1')}>{t('profil oluşturun')}</a>.
+          <p className="muted hero-text">{t('Günlük hedef görmek için')}{' '}<a href={href('/ayarlar/profil?ilk=1')}>{t('profil oluşturun')}</a>.
           </p>
         ) : (
-          <p className="muted">{t('{0}Uzmanınızın verdiği hedefi', targets?.blocked.length
+          <p className="muted hero-text">{t('{0}Uzmanınızın verdiği hedefi', targets?.blocked.length
               ? t('{0} otomatik hedef üretilmiyor. ', targets.blocked.map((b) => BLOCK_REASON_TEXT[b]).join(', '))
               : '')}{' '}<a href={href('/ayarlar/profil')}>{t('profil ayarlarından')}</a>{' '}{t('girebilirsiniz.')}</p>
         )}
@@ -190,20 +221,18 @@ function Hero({
 
   const remaining = target.kcal - consumed.kcal;
   const over = remaining < 0;
-  const pct = Math.min(100, (consumed.kcal / target.kcal) * 100);
 
   return (
-    <section className="hero" aria-labelledby="hero-label">
-      <p className="hero-label" id="hero-label">
-        {over ? t('Hedefin üzerinde') : t('Kalan')}
-      </p>
-      <p className={`hero-number${over ? ' over' : ''}`}>
-        {fmt0(Math.abs(remaining))}
-        <span className="unit">{t('kcal')}</span>
-      </p>
-      <div className={`bar${over ? ' over' : ''}`} aria-hidden="true">
-        <span style={{ transform: `scaleX(${(pct) / 100})` }} />
-      </div>
+    <section aria-labelledby="hero-label">
+      <Plate petals={petals} label={plateLabel}>
+        <p className="hero-label" id="hero-label">
+          {over ? t('Hedefin üzerinde') : t('Kalan')}
+        </p>
+        <p className="hero-number">
+          {fmt0(Math.abs(remaining))}
+          <span className="unit">{t('kcal')}</span>
+        </p>
+      </Plate>
       <dl className="hero-stats">
         <div>
           <dt>{t('Hedef')}</dt>
@@ -215,14 +244,14 @@ function Hero({
         </div>
       </dl>
       {over && (
-        <p className="note" style={{ marginTop: 12 }}>
+        <p className="note" style={{ marginTop: 14 }}>
           <IconInfo />
           <span>{t('Tek bir gün uzun vadeli gidişatı belirlemez. Öğün atlamanız ya da telafi etmeniz gerekmez.')}</span>
         </p>
       )}
       <Macros consumed={consumed} targets={targets?.hasMacroTargets ? target : undefined} />
       {targets?.mode === 'auto' && (
-        <p className="muted small" style={{ marginTop: 12 }}>{t('Hedefler yaklaşık tahmindir.')}{' '}<a href={href('/ayarlar/hakkinda')}>{t('Nasıl hesaplandı?')}</a>
+        <p className="muted small hero-text">{t('Hedefler yaklaşık tahmindir.')}{' '}<a href={href('/ayarlar/hakkinda')}>{t('Nasıl hesaplandı?')}</a>
         </p>
       )}
     </section>
@@ -231,26 +260,26 @@ function Hero({
 
 function Macros({ consumed, targets }: { consumed: Nutrients; targets?: { protein: number; carb: number; fat: number } }) {
   const rows = [
-    { key: 'protein', name: t('Protein'), cls: 'macro-protein', v: consumed.protein, t: targets?.protein },
-    { key: 'carb', name: t('Karbonhidrat'), cls: 'macro-carb', v: consumed.carb, t: targets?.carb },
-    { key: 'fat', name: t('Yağ'), cls: 'macro-fat', v: consumed.fat, t: targets?.fat },
+    { key: 'protein', name: t('Protein'), v: consumed.protein, t: targets?.protein },
+    { key: 'carb', name: t('Karbonhidrat'), v: consumed.carb, t: targets?.carb },
+    { key: 'fat', name: t('Yağ'), v: consumed.fat, t: targets?.fat },
   ];
   return (
     <div className="macros">
       {rows.map((r) => (
-        <div key={r.key} className={`macro-row ${r.cls}`}>
-          <div className="top">
-            <span className="name">{r.name}</span>
-            <span className="val">
-              <strong>{fmt0(r.v)}</strong>
-              {r.t ? ` / ${fmtG(r.t)}` : ' g'}
-              {r.t ? (r.v <= r.t ? t(', {0} kaldı', fmtG(r.t - r.v)) : t(', {0} fazla', fmtG(r.v - r.t))) : ''}
-            </span>
-          </div>
+        <div key={r.key} className={`macro-row macro-${r.key}`}>
+          <span className="name">{r.name}</span>
+          <span className="val">
+            <strong>{fmt0(r.v)}</strong>
+            {r.t ? ` / ${fmtG(r.t)}` : ' g'}
+          </span>
           {r.t ? (
-            <div className="bar thin" aria-hidden="true">
-              <span style={{ transform: `scaleX(${(Math.min(100, (r.v / r.t) * 100)) / 100})` }} />
-            </div>
+            <>
+              <span className="bar thin" aria-hidden="true">
+                <span style={{ transform: `scaleX(${Math.min(1, r.v / r.t)})` }} />
+              </span>
+              <span className="left">{r.v <= r.t ? t('{0} kaldı', fmtG(r.t - r.v)) : t('{0} fazla', fmtG(r.v - r.t))}</span>
+            </>
           ) : null}
         </div>
       ))}
@@ -278,6 +307,7 @@ function MealsSection({ meals, date }: { meals: Meal[]; date: string }) {
           return (
             <div className="meal-group" key={g.type}>
               <h3>
+                <MealMark type={g.type} />
                 <span>{MEAL_TYPE_LABELS[g.type]}</span>
                 <span className="kcal">{fmtKcal(kcal)}</span>
               </h3>
@@ -305,7 +335,7 @@ function MealRow({ meal }: { meal: Meal }) {
   return (
     <a className="list-row" href={href(`/ogun/${meal.id}`)} aria-label={t('{0}, {1}, {2} kilokalori. Düzenle', meal.time, names, fmt0(n.kcal))}>
       {url ? (
-        <img className="thumb" src={url} alt="" width={56} height={56} loading="lazy" />
+        <img className="thumb" src={url} alt="" width={60} height={60} loading="lazy" />
       ) : meal.photoId ? (
         <span className="thumb-placeholder" aria-hidden="true">
           <IconImage />

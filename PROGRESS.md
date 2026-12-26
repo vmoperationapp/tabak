@@ -1,6 +1,6 @@
 # İlerleme
 
-Son güncelleme: 2026-12-26, sürüm **1.4.0**.
+Son güncelleme: 2026-12-26, sürüm **1.5.0**.
 
 **P0–P3'ün 55 görevi ve 11 ek doğrulama tek listede: [docs/kontrol-listesi.md](docs/kontrol-listesi.md).** Her satırda durum, yararlanılan repo, kod dosyaları,
 test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test turu ve düzeltilen hatalar durur.
@@ -38,14 +38,14 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | 3 skill (frontend-design, web-design-guidelines, webapp-testing) | ✅ Tamam | `anthropics/skills` e4bb5d96, `vercel-labs/agent-skills` 5a37a632 | Arayüz denetimi: `docs/denetim-arayuz.md`; sürümler: `.claude/skills/SOURCES.md` | Yok |
 | Kurulabilir PWA, çevrimdışı çalışma | ✅ Tamam | `vite-plugin-pwa` (kütüphane) | `offline.spec.ts` Chromium'da geçti | WebKit'te çevrimdışı test yapılamıyor; gerçek telefona kurulum denenmedi |
 | Kayıtlar yalnız cihazda (IndexedDB) | ✅ Tamam | `Dexie` (kütüphane) | `migration.test.ts`: canlıdaki sürüm 2 verisi sürüm 3'e kayıpsız geçti | Yok |
-| GitHub Pages iş akışı ve ücretsiz yayın | ✅ Tamam | GitHub Actions | 1.1.0, 1.2.0 ve 1.3.0 aynı iş akışıyla yayınlandı; 1.4.0 da aynı iş akışıyla yayınlanır | Yok |
+| GitHub Pages iş akışı ve ücretsiz yayın | ✅ Tamam | GitHub Actions | 1.1.0–1.4.0 aynı iş akışıyla yayınlandı; 1.5.0 da aynı iş akışıyla yayınlanır | Yok |
 | Sürümlü yedek, doğrulamalı geri yükleme, tümünü silme | ✅ Tamam | Repo yok, kendi kodumuz; doğrulama `zod` | `backup.test.ts` (13), `data.spec.ts`: bozuk yedek kayıtlara dokunmadı | Yok |
 | Bugün ekranı: hedef, alınan, kalan, makrolar | ✅ Tamam | Repo yok, kendi kodumuz | `core.spec.ts`, iki tarayıcıda | Yok |
 | Profil, enerji ve makro hedefi, kaynaklar, elle hedef | ✅ Tamam | Mifflin–St Jeor, EFSA yayınları | `nutrition.test.ts` (17) | Hesap yaklaşıktır |
 | 18 yaş altı, hamilelik vb. için otomatik zayıflama hedefi yok | ✅ Tamam | Repo yok, kendi kodumuz | `core.spec.ts`: iki güvenlik testi geçti | Yok |
 | Türk mutfağı kataloğu, arama, ev ölçüleri, özel yemek | ✅ Tamam | Yaklaşık değerler; malzemeler USDA | `search.test.ts`, `portions.test.ts`; 144 yemek; 23'ü tariften yeniden hesaplandı, fark −%11 ile +%11; 21'i USDA'nın hazır yemek kaydıyla, ortanca fark %17 | Değerler yaklaşık; TürKomp ile karşılaştırılmadı |
 | Fotoğraf + elle giriş, yağ/sos ekleri | ✅ Tamam | Repo yok, kendi kodumuz | `tracking.spec.ts`, iki tarayıcıda | Gerçek telefon kamerası denenmedi |
-| Cihazda çalışan görsel model denemesi | ✅ Tamam | `transformers.js`, `Xenova/siglip`, `onnxruntime-web` | Uygulama içinde, önerilerde doğru yemek: Türk 94/105 (%90), ABD 56/59 (%95), dünya 155/163 (%95) | Telefonda süre ölçülmedi; özellik varsayılan kapalı |
+| Cihazda çalışan görsel model denemesi | ✅ Tamam | `onnx-community/siglip2-base-patch16-224-ONNX`, `onnxruntime-web` | Uygulama içinde, önerilerde doğru yemek: Türk 102/105 (%97), ABD 59/59, dünya 159/163 (%98) | Telefonda süre ölçülmedi; özellik varsayılan kapalı |
 | Kalan hedefe göre 2–3 öğün önerisi | ✅ Tamam | Repo yok, kendi kodumuz | `suggestions.test.ts` (12) | Yok |
 | Su, hekim sınırı, şişkinlik notu | ✅ Tamam | Repo yok, kendi kodumuz | `tracking.spec.ts` | Yok |
 | Kilo, grafik, 7 günlük ortalama | ✅ Tamam | Repo yok, kendi kodumuz | `weight.test.ts`, `tracking.spec.ts` | Yok |
@@ -60,22 +60,43 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | Fotoğraftan kayda en fazla 3 etkileşim | ✅ Tamam | — | `photo-flow.spec.ts` | Çekim ve onay dokunuşları hariç |
 | Yemek ve gram düzenlenebilir | ✅ Tamam | — | `photo-flow.spec.ts` | Yok |
 | Belirsizlik açıkça gösterilir | ✅ Tamam | — | "Tahmin" uyarısı ve ölçülen doğruluk ekranda | Yok |
-| En az 100 gerçek fotoğrafla test | ✅ Tamam | — | 327 tek yemekli fotoğraf (119 yemek), 28 çok yiyecekli fotoğraf ve 260 fotoğraflık bağımsız Türk yemeği seti | Yok |
+| En az 100 gerçek fotoğrafla test | ✅ Tamam | — | 471 tek yemekli fotoğraf, 28 çok yiyecekli fotoğraf ve 440 fotoğraflık bağımsız Türk yemeği seti | Yok |
 | Yapay zekâ hata verince elle giriş | ✅ Tamam | — | `photo-flow.spec.ts` | Yok |
-| Analiz başına maliyet ölçülür | ✅ Tamam | — | Cihazda çalışıyor: 0 | Bulut seçilirse yeniden ölçülmeli |
-| iOS ve Android derlemesi, gerçek cihaz testi | ⬜ Başlanmadı | — | — | Mac, mağaza hesapları ve Android SDK lisans onayı ister |
+| Analiz başına maliyet ölçülür | ✅ Tamam | — | Cihazda çalışıyor: 0 | Bulut seçilirse yeniden ölçülmeli; test hazır (`docs/multimodal-karsilastirma.md`) |
+| iOS ve Android derlemesi, gerçek cihaz testi | 🔵 Onay bekliyor | `ionic-team/capacitor` (MIT) | Projeler hazır (`docs/native.md`); derleme hiç çalıştırılmadı | Mac, mağaza hesapları ve Android SDK lisans onayı ister |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
+
+## Son istek (2026-12-26): fotoğraf kalitesi ve tasarım
+
+| Görev | Durum | Yararlanılan kaynak | Gerçek test sonucu | Kalan eksik |
+|---|---|---|---|---|
+| 64 yeni Türk yemeğini tanıma modeline al | ✅ Tamam | `onnx-community/siglip2-base-patch16-224-ONNX`; Wikimedia Commons fotoğrafları | Uygulama içinde yeni yemekler 52/53; bağımsız sette 9 yemek 160/180 (`docs/kendi-model.md`) | 9 yemeğin eğitim fotoğrafı yok; et sote ve lokum zayıf |
+| Alternatif tabak modellerini karşılaştır | ✅ Tamam | `IDEA-Research/GroundingDINO`, OWLv2, `QwenLM/Qwen3-VL`, önceki SlimSAM denemesi | Aynı kör sette 88 yiyecek: bizim 48 (+22 yanlış), DINO 38 (+13), OWLv2 38 (+19), Qwen 4B 59 (+142) (`docs/tabak-analizi.md`) | Uygulamadaki ayırma hâlâ yiyeceklerin %45'ini kaçırıyor |
+| Gemini ve benzerleri için doğruluk ve maliyet testi | 🟡 Hazır, ücretli kısım çalışmadı | Sağlayıcıların resmî fiyat sayfaları | 9 modelin maliyeti hesaplandı; iki açık model bu bilgisayarda ölçüldü (`docs/multimodal-karsilastirma.md`) | Doğruluk için API anahtarın ve yaklaşık 1 $ harcama onayın gerekir |
+| Gaia, OLIPOP, Alison Roman ile tasarım | ✅ Tamam | Üç sitenin yalnız hissi; `frontend-design` skill'i | 18 ekran, açık ve koyu temada okunurluk ve taşma ölçüldü: 0 bulgu | "Gaia" için Gaia Herbs varsayıldı |
+| Native iOS ve Android altyapısı | 🟡 Proje hazır, derlenmedi | `ionic-team/capacitor` (MIT) | Native web derlemesi tarayıcıda açıldı, yedek paylaşımı çağrıldı (`docs/native.md`) | Android SDK lisans onayı; iOS için Mac ve hesap |
+| Ücretsiz ve premium üyelik mimarisi | 🟡 Tasarım hazır, kapalı | Yok, kendi kodumuz | `membership.test.ts` (6): imza, süre ve kapalı durum (`docs/uyelik-mimarisi.md`) | Sunucu, mağaza hesabı ve kararın gerekir |
 
 ## Son test turu
 
-2026-12-26, 1.4.0'ın son koduyla:
+2026-12-26, 1.5.0'ın son koduyla:
 
-- Tür denetimi temiz; **birim testleri 275/275**.
-- **Tarayıcı testleri: 96 geçti, 0 hata, 20 atlandı** (Chromium 50, WebKit 46). Atlananlar: elle açılan gerçek model ölçümleri (16) ve WebKit'te
-  çalıştırılamayan kamera ile üç çevrimdışı testi.
-- Gerçek modelle uygulama içi ölçüm: Chromium'da 327 tek yemekli fotoğraf ve dokunarak 80 yiyecek; iki tarayıcıda kendiliğinden ayırma, 88 yiyecek
-  (`docs/tabak-analizi.md`). Etiket okuyucu değişmedi, son ölçümü 1.3.0'dan (`docs/etiket-okuma.md`).
+- Tür denetimi temiz; **birim testleri 290/290** (`npm test`; ayrıntı `.vitest/json/output.json`).
+- **Tarayıcı testleri: 100 geçti, 0 hata, 20 atlandı** (Chromium 52, WebKit 48; `npm run test:e2e`, ayrıntı `playwright-report/`). Atlananlar: elle açılan gerçek
+  model ölçümleri (16) ve WebKit'te çalıştırılamayan kamera ile üç çevrimdışı testi.
+- Gerçek modelle uygulama içi ölçüm. Chromium: 471 tek yemekli fotoğraf, dokunarak 68/80, kendiliğinden 48/88 (22 yanlış). WebKit: Türk 102/105, ABD 59/59, dokunarak
+  67/80, kendiliğinden 48/88 (22 yanlış). Bu bilgisayarda fotoğraf başına ortanca 1,5 ve 1,9 sn, dört test aynı anda çalışırken.
+- Yayın adresindeki alt klasör (`/tabak/`) ayrıca denendi: model indi, fotoğraf tanındı, uygulama çevrimdışı açıldı, dışarıya istek gitmedi.
+- Önceki birim test raporu 218 testte kalmıştı: Vitest JSON dosyası yalnız elle istenince yazılıyordu. Artık her çalıştırmada yenileniyor. Yayınlanan
+  sürümlerin birim testleri GitHub'da, Actions sekmesindeki yayın çalıştırmasında bağımsız olarak görülebilir.
 - Hiçbiri gerçek telefonda yapılmadı.
+
+## 1.5.0'da bulunup düzeltilen hatalar
+
+- **Hazır 4 bit model dosyası fotoğraf özetini bozuyordu**; aynı boyut sınıfında doğruluğun bir kısmı bu yüzden kayıptı. Hata 1.4.0'da var; 8 bit dosyayla düzeldi.
+- Yeni model kapsam dışı görsellerde daha sık öneri veriyordu (31'de 22); ilk öneri eşiği yükseltildi (31'de 13, 11'i doğru yemek).
+- Model dosyası değişince eski etiket dosyası önbellekte kalıp yeni modelle yanlış sonuç verebilirdi; dosya adları birlikte numaralanıyor.
+- Dokunmatik ekranda `:hover` rengi dokunuştan sonra takılı kalıyordu.
 
 ## 1.4.0'da bulunup düzeltilen hatalar
 
@@ -107,9 +128,9 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 
 | Konu | Gereken |
 |---|---|
-| Bulut yapay zekâsı, asistan, çoklu sağlayıcı | Ücretli API ve verinin cihazdan çıkması; seçenekler `docs/karar-ticari.md` |
-| Üyelik, abonelik, analitik, bulut eşitleme | Sunucu, hesap ve gizlilik metinleri |
-| Android uygulaması, Health Connect, widget | Android SDK lisanslarının kabulü; mağaza için ücretli hesap |
-| iOS uygulaması, doğrudan Apple Health | Mac ve ücretli Apple geliştirici hesabı |
+| Bulut yapay zekâsı, asistan, çoklu sağlayıcı | Önce ölçüm: sağlayıcı hesabı, API anahtarı ve yaklaşık 1 $ harcama onayı (`docs/multimodal-karsilastirma.md`) |
+| Üyelik, abonelik, analitik, bulut eşitleme | Tasarım hazır ve kapalı (`docs/uyelik-mimarisi.md`); sunucu, hesap ve gizlilik metinleri gerekir |
+| Android uygulaması, Health Connect, widget | Proje hazır; Android SDK lisanslarının kabulü, mağaza için ücretli hesap |
+| iOS uygulaması, doğrudan Apple Health | Proje hazır; Mac (veya GitHub'ın macOS makinesi) ve ücretli Apple geliştirici hesabı |
 | Gerçek telefon testi | Kamera, barkod, etiket okuma, hatırlatıcı ve inceleme süresi |
 

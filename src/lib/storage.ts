@@ -33,6 +33,7 @@ export async function storageInfo(): Promise<{ persisted?: boolean; usage?: numb
 
 export function isStandalone(): boolean {
   return (
+    __NATIVE__ ||
     window.matchMedia?.('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );

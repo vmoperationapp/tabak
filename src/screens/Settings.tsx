@@ -568,7 +568,7 @@ const COMPONENTS = [
   ['Dexie, Transformers.js', 'Apache-2.0'],
   [t('Görsel model SigLIP (Google)'), 'Apache-2.0'],
   [t('Etiket okuma modelleri PP-OCRv5 ve PP-OCRv6 (PaddleOCR)'), 'Apache-2.0'],
-  ['Atkinson Hyperlegible Next, Bricolage Grotesque', 'SIL OFL 1.1'],
+  ['Atkinson Hyperlegible Next, Young Serif', 'SIL OFL 1.1'],
   [t('USDA FoodData Central verisi'), t('kamu malı (CC0)')],
   [t('Open Food Facts verisi'), 'ODbL 1.0'],
 ];

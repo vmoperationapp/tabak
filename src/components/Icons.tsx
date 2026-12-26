@@ -145,11 +145,6 @@ export const IconStar = ({ filled, ...p }: P & { filled?: boolean }) => (
     <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
   </svg>
 );
-export const IconSparkle = (p: P) => (
-  <svg {...base(p)}>
-    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
-  </svg>
-);
 
 export const IconChart = (p: P) => (
   <svg {...base(p)}>
@@ -189,15 +184,3 @@ export const IconShuffle = (p: P) => (
   </svg>
 );
 
-/** Uygulama işareti: çini yıldızlı tabak */
-export const LogoMark = (p: P) => (
-  <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false" {...p}>
-    <rect width="512" height="512" rx="112" fill="#2a4ba0" />
-    <circle cx="256" cy="256" r="178" fill="#f3f6f8" />
-    <circle cx="256" cy="256" r="140" fill="none" stroke="#0e8a86" strokeWidth="12" />
-    <polygon
-      fill="#2a4ba0"
-      points="256,156 275.1,209.8 326.7,185.3 302.2,236.9 356,256 302.2,275.1 326.7,326.7 275.1,302.2 256,356 236.9,302.2 185.3,326.7 209.8,275.1 156,256 209.8,236.9 185.3,185.3 236.9,209.8"
-    />
-  </svg>
-);

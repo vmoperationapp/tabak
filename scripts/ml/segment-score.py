@@ -1,11 +1,11 @@
 # segment-embed.mjs çıktısını puanlar: her yiyecek için ilk 1 / ilk 3, yöntem yöntem; otomatik bölgelerde bulma ve yanlış ekleme.
-# Kullanım: python segment-score.py <çalışma_klasörü> [etiket_dosyası=public/models/tabak-labels.json]
+# Kullanım: python segment-score.py <çalışma_klasörü> [etiket_dosyası=public/models/tabak-labels-2.json]
 import base64, glob, json, os, sys
 import numpy as np
 
 W = sys.argv[1]
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-lab = json.load(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(R, 'public/models/tabak-labels.json'), encoding='utf8'))
+lab = json.load(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(R, 'public/models/tabak-labels-2.json'), encoding='utf8'))
 ids = [l['id'] for l in lab['labels']]
 T = np.stack([np.frombuffer(base64.b64decode(l['emb']), '<f4') for l in lab['labels']])
 dec = lambda s: np.frombuffer(base64.b64decode(s), '<f4')
