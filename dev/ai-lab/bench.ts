@@ -18,22 +18,28 @@ if (cmd === 'sor') {
   if (!Object.hasOwn(PROVIDERS, id)) throw new Error('Sağlayıcı: ' + Object.keys(PROVIDERS).join(', '));
   const p = id as ProviderId, m = model ?? PROVIDERS[p].models[0], file = `${DIR}/sonuc-${m}.json`;
   const res: Result = load(file) ?? { model: m, photos: {}, bad: {} };
-  let n = 0;
-  for (const f of Object.keys(SET)) {
-    if (res.photos[f]) continue;
-    // ChatGPT kotası Codex'ten okunur; öteki araçlar kota dolunca kendileri bildirir
-    if (p === 'chatgpt' && n++ % 6 === 0) { const q = await codexQuota(); console.log(q.text); if (!q.ok) break; }
-    try {
-      res.photos[f] = await ask(p, readFileSync(`${DIR}/foto/${f}`), m);
-      delete res.bad![f];
-      console.log(f, (res.photos[f].ms / 1000).toFixed(1) + ' sn', res.photos[f].foods.map((x) => `${x.id === 'diger' ? x.name : x.id} ${x.g}g ${x.kcal}`).join(', '));
-    } catch (e) {
-      if (e instanceof Stop) { console.log('DURDU:', e.message); break; }
-      res.bad![f] = (e as Error).message;
-      console.log(f, 'hata', (e as Error).message);
+  let n = 0, stop = false;
+  const queue = Object.keys(SET).filter((f) => !res.photos[f]);
+  const work = async () => {
+    for (let f; !stop && (f = queue.shift()); ) {
+      // ChatGPT kotası Codex'ten okunur; Grok her fotoğraftan önce kendi içinde denetler; ötekiler kota dolunca bildirir
+      if (p === 'chatgpt' && n++ % 6 === 0) { const q = await codexQuota(); console.log(q.text); if (!q.ok) break; }
+      // Gemini'nin ücretsiz katmanında dakikalık sınır var: aralık bırakılmazsa günlük hak bitmeden durur
+      if (p === 'gemini') await new Promise((r) => setTimeout(r, m.includes('lite') ? 3000 : 11_000));
+      try {
+        res.photos[f] = await ask(p, readFileSync(`${DIR}/foto/${f}`), m);
+        delete res.bad![f];
+        console.log(f, (res.photos[f].ms / 1000).toFixed(1) + ' sn', res.photos[f].foods.map((x) => `${x.id === 'diger' ? x.name : x.id} ${x.g}g ${x.kcal}`).join(', '));
+      } catch (e) {
+        if (e instanceof Stop) { stop = true; console.log('DURDU:', e.message); break; }
+        res.bad![f] = (e as Error).message;
+        console.log(f, 'hata', (e as Error).message);
+      }
+      writeFileSync(file, JSON.stringify(res, null, 1));
     }
-    writeFileSync(file, JSON.stringify(res, null, 1));
-  }
+  };
+  // Grok yavaş ve bekleme ağda geçiyor: aynı anda üç fotoğraf, her biri ayrı oturumda. Ötekiler tek tek.
+  await Promise.all(Array.from({ length: p === 'grok' ? 3 : 1 }, work));
   console.log('biten', Object.keys(res.photos).length, '/', Object.keys(SET).length);
 } else if (cmd === 'yerel') {
   const { createServer } = await import('vite');

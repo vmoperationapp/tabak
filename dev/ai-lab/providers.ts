@@ -5,7 +5,7 @@
 //   3. Kota dolunca ya da ücretli kredi ihtimali görününce Stop atılır; çağıran işlemi bitirir, başka yola geçmez.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LABELS } from '../../server/providers.mjs';
@@ -57,18 +57,18 @@ function tool(pkg: string): string {
 }
 
 /** Aracı boş bir klasörde çalıştırır: proje dosyalarını, CLAUDE.md'yi ve doğru cevapları göremez */
-function start(pkg: string, args: string[], cwd: string) {
+function start(pkg: string, args: string[], cwd: string, extra: NodeJS.ProcessEnv = {}) {
   const file = tool(pkg);
   const native = file.endsWith('.exe');
-  return spawn(native ? file : process.execPath, native ? args : [file, ...args], { cwd, env: childEnv(), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+  return spawn(native ? file : process.execPath, native ? args : [file, ...args], { cwd, env: { ...childEnv(), ...extra }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
 }
 
 interface Rpc { id?: number; method?: string; params?: Record<string, never>; result?: Record<string, never>; error?: { message?: string } }
 /** Satır başına bir JSON konuşan araçlar için: satırları okur, süre dolunca kapatır */
-function talk(pkg: string, args: string[], cwd: string, input: string | null, onLine: (m: never, write: (m: unknown) => void) => void, timeoutMs = 120_000): Promise<{ stderr: string }> {
+function talk(pkg: string, args: string[], cwd: string, input: string | null, onLine: (m: never, write: (m: unknown) => void) => void, timeoutMs = 120_000, extra: NodeJS.ProcessEnv = {}): Promise<{ stderr: string }> {
   return new Promise((resolve, reject) => {
     let p: ReturnType<typeof start>;
-    try { p = start(pkg, args, cwd); } catch (e) { return reject(e); }
+    try { p = start(pkg, args, cwd, extra); } catch (e) { return reject(e); }
     let out = '', err = '', failed: unknown;
     // Araç kendi alt sürecini açıyor (Windows'ta yalnız üsttekini kapatmak yetmez); sonuç, süreç bitince verilir
     const stop = (e: unknown) => {
@@ -168,21 +168,44 @@ const askClaude = (jpeg: Uint8Array, model: string) => inEmptyDir(jpeg, async (d
 });
 
 // ---------- Grok: Grok Build aracı, grok.com oturumu (ACP arayüzü) ----------
+interface GrokBilling { config?: { creditUsagePercent?: number; onDemandCap?: { val: number }; prepaidBalance?: { val: number } } }
+/** Grok kotası biterse ücretli kullanım ancak isteğe bağlı sınır ya da ön ödemeli bakiye varsa mümkündür; ikisi de sıfır değilse başlanmaz. Haftalık kotada %50 geçilmez. */
+export function judgeGrok(r: GrokBilling | undefined): Quota {
+  const cap = r?.config?.onDemandCap?.val, prepaid = r?.config?.prepaidBalance?.val;
+  if (cap === undefined || prepaid === undefined) return { ok: false, text: 'Kota okunamadı' };
+  if (cap !== 0 || prepaid !== 0) return { ok: false, text: 'Hesapta ücretli ek kullanım açık ya da bakiye var; kota bitince harcanabileceği için başlanmadı' };
+  // Yüzde, hiç kullanım yokken gönderilmiyor
+  const weekly = r?.config?.creditUsagePercent ?? 0, ok = weekly < 50;
+  return { ok, weekly, text: `haftalık %${weekly}, ücretli ek kullanım kapalı${ok ? '' : ': sınıra gelindi, durduruldu'}` };
+}
+
 const askGrok = (jpeg: Uint8Array, model: string) => inEmptyDir(jpeg, async (dir) => {
-  let text = '', error = '';
-  type Acp = Rpc & { basla?: boolean; params?: { update?: { sessionUpdate: string; content?: { text?: string } } }; result?: { sessionId?: string } };
-  const { stderr } = await talk('@xai-official/grok', ['--no-auto-update', '-m', model, '--effort', 'low', '--disable-web-search', '--no-subagents', '--no-memory', 'agent', 'stdio'], dir, null, (m: Acp, write) => {
-    if (m.basla) return write({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: 1, clientCapabilities: {} } });
-    if (m.error) { error = m.error.message ?? 'hata'; throw failure(error); }
-    if (m.id === 1) return write({ jsonrpc: '2.0', id: 2, method: 'session/new', params: { cwd: dir, mcpServers: [] } });
-    if (m.id === 2) return write({ jsonrpc: '2.0', id: 3, method: 'session/prompt', params: { sessionId: m.result?.sessionId, prompt: [{ type: 'image', data: Buffer.from(jpeg).toString('base64'), mimeType: 'image/jpeg' }, { type: 'text', text: `${PROMPT}\n\nAnswer with one JSON object: {"foods":[{"id":"","name":"","grams":0,"kcal":0,"sure":true}]}` }] } });
-    if (m.id === 3) throw new Done();
-    if (m.method === 'session/update' && m.params?.update?.sessionUpdate === 'agent_message_chunk') text += m.params.update.content?.text ?? '';
+  let text = '', error = '', session = '', usage: { in: number; out: number } | undefined;
+  type Acp = Rpc & { basla?: boolean; params?: { update?: { sessionUpdate: string; content?: { text?: string } } }; result?: { sessionId?: string; _meta?: { modelId?: string; inputTokens?: number; outputTokens?: number } } };
+  // Araç, ev klasöründeki Claude ve Cursor ayarlarını, kancalarını ve MCP sunucularını kendiliğinden yükler. Ev klasörü boş gösterilir; yalnız kendi oturumunu bulur.
+  const isolated = { USERPROFILE: dir, HOME: dir, GROK_HOME: join(homedir(), '.grok'), GROK_MANAGED_MCPS_ENABLED: 'false' };
+  const { stderr } = await talk('@xai-official/grok', ['--no-auto-update', '--disable-web-search', '--no-subagents', '--no-memory', 'agent', 'stdio'], dir, null, (m: Acp, write) => {
+    const send = (id: number, method: string, params: object) => write({ jsonrpc: '2.0', id, method, params });
+    if (m.basla) return send(1, 'initialize', { protocolVersion: 1, clientCapabilities: {} });
     // Araç kullanma izni istenirse verilmez
-    if (m.method === 'session/request_permission') write({ jsonrpc: '2.0', id: m.id, result: { outcome: { outcome: 'cancelled' } } });
-  }).catch((e) => { if (e instanceof Done) return { stderr: '' }; throw e; });
+    if (m.method === 'session/request_permission') return write({ jsonrpc: '2.0', id: m.id, result: { outcome: { outcome: 'cancelled' } } });
+    if (m.method === 'session/update' && m.params?.update?.sessionUpdate === 'agent_message_chunk') text += m.params.update.content?.text ?? '';
+    if (m.method) return;
+    if (m.error) { error = m.error.message ?? 'hata'; throw failure(error); }
+    if (m.id === 1) return send(2, 'session/new', { cwd: dir, mcpServers: [], _meta: { systemPromptOverride: 'You label food photos. Answer only with the requested JSON.' } });
+    if (m.id === 2) { session = m.result?.sessionId ?? ''; return send(3, '_x.ai/billing', {}); }
+    if (m.id === 3) { const q = judgeGrok(m.result as GrokBilling | undefined); if (!q.ok) throw new Stop(q.text); return send(4, 'session/set_config_option', { sessionId: session, configId: 'model', value: model }); }
+    if (m.id === 4) return send(5, 'session/set_config_option', { sessionId: session, configId: 'reasoning_effort', value: 'low' });
+    if (m.id === 5) return send(6, 'session/prompt', { sessionId: session, prompt: [{ type: 'image', data: Buffer.from(jpeg).toString('base64'), mimeType: 'image/jpeg' }, { type: 'text', text: `${PROMPT}\n\nAnswer with JSON only, matching this schema: ${JSON.stringify(SCHEMA)}` }] });
+    if (m.id === 6) {
+      const x = m.result?._meta;
+      if (x?.modelId !== model) throw new Stop(`İstenen ${model}, yanıtlayan ${x?.modelId ?? 'bilinmiyor'}`);
+      if (x.inputTokens) usage = { in: x.inputTokens, out: x.outputTokens ?? 0 };
+      throw new Done();
+    }
+  }, 120_000, isolated).catch((e) => { if (e instanceof Done) return { stderr: '' }; throw e; });
   if (!text) throw failure(error || stderr || 'yanıt yok');
-  return { text, usage: undefined };
+  return { text, usage };
 });
 
 // ---------- Gemini: resmî API, faturasız projenin anahtarı ----------

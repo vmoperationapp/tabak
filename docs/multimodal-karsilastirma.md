@@ -1,7 +1,7 @@
 # Gemini ve benzerleri: doğruluk ve maliyet testi
 
-> **Güncelleme, 26 Aralık 2026 akşamı:** ChatGPT ve Claude, API parası harcanmadan mevcut üyeliklerle ölçüldü: `docs/ai-test-modu.md`. İkisi de fotoğraftan
-> kaloride tabanı geçti. Aşağıdaki metin o ölçümden öncesini anlatır; API maliyetleri geçerlidir, API üzerinden doğruluk hâlâ ölçülmedi.
+> **Güncelleme, 26 Aralık 2026 akşamı:** ChatGPT, Claude, Grok ve Gemini, para harcanmadan mevcut üyelikler ve ücretsiz kotayla ölçüldü: `docs/ai-test-modu.md`. Dördü de fotoğraftan
+> kaloride tabanı geçti. Aşağıdaki metin o ölçümden öncesini anlatır; API maliyetleri geçerlidir, ücretli API üzerinden doğruluk hâlâ ölçülmedi.
 
 Durum (26 Aralık 2026): **test hazır, ücretli modellerin hiçbiri çalıştırılmadı.** Hiçbir hesap açılmadı, anahtar kullanılmadı, fotoğraf gönderilmedi. Ücretli
 modellerin doğruluğu bu yüzden bilinmiyor; aşağıda yalnız maliyetleri var. Ücretsiz karşılaştırma için iki açık model bu bilgisayarda ölçüldü.

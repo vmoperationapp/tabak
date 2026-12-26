@@ -8,14 +8,15 @@ gösterir. Yalnız `npm run dev` içinde vardır: yayınlanan sitede ve telefon 
 | Kural | Nasıl |
 |---|---|
 | Ücretli API'ye geçiş yok | Araçlara yalnız izinli ortam değişkenleri verilir; `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `XAI_API_KEY` gibi anahtarlar geçmez. Codex'e `forced_login_method="chatgpt"` verilir |
-| Kota dolunca durur | ChatGPT kotası önce okunur; beş saatlikte %70, haftalıkta %50 geçilmez. Hesapta satın alınmış kredi varsa hiç başlanmaz. Claude kota dışına geçtiğini bildirirse iş kesilir. 429, 402, 403 ve oturum hataları yeniden denenmez |
+| Kota dolunca durur | ChatGPT kotası önce okunur; beş saatlikte %70, haftalıkta %50 geçilmez. Hesapta satın alınmış kredi varsa hiç başlanmaz. Grok'ta her fotoğraftan önce ücretli ek kullanım sınırının ve ön ödemeli bakiyenin 0 olduğu okunur; değilse ya da okunamıyorsa başlanmaz, haftalıkta %50 geçilmez. Claude kota dışına geçtiğini bildirirse iş kesilir. 429, 402, 403 ve oturum hataları yeniden denenmez |
 | Gemini'de ücret yok | Yalnız ücretsiz katmanı olan üç model seçilebilir. Anahtar, faturası **açık olmayan** bir projeden alınmalı |
 | Oturum bilgisi okunmaz | Girişi sağlayıcının kendi aracı yönetir; bu kod oturum dosyalarını açmaz, kopyalamaz, yazdırmaz |
 | Depoya girmez | `.env.ai-lab`, `eval/ai-lab/` ve araçlar `.gitignore`'da; `tests/unit/ailab.test.ts` denetler |
 | Canlıya çıkmaz | Derlemede ekranın kodu silinir. `scripts/check-bundle.mjs` pakette iz bulursa `npm run build` ve `build:native` durur; `core.spec.ts` adresin kapalı olduğunu denetler |
 | Yerel uç yalnız size açık | Aynı bilgisayardan, test ekranından gelen istek geçer; sağlayıcı başına oturumda 60 istek |
 
-Araçlar fotoğrafı boş bir geçici klasörde görür; proje dosyalarına ve doğru cevaplara ulaşamaz.
+Araçlar fotoğrafı boş bir geçici klasörde görür; proje dosyalarına ve doğru cevaplara ulaşamaz. Grok aracı ev klasöründeki Claude ve Cursor ayarlarını, kancalarını ve MCP
+sunucularını kendiliğinden yüklediği için ona boş bir ev klasörü gösterilir (`askGrok`).
 
 ## Kurulum
 
@@ -36,13 +37,13 @@ npx --prefix dev/ai-lab claude auth login
 ```
 
 ```powershell
-npx --prefix dev/ai-lab grok login
+npx --prefix dev/ai-lab grok login --oauth
 ```
 
 Gemini için Google AI Studio'da faturasız bir projede anahtar oluşturun; anahtarı sohbete yazmayın, şu komutla dosyaya kendiniz yazın:
 
 ```powershell
-Set-Content .env.ai-lab "GEMINI_API_KEY=$(Read-Host 'Gemini anahtarı')"
+node dev/ai-lab/anahtar.mjs
 ```
 
 Ücretsiz katmanda gönderilen içerik Google'ın ürünlerini geliştirmek için kullanılabilir ve insanlarca okunabilir
@@ -68,7 +69,7 @@ node dev/ai-lab/bench.ts puanla
 
 Kota dolarsa durur; aynı komut kaldığı fotoğraftan sürdürür.
 
-# Ölçüm: 26 Aralık 2026
+# Ölçüm: 26–27 Aralık 2026
 
 ## Set ve kurallar
 
@@ -93,16 +94,21 @@ yöntem kaloriyi görüyor sayılmaz.
 | ChatGPT Plus, `gpt-6.2-sol` | 69 | 20 | 63 g | 84 kcal (%26) | 18/48 | −56 (−84 … −30) | 6,5 sn |
 | ChatGPT Plus, `gpt-6-luna` | 61 | 29 | 68 g | 84 kcal (%25) | 13/48 | −56 (−90 … −24) | 5,5 sn |
 | **Claude Pro, `claude-sonnet-5-6`** ² | 69 | **8** | **57 g** | **66 kcal (%17)** | **27/48** | −74 (−106 … −45) | 2,9 sn ³ |
-| SuperGrok | ölçülmedi: giriş gerekiyor | | | | | | |
-| Gemini, ücretsiz katman | ölçülmedi: anahtar gerekiyor | | | | | | |
+| SuperGrok, `grok-4.7` ⁴ | 59 | 15 | 72 g | 77 kcal (%23) | 21/48 | −64 (−95 … −35) | 15,1 sn |
+| Gemini ücretsiz katman, `gemini-3.5-flash-lite` ⁵ | 62 | 28 | 69 g | 79 kcal (%20) | 24/48 | −62 (−85 … −39) | 1,8 sn |
 
-Türk yemekleri (14 fotoğraf, yalnız ad): Tabak 11 (dört önerinin içinde 13), öteki üçü 13. Bu fark 14 fotoğrafta anlamlı sayılmaz.
+Türk yemekleri (14 fotoğraf, yalnız ad): Tabak 11 (dört önerinin içinde 13), Grok 12, ChatGPT ve Claude 13, Gemini 14. Bu fark 14 fotoğrafta anlamlı sayılmaz.
 
 ¹ Bu bilgisayarın Chromium'u; telefonda ölçülmedi. Uygulamanın sorduğu seçenekler de sayılırsa 90 yiyeceğin 72'si ekranda.
 ² Claude Code'un komut satırı oturumu kapalıydı. Ölçüm, aynı üyelikle çalışan bu uygulamadaki Claude Code'da, doğru cevapları görmeyen dört ayrı ajanla yapıldı:
 fotoğraflar tarafsız adlarla kopyalandı, her biri tek tek açılıp yanıtı hemen yazıldı. Kayıtlardan denetlendi: 62 okuma, 62 yazma, klasör dışına çıkış yok, model
 `claude-sonnet-5-6`. ChatGPT ise her fotoğrafı ayrı oturumda gördü; bu yüzden iki koşul tam aynı değil.
 ³ Fotoğrafı açma isteğinden yanıtın yazılmasına kadar; ChatGPT süresi aracın açılışını da içerir. İkisi doğrudan karşılaştırılamaz.
+⁴ 27 Aralık 2026. Aracın varsayılan modeli, düşük düşünme ayarı; ikisi de sonuç görülmeden seçildi. Fotoğraflar üçer üçer, her biri ayrı oturumda soruldu. Yanıtı veren
+model her fotoğrafta denetlendi: ilk denemelerde araç, istenen `grok-4.6` yerine `grok-4.7` ile yanıtlıyordu.
+⁵ 27 Aralık 2026, 62 fotoğraf. Sunucu yoğunluğu (503) yüzünden yanıtsız kalan 8 fotoğraf yeniden soruldu; yanıt gelen hiçbir fotoğraf ikinci kez sorulmadı. Daha büyük
+ücretsiz modeller (`gemini-4-hydrogen`, `gemini-3.8-flash`) o gece yanıt başına 72–95 saniye sürdü, ikincisi dört denemenin üçünde hata verdi; 3 ve 1 yanıttan sonra
+durduruldu, sonuç sayılmadı.
 
 **Geçersiz sayılan ilk Claude turu:** ajanlar 15–16 fotoğrafı topluca okuyunca bir grupta üç yanıt komşu fotoğrafa kaydı (108 gramlık tabağa 5,5 kg börek yazıldı) ve
 ortalama hata 404 kcal çıktı; ortanca %21'di. Yanıtlar elle düzeltilmedi, 62 fotoğrafın tamamı tek tek yeniden soruldu. Buradan çıkan ders: birden çok fotoğraf tek
@@ -110,13 +116,13 @@ istekte sorulmamalı.
 
 ## Ne anlama geliyor?
 
-1. **Fotoğraftan kaloride ilk kez taban geçildi.** Üç bulut modeli de her iki tartılı grupta hatayı düşürdü; `gpt-6-luna`'nın NutriMass'taki kazancı (−29, aralık −72 … +13)
+1. **Fotoğraftan kaloride ilk kez taban geçildi.** Beş bulut modeli de her iki tartılı grupta hatayı düşürdü; `gpt-6-luna`'nın NutriMass'taki kazancı (−29, aralık −72 … +13)
    tek başına kanıtlanmış değil.
 2. **Yine de "doğru" değiller.** En iyisi bile 48 tabağın 21'inde kaloriyi %20'den fazla şaşırdı. En büyük hatalar üst üste ya da kapta duran yiyeceklerde: 392 gramlık bir tabağa
    245 ve 260 g dendi.
 3. Ad bulmada fark küçük: uygulamanın gösterdiği seçenekler 72/90 yiyeceği kapsıyor. Bulutun farkı daha az yanlış ad ve gram.
 4. Ölçümden önce yazılmış eşikler (`docs/multimodal-karsilastirma.md`: 88 yiyeceğin en az 65'i, en çok 22 yanlış, kalori tabanının belirgin altı) başka bir set içindi.
-   Orana çevrilince (%74, %25) `gpt-6.2-sol` (%77, %22) ve `claude-sonnet-5-6` (%77, %9) geçiyor, `gpt-6-luna` (%68, %32) geçmiyor.
+   Orana çevrilince (%74, %25) `gpt-6.2-sol` (%77, %22) ve `claude-sonnet-5-6` (%77, %9) geçiyor, `gpt-6-luna` (%68, %32), `grok-4.7` (%66, %17) ve `gemini-3.5-flash-lite` (%69, %31) geçmiyor.
    Bir fark var: listemizde olmayan bir yiyeceğe kendi adını yazmak burada yanlış sayılmadı, eski sette sayılıyordu.
 
 ## Sınırlar
@@ -133,6 +139,6 @@ istekte sorulmamalı.
 |---|---|---|
 | ChatGPT Plus | [Codex aracı](https://github.com/openai/codex), "Sign in with ChatGPT" | Çalışıyor. İki model, 124 fotoğraf: haftalık kotanın yaklaşık %3'ü |
 | Claude Pro | Claude Code; kendi üyeliğinizle `claude -p` kullanımı [koşullara uygun](https://code.claude.com/docs/en/legal-and-compliance) | Üyelikle ölçüldü; komut satırı oturumu kapalı, `claude auth login` gerekiyor |
-| SuperGrok | [Grok Build](https://docs.grok.com/build/overview), `grok login` | Araç kurulu, fotoğraf kabul ettiğini bildiriyor; giriş gerekiyor |
-| Google AI Pro | Gemini CLI, Pro üyelere [18 Haziran 2026'da kapandı](https://github.com/google-gemini/gemini-cli/discussions/27274); yerini Antigravity aldı. Test modu ücretsiz [Gemini API](https://ai.google.dev/gemini-api/docs/pricing) katmanını kullanır | Anahtar gerekiyor |
+| SuperGrok | [Grok Build](https://docs.grok.com/build/overview), `grok login` | Çalışıyor. 62 fotoğraf ve denemeler: haftalık kotanın %2'si |
+| Google AI Pro | Gemini CLI, Pro üyelere [18 Haziran 2026'da kapandı](https://github.com/google-gemini/gemini-cli/discussions/27274); yerini Antigravity aldı. Test modu ücretsiz [Gemini API](https://ai.google.dev/gemini-api/docs/pricing) katmanını kullanır | Çalışıyor: faturasız projeden ücretsiz anahtar. Hafif modelde günlük sınıra takılmadan 62 fotoğraf |
 | Hermes Agent | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) v1.1.1 (24 Aralık 2026), MIT | Bu bilgisayarda kurulu değil. ChatGPT ve Grok'a aynı OAuth yollarıyla bağlanır; test modu araya katman koymamak için resmî araçları doğrudan kullanır |

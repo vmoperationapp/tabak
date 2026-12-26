@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { allowed } from '../../dev/ai-lab/plugin';
-import { childEnv, claudeStop, failure, judgeCodex, parseFoods, ask, Stop } from '../../dev/ai-lab/providers';
+import { childEnv, claudeStop, failure, judgeCodex, judgeGrok, parseFoods, ask, Stop } from '../../dev/ai-lab/providers';
 import { traces } from '../../scripts/check-bundle.mjs';
 import { pairedCI, scoreOne, type Truth } from '../../dev/ai-lab/score';
 
@@ -26,6 +26,17 @@ describe('yapay zekâ test modu: ücret ve gizlilik', () => {
     expect(q(30, 50)).toBe(false);
     expect(q(1, 1, { hasCredits: true, unlimited: false })).toBe(false);
     expect(judgeCodex(undefined).ok).toBe(false);
+  });
+
+  it('Grok: ücretli ek kullanım açıksa, bakiye varsa ya da kota okunamazsa başlamaz', () => {
+    const q = (cap?: number, prepaid?: number) => judgeGrok({ config: { ...(cap !== undefined && { onDemandCap: { val: cap } }), ...(prepaid !== undefined && { prepaidBalance: { val: prepaid } }) } }).ok;
+    expect(q(0, 0)).toBe(true);
+    expect(judgeGrok({ config: { creditUsagePercent: 50, onDemandCap: { val: 0 }, prepaidBalance: { val: 0 } } }).ok).toBe(false);
+    expect(q(500, 0)).toBe(false);
+    expect(q(0, 100)).toBe(false);
+    expect(q(0)).toBe(false);
+    expect(q(undefined, 0)).toBe(false);
+    expect(judgeGrok(undefined).ok).toBe(false);
   });
 
   it('Claude: API anahtarına ya da kota dışı kullanıma geçerse durur', () => {

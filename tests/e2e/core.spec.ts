@@ -202,7 +202,8 @@ test('profilsiz başlayınca Bugün ekranı en üstten açılır', async ({ page
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await start.click();
-  await expect(page.getByRole('heading', { name: 'Bugün', level: 1 })).toBeInViewport();
+  // exact: karşılama ekranındaki "Bugün ne yediniz?" de eşleşirse ölçüm geçişten önce yapılır
+  await expect(page.getByRole('heading', { name: 'Bugün', level: 1, exact: true })).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 

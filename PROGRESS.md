@@ -74,14 +74,14 @@ Canlı sürüme bir şey eklenmedi; yalnız geliştirme ortamı. Ayrıntı, kayn
 |---|---|---|---|---|
 | Hermes Agent'ın sürümü ve kurulumumuz | 🟡 Kısmi | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (MIT) | Son sürüm v1.1.1; depo ve bağlantı kılavuzları okundu. Bu bilgisayarda kurulu değil | Kurulum başka bir bilgisayarda; sürümüne buradan bakılamadı |
 | ChatGPT, resmî OAuth | ✅ Tamam | [openai/codex](https://github.com/openai/codex) (Apache-2.0) | İki model, 62'şer fotoğraf; haftalık kotanın yaklaşık %3'ü | Yok |
-| Grok, resmî OAuth | 🔵 Hazır, giriş bekliyor | `@xai-official/grok` (Apache-2.0) | Araç açılıyor, fotoğraf desteği bildiriyor, "giriş gerekli" diyor | `grok login` |
-| Gemini ücretsiz kota | 🔵 Hazır, anahtar bekliyor | Gemini API belgeleri | Ücretsiz katmanı olan modeller belirlendi; çağrı yapılmadı | Faturasız projeden anahtar |
+| Grok, resmî OAuth | ✅ Tamam | `@xai-official/grok` (Apache-2.0) | `grok-4.7`, 62 fotoğraf, hata yok; haftalık kotanın %2'si. Kota ve ücretli kullanım her fotoğraftan önce denetlenir | Yok |
+| Gemini ücretsiz kota | 🟡 Kısmi | Gemini API belgeleri | `gemini-3.5-flash-lite` 62/62 fotoğraf, ücretsiz | İki büyük ücretsiz model yanıt başına 72–95 sn sürdü ya da hata verdi; ölçülemedi |
 | Claude Pro, Claude Code | 🟡 Kısmi | Claude Code 2.1.x | 62 fotoğraf, bu uygulamadaki Claude Code ile, kör | Komut satırıyla aynı koşulda tekrar: `claude auth login` |
-| Yalnız geliştirmede çalışan test modu | ✅ Tamam | Yok, kendi kodumuz | Ekran, toplu ölçüm, kota freni; `ailab.test.ts` (11), `core.spec.ts` | Yok |
-| Aynı fotoğraflarla karşılaştırma | 🟡 İki sağlayıcı ölçüldü, iki sağlayıcı bekliyor | [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k), NutriMass, Wikimedia Commons | Kalori hatası: Tabak 193, taban 141, ChatGPT 84, Claude 66 kcal | Grok ve Gemini; tartılmış Türk tabağı |
+| Yalnız geliştirmede çalışan test modu | ✅ Tamam | Yok, kendi kodumuz | Ekran, toplu ölçüm, kota freni; `ailab.test.ts` (12), `core.spec.ts` | Yok |
+| Aynı fotoğraflarla karşılaştırma | ✅ Dört sağlayıcı ölçüldü | [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k), NutriMass, Wikimedia Commons | Kalori hatası: Tabak 193, taban 141, ChatGPT 84, Gemini 79, Grok 77, Claude 66 kcal | Tartılmış Türk tabağı |
 | Canlıya sızmama | ✅ Tamam | Yok, kendi kodumuz | `scripts/check-bundle.mjs` iki derlemede de iz bulmadı; iz kalırsa derleme durur | Yok |
 
-Test turu: tür denetimi temiz, birim testleri 378/378, tarayıcı testleri 112 geçti, 0 hata, 20 atlandı (Chromium ve WebKit).
+Test turu: tür denetimi temiz, birim testleri 379/379, tarayıcı testleri 112 geçti, 0 hata, 20 atlandı (Chromium ve WebKit). "Bugün en üstten açılır" testi WebKit'te ara sıra düşüyordu: uygulama doğru, test yanlış başlığı bekliyordu; düzeltildi, 60/60.
 
 ## Önceki istek (2026-12-26): 1.6.0
 
