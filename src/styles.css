@@ -2,8 +2,9 @@
   Tabak tasarım sistemi
   Konu: Türk ev sofrasında aile için beslenme günlüğü.
   Tek cesur öğe Bugün ekranındaki İznik tabağı: kenarındaki yapraklar öğünlerin rengiyle dolar. Çevresi sakin kalır: krem zemin,
-  iri serif başlıklar, kart yerine ince çizgili listeler. Koyu çini yeşili tek zemin bloğudur; limon rengi yalnız fotoğraf düğmesi
-  gibi tek birincil eylemde kullanılır. Öğün renkleri (safran, nar, erguvan, firuze) her yerde aynı öğünü gösterir ve adı hep yazar.
+  iri serif başlıklar, kart yerine ince çizgili listeler. Koyu çini yeşili tek zemin bloğudur. Limon rengi ekranın tek ana eylemidir
+  ve tabaktaki yapraklar gibi koyu konturludur; seçili seçenek hiçbir zaman ana düğmeye benzemez (açık dolgu, çerçeve, onay işareti).
+  Yemek adı her yerde serif yazılır. Öğün renkleri (safran, nar, erguvan, firuze) her yerde aynı öğünü gösterir ve adı hep yazar.
 */
 
 :root {
@@ -13,6 +14,8 @@
   --ink: #10302e;
   --ink-2: #4b615c;
   --line: #ddd8c5;
+  /* Giriş kutusunun çerçevesi: zeminle en az 3:1 */
+  --field-line: #8c8874;
   --cini: #0e4a46;
   --cini-strong: #0a3633;
   --cini-ink: #fdfbf3;
@@ -20,12 +23,16 @@
   --limon: #d9ee6b;
   --limon-strong: #c9e04f;
   --limon-ink: #10302e;
+  --limon-line: #10302e;
   /* Bugün ekranının koyu zemini ve tabak */
   --sofra: #0e4340;
   --sofra-ink: #fbf8ee;
   --sofra-ink-2: #bdd3c9;
   --sofra-line: #2c5f5a;
   --plate: #fffdf6;
+  --plate-rim: #fffdf6;
+  --petal-line: #84958c;
+  --petal-ink: #10302e;
   --plate-ink: #10302e;
   --plate-ink-2: #4b615c;
   --plate-line: #b9c9bf;
@@ -63,15 +70,20 @@
   --ink: #f4f1e2;
   --ink-2: #b2c6bd;
   --line: #2d4d49;
+  --field-line: #6b8f88;
   --cini: #bfe3d0;
   --cini-strong: #d9f1e4;
   --cini-ink: #0c201f;
   --cini-soft: #1d423d;
   --limon: #d9ee6b;
   --limon-strong: #e6f78a;
+  --limon-line: #d9ee6b;
   --sofra: #123f3b;
   --sofra-line: #35645e;
   --plate: #0c2a28;
+  --plate-rim: #e6dcc4;
+  --petal-line: #7f7b68;
+  --petal-ink: #10302e;
   --plate-ink: #fbf8ee;
   --plate-ink-2: #bdd3c9;
   --plate-line: #47736c;
@@ -405,35 +417,23 @@ main:focus {
 }
 
 .btn-primary {
-  background: var(--cini);
-  color: var(--cini-ink);
-}
-.btn-primary:hover {
-  background: var(--cini-strong);
+  background: var(--limon);
+  color: var(--limon-ink);
+  border-color: var(--limon-line);
 }
 .btn-secondary {
   background: var(--surface);
   color: var(--cini);
   border-color: var(--line);
 }
-.btn-secondary:hover {
-  border-color: var(--cini);
-  background: var(--cini-soft);
-}
 .btn-quiet {
   background: transparent;
   color: var(--cini);
   padding: 0 12px;
 }
-.btn-quiet:hover {
-  background: var(--cini-soft);
-}
 .btn-danger {
   background: var(--danger);
   color: #fff;
-}
-.btn-danger:hover {
-  filter: brightness(0.92);
 }
 [data-theme='dark'] .btn-danger {
   color: #2a0d0a;
@@ -443,9 +443,6 @@ main:focus {
   color: var(--danger);
   border-color: var(--line);
 }
-.btn-danger-quiet:hover {
-  background: var(--danger-soft);
-}
 .btn-block {
   width: 100%;
 }
@@ -453,13 +450,23 @@ main:focus {
   min-height: 58px;
   font-size: 1.12rem;
 }
-/* Tek limon rengi düğme: fotoğrafla ekleme */
-.btn-limon {
-  background: var(--limon);
-  color: var(--limon-ink);
-}
-.btn-limon:hover {
-  background: var(--limon-strong);
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: var(--limon-strong);
+  }
+  .btn-secondary:hover {
+    border-color: var(--cini);
+    background: var(--cini-soft);
+  }
+  .btn-quiet:hover {
+    background: var(--cini-soft);
+  }
+  .btn-danger:hover {
+    filter: brightness(0.92);
+  }
+  .btn-danger-quiet:hover {
+    background: var(--danger-soft);
+  }
 }
 
 .icon-btn {
@@ -533,7 +540,11 @@ main:focus {
   border-top: 1.5px solid var(--ink);
   border-bottom: 1px solid var(--line);
 }
-.list > li + li {
+.list.section {
+  margin-top: 36px;
+}
+.list > li + li,
+.list > .suggestion + .suggestion {
   border-top: 1px solid var(--line);
 }
 .long-list > li {
@@ -683,8 +694,8 @@ button.list-row {
 
 .plate {
   position: relative;
-  width: min(100%, 340px);
-  margin: 10px auto 0;
+  width: min(100%, 312px);
+  margin: 0 auto;
 }
 .plate svg {
   display: block;
@@ -692,22 +703,23 @@ button.list-row {
   height: auto;
 }
 .plate-body {
-  fill: var(--plate);
+  fill: var(--plate-rim);
 }
+/* Tabağın çukuru: koyu temada kenar krem kalır, çukur koyulaşır; tabak zeminde kaybolmaz */
 .plate-line {
-  fill: none;
+  fill: var(--plate);
   stroke: var(--plate-line);
   stroke-width: 1.5;
 }
 /* Boş yaprak yalnız çizgidir, dolu yaprak renkli ve koyu konturludur: durum yalnız renkle anlatılmaz */
 .petal {
   fill: transparent;
-  stroke: var(--plate-line);
+  stroke: var(--petal-line);
   stroke-width: 1.5;
 }
 .petal[class*='m-'] {
   fill: var(--m);
-  stroke: var(--plate-ink);
+  stroke: var(--petal-ink);
 }
 .plate-center {
   position: absolute;
@@ -725,7 +737,7 @@ button.list-row {
 }
 .hero-number {
   font-family: var(--font-display);
-  font-size: clamp(3.1rem, 16.5vw, 4.3rem);
+  font-size: clamp(3rem, 15.5vw, 4rem);
   font-variant-numeric: lining-nums;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -741,22 +753,25 @@ button.list-row {
   font-weight: 700;
   color: var(--plate-ink-2);
 }
-.hero-stats {
+.hero-sum {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 32px;
-  margin: 14px 0 0;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
   text-align: center;
-}
-.hero-stats dt {
-  color: var(--sofra-ink-2);
-  font-size: 0.92rem;
-}
-.hero-stats dd {
-  margin: 0;
-  font-weight: 800;
-  font-size: 1.15rem;
+  text-decoration: none;
   font-variant-numeric: tabular-nums;
+}
+.today-top a.hero-sum {
+  color: var(--sofra-ink);
+}
+.hero-sum svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--sofra-ink-2);
 }
 .hero-text {
   text-align: center;
@@ -772,7 +787,7 @@ button.list-row {
   @keyframes petal-in {
     from {
       fill: transparent;
-      stroke: var(--plate-line);
+      stroke: var(--petal-line);
     }
   }
 }
@@ -801,7 +816,7 @@ button.list-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
-  margin-top: 20px;
+  margin-top: 10px;
 }
 .macro-row {
   min-width: 0;
@@ -809,8 +824,7 @@ button.list-row {
   line-height: 1.3;
 }
 .macro-row .name,
-.macro-row .val,
-.macro-row .left {
+.macro-row .val {
   display: block;
 }
 .macro-row .name {
@@ -823,9 +837,6 @@ button.list-row {
 .macro-row .val strong {
   color: var(--sofra-ink);
   font-size: 1.15rem;
-}
-.macro-row .left {
-  color: var(--sofra-ink-2);
 }
 .macro-row .bar {
   display: block;
@@ -859,11 +870,29 @@ button.list-row {
   font-size: 1rem;
 }
 
+/* Su: yeşil alanla öğünler arasında tek bakışlık şerit */
 .water {
+  margin-top: 22px;
+}
+.water .panel {
   background: var(--firuze-soft);
+}
+.water-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.water-head h2 {
+  font-size: 1.35rem;
+}
+.water-head strong {
+  font-size: 1.15rem;
 }
 .water .bar {
   background: var(--surface);
+  height: 8px;
+  margin-top: 8px;
 }
 .water .bar > span {
   background: var(--firuze-bar);
@@ -872,25 +901,20 @@ button.list-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .water-buttons .btn {
-  flex-direction: column;
-  gap: 0;
-  min-height: 60px;
-  padding: 6px 8px;
+  padding: 0 8px;
   color: var(--firuze);
-  border-color: var(--line);
   background: var(--surface);
 }
-.water-buttons .btn:hover {
-  background: var(--firuze-soft);
-  border-color: var(--firuze);
+@media (hover: hover) {
+  .water-buttons .btn:hover {
+    border-color: var(--firuze);
+  }
 }
-.water-buttons .btn small {
-  font-weight: 600;
-  color: var(--ink-2);
-  font-size: 0.8rem;
+.water details.explain {
+  margin: 4px 0 -8px;
 }
 
 .meal-group + .meal-group {
@@ -945,32 +969,31 @@ button.list-row {
   height: 24px;
 }
 
-.suggestion {
-  padding: 16px 0;
+.suggestion .name,
+.list-row .name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
-.suggestion + .suggestion {
-  border-top: 1px solid var(--line);
+.suggestion .sub {
+  display: block;
 }
-.suggestion h3 {
-  margin-bottom: 4px;
-  font-size: 1.3rem;
+.tick {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1.5px solid var(--cini);
+  border-radius: 50%;
+  color: var(--cini);
 }
-.suggestion ul {
-  margin: 6px 0 10px;
-  padding-left: 18px;
-  color: var(--ink-2);
-  font-size: 0.95rem;
-}
-.suggestion .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.95rem;
-  margin-bottom: 10px;
-}
-.suggestion .facts strong {
-  font-size: 1.05rem;
+.tick svg {
+  width: 20px;
+  height: 20px;
 }
 
 .pill {
@@ -1030,7 +1053,7 @@ textarea {
   font: inherit;
   color: var(--ink);
   background: var(--surface);
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--field-line);
   border-radius: var(--radius-s);
   min-height: 50px;
   padding: 10px 12px;
@@ -1173,10 +1196,28 @@ fieldset > legend {
   cursor: pointer;
   position: relative;
 }
-.segmented label:has(input:checked) {
+.segmented label:has(input:checked),
+.segmented.as-links a[aria-current='page'] {
   border-color: var(--cini);
-  background: var(--cini);
-  color: var(--cini-ink);
+  background: var(--cini-soft);
+  color: var(--cini);
+}
+/* Seçili olanın köşesindeki onay işareti: durum yalnız renkle anlatılmaz */
+.segmented label:has(input:checked)::after,
+.segmented.as-links a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--cini) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fdfbf3' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+:root[data-theme='dark'] .segmented label:has(input:checked)::after,
+:root[data-theme='dark'] .segmented.as-links a[aria-current='page']::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c201f' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
 }
 .segmented label:has(input:focus-visible) {
   outline: 3px solid var(--focus);
@@ -1195,25 +1236,20 @@ fieldset > legend {
   flex-wrap: wrap;
   gap: 8px;
 }
-.addon-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+/* Yağ, sos, ekmek: öğüne yemek girince beliren, yana kayan sıra */
+.addons {
+  display: flex;
   gap: 8px;
+  margin: 12px -18px 0;
+  padding: 2px 18px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
-.addon-grid .chip {
-  border-radius: var(--radius-s);
-  justify-content: flex-start;
-  text-align: left;
-  min-height: 52px;
-  padding: 6px 10px;
+.addons .chip {
+  flex: none;
 }
-.addon-grid .chip span {
-  display: grid;
-  line-height: 1.2;
-}
-.addon-grid .chip .sub {
-  font-size: 0.82rem;
-}
+
 .chip {
   appearance: none;
   display: inline-flex;
@@ -1262,6 +1298,110 @@ fieldset > legend {
 
 /* ---------- Öğün ekleme ---------- */
 
+.when summary,
+.note-row summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+}
+.when summary::-webkit-details-marker,
+.note-row summary::-webkit-details-marker,
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.when summary {
+  justify-content: space-between;
+}
+.when .act {
+  color: var(--cini);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.when[open] .act {
+  visibility: hidden;
+}
+.when[open] {
+  padding-bottom: 20px;
+}
+.when fieldset {
+  margin-top: 8px;
+}
+.food-section {
+  margin-top: 6px;
+}
+.photo-section {
+  margin-top: 4px;
+}
+.note-row {
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.note-row summary {
+  color: var(--cini);
+  font-weight: 700;
+}
+.note-row summary svg {
+  width: 20px;
+  height: 20px;
+}
+/* Aramadan başka dört yol: tek satırda, eşit genişlikte */
+.entry-ways {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin-top: 22px;
+}
+.way {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 72px;
+  padding: 8px 2px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--cini);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+.way svg {
+  width: 26px;
+  height: 26px;
+}
+@media (hover: hover) {
+  .way:hover {
+    border-color: var(--cini);
+    background: var(--cini-soft);
+  }
+}
+.search-new {
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  list-style: none;
+}
+.fold[open] summary .chev {
+  transform: rotate(90deg);
+}
 .photo-pickers {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1396,20 +1536,6 @@ fieldset > legend {
   color: var(--ink-2);
   font-size: 0.95rem;
 }
-.guess .tick {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border: 1.5px solid var(--cini);
-  border-radius: 50%;
-  color: var(--cini);
-}
-.guess .tick svg {
-  width: 20px;
-  height: 20px;
-}
 .guess[aria-pressed='true'] {
   background: var(--cini-soft);
 }
@@ -1478,6 +1604,18 @@ fieldset > legend {
 
 .selected-items .list-row {
   padding-right: 4px;
+}
+
+/* Miktarı bilinmeyen kalem: az, orta, bol */
+.sizes {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-top: -2px;
+}
+.sizes .chip {
+  min-width: 72px;
+  justify-content: center;
 }
 
 .savebar {
@@ -1680,8 +1818,11 @@ dialog.sheet::backdrop {
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
+.cal-day.logged {
+  background: var(--cini-soft);
+}
 .cal-day small {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -1888,8 +2029,13 @@ details.explain td:last-child {
 
 .welcome {
   display: grid;
+  align-content: center;
   gap: 16px;
-  padding-bottom: 32px;
+  min-height: 100dvh;
+  padding-bottom: calc(32px + var(--safe-b));
+}
+.app:has(.welcome) {
+  padding-bottom: 0;
 }
 .welcome .plate {
   width: min(78%, 280px);
@@ -1907,11 +2053,17 @@ details.explain td:last-child {
   color: var(--sofra-ink) !important;
   border-color: var(--sofra-ink-2);
 }
-.welcome .btn-limon {
+.welcome .btn-primary {
   color: var(--limon-ink) !important;
 }
 .welcome .btn-quiet {
-  color: var(--limon);
+  color: var(--sofra-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* İlk ekranda gidecek başka yer yok */
+body:has(.welcome) .tabbar {
+  display: none;
 }
 .welcome .btn-quiet:hover,
 .welcome .btn-secondary:hover {
@@ -1928,17 +2080,21 @@ details.explain td:last-child {
   font-weight: 600;
 }
 .segmented.as-links a {
+  position: relative;
   display: grid;
   place-items: center;
-  min-height: 44px;
+  min-height: 48px;
+  border: 1.5px solid var(--line);
   border-radius: var(--radius-s);
+  background: var(--surface);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 .segmented.as-links a[aria-current='page'] {
-  background: var(--cini);
-  color: var(--cini-ink);
+  border-color: var(--cini);
+  background: var(--cini-soft);
+  color: var(--cini);
 }
 .chart .bars rect {
   fill: var(--cini);
@@ -2038,8 +2194,15 @@ details.explain td:last-child {
   gap: 10px;
   align-items: center;
 }
-.plan-day .btn-quiet {
-  padding-left: 0;
+.plan-day .section-head {
+  align-items: center;
+  margin-bottom: 0;
+}
+.plan-day .section-head h3 {
+  flex: 1;
+}
+.plan-day + .plan-day {
+  margin-top: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {

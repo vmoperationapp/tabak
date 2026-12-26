@@ -123,7 +123,7 @@ await step('Galeri düğmesi fotoğraf seçiciyi açıyor', async () => {
 await step('Barkod ekranında kamera görüntüsü geliyor', async () => {
   await go('#/');
   await go('#/ekle');
-  await page.getByRole('button', { name: 'Barkodla ekle' }).click();
+  await page.getByRole('button', { name: 'Barkod', exact: true }).click();
   await page.waitForFunction(() => document.querySelector('video')?.videoWidth > 0);
   await wait(2500); // tarayıcı (WASM) yüklensin, birkaç kare incelensin
   const info = await page.evaluate(() => `${document.querySelector('video').videoWidth}x${document.querySelector('video').videoHeight}`);

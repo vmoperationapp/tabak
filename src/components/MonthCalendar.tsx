@@ -56,7 +56,7 @@ export function MonthCalendar({ today, days }: { today: string; days: Map<string
                 const label = `${fmtDateLong(date)}, ${d?.meals ? fmtKcal(d.kcal) : t('öğün kaydı yok')}`;
                 return (
                   <td key={date}>
-                    <a className="cal-day" href={href(date === today ? '/' : `/gun/${date}`)} aria-label={label} aria-current={date === today ? 'date' : undefined}>
+                    <a className={d?.meals ? 'cal-day logged' : 'cal-day'} href={href(date === today ? '/' : `/gun/${date}`)} aria-label={label} aria-current={date === today ? 'date' : undefined}>
                       <span>{day}</span>
                       {d?.meals ? <small>{fmt0(d.kcal)}</small> : null}
                     </a>
@@ -67,7 +67,7 @@ export function MonthCalendar({ today, days }: { today: string; days: Map<string
           ))}
         </tbody>
       </table>
-      <p className="hint">{t('Günlerin altındaki sayı alınan enerjidir (kcal).')}</p>
+      <p className="hint">{t('Alttaki sayı: kcal')}</p>
     </section>
   );
 }

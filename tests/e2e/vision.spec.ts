@@ -34,8 +34,11 @@ async function enableVision(page: Page): Promise<number> {
 
 async function readPanel(page: Page) {
   const panel = page.locator('.guesses');
-  await expect(panel.getByText(/İnceleme .* sn sürdü|tanınamadı/)).toBeVisible({ timeout: 120_000 });
-  const ms = Number((/İnceleme ([\d,]+) sn/.exec(await panel.innerText())?.[1] ?? 'NaN').replace(',', '.')) * 1000;
+  await expect(panel).toHaveAttribute('data-ms', /^\d+$/, { timeout: 120_000 });
+  const ms = Number(await panel.getAttribute('data-ms'));
+  // Parçalar bulunduysa bütün fotoğrafın önerileri katlanmıştır
+  const more = panel.locator('details.fold:not([open]) summary');
+  if (await more.count()) await more.click();
   const read = async (name: string) => (await panel.getByRole('group', { name }).locator('.name').allInnerTexts()).map((g) => g.trim());
   const parts = await read('Tabakta ayrı ayrı görünenler');
   // Ayrı ayrı bulunanlar "Olası yemekler" listesinde yinelenmez; ekranda gösterilen bütün öneriler ikisinin toplamıdır
@@ -63,9 +66,9 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
     }
     console.log(`OLCUM ${JSON.stringify({ browserName, loadMs, results })}`);
 
-    // Öneriye dokununca tipik porsiyonla eklenir ve öyle işaretlenir
+    // Öneriye dokununca tipik porsiyonla eklenir, miktarı tahmin diye işaretlenir
     await page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button').first().click();
-    await expect(page.locator('.selected-items')).toContainText('tipik porsiyon');
+    await expect(page.locator('.selected-items')).toContainText('miktar tahmini');
   });
 }
 
@@ -84,12 +87,12 @@ for (let part = 0; part < 2; part++) {
       if (i) await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
       await page.getByLabel('Galeriden fotoğraf seç').setInputFiles({ name: file, mimeType: 'image/jpeg', buffer: readFileSync(join(PLATES, file)) });
       const whole = (await readPanel(page)).guesses;
-      await page.getByRole('button', { name: 'Tabaktaki yiyeceklere tek tek dokun' }).click();
+      await page.getByRole('button', { name: 'Fotoğrafa dokunarak seç' }).click();
       const layer = page.getByRole('button', { name: 'Fotoğraf: tanınacak yiyeceğe dokunun' });
       for (const f of yiyecekler) {
         const box = (await layer.boundingBox())!;
         await layer.click({ position: { x: f.x * box.width, y: f.y * box.height } });
-        await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerdeki olası yemekler' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerde görünenler' })).toBeVisible();
         const { guesses } = await readPanel(page);
         results.push({ file, id: f.id, whole: rankOf(whole, f.id), tap: rankOf(guesses, f.id) });
       }

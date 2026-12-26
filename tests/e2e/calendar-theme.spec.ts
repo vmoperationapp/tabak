@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { addFood, openAddMeal, saveMeal, startWithoutProfile } from './helpers';
+import { addFood, openAddMeal, openWhen, saveMeal, startWithoutProfile } from './helpers';
 
 test('takvim: kayıtlı gün enerjisiyle görünür, güne gidilir, gelecek gün açılmaz', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-10T12:00:00+03:00'));
   await startWithoutProfile(page);
   await openAddMeal(page);
+  await openWhen(page);
   await page.getByLabel('Tarih').fill('2026-11-28');
   await addFood(page, 'ayran', 'Ayran');
   await saveMeal(page);

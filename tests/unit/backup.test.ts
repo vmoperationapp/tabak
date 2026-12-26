@@ -3,7 +3,7 @@ import { db } from '../../src/lib/db';
 import { createBackup, deleteAllData, parseBackup, restoreBackup } from '../../src/lib/backup';
 import { addMeal, addWater, deleteMeal, mealsForDate, saveCustomFood, saveDayNote, saveProfile, saveWeight, updateMeal } from '../../src/lib/repo';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
-import { makeItem, dayNutrients, withQuantity } from '../../src/lib/portions';
+import { asGuess, makeItem, dayNutrients, withMeasure } from '../../src/lib/portions';
 import type { Profile } from '../../src/lib/types';
 
 // Sentetik test verisi; gerçek kişiye ait değildir.
@@ -30,7 +30,7 @@ const jpeg = () => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd
 async function seed() {
   await saveProfile(profile);
   await db.photos.add({ id: 'p1', data: jpeg(), mime: 'image/jpeg', width: 10, height: 10, createdAt: 1 });
-  await addMeal({ date: '2026-11-29', time: '08:10', type: 'kahvalti', items: [makeItem(food('simit'), 0, 1)], photoId: 'p1' });
+  await addMeal({ date: '2026-11-29', time: '08:10', type: 'kahvalti', items: [asGuess(makeItem(food('simit'), 0, 1))], photoId: 'p1' });
   await addMeal({ date: '2026-11-30', time: '13:00', type: 'ogle', items: [makeItem(food('mercimek-corbasi'), 0, 1)] });
   await addWater('2026-11-30', 200);
   await saveDayNote({ date: '2026-11-30', bloating: 'hafif', text: 'Sentetik not' });
@@ -61,7 +61,7 @@ describe('kayıt düzenleme ve gün toplamları', () => {
     const before = dayNutrients(await mealsForDate('2026-11-30')).kcal;
     expect(before).toBeCloseTo(110 * 2.2 + 45 * 2, 5);
 
-    await updateMeal(m.id, { ...m, items: [withQuantity(m.items[0], 2)] });
+    await updateMeal(m.id, { ...m, items: [withMeasure(m.items[0], m.items[0].measureLabel, m.items[0].measureGrams, 2)] });
     expect(dayNutrients(await mealsForDate('2026-11-30')).kcal).toBeCloseTo(110 * 4.4 + 45 * 2, 5);
 
     const edited = (await db.meals.get(m.id))!;
@@ -112,6 +112,7 @@ describe('yedekleme ve geri yükleme', () => {
     expect(new Uint8Array(photo!.data)).toEqual(new Uint8Array(jpeg()));
     const meals = await mealsForDate('2026-11-29');
     expect(meals[0].photoId).toBe('p1');
+    expect(meals[0].items[0].guess).toBe('typical');
   });
 
   it('fotoğrafsız yedek fotoğraf ve fotoğraf bağlantısı içermez', async () => {

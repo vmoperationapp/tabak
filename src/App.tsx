@@ -68,6 +68,8 @@ export default function App() {
   const [first, second, third] = route.segments;
   let screen: React.ReactNode;
   let tab: Tab | null = 'bugun';
+  // İlk kurulumda alt sekmeler yalnız dikkat dağıtır
+  const setup = first === 'ayarlar' && second === 'profil' && route.query.get('ilk') === '1';
   let layout: 'cta' | 'plain' | 'savebar' = 'plain';
 
   switch (first) {
@@ -115,7 +117,7 @@ export default function App() {
       break;
     case 'ayarlar':
       screen = <SettingsScreen sub={second} query={route.query} today={today} />;
-      tab = 'ayarlar';
+      tab = setup ? null : 'ayarlar';
       break;
     default:
       screen = <NotFound />;

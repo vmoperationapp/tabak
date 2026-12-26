@@ -88,18 +88,19 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
   const nq = normalizeTr(q);
   const match = (f: Food) => !nq || [f.name, f.nameEn ?? '', ...(f.aliases ?? [])].some((n) => normalizeTr(n).includes(nq));
   const shown = (all ? ranked : suitable).filter((r) => match(r.food)).sort((a, b) => a.food.name.localeCompare(b.food.name, lang));
-  const picks = suitable.slice(0, TOP);
+  const picks = nq ? [] : suitable.slice(0, TOP);
+  // Üstte önerilen yemek aşağıda yinelenmez
+  const rest = shown.filter((r) => !picks.includes(r));
 
   return (
     <>
       <BackHead to="/" toLabel={t('Bugün')} title={t('Tarifler')} />
-      <a className="btn btn-primary btn-block" href={href('/tarif/yeni')}>
-        <IconPlus /> {t('Kendi tarifini ekle')}
-      </a>
-
-      <div className="field" style={{ marginTop: 16 }}>
-        <label htmlFor="recipe-search">{t('Tarif ara')}</label>
-        <input id="recipe-search" name="recipe-search" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ör. çorba, köfte…')} />
+      <div className="field search-new">
+        <label htmlFor="recipe-search" className="visually-hidden">{t('Tarif ara')}</label>
+        <input id="recipe-search" name="recipe-search" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Tarif ara: çorba, köfte…')} />
+        <a className="btn btn-secondary" href={href('/tarif/yeni')}>
+          <IconPlus /> {t('Yeni tarif')}
+        </a>
       </div>
 
       {mine.some(match) && (
@@ -113,12 +114,11 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
         </section>
       )}
 
-      {!nq && picks.length > 0 && (
+      {picks.length > 0 && (
         <section className="section" aria-labelledby="picks-h">
           <h2 id="picks-h">{t('Size uygun görünenler')}</h2>
-          <p className="muted" style={{ margin: '4px 0 10px' }}>
-            {profile?.pantry.length ? t('Evdeki malzemeleriniz ve bugünkü enerjiniz dikkate alındı.') : t('Evdeki malzemelerinizi eklerseniz öneriler onlara göre sıralanır.')}{' '}
-            <a href={href('/ayarlar/tercihler')}>{t('Tercihler')}</a>
+          <p style={{ margin: '4px 0 10px' }}>
+            <a href={href('/ayarlar/tercihler')}>{profile?.pantry.length ? t('Evdeki malzemelerinize göre') : t('Evdeki malzemelerinizi ekleyin')}</a>
           </p>
           <ul className="list">
             {picks.map((r) => (
@@ -134,9 +134,7 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
           <div className="empty">{t('Bu aramaya uyan tarif yok.')}</div>
         ) : (
           <ul className="list">
-            {[...shown]
-              .sort((a, b) => a.food.name.localeCompare(b.food.name, 'tr'))
-              .map((r) => (
+            {rest.map((r) => (
                 <RecipeRow key={r.food.id} food={r.food} library={RECIPE_BY_FOOD.get(r.food.id)} pantry={r.pantryMatches} profile={profile} />
               ))}
           </ul>
@@ -157,20 +155,20 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
 
 function RecipeRow({ food, library, pantry = [], profile }: { food: Food; library?: Recipe; pantry?: string[]; profile?: Profile | null }) {
   const fit = profile ? foodFit(food, profile) : null;
-  const facts = [library ? t('{0} dk', library.minutes) : '', t('{0} porsiyon', fmt1(library?.servings ?? food.recipe?.servings ?? 1)), pantry.length ? t('Evde var: {0}', pantry.join(', ')) : ''].filter(Boolean);
+  const facts = [library ? t('{0} dk', library.minutes) : '', t('{0} kişilik', fmt1(library?.servings ?? food.recipe?.servings ?? 1)), pantry.length ? t('Evde var: {0}', pantry.join(', ')) : ''].filter(Boolean);
   return (
     <li>
       <a className="list-row" href={href(`/tarif/${food.id}`)}>
         <span className="grow">
-          <span className="title" style={{ display: 'block' }}>{food.name}</span>
-          <span className="sub">{facts.join(', ')}</span>
+          <span className="name">{food.name}</span>
+          <span className="sub num">{facts.join(', ')}</span>
           {fit && !fits(fit) && (
             <span className="sub warn-text" style={{ display: 'block' }}>
               {fit.conflicts.length ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
             </span>
           )}
         </span>
-        <span className="end">{fmtKcal((food.per100.kcal * servingGrams(food, library)) / 100)}</span>
+        <span className="sub num">{fmtKcal((food.per100.kcal * servingGrams(food, library)) / 100)}</span>
         <IconChevronRight className="chev" />
       </a>
     </li>

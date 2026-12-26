@@ -7,7 +7,7 @@ test('yedek: indir → tümünü sil → doğrula → geri yükle', async ({ pag
   await openAddMeal(page);
   await addFood(page, 'lahmacun', 'Lahmacun');
   await saveMeal(page);
-  await expect(consumed(page)).toHaveText('368 kcal');
+  await expect(consumed(page)).toHaveText('368');
 
   await page.goto('./#/ayarlar/yedek');
   // Yedeğin içeriği açıkça gösterilir
@@ -34,7 +34,7 @@ test('yedek: indir → tümünü sil → doğrula → geri yükle', async ({ pag
   await expect(dialog).toBeVisible(); // onay yazılmadan silinmez
   await dialog.getByLabel('Onaylamak için SİL yazın').fill('sil');
   await dialog.getByRole('button', { name: 'Kalıcı olarak sil' }).click();
-  await expect(page.getByRole('heading', { name: 'Tabak’a hoş geldiniz' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bugün ne yediniz?' })).toBeVisible();
   expect(await idbCount(page, 'meals')).toBe(0);
   expect(await idbCount(page, 'profile')).toBe(0);
 
@@ -45,7 +45,7 @@ test('yedek: indir → tümünü sil → doğrula → geri yükle', async ({ pag
   await expect(page.getByRole('status').filter({ hasText: '1 öğün' })).toBeVisible();
   await page.getByRole('button', { name: 'Geri yükle' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Evet, geri yükle' }).click();
-  await expect(consumed(page)).toHaveText('368 kcal');
+  await expect(consumed(page)).toHaveText('368');
   expect(await idbCount(page, 'profile')).toBe(1);
 });
 

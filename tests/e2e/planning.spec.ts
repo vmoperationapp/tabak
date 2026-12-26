@@ -20,12 +20,12 @@ test('haftalık plan: doldur → yenene kadar sayılmaz → Yedim → geri al �
   expect(await idbCount(page, 'plans')).toBe(21);
 
   await page.goto('./#/');
-  await expect(consumed(page)).toHaveText('0 kcal');
+  await expect(consumed(page)).toHaveText('0');
   await page.getByRole('button', { name: 'Öğle: yedim, günlüğe ekle' }).click();
-  await expect(consumed(page)).not.toHaveText('0 kcal');
+  await expect(consumed(page)).not.toHaveText('0');
   expect(await idbCount(page, 'plans')).toBe(20);
   await page.getByRole('button', { name: 'Geri al' }).click();
-  await expect(consumed(page)).toHaveText('0 kcal');
+  await expect(consumed(page)).toHaveText('0');
   expect(await idbCount(page, 'plans')).toBe(21);
 
   await page.goto('./#/plan');
@@ -141,7 +141,7 @@ test('kendi tarifi: oluştur → öğüne ekle → düzenleyince tarif kaybolmaz
 test('yazarak ekleme: bulunanlar onaydan sonra eklenir, anlaşılamayan söylenir', async ({ page }) => {
   await createProfile(page, person);
   await openAddMeal(page);
-  await page.getByRole('button', { name: 'Yazarak veya söyleyerek' }).click();
+  await page.getByRole('button', { name: 'Yaz, söyle' }).click();
   const d = page.getByRole('dialog');
   await d.getByLabel('Ne yediniz?').fill('2 yumurta, bir bardak çay ve zerde');
   await d.getByRole('button', { name: 'Yemekleri bul' }).click();
@@ -151,7 +151,7 @@ test('yazarak ekleme: bulunanlar onaydan sonra eklenir, anlaşılamayan söyleni
   expect(await idbCount(page, 'meals')).toBe(0);
   await d.getByRole('button', { name: '2 yemeği ekle' }).click();
   await saveMeal(page);
-  await expect(consumed(page)).toHaveText('156 kcal');
+  await expect(consumed(page)).toHaveText('156');
 });
 
 test('rapor: hafta ve ay, CSV indirme', async ({ page }, testInfo) => {
@@ -230,7 +230,7 @@ test('hatırlatıcı takvim dosyası, kilo aktarma ve hata kaydı', async ({ pag
   expect(ics).toMatch(/DTSTART:\d{8}T091500\r\n/);
 
   await page.goto('./#/kilo');
-  await page.getByRole('button', { name: 'Başka uygulamadan kilo al' }).click();
+  await page.getByRole('button', { name: 'Kilo kayıtlarını içe aktar' }).click();
   await page.getByLabel('Kilo dosyası seç').setInputFiles({ name: 'kilo.csv', mimeType: 'text/csv', buffer: Buffer.from('Tarih;Kilo\n01.03.2026;80,4\n2026-03-02;80,1\n') });
   await expect(page.getByText('2 yeni ölçüm bulundu.')).toBeVisible();
   await page.getByRole('button', { name: 'Kayıtları ekle' }).click();
@@ -251,7 +251,7 @@ test('mikrofon düğmesi kendiliğinden sorgu yapmaz: sayfa açılınca sekme ç
   page.on('crash', () => { crashed = true; });
   await startWithoutProfile(page);
   await openAddMeal(page);
-  await page.getByRole('button', { name: 'Yazarak veya söyleyerek' }).click();
+  await page.getByRole('button', { name: 'Yaz, söyle' }).click();
   await expect(page.getByLabel('Ne yediniz?')).toBeVisible();
   await page.waitForTimeout(500);
   expect(crashed).toBe(false);

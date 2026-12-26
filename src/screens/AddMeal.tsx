@@ -6,7 +6,7 @@ import { addMeal, deleteMeal, keepUsdaFood, savePlan, updateMeal } from '../lib/
 import { fits, foodFit, hasPrefs } from '../lib/foodFit';
 import { daysBetween, isValidDateKey, isValidTimeKey, timeKey } from '../lib/dates';
 import { fmt0, fmtDateLong, fmtG, fmtKcal } from '../lib/format';
-import { describePortion, itemNutrients, makeItem, mealNutrients } from '../lib/portions';
+import { asGuess, describePortion, itemNutrients, kcalRange, makeItem, mealNutrients, resizeGuess } from '../lib/portions';
 import { searchFoods } from '../lib/search';
 import { buildTemplateItems, DEFAULT_TIME, MEAL_TYPE_LABELS, MEAL_TYPE_ORDER, mealTypeForTime } from '../lib/suggestions';
 import { newId } from '../lib/ids';
@@ -18,7 +18,7 @@ import { tapSquare, type Spot } from '../lib/visionCrop';
 import { ALLERGEN_LABELS, QUICK_ADDONS } from '../data/catalog';
 import { itemName } from '../data/foodNames';
 import { typicalPortion } from '../data/typical';
-import type { Food, Meal, MealItem, MealType, Photo, Profile } from '../lib/types';
+import type { Food, Meal, MealItem, MealType, Photo, PortionGuess, Profile } from '../lib/types';
 import { useAllFoods, useFavorites, useObjectUrl, useProfile, useSetting } from '../hooks/useData';
 import { useToast } from '../components/Toast';
 import { PortionSheet, foodFromItem } from '../components/PortionSheet';
@@ -46,6 +46,9 @@ import {
 
 type PhotoState = { kind: 'existing' | 'new'; id?: string; blob: Blob; width: number; height: number } | null;
 
+/** Miktarı bilinmeyen kalem için tek dokunuşluk seçenekler (`resizeGuess`) */
+const SIZE_LABELS = { small: t('Az'), medium: t('Orta'), large: t('Bol') };
+
 export function AddMealScreen({ today, query, mealId }: { today: string; query: URLSearchParams; mealId?: string }) {
   const foods = useAllFoods();
   const toast = useToast();
@@ -72,6 +75,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [items, setItems] = useState<MealItem[]>([]);
   const [photo, setPhoto] = useState<PhotoState>(null);
   const [note, setNote] = useState('');
+  const [noteOpen, setNoteOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [q, setQ] = useState('');
   const [portion, setPortion] = useState<{ food: Food; initial?: MealItem } | null>(null);
@@ -89,8 +93,6 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [photoBusy, setPhotoBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const prefilled = useRef(false);
-  /** Tipik porsiyonla eklenen, kullanıcının henüz düzenlemediği kalemler */
-  const [assumed, setAssumed] = useState<Set<string>>(new Set());
 
   // Düzenleme: mevcut öğünü yükle
   useEffect(() => {
@@ -110,6 +112,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       setTime(m.time);
       setItems(m.items);
       setNote(m.note ?? '');
+      setNoteOpen(!!m.note);
       if (m.photoId) {
         const p = await db.photos.get(m.photoId);
         if (p && alive) setPhoto({ kind: 'existing', id: p.id, blob: photoBlob(p), width: p.width, height: p.height });
@@ -195,6 +198,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const results = useMemo(() => searchFoods(q, pool, 25), [q, pool]);
   const hiddenCount = useMemo(() => (hideUnfit && q.trim() ? searchFoods(q, foods.list, 200).length - searchFoods(q, pool, 200).length : 0), [hideUnfit, q, foods.list, pool]);
   const totals = useMemo(() => mealNutrients({ items }), [items]);
+  const range = useMemo(() => kcalRange(items), [items]);
   const photoUrl = useObjectUrl(photo?.blob);
   const parts = !picking && found && found.blob === photo?.blob ? found.parts : [];
 
@@ -232,11 +236,6 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     setDirty(true);
     setFormError(undefined);
     const wasEdit = !!portion?.initial;
-    setAssumed((s) => {
-      const next = new Set(s);
-      next.delete(item.uid);
-      return next;
-    });
     setPortion(null);
     if (!wasEdit) {
       setQ('');
@@ -271,12 +270,16 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       toast.show(t('{0} çıkarıldı.', food.name), { actionLabel: t('Geri al'), onAction: () => setItems(before) });
     } else {
       const p = typicalPortion(food);
-      const item = makeItem(food, p.measure, p.quantity);
-      setItems((l) => [...l, item]);
-      setAssumed((s) => new Set(s).add(item.uid));
+      setItems((l) => [...l, asGuess(makeItem(food, p.measure, p.quantity))]);
     }
     setDirty(true);
     setFormError(undefined);
+  }
+
+  /** Tabaktaki miktarı tek dokunuşla düzeltir */
+  function resize(uid: string, guess: PortionGuess) {
+    setItems((l) => l.map((i) => (i.uid === uid ? resizeGuess(i, guess) : i)));
+    setDirty(true);
   }
 
   function addQuick(foodId: string, measureIndex: number, quantity: number) {
@@ -328,9 +331,8 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     setSpot(e.detail === 0 ? { x: 0.5, y: 0.5 } : { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
   }
 
-  function addParsed(list: MealItem[], assumedIds: string[]) {
+  function addParsed(list: MealItem[]) {
     setItems((l) => [...l, ...list]);
-    setAssumed((s) => new Set([...s, ...assumedIds]));
     setTextOpen(false);
     setDirty(true);
     setFormError(undefined);
@@ -417,43 +419,45 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
   const showSearchResults = q.trim().length > 0;
 
-  // Fotoğraf varsa ekranın başındadır: öneriler kaydırmadan görünür
+  // Öğün, tarih ve saat çoğunlukla doğru gelir: tek satırda özetlenir, dokununca açılır
   const whenSection = (
-      <section key="when" className={photo ? 'section' : undefined} aria-labelledby="when-h">
-        <h2 id="when-h" className="visually-hidden">{t('Öğün zamanı')}</h2>
-        <fieldset style={{ marginTop: 0 }}>
-          <legend>{t('Öğün')}</legend>
-          <div className="segmented">
-            {MEAL_TYPE_ORDER.map((t) => (
-              <label key={t}>
-                <input type="radio" name="meal-type" value={t} checked={type === t} onChange={() => change(setType)(t)} />
-                {MEAL_TYPE_LABELS[t]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div className="grid-2" style={{ marginTop: 14 }}>
+    <details className="when" open={planMode && !planId}>
+      <summary>
+        <span>
+          <strong>{MEAL_TYPE_LABELS[type]}</strong>, {date === today ? t('bugün') : fmtDateLong(date, date.slice(0, 4) !== today.slice(0, 4))}
+          {!planMode && ` ${time}`}
+        </span>
+        <span className="act">{t('Değiştir')}</span>
+      </summary>
+      <fieldset>
+        <legend className="visually-hidden">{t('Öğün')}</legend>
+        <div className="segmented">
+          {MEAL_TYPE_ORDER.map((t) => (
+            <label key={t}>
+              <input type="radio" name="meal-type" value={t} checked={type === t} onChange={() => change(setType)(t)} />
+              {MEAL_TYPE_LABELS[t]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid-2" style={{ marginTop: 14 }}>
+        <div className="field">
+          <label htmlFor="meal-date">{t('Tarih')}</label>
+          <input id="meal-date" name="date" type="date" value={date} max="2100-12-31" onChange={(e) => e.target.value && change(setDate)(e.target.value)} />
+        </div>
+        {!planMode && (
           <div className="field">
-            <label htmlFor="meal-date">{t('Tarih')}</label>
-            <input id="meal-date" name="date" type="date" value={date} max="2100-12-31" onChange={(e) => e.target.value && change(setDate)(e.target.value)} />
+            <label htmlFor="meal-time">{t('Saat')}</label>
+            <input id="meal-time" name="time" type="time" value={time} onChange={(e) => e.target.value && change(setTime)(e.target.value)} />
           </div>
-          {!planMode && (
-            <div className="field">
-              <label htmlFor="meal-time">{t('Saat')}</label>
-              <input id="meal-time" name="time" type="time" value={time} onChange={(e) => e.target.value && change(setTime)(e.target.value)} />
-            </div>
-          )}
-        </div>
-        {date !== today && !planMode && <p className="hint" style={{ marginTop: 6 }}>{t('{0} gününe kaydedilecek.', fmtDateLong(date, true))}</p>}
-      </section>
+        )}
+      </div>
+    </details>
   );
-  const photoSection = !planMode && <section key="photo" className={photo ? undefined : 'section'} aria-labelledby="photo-h">
-        <div className="section-head">
-          <h2 id="photo-h">{t('Fotoğraf')}</h2>
-          <span className="meta">{t('İsteğe bağlı, cihazda kalır')}</span>
-        </div>
-        {photo && photoUrl ? (
-          <div className={picking || parts.length ? 'photo-preview whole' : 'photo-preview'}>
+  const photoSection = photo && photoUrl && (
+      <section className="photo-section" aria-labelledby="photo-h">
+        <h2 id="photo-h" className="visually-hidden">{t('Fotoğraf')}</h2>
+        <div className={picking || parts.length ? 'photo-preview whole' : 'photo-preview'}>
             <img src={photoUrl} alt={t('Öğün fotoğrafı önizlemesi')} width={photo.width} height={photo.height} />
             {/* Yerler aşağıdaki listede aynı numarayla yazılıdır */}
             {parts.map((p, i) => (
@@ -476,24 +480,76 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
               <IconClose />
             </button>
           </div>
-        ) : (
-          <div className="photo-pickers">
-            <label className="btn btn-secondary file-btn">
-              <IconCamera />{t('Fotoğraf çek')}<input type="file" name="photo-camera" accept="image/*" capture="environment" onChange={onPickPhoto} aria-label={t('Kamerayla fotoğraf çek')} />
-            </label>
-            <label className="btn btn-secondary file-btn">
-              <IconImage />{t('Galeriden seç')}<input type="file" name="photo-gallery" accept="image/*" onChange={onPickPhoto} aria-label={t('Galeriden fotoğraf seç')} />
-            </label>
-          </div>
+        {visionEnabled && <VisionSuggestions blob={photo.blob} foods={foods.byId} selected={new Set(items.map((i) => i.foodId))} spot={spot} picking={picking} onPicking={togglePicking} onToggle={toggleSuggested} onParts={(blob, parts) => setFound({ blob, parts })} />}
+        {!visionEnabled && items.length === 0 && (
+          <p className="hint" style={{ marginTop: 8 }}>{t('Kalori, fotoğraftaki yemeği aşağıdan seçince hesaplanır.')}</p>
         )}
-        {photoBusy && (
-          <p className="muted small" role="status" style={{ marginTop: 6 }}>{t('Fotoğraf küçültülüyor…')}</p>
-        )}
-        {photo && visionEnabled && <VisionSuggestions blob={photo.blob} foods={foods.byId} selected={new Set(items.map((i) => i.foodId))} spot={spot} picking={picking} onPicking={togglePicking} onToggle={toggleSuggested} onParts={(blob, parts) => setFound({ blob, parts })} />}
-        {photo && items.length === 0 && (
-          <p className="hint" style={{ marginTop: 8 }}>{t('Fotoğraftaki yemeği aşağıdan arayıp porsiyonunu seçin; kalori ancak yemek seçilince hesaplanır.')}</p>
-        )}
-      </section>;
+      </section>
+  );
+
+  const itemsSection = items.length > 0 && (
+      <section className="section selected-items" aria-labelledby="sel-h">
+        <div className="section-head">
+          <h2 id="sel-h">{t('Bu öğünde')}</h2>
+          <span className="meta">{t('{0} kalem', items.length)}</span>
+        </div>
+          <ul className="list">
+            {items.map((it) => {
+              const n = itemNutrients(it);
+              return (
+                <li key={it.uid}>
+                  <div className="list-row">
+                    <button
+                      type="button"
+                      className="list-row"
+                      style={{ padding: 0, minHeight: 48 }}
+                      onClick={() => setPortion({ food: foods.byId.get(it.foodId) ?? foodFromItem(it), initial: it })}
+                      aria-label={t('{0}, {1}, {2} kilokalori. Porsiyonu düzenle', itemName(it), describePortion(it), fmt0(n.kcal))}
+                    >
+                      <span className="grow">
+                        <span className="title" style={{ display: 'block' }}>
+                          {itemName(it)}
+                        </span>
+                        <span className="sub">
+                          {describePortion(it)}
+                          {it.guess && t(', miktar tahmini')}
+                        </span>
+                      </span>
+                      <span className="end">{fmtKcal(n.kcal)}</span>
+                      <IconEdit className="chev" />
+                    </button>
+                    <button type="button" className="icon-btn" aria-label={t('{0} kalemini çıkar', itemName(it))} onClick={() => removeItem(it.uid)}>
+                      <IconTrash />
+                    </button>
+                  </div>
+                  {it.guess && (
+                    <div className="sizes" role="group" aria-label={t('{0}: tabaktaki miktar', itemName(it))}>
+                      {(['small', 'medium', 'large'] as const).map((g) => (
+                        <button key={g} type="button" className="chip" aria-pressed={it.guess === g} onClick={() => resize(it.uid, g)}>
+                          {SIZE_LABELS[g]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+        <div className="addons" role="group" aria-label={t('Yağ, sos ve yan ürün ekle')}>
+          {QUICK_ADDONS.map((a) => {
+            const f = foods.byId.get(a.foodId);
+            if (!f) return null;
+            return (
+              <button key={a.foodId} type="button" className="chip" onClick={() => addQuick(a.foodId, a.measureIndex, a.quantity)}>
+                <IconPlus />
+                {f.name.replace(/ \(.*\)$/, '')}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+  );
 
   return (
     <>
@@ -503,15 +559,16 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         <h1>{editing ? t('Öğünü düzenle') : planMode ? (planId ? t('Planı düzenle') : t('Plana öğün ekle')) : t('Öğün ekle')}</h1>
       </header>
 
-      {photo ? [photoSection, whenSection] : [whenSection, photoSection]}
+      {whenSection}
+      {photoBusy && <p className="muted" role="status">{t('Fotoğraf küçültülüyor…')}</p>}
+      {photoSection}
+      {photo && itemsSection}
 
       {/* Yemek arama */}
-      <section className="section" aria-labelledby="food-h">
-        <div className="section-head">
-          <h2 id="food-h">{t('Yemekler')}</h2>
-        </div>
+      <section className={photo ? 'section' : 'food-section'} aria-labelledby="food-h">
+        <h2 id="food-h" className="visually-hidden">{t('Yemekler')}</h2>
         <div className="field">
-          <label htmlFor="food-search">{t('Yemek ara')}</label>
+          <label htmlFor="food-search" className="visually-hidden">{t('Yemek ara')}</label>
           <div className="input-unit">
             <input
               id="food-search"
@@ -521,25 +578,17 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="search"
-              placeholder={t('ör. mercimek, pilav, ayran…')}
+              placeholder={t('Yemek ara: mercimek, pilav…')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              aria-describedby="food-search-hint"
               aria-controls="food-results"
             />
             <span className="unit" aria-hidden="true">
               <IconSearch width={20} height={20} />
             </span>
           </div>
-          <p className="hint" id="food-search-hint">{t('Türkçe karakter olmadan da yazabilirsiniz.')}</p>
         </div>
 
-        <div className="photo-pickers" style={{ marginTop: 12 }}>
-          <button type="button" className="btn btn-secondary" onClick={() => setBarcodeOpen(true)}>
-            <IconBarcode />{' '}{t('Barkodla ekle')}</button>
-          <button type="button" className="btn btn-secondary" onClick={() => setTextOpen(true)}>
-            <IconText />{' '}{t('Yazarak veya söyleyerek')}</button>
-        </div>
 
         <div id="food-results" aria-live="polite">
           {!showSearchResults && <FoodChips title={t('Favorileriniz')} ids={favorites} foods={foods.byId} onPick={openFood} />}
@@ -565,6 +614,33 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
           )}
         </div>
 
+        {!showSearchResults && (
+          <div className="entry-ways">
+            {!planMode && !photo && (
+              <>
+                <label className="way file-btn">
+                  <IconCamera />
+                  <span>{t('Fotoğraf')}</span>
+                  <input type="file" name="photo-camera" accept="image/*" capture="environment" onChange={onPickPhoto} aria-label={t('Kamerayla fotoğraf çek')} />
+                </label>
+                <label className="way file-btn">
+                  <IconImage />
+                  <span>{t('Galeri')}</span>
+                  <input type="file" name="photo-gallery" accept="image/*" onChange={onPickPhoto} aria-label={t('Galeriden fotoğraf seç')} />
+                </label>
+              </>
+            )}
+            <button type="button" className="way" onClick={() => setBarcodeOpen(true)}>
+              <IconBarcode />
+              <span>{t('Barkod')}</span>
+            </button>
+            <button type="button" className="way" onClick={() => setTextOpen(true)}>
+              <IconText />
+              <span>{t('Yaz, söyle')}</span>
+            </button>
+          </div>
+        )}
+
         {showSearchResults && <UsdaSearch query={q} render={(f) => <FoodRow food={f} profile={profile} onPick={openFood} />} hide={(f) => foods.byId.has(f.id) || (hideUnfit && !fits(foodFit(f, profile)))} />}
 
         {showSearchResults && hasPrefs(profile) && (
@@ -585,79 +661,17 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         )}
       </section>
 
-      {/* Seçilen kalemler */}
-      <section className="section selected-items" aria-labelledby="sel-h">
-        <div className="section-head">
-          <h2 id="sel-h">{t('Bu öğünde')}</h2>
-          <span className="meta">{t('{0} kalem', items.length)}</span>
-        </div>
-        {items.length === 0 ? (
-          <div className="empty">
-            <span>{t('Henüz yemek seçmediniz. Yukarıdan arayın ya da son kullandıklarınızdan seçin.')}</span>
-          </div>
-        ) : (
-          <ul className="list">
-            {items.map((it) => {
-              const n = itemNutrients(it);
-              return (
-                <li key={it.uid}>
-                  <div className="list-row">
-                    <button
-                      type="button"
-                      className="list-row"
-                      style={{ padding: 0, minHeight: 48 }}
-                      onClick={() => setPortion({ food: foods.byId.get(it.foodId) ?? foodFromItem(it), initial: it })}
-                      aria-label={t('{0}, {1}, {2} kilokalori. Porsiyonu düzenle', itemName(it), describePortion(it), fmt0(n.kcal))}
-                    >
-                      <span className="grow">
-                        <span className="title" style={{ display: 'block' }}>
-                          {itemName(it)}
-                        </span>
-                        <span className="sub">
-                          {describePortion(it)}
-                          {assumed.has(it.uid) && t(', tipik porsiyon; dokunup düzeltin')}
-                        </span>
-                      </span>
-                      <span className="end">{fmtKcal(n.kcal)}</span>
-                      <IconEdit className="chev" />
-                    </button>
-                    <button type="button" className="icon-btn" aria-label={t('{0} kalemini çıkar', itemName(it))} onClick={() => removeItem(it.uid)}>
-                      <IconTrash />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+      {!photo && itemsSection}
 
-        <h3 style={{ margin: '18px 0 8px' }}>{t('Yağ, sos ve yan ürün ekle')}</h3>
-        <div className="addon-grid" role="group" aria-label={t('Hızlı ekler')}>
-          {QUICK_ADDONS.map((a) => {
-            const f = foods.byId.get(a.foodId);
-            if (!f) return null;
-            const m = f.measures[a.measureIndex];
-            return (
-              <button key={a.foodId} type="button" className="chip" onClick={() => addQuick(a.foodId, a.measureIndex, a.quantity)}>
-                <IconPlus />
-                <span>
-                  {f.name.replace(/ \(.*\)$/, '')}
-                  <span className="sub">
-                    {a.quantity} {m.label}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {!planMode && <section className="section">
-        <div className="field">
-          <label htmlFor="meal-note">{t('Not (isteğe bağlı)')}</label>
+      {!planMode && (
+        <details className="note-row" open={noteOpen} onToggle={(e) => setNoteOpen(e.currentTarget.open)}>
+          <summary>
+            <IconEdit /> {t('Not ekle')}
+          </summary>
+          <label htmlFor="meal-note" className="visually-hidden">{t('Not')}</label>
           <textarea id="meal-note" name="meal-note" maxLength={2000} autoComplete="off" value={note} placeholder={t('ör. Dışarıda yedim, yağı fazlaydı…')} onChange={(e) => change(setNote)(e.target.value)} />
-        </div>
-      </section>}
+        </details>
+      )}
 
       {editing && (
         <section className="section">
@@ -670,11 +684,13 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         <div className="savebar-inner">
           <div className="totals" aria-live="polite">
             <strong>{fmtKcal(totals.kcal)}</strong>
-            <span>
-              {t('P {0}, K {1}, Y {2}', fmtG(totals.protein), fmtG(totals.carb), fmtG(totals.fat))}
-            </span>
+            {range ? (
+              <span className="range">{t('tahmini, {0}–{1} arası olabilir', fmt0(range[0]), fmt0(range[1]))}</span>
+            ) : (
+              <span>{t('P {0}, K {1}, Y {2}', fmtG(totals.protein), fmtG(totals.carb), fmtG(totals.fat))}</span>
+            )}
           </div>
-          <button type="button" className="btn btn-primary btn-big" onClick={save} disabled={saving || photoBusy}>
+          <button type="button" className={`btn btn-big ${items.length || photo ? 'btn-primary' : 'btn-secondary'}`} onClick={save} disabled={saving || photoBusy}>
             {saving ? t('Kaydediliyor…') : editing ? t('Öğünü güncelle') : planMode ? t('Plana kaydet') : t('Öğünü kaydet')}
           </button>
         </div>

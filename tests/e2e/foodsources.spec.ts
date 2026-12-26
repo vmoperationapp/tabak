@@ -25,7 +25,7 @@ async function mockOff(page: Page, body: unknown, status = 200) {
 }
 
 async function enterBarcode(page: Page, code: string) {
-  await page.getByRole('button', { name: 'Barkodla ekle' }).click();
+  await page.getByRole('button', { name: 'Barkod', exact: true }).click();
   await page.getByLabel('Barkod numarası').fill(code);
   await page.getByRole('button', { name: 'Ürünü bul' }).click();
 }
@@ -169,7 +169,7 @@ test('kamera gerçek EAN-13 görüntüsünü okur', async ({ browserName, baseUR
     await mockOff(page, FULL);
     await startWithoutProfile(page);
     await openAddMeal(page);
-    await page.getByRole('button', { name: 'Barkodla ekle' }).click();
+    await page.getByRole('button', { name: 'Barkod', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Örnek kakaolu krema' })).toBeVisible({ timeout: 20_000 });
     // Çözücü CDN'den değil uygulamadan gelir; dışarıya yalnız ürün sorgusu gider
     expect([...new Set(external)]).toEqual(['world.openfoodfacts.org']);

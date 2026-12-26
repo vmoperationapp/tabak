@@ -2,7 +2,7 @@ import { t } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { installLocalSpeech, localSpeechStatus, localSpeechSupported, startDictation, type Dictation, type LocalSpeech } from '../lib/dictation';
 import { fmtKcal } from '../lib/format';
-import { describePortion, itemNutrients, makeItem } from '../lib/portions';
+import { asGuess, describePortion, itemNutrients, makeItem } from '../lib/portions';
 import { parseMealText, type ParsedItem } from '../lib/textParse';
 import type { Food, MealItem } from '../lib/types';
 import { typicalPortion } from '../data/typical';
@@ -10,7 +10,7 @@ import { IconInfo, IconMic, IconTrash } from './Icons';
 import { Sheet } from './Sheet';
 
 /** Yazarak ya da söyleyerek ekleme. Bulunanlar önce listelenir; kullanıcı onaylamadan öğüne girmez. */
-export function TextAddSheet({ open, foods, onClose, onAdd }: { open: boolean; foods: Food[]; onClose: () => void; onAdd: (items: MealItem[], assumed: string[]) => void }) {
+export function TextAddSheet({ open, foods, onClose, onAdd }: { open: boolean; foods: Food[]; onClose: () => void; onAdd: (items: MealItem[]) => void }) {
   return (
     <Sheet open={open} title={t('Yazarak veya söyleyerek ekle')} onClose={onClose}>
       {open && <TextAddForm foods={foods} onAdd={onAdd} />}
@@ -18,7 +18,7 @@ export function TextAddSheet({ open, foods, onClose, onAdd }: { open: boolean; f
   );
 }
 
-function TextAddForm({ foods, onAdd }: { foods: Food[]; onAdd: (items: MealItem[], assumed: string[]) => void }) {
+function TextAddForm({ foods, onAdd }: { foods: Food[]; onAdd: (items: MealItem[]) => void }) {
   const [text, setText] = useState('');
   const [rows, setRows] = useState<ParsedItem[] | null>(null);
   const [unknown, setUnknown] = useState<string[]>([]);
@@ -174,7 +174,7 @@ function TextAddForm({ foods, onAdd }: { foods: Food[]; onAdd: (items: MealItem[
         {rows && unknown.length > 0 && <p className="note warn" style={{ marginTop: 10 }}><IconInfo /><span>{t('Anlaşılamayan: {0}', unknown.join('; '))}</span></p>}
       </div>
       {rows && rows.length > 0 && (
-        <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 14 }} onClick={() => onAdd(rows.map((r) => r.item), rows.filter((r) => r.assumed).map((r) => r.item.uid))}>
+        <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 14 }} onClick={() => onAdd(rows.map((r) => (r.assumed ? asGuess(r.item) : r.item)))}>
           {t('{0} yemeği ekle', rows.length)}
         </button>
       )}

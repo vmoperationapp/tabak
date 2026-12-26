@@ -30,8 +30,18 @@ test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon dü
 
   // 2: öneri
   await guesses.getByRole('button', { name: 'Kuru fasulye' }).click();
-  await expect(page.locator('.selected-items')).toContainText('1 porsiyon (220 g), tipik porsiyon');
+  await expect(page.locator('.selected-items')).toContainText('1 porsiyon (220 g), miktar tahmini');
   await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
+
+  // Miktar tahmindir: olası aralık yazılır, tek dokunuşla küçülür ya da büyür
+  await expect(page.locator('.savebar .range')).toHaveText('tahmini, 120–330 arası olabilir');
+  const sizes = page.getByRole('group', { name: /^Kuru fasulye.*: tabaktaki miktar$/ });
+  await sizes.getByRole('button', { name: 'Bol' }).click();
+  await expect(page.locator('.selected-items')).toContainText('1,5 porsiyon (330 g)');
+  await expect(page.locator('.savebar .totals strong')).toHaveText('363 kcal');
+  await sizes.getByRole('button', { name: 'Orta' }).click();
+  await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
+  await expect(page.locator('.savebar .range')).toHaveText('tahmini, 180–300 arası olabilir');
 
   // İsteğe bağlı: tabaktaki ikinci yemek, vazgeçme ve gram düzeltme
   const rice = guesses.getByRole('button', { name: 'Pirinç pilavı' });
@@ -44,7 +54,7 @@ test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon dü
   await page.getByRole('dialog').getByText('Gram', { exact: true }).click();
   await page.getByRole('dialog').getByLabel('Miktar').fill('300');
   await page.getByRole('dialog').getByRole('button', { name: 'Porsiyonu güncelle' }).click();
-  await expect(page.locator('.selected-items')).not.toContainText('tipik porsiyon');
+  await expect(page.locator('.selected-items')).not.toContainText('miktar tahmini');
 
   // 3: kaydet
   await page.locator('.savebar').getByRole('button', { name: 'Öğünü kaydet' }).click();
@@ -71,13 +81,13 @@ test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim kor
   const guesses = page.getByRole('group', { name: 'Olası yemekler' });
   await guesses.getByRole('button', { name: 'Kuru fasulye' }).click();
 
-  await page.getByRole('button', { name: 'Tabaktaki yiyeceklere tek tek dokun' }).click();
+  await page.getByRole('button', { name: 'Fotoğrafa dokunarak seç' }).click();
   await expect(page.getByText('Yukarıdaki fotoğrafta bir yiyeceğin ortasına dokunun.')).toBeVisible();
   const layer = page.getByRole('button', { name: 'Fotoğraf: tanınacak yiyeceğe dokunun' });
   const box = (await layer.boundingBox())!;
   expect(box.height / box.width).toBeCloseTo(2, 1);
   await layer.click({ position: { x: box.width * 0.5, y: box.height * 0.75 } });
-  await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerdeki olası yemekler' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerde görünenler' })).toBeVisible();
   await expect(guesses.getByRole('button')).toHaveText([/^Cacık/]);
   const spot = (await page.locator('.spot').boundingBox())!;
   const now = (await layer.boundingBox())!;
@@ -114,12 +124,13 @@ test('tabakta ayrı ayrı görünen yiyecekler numarayla gösterilir; dokunmadan
   const parts = page.getByRole('group', { name: 'Tabakta ayrı ayrı görünenler' });
   await expect(parts.getByRole('button')).toHaveText([/Cacık/, /Kuru fasulye/]);
   await expect(page.locator('.part-pin')).toHaveText(['1', '2']);
-  // İki listede birden olan yemek bir kez yazılır
+  // İki listede birden olan yemek bir kez yazılır; bütün fotoğrafın önerileri istenince açılır
+  await page.getByText('Başka öneriler').click();
   await expect(page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button')).toHaveText([/Pirinç pilavı/, /Nohut/]);
   await expect(page.locator('.savebar .totals strong')).toHaveText('0 kcal');
 
   await parts.getByRole('button', { name: 'Kuru fasulye' }).click();
-  await expect(page.locator('.selected-items')).toContainText('tipik porsiyon');
+  await expect(page.locator('.selected-items')).toContainText('miktar tahmini');
   await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
 });
 

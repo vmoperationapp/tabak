@@ -8,7 +8,10 @@ const MIN_COVERAGE = 0.5;
 
 /** Lif, vitamin ve mineral tablosu. Veri eksiği her satırda görünür; eksik veri "az alındı" diye yorumlanmaz. */
 export function MicroTable({ data, profile, caption }: { data: Record<MicroKey, MicroAmount>; profile: Profile | null | undefined; caption: string }) {
+  // Bütün yemeklerin verisi tamsa sütun boşuna yer kaplar
+  const partial = MICRO_KEYS.some((k) => data[k].coverage < 0.995);
   return (
+    <>
     <table className="data-table">
       <caption className="visually-hidden">{caption}</caption>
       <thead>
@@ -16,7 +19,7 @@ export function MicroTable({ data, profile, caption }: { data: Record<MicroKey, 
           <th scope="col">{t('Besin')}</th>
           <th scope="col">{t('Miktar')}</th>
           <th scope="col">{t('Referans')}</th>
-          <th scope="col">{t('Veri')}</th>
+          {partial && <th scope="col">{t('Veri')}</th>}
         </tr>
       </thead>
       <tbody>
@@ -30,11 +33,13 @@ export function MicroTable({ data, profile, caption }: { data: Record<MicroKey, 
               <th scope="row">{label}</th>
               <td className="num">{enough ? `${f(data[k].amount)} ${unit}` : t('veri az')}</td>
               <td className="num">{ref === undefined ? '–' : k === 'sodium' ? t('en çok {0}', `${f(ref)} ${unit}`) : `${f(ref)} ${unit}`}</td>
-              <td className="num">{fmtPct(data[k].coverage)}</td>
+              {partial && <td className="num">{fmtPct(data[k].coverage)}</td>}
             </tr>
           );
         })}
       </tbody>
     </table>
+    {partial && <p className="muted small" style={{ marginTop: 10 }}>{t('Veri: enerjinizin yüzde kaçında bu değer biliniyor. Bilinmeyen yemek toplama girmez.')}</p>}
+    </>
   );
 }

@@ -46,6 +46,7 @@ const mealItem = z.object({
   quantity: num(0, 10000),
   grams: num(0, 10000),
   micros: micros.optional(),
+  guess: z.enum(['typical', 'small', 'medium', 'large']).optional(),
 });
 
 const meal = z.object({

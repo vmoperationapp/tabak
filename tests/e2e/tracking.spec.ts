@@ -40,7 +40,7 @@ test('galeriden fotoğraf: cihazda küçültülür, öğünle saklanır, yemek v
   await expect(page.locator('.selected-items li')).toHaveCount(3);
   await saveMeal(page);
 
-  const row = page.locator('a.list-row', { hasText: 'Kuru fasulye' });
+  const row = page.locator('a.list-row:not(.suggestion)', { hasText: 'Kuru fasulye' });
   await expect(row.locator('img.thumb')).toBeVisible();
 
   const dims = await page.evaluate(
@@ -89,7 +89,8 @@ test('su: hızlı ekleme, özel miktar, geri alma, hekim sınırı ve şişkinli
   await expect(water).toContainText('700 ml');
 
   // Hekim sınırı (en fazla 600 ml)
-  await water.getByRole('link', { name: 'Hedefi değiştir' }).click();
+  await water.getByRole('button', { name: 'Başka' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Günlük hedefi değiştir' }).click();
   await page.getByText('Hekimimin belirlediği sıvı hedefi').click();
   await page.getByText('En fazla', { exact: true }).click();
   await page.getByLabel('Günlük miktar').fill('600');
@@ -100,7 +101,7 @@ test('su: hızlı ekleme, özel miktar, geri alma, hekim sınırı ve şişkinli
   await expect(water).toContainText('sınırın 100 ml üzerindesiniz');
 
   // İsteğe bağlı şişkinlik notu: öneri üretmez
-  await page.getByRole('button', { name: 'Not ekle' }).click();
+  await page.getByRole('button', { name: 'Şişkinlik notu' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByText('Hafif', { exact: true }).click();
   await dialog.getByLabel('Not').fill('Akşam ayak bileklerinde hafif şişlik');

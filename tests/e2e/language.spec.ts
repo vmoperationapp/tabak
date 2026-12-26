@@ -15,7 +15,7 @@ async function expectEnglish(page: Page, where: string) {
 
 test('İngilizce cihazda ana akış ve tüm ekranlar İngilizcedir', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'Welcome to Tabak' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What did you eat today?' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
   await expectEnglish(page, 'karşılama');
 
@@ -31,7 +31,7 @@ test('İngilizce cihazda ana akış ve tüm ekranlar İngilizcedir', async ({ pa
   await page.getByText('Lose weight', { exact: true }).click();
   await expectEnglish(page, 'profil');
   await page.getByRole('button', { name: 'Save profile' }).click();
-  await expect(page.locator('.hero-stats dd').first()).toHaveText('1,480 kcal'); // Türkçedekiyle aynı hesap
+  await expect(page.locator('.hero-sum .goal')).toHaveText('1,480 kcal'); // Türkçedekiyle aynı hesap
 
   await page.locator('.cta-dock a').click();
   await page.getByLabel('Search foods').fill('lentil soup');
@@ -44,7 +44,7 @@ test('İngilizce cihazda ana akış ve tüm ekranlar İngilizcedir', async ({ pa
   await expectEnglish(page, 'öğün ekle');
   await page.locator('.savebar').getByRole('button', { name: 'Save meal' }).click();
   await expect(page.locator('.hero-number')).toContainText('1,305');
-  await expect(page.locator('article.suggestion').first()).toBeVisible();
+  await expect(page.locator('a.suggestion').first()).toBeVisible();
   await expectEnglish(page, 'bugün');
 
   for (const r of ['gecmis', 'rapor', 'rapor?tur=ay', 'plan', 'alisveris', 'tarif', 'tarif/karniyarik', 'tarif/yeni', 'ekle?plan=1', 'kilo', 'ayarlar', 'ayarlar/hatirlatici', 'ayarlar/hatalar', 'ayarlar/su', 'ayarlar/tercihler', 'ayarlar/yemekler', 'ayarlar/yedek', 'ayarlar/gorsel', 'ayarlar/hakkinda', 'ayarlar/gizlilik', 'yok']) {

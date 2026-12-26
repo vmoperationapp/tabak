@@ -185,7 +185,7 @@ export function WeightScreen({ today }: { today: string }) {
       )}
       {entries && (
         <button type="button" className="btn btn-quiet" style={{ marginTop: 16 }} onClick={() => setImportOpen(true)}>
-          <IconUpload /> {t('Başka uygulamadan kilo al')}
+          <IconUpload /> {t('Kilo kayıtlarını içe aktar')}
         </button>
       )}
       <WeightImportSheet open={importOpen} today={today} onClose={() => setImportOpen(false)} />

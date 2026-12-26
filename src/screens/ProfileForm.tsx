@@ -137,11 +137,9 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
           {t('Adım {0} / {1}', step, STEPS)}
         </p>
       )}
-      {show(1) && <p className="muted">{t('Bilgileriniz yalnızca bu cihazda saklanır ve hedef hesaplamak için kullanılır.')}</p>}
-
       {show(1) && (
       <section className="section" aria-labelledby="pf-basic">
-        <h2 id="pf-basic">{t('Temel bilgiler')}</h2>
+        <h2 id="pf-basic" className="visually-hidden">{t('Temel bilgiler')}</h2>
         {!first && <div className="field" style={{ marginTop: 12 }}>
           <label htmlFor="pf-name">{t('Adınız (isteğe bağlı)')}</label>
           <input id="pf-name" name="given-name" type="text" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('ör. Ayşe…')} />
@@ -157,11 +155,11 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
             {(['female', 'male', 'unspecified'] as Sex[]).map((s) => (
               <label key={s}>
                 <input type="radio" name="sex" checked={sex === s} onChange={() => setSex(s)} />
-                {s === 'unspecified' ? t('Belirtmeyeceğim') : SEX_LABELS[s]}
+                {s === 'unspecified' ? t('Belirtmem') : SEX_LABELS[s]}
               </label>
             ))}
           </div>
-          <p className="hint" style={{ marginTop: 6 }}>{t('Enerji denklemi biyolojik cinsiyete göre farklı bir sabit kullanır. Belirtmezseniz iki değerin ortalaması alınır.')}</p>
+          <p className="hint" style={{ marginTop: 6 }}>{t('Belirtmezseniz ortalama değer kullanılır.')}</p>
         </fieldset>
       </section>
       )}
@@ -169,7 +167,7 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
       {show(2) && (
       <section className="section" aria-labelledby="pf-elig">
         <h2 id="pf-elig">{t('Uygunluk')}</h2>
-        <p className="hint" style={{ marginTop: 6 }}>{t('Size uyan varsa işaretleyin. Bu yanıtlar yalnızca otomatik zayıflama hedefi üretilip üretilmeyeceğini belirler; ayrıntı ya da tahlil istemiyoruz.')}</p>
+        <p className="hint" style={{ marginTop: 6 }}>{t('Size uyan varsa işaretleyin. Yalnız kilo verme hedefi üretilip üretilmeyeceğini belirler.')}</p>
         <div className="choices" style={{ marginTop: 10 }}>
           <label className="choice">
             <input type="checkbox" name="pregnant" checked={preg} onChange={(e) => setPreg(e.target.checked)} />

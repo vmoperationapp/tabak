@@ -1,4 +1,4 @@
-import type { Food, Meal, MealItem, Nutrients } from './types';
+import type { Food, Meal, MealItem, Nutrients, PortionGuess } from './types';
 import { fmt1, fmt2 } from './format';
 import { newId } from './ids';
 import { lang } from './i18n';
@@ -46,12 +46,44 @@ export function makeItem(food: Food, measureIndex: number | 'gram', quantity: nu
   };
 }
 
-export function withQuantity(item: MealItem, quantity: number): MealItem {
-  return { ...item, quantity, grams: gramsFor(item.measureGrams, quantity) };
+/** Kullanıcının girdiği porsiyon: artık tahmin değildir */
+export function withMeasure(item: MealItem, label: string, measureGrams: number, quantity: number): MealItem {
+  const { guess: _, ...rest } = item;
+  return { ...rest, measureLabel: label, measureGrams, quantity, grams: gramsFor(measureGrams, quantity) };
 }
 
-export function withMeasure(item: MealItem, label: string, measureGrams: number, quantity: number): MealItem {
-  return { ...item, measureLabel: label, measureGrams, quantity, grams: gramsFor(measureGrams, quantity) };
+/**
+ * Miktarı bilinmeyen kalem: gösterilen değer tipik porsiyonun `factor` katıdır, gerçek miktarın `lo`–`hi` katı arasında
+ * olması beklenir. `typical` aralığı tartılmış 171 yiyecekte ölçüldü (NutriMass): gerçek/tipik enerji oranı tabakların yarısında
+ * 0,46–1,33 arasında; öteki yarısı bu aralığın dışında kalır (docs/porsiyon.md). Ötekiler düğmelerin sınırlarıdır.
+ */
+export const PORTION_GUESS: Record<PortionGuess, { factor: number; lo: number; hi: number }> = {
+  typical: { factor: 1, lo: 0.5, hi: 1.35 },
+  small: { factor: 0.5, lo: 0.25, hi: 0.75 },
+  medium: { factor: 1, lo: 0.75, hi: 1.25 },
+  large: { factor: 1.5, lo: 1.25, hi: 2 },
+};
+
+export const asGuess = (item: MealItem, guess: PortionGuess = 'typical'): MealItem => ({ ...item, guess });
+
+/** "Az, orta, bol": tipik porsiyonu yarıya indirir ya da bir buçuk katına çıkarır */
+export function resizeGuess(item: MealItem, guess: PortionGuess): MealItem {
+  const quantity = Math.round(((item.quantity * PORTION_GUESS[guess].factor) / PORTION_GUESS[item.guess ?? 'typical'].factor) * 1000) / 1000;
+  return { ...item, guess, quantity, grams: gramsFor(item.measureGrams, quantity) };
+}
+
+/** Miktarı tahmin olan kalem varsa olası enerji aralığı (10 kcal'ye yuvarlı); yoksa `null` */
+export function kcalRange(items: MealItem[]): [number, number] | null {
+  if (!items.some((i) => i.guess)) return null;
+  let lo = 0;
+  let hi = 0;
+  for (const i of items) {
+    const kcal = itemNutrients(i).kcal;
+    const g = i.guess && PORTION_GUESS[i.guess];
+    lo += g ? (kcal * g.lo) / g.factor : kcal;
+    hi += g ? (kcal * g.hi) / g.factor : kcal;
+  }
+  return [Math.round(lo / 10) * 10, Math.round(hi / 10) * 10];
 }
 
 export const itemNutrients = (item: MealItem): Nutrients => scaleNutrients(item.per100, item.grams);

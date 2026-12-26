@@ -8,10 +8,10 @@ import { VISION_MODEL } from '../lib/visionConfig';
 import type { Spot } from '../lib/visionCrop';
 import { typicalPortion } from '../data/typical';
 import { describePortion, makeItem, scaleNutrients } from '../lib/portions';
-import { fmt0, fmt1, fmtKcal } from '../lib/format';
+import { fmt0, fmtKcal } from '../lib/format';
 import { PETALS } from '../lib/plate';
 import { href } from '../lib/router';
-import { IconCheck, IconInfo, IconPlus } from './Icons';
+import { IconCheck, IconChevronRight, IconPlus } from './Icons';
 import { Plate } from './Plate';
 
 type State =
@@ -27,8 +27,8 @@ const LOOKING = Array.from({ length: PETALS }, (_, i) => (i < PETALS / 4 ? ('ara
 
 /**
  * Fotoğraftan olası yemek adlarını önerir. Hiçbir şeyi kendiliğinden eklemez: kullanıcı
- * tabağında olanları seçer (birden çok olabilir). Seçilen yemek tipik porsiyonla gelir ve
- * öyle işaretlenir; gram fotoğraftan tahmin edilmez, kullanıcı düzeltir.
+ * tabağında olanları seçer (birden çok olabilir). Seçilen yemek tipik porsiyonla gelir; gram
+ * fotoğraftan ölçülmez. Ekran olası kalori aralığını gösterir, kullanıcı "az, orta, bol" ya da gramla düzeltir.
  */
 export function VisionSuggestions({
   blob,
@@ -85,7 +85,7 @@ export function VisionSuggestions({
       <div key={id} className="guess-twins">
         {row(id, mark)}
         <div className="twins">
-          <span className="small muted">{t('Fotoğrafta aynı görünür:')}</span>
+          <span className="small muted">{t('ya da')}</span>
           {others.map((f) => (
             <button key={f.id} type="button" className="chip" aria-pressed={selected.has(f.id)} onClick={() => onToggle(f)}>
               {f.name}
@@ -112,6 +112,12 @@ export function VisionSuggestions({
       </button>
     );
   };
+
+  const guessList = (list: VisionGuess[]) => (
+    <div className="guess-list" role="group" aria-label={t('Olası yemekler')}>
+      {list.map((g) => suggestion(g))}
+    </div>
+  );
 
   useEffect(() => {
     let alive = true;
@@ -145,8 +151,8 @@ export function VisionSuggestions({
   }, [blob, spot, attempt]);
 
   return (
-    <div className="guesses" aria-live="polite">
-      <h3>{spot ? t('Dokunduğunuz yerdeki olası yemekler') : t('Fotoğraftan olası yemekler')}</h3>
+    <div className="guesses" aria-live="polite" data-ms={state.kind === 'done' ? state.ms : undefined}>
+      <h3>{spot ? t('Dokunduğunuz yerde görünenler') : t('Tabağınızda görünenler')}</h3>
       {state.kind === 'loading' && (
         <div className="looking">
           <Plate petals={LOOKING} label="">{null}</Plate>
@@ -178,25 +184,26 @@ export function VisionSuggestions({
         ) : (
           <>
             {state.parts.length > 0 && (
-              <>
-                <p style={{ marginTop: 8 }}>{t('Tabakta ayrı ayrı görünenler (numaralar fotoğraftaki yeri gösterir):')}</p>
-                <div className="guess-list" role="group" aria-label={t('Tabakta ayrı ayrı görünenler')}>
-                  {state.parts.map((p, i) => suggestion(p, i + 1))}
-                </div>
-                {state.guesses.length > 0 && <p style={{ marginTop: 12 }}>{t('Bütün fotoğrafa göre:')}</p>}
-              </>
-            )}
-            {state.guesses.length > 0 && (
-              <div className="guess-list" role="group" aria-label={t('Olası yemekler')}>
-                {state.guesses.map((g) => suggestion(g))}
+              <div className="guess-list" role="group" aria-label={t('Tabakta ayrı ayrı görünenler')}>
+                {state.parts.map((p, i) => suggestion(p, i + 1))}
               </div>
             )}
-            <p className="note" style={{ marginTop: 10 }}>
-              <IconInfo />
-              <span>{t('Bunlar modelin tahminidir ve yanlış olabilir. Tabağınızda olanları seçin; tipik porsiyonla eklenir. Gramı ve eklenen yağ/sosu aşağıdan düzeltin.')}{' '}<a href={href('/ayarlar/gorsel')}>{t('Doğruluk ölçümü')}</a>
-              </span>
+            {state.guesses.length > 0 &&
+              (state.parts.length > 0 ? (
+                <details className="fold">
+                  <summary>
+                    {t('Başka öneriler')}
+                    <IconChevronRight className="chev" />
+                  </summary>
+                  {guessList(state.guesses)}
+                </details>
+              ) : (
+                guessList(state.guesses)
+              ))}
+            <p className="muted small" style={{ marginTop: 10 }}>
+              {t('Tahmindir, yanlış olabilir. Tabağınızda olana dokunun; miktarı ekledikten sonra düzeltirsiniz.')}{' '}
+              <a href={href('/ayarlar/gorsel')}>{t('Doğruluk ölçümü')}</a>
             </p>
-            <p className="muted small" style={{ marginTop: 6 }}>{t('İnceleme {0} sn sürdü.', fmt1(state.ms / 1000))}</p>
           </>
         ))}
       {state.kind !== 'error' &&
@@ -207,7 +214,7 @@ export function VisionSuggestions({
             <button type="button" className="btn btn-quiet btn-block" style={{ marginTop: 8 }} onClick={() => onPicking(false)}>{t('Bütün fotoğrafa dön')}</button>
           </>
         ) : (
-          <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 10 }} onClick={() => onPicking(true)}>{t('Tabaktaki yiyeceklere tek tek dokun')}</button>
+          <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 10 }} onClick={() => onPicking(true)}>{t('Fotoğrafa dokunarak seç')}</button>
         ))}
     </div>
   );

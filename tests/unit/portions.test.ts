@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, CATALOG_BY_ID } from '../../src/data/catalog';
-import { dayNutrients, describePortion, gramsFor, itemNutrients, makeItem, withMeasure, withQuantity } from '../../src/lib/portions';
+import { asGuess, dayNutrients, describePortion, gramsFor, itemNutrients, kcalRange, makeItem, resizeGuess, withMeasure } from '../../src/lib/portions';
 import { parseDecimal } from '../../src/lib/format';
 
 const food = (id: string) => CATALOG_BY_ID.get(id)!;
@@ -22,7 +22,7 @@ describe('porsiyon dönüşümleri', () => {
   it('miktar ve ölçü değişince gram yeniden hesaplanır', () => {
     let item = makeItem(food('zeytinyagi'), 0, 1); // tatlı kaşığı 5 g
     expect(item.grams).toBe(5);
-    item = withQuantity(item, 3);
+    item = withMeasure(item, item.measureLabel, item.measureGrams, 3);
     expect(item.grams).toBe(15);
     item = withMeasure(item, 'yemek kaşığı', 13, 2);
     expect(item.grams).toBe(26);
@@ -72,5 +72,29 @@ describe('ondalık giriş', () => {
   ])('%s → %s', (s, n) => {
     if (Number.isNaN(n)) expect(parseDecimal(s)).toBeNaN();
     else expect(parseDecimal(s)).toBe(n);
+  });
+});
+
+describe('miktarı bilinmeyen kalem', () => {
+  const beans = asGuess(makeItem(food('kuru-fasulye'), 0, 1)); // 220 g, 242 kcal
+
+  it('olası aralığı gösterir; bilinen kalem aralığı genişletmez', () => {
+    expect(kcalRange([beans])).toEqual([120, 330]);
+    expect(kcalRange([makeItem(food('kuru-fasulye'), 0, 1)])).toBeNull();
+    // 74 kcal'lik ayranın miktarı bellidir: iki uca da aynen eklenir (195 ve 400,7)
+    expect(kcalRange([beans, makeItem(food('ayran'), 0, 1)])).toEqual([200, 400]);
+  });
+
+  it('az, orta, bol tipik porsiyona göre hesaplanır; üst üste basmak birikmez', () => {
+    let item = resizeGuess(beans, 'large');
+    expect(item.grams).toBe(330);
+    item = resizeGuess(resizeGuess(item, 'small'), 'small');
+    expect(item.grams).toBe(110);
+    expect(resizeGuess(item, 'medium').grams).toBe(220);
+    expect(kcalRange([resizeGuess(beans, 'medium')])).toEqual([180, 300]);
+  });
+
+  it('kullanıcı porsiyonu girince tahmin işareti kalkar', () => {
+    expect(withMeasure(beans, 'gram', 1, 300)).not.toHaveProperty('guess');
   });
 });

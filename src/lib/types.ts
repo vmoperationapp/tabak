@@ -116,7 +116,11 @@ export interface MealItem {
   grams: number;
   /** Yalnız kullanıcının eklediği ve barkodlu yemeklerde kopyalanır */
   micros?: Micros;
+  /** Miktar bilinmiyor: tipik porsiyon yazıldı ya da kullanıcı yalnız "az, orta, bol" dedi. Porsiyon girilince silinir. */
+  guess?: PortionGuess;
 }
+
+export type PortionGuess = 'typical' | 'small' | 'medium' | 'large';
 
 /** Planlanan öğün. Yenmiş sayılmaz; kullanıcı "Yedim" deyince öğüne dönüşür. */
 export interface PlannedMeal {

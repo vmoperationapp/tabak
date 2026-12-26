@@ -18,7 +18,7 @@ import { BackHead } from '../components/BackHead';
 import { Stepper } from '../components/Fields';
 import { ConfirmSheet, Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
-import { IconBasket, IconCheck, IconChevronLeft, IconChevronRight, IconEdit, IconInfo, IconPlus, IconShuffle, IconTrash } from '../components/Icons';
+import { IconBasket, IconCheck, IconChevronLeft, IconChevronRight, IconEdit, IconPlus, IconShuffle, IconTrash } from '../components/Icons';
 
 export function planTitle(p: Pick<PlannedMeal, 'items' | 'templateId'>): string {
   const tpl = lang === 'tr' && p.templateId ? TEMPLATES.find((x) => x.id === p.templateId) : undefined;
@@ -133,6 +133,11 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
             <div className="section-head">
               <h3 id={`d-${date}`}>{date === today ? t('Bugün, {0}', fmtDateLong(date)) : fmtDateLong(date)}</h3>
               {list.length > 0 && <span className="meta">{fmtKcal(total)}</span>}
+              {date >= today && (
+                <a className="icon-btn" href={href(`/ekle?plan=1&tarih=${date}&ogun=ogle`)} aria-label={t('{0} için kendim ekleyeyim', fmtDateLong(date))}>
+                  <IconPlus />
+                </a>
+              )}
             </div>
             {list.length > 0 && (
               <ul className="list">
@@ -141,7 +146,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
                     <button type="button" className="list-row" onClick={() => setOpenId(p.id)}>
                       <span className="grow">
                         <span className="sub" style={{ display: 'block' }}>{MEAL_TYPE_LABELS[p.type]}</span>
-                        <span className="title" style={{ display: 'block' }}>{planTitle(p)}</span>
+                        <span className="name">{planTitle(p)}</span>
                       </span>
                       <span className="end">{fmtKcal(mealNutrients(p).kcal)}</span>
                       <IconChevronRight className="chev" />
@@ -149,11 +154,6 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
                   </li>
                 ))}
               </ul>
-            )}
-            {date >= today && (
-              <a className="btn btn-quiet" href={href(`/ekle?plan=1&tarih=${date}&ogun=ogle`)} aria-label={t('{0} için kendim ekleyeyim', fmtDateLong(date))}>
-                <IconPlus /> {t('Kendim ekleyeyim')}
-              </a>
             )}
           </section>
         );
@@ -173,10 +173,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
         </section>
       )}
 
-      <p className="note" style={{ marginTop: 22 }}>
-        <IconInfo />
-        <span>{t('Plan yalnız bir fikirdir. Planlanan yemekler siz “Yedim” deyene kadar günlüğe ve toplamlara eklenmez; planı tutturmanız gerekmez.')}</span>
-      </p>
+      <p className="muted" style={{ marginTop: 22 }}>{t('Plan yalnız bir fikirdir; “Yedim” deyene kadar günlüğe yazılmaz.')}</p>
 
       <Sheet open={!!open} title={open ? planTitle(open) : ''} onClose={() => setOpenId(null)}>
         {open && (

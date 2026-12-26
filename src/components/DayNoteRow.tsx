@@ -5,7 +5,7 @@ import { db } from '../lib/db';
 import { saveDayNote } from '../lib/repo';
 import type { BloatingLevel } from '../lib/types';
 import { Sheet } from './Sheet';
-import { IconEdit, IconInfo } from './Icons';
+import { IconChevronRight, IconEdit, IconInfo } from './Icons';
 import { useToast } from './Toast';
 
 const LEVELS: { id: BloatingLevel; label: string }[] = [
@@ -20,7 +20,7 @@ const LABEL: Record<BloatingLevel, string> = { yok: t('Yok'), hafif: t('Hafif'),
  * İsteğe bağlı şişkinlik notu. Uygulama bu not hakkında yorum, su, tuz, takviye ya da
  * tedavi önerisi üretmez; yalnızca kullanıcının kendi kaydıdır.
  */
-export function DayNotePanel({ date }: { date: string }) {
+export function DayNoteRow({ date }: { date: string }) {
   const note = useLiveQuery(() => db.dayNotes.get(date), [date]);
   const [open, setOpen] = useState(false);
   const [level, setLevel] = useState<BloatingLevel>('yok');
@@ -40,27 +40,15 @@ export function DayNotePanel({ date }: { date: string }) {
   }
 
   return (
-    <section className="section" aria-labelledby="note-h">
-      <div className="section-head">
-        <h2 id="note-h">{t('Şişkinlik notu')}</h2>
-        <span className="meta">{t('İsteğe bağlı')}</span>
-      </div>
-      {note ? (
-        <ul className="list">
-          <li>
-            <button type="button" className="list-row" onClick={start}>
-              <span className="grow">
-                <span className="title">{t('Şişkinlik: {0}', LABEL[note.bloating ?? 'yok'])}</span>
-                {note.text && <span className="sub" style={{ display: 'block' }}>{note.text}</span>}
-              </span>
-              <IconEdit className="chev" />
-              <span className="visually-hidden">{t('Notu düzenle')}</span>
-            </button>
-          </li>
-        </ul>
-      ) : (
-        <button type="button" className="btn btn-secondary btn-block" onClick={start}>{t('Not ekle')}</button>
-      )}
+    <>
+      <button type="button" className="list-row" onClick={start}>
+        <IconEdit />
+        <span className="grow">
+          <span>{note ? t('Şişkinlik: {0}', LABEL[note.bloating ?? 'yok']) : t('Şişkinlik notu')}</span>
+          {note?.text && <span className="sub" style={{ display: 'block' }}>{note.text}</span>}
+        </span>
+        <IconChevronRight className="chev" />
+      </button>
 
       <Sheet
         open={open}
@@ -98,6 +86,6 @@ export function DayNotePanel({ date }: { date: string }) {
           <span>{t('Bu not yalnızca kendi takibiniz içindir; uygulama yorum veya öneri üretmez. Ani, belirgin ya da nefes darlığıyla birlikte olan şişlikte bir sağlık profesyoneline başvurun.')}</span>
         </p>
       </Sheet>
-    </section>
+    </>
   );
 }

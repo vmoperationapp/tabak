@@ -6,7 +6,7 @@ export interface ProfileInput {
   age: string;
   height: string;
   weight: string;
-  sex?: 'Kadın' | 'Erkek' | 'Belirtmeyeceğim';
+  sex?: 'Kadın' | 'Erkek' | 'Belirtmem';
   lose?: boolean;
 }
 
@@ -55,9 +55,19 @@ export async function saveMeal(page: Page) {
   await expect(page.locator('.savebar')).toBeHidden();
 }
 
-/** Hero'daki "Alınan" değeri */
+/** Tabağın altındaki satır: "1.267 alındı, hedef yaklaşık 1.620 kcal" */
 export function consumed(page: Page) {
-  return page.locator('.hero-stats div').filter({ hasText: 'Alınan' }).locator('dd');
+  return page.locator('.hero-sum .eaten');
+}
+
+export function goal(page: Page) {
+  return page.locator('.hero-sum .goal');
+}
+
+/** Tarih, saat ve öğün türü bir satırlık özetin içindedir */
+export async function openWhen(page: Page) {
+  const box = page.locator('details.when');
+  if (!(await box.evaluate((d: HTMLDetailsElement) => d.open))) await box.locator('summary').click();
 }
 
 export function heroNumber(page: Page) {

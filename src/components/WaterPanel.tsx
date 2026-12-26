@@ -51,21 +51,17 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
   let goalText: string;
   if (isLimit) goalText = t('Hekim sınırı: en fazla {0}', fmtMl(goal));
   else if (isDoctor) goalText = t('Hekim hedefi: en az {0}', fmtMl(goal));
-  else goalText = t('Hedef {0}', fmtMl(goal));
+  else goalText = t('/ {0}', fmtMl(goal));
 
   return (
     <section className="section water" aria-labelledby="water-h">
-      <div className="section-head">
-        <h2 id="water-h">{t('Su')}</h2>
-        <a className="meta" href={href('/ayarlar/su')}>{t('Hedefi değiştir')}</a>
-      </div>
       <div className="panel">
-        <p>
-          <strong className="num" style={{ fontSize: '1.35rem' }}>
-            {fmtMl(total)}
-          </strong>{' '}
-          <span className="muted">{goalText}</span>
-        </p>
+        <div className="water-head">
+          <h2 id="water-h">{t('Su')}</h2>
+          <p className="num">
+            <strong>{fmtMl(total)}</strong> <span className="muted">{goalText}</span>
+          </p>
+        </div>
         <div className="bar" aria-hidden="true">
           <span style={{ transform: `scaleX(${(pct) / 100})` }} />
         </div>
@@ -76,22 +72,11 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
           </p>
         )}
         {isLimit && total <= goal && <p className="muted small" style={{ marginTop: 6 }}>{t('Sınıra kalan: {0}', fmtMl(goal - total))}</p>}
-        {!isLimit && total < goal && <p className="muted small" style={{ marginTop: 6 }}>{t('Hedefe kalan: {0}', fmtMl(goal - total))}</p>}
-        {!isLimit && total >= goal && <p className="muted small" style={{ marginTop: 6 }}>{t('Günlük hedefe ulaştınız.')}</p>}
 
         <div className="water-buttons">
-          <button type="button" className="btn" onClick={() => add(200)}>
-            <span>{t('+200 ml')}</span>
-            <small>{t('Su bardağı')}</small>
-          </button>
-          <button type="button" className="btn" onClick={() => add(500)}>
-            <span>{t('+500 ml')}</span>
-            <small>{t('Küçük şişe')}</small>
-          </button>
-          <button type="button" className="btn" onClick={() => setCustomOpen(true)}>
-            <span>{t('Başka')}</span>
-            <small>{t('Miktar gir')}</small>
-          </button>
+          <button type="button" className="btn" onClick={() => add(200)}>{t('+200 ml')}</button>
+          <button type="button" className="btn" onClick={() => add(500)}>{t('+500 ml')}</button>
+          <button type="button" className="btn" onClick={() => setCustomOpen(true)}>{t('Başka')}</button>
         </div>
 
         {entries.length > 0 && (
@@ -149,6 +134,9 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
               </button>
             ))}
           </div>
+          <p style={{ marginTop: 14 }}>
+            <a href={href('/ayarlar/su')}>{t('Günlük hedefi değiştir')}</a>
+          </p>
         </form>
       </Sheet>
     </section>

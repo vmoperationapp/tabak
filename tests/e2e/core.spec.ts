@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { addFood, consumed, createProfile, heroNumber, openAddMeal, saveMeal, startWithoutProfile } from './helpers';
+import { addFood, consumed, createProfile, goal, heroNumber, openAddMeal, openWhen, saveMeal, startWithoutProfile } from './helpers';
 
 test.describe('ana akış', () => {
   test('profil → öğün kaydı → günlük toplam → öğün önerisi', async ({ page }) => {
     await createProfile(page, { age: '35', height: '168', weight: '72,5', sex: 'Kadın', lose: true });
 
     // Mifflin–St Jeor: 1439 × 1,375 = 1978,6; açık %25 sınırında 494,7 → 1480 kcal
-    const target = page.locator('.hero-stats div').filter({ hasText: 'Hedef' }).locator('dd');
-    await expect(target).toHaveText('1.480 kcal');
+    await expect(goal(page)).toHaveText('1.480 kcal');
     await expect(page.getByText('Kalan', { exact: true })).toBeVisible();
     await expect(heroNumber(page)).toContainText('1.480');
     await expect(page.locator('.macro-protein')).toContainText('0 / 87 g');
@@ -19,25 +18,25 @@ test.describe('ana akış', () => {
     await expect(page.locator('.savebar .totals strong')).toHaveText('350 kcal');
     await saveMeal(page);
 
-    await expect(consumed(page)).toHaveText('350 kcal');
+    await expect(consumed(page)).toHaveText('350');
     await expect(heroNumber(page)).toContainText('1.130');
     await expect(page.getByRole('heading', { name: 'Öğünler' })).toBeVisible();
 
     // Öneriler: 2–3 örnek, porsiyon ve tahmini değerleriyle
-    const suggestions = page.locator('article.suggestion');
+    const suggestions = page.locator('a.suggestion');
     const count = await suggestions.count();
     expect(count).toBeGreaterThanOrEqual(2);
     expect(count).toBeLessThanOrEqual(3);
     await expect(suggestions.first()).toContainText('kcal');
-    await expect(suggestions.first().locator('li').first()).toContainText(/\(\d+(,\d+)? g\)/);
+    await expect(suggestions.first()).toContainText(/\(\d+(,\d+)? g\)/);
 
     // Öneriyi düzenleyip ekle → toplam artar
-    await suggestions.first().getByRole('link', { name: 'Bu öğünü düzenleyip ekle' }).click();
+    await suggestions.first().click();
     await expect(page.locator('.selected-items li').first()).toBeVisible();
     const added = await page.locator('.savebar .totals strong').innerText();
     await saveMeal(page);
     const addedKcal = Number(added.replace(/\D/g, ''));
-    await expect(consumed(page)).toHaveText(`${(350 + addedKcal).toLocaleString('tr-TR')} kcal`);
+    await expect(consumed(page)).toHaveText((350 + addedKcal).toLocaleString('tr-TR'));
   });
 
   test('gram girişi ve yağ/sos eki', async ({ page }) => {
@@ -71,7 +70,7 @@ test.describe('ana akış', () => {
     await expect(heroNumber(page)).toContainText('350');
 
     // Porsiyonu düzenle: 2 kase → 1 kase
-    await page.locator('a.list-row', { hasText: 'Mercimek çorbası' }).click();
+    await page.locator('a.list-row:not(.suggestion)', { hasText: 'Mercimek çorbası' }).click();
     await page.locator('.selected-items').getByRole('button', { name: /Porsiyonu düzenle/ }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: /azalt/ }).click();
@@ -82,7 +81,8 @@ test.describe('ana akış', () => {
     await expect(heroNumber(page)).toContainText('175');
 
     // Dünkü güne taşı → bugün 0, dün 175
-    await page.locator('a.list-row', { hasText: 'Mercimek çorbası' }).click();
+    await page.locator('a.list-row:not(.suggestion)', { hasText: 'Mercimek çorbası' }).click();
+    await openWhen(page);
     await page.getByLabel('Tarih').fill(yesterday);
     await saveMeal(page);
     await expect(page).toHaveURL(new RegExp(`#/gun/${yesterday}$`));
@@ -92,7 +92,7 @@ test.describe('ana akış', () => {
 
     // Sil → dün 0
     await page.goto(`./#/gun/${yesterday}`);
-    await page.locator('a.list-row', { hasText: 'Mercimek çorbası' }).click();
+    await page.locator('a.list-row:not(.suggestion)', { hasText: 'Mercimek çorbası' }).click();
     await page.getByRole('button', { name: 'Öğünü sil' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Öğünü sil' }).click();
     await expect(heroNumber(page)).toHaveText(/^0\s*kcal$/);
@@ -178,7 +178,7 @@ test.describe('uygunluk', () => {
     await page.getByRole('button', { name: 'Profili kaydet' }).click();
     await expect(page.getByRole('heading', { name: 'Ayarlar', level: 1 })).toBeVisible();
     await page.goto('./#/');
-    await expect(page.locator('.hero-stats div').filter({ hasText: 'Hedef' }).locator('dd')).toHaveText('2.100 kcal');
+    await expect(goal(page)).toHaveText('2.100 kcal');
   });
 
   test('hamilelik bildirildiğinde kilo verme kapanır', async ({ page }) => {

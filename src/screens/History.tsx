@@ -5,7 +5,6 @@ import { db } from '../lib/db';
 import { fmtDateLong, fmtG, fmtKcal, fmtKg, fmtMl } from '../lib/format';
 import { dayNutrients } from '../lib/portions';
 import { href } from '../lib/router';
-import { useProfile, useTargets } from '../hooks/useData';
 import { IconChart, IconChevronRight } from '../components/Icons';
 import { MonthCalendar } from '../components/MonthCalendar';
 import type { Meal, Nutrients } from '../lib/types';
@@ -21,8 +20,6 @@ interface DayRow {
 const PAGE = 30;
 
 export function HistoryScreen({ today }: { today: string }) {
-  const profile = useProfile();
-  const targets = useTargets(profile);
   const [limit, setLimit] = useState(PAGE);
 
   const data = useLiveQuery(async () => {
@@ -47,7 +44,6 @@ export function HistoryScreen({ today }: { today: string }) {
   }, [data]);
 
   const calendarDays = useMemo(() => new Map(days.map((d) => [d.date, { kcal: d.n.kcal, meals: d.meals }])), [days]);
-  const target = targets?.targets?.kcal;
 
   return (
     <>
@@ -68,8 +64,7 @@ export function HistoryScreen({ today }: { today: string }) {
             <IconChart /> {t('Haftalık ve aylık rapor')}
           </a>
           <MonthCalendar today={today} days={calendarDays} />
-          <h2 style={{ marginBottom: 6 }}>{t('Kayıtlı günler')}</h2>
-          <p className="muted" style={{ marginBottom: 10 }}>{t('Bir güne dokunarak öğünlerini görün, düzenleyin ya da o güne yeni kayıt ekleyin.')}</p>
+          <h2 style={{ marginBottom: 10 }}>{t('Kayıtlı günler')}</h2>
           <ul className="list">
             {days.slice(0, limit).map((d) => (
               <li key={d.date}>
@@ -85,10 +80,7 @@ export function HistoryScreen({ today }: { today: string }) {
                     </span>
                   </span>
                   <span className="end">
-                    {fmtKcal(d.n.kcal)}
-                    {target ? (
-                      <span className="sub" style={{ display: 'block', fontWeight: 500 }}>{t('hedef {0}', fmtKcal(target))}</span>
-                    ) : null}
+                    {d.meals > 0 && fmtKcal(d.n.kcal)}
                   </span>
                   <IconChevronRight className="chev" />
                 </a>
@@ -97,9 +89,6 @@ export function HistoryScreen({ today }: { today: string }) {
           </ul>
           {days.length > limit && (
             <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 12 }} onClick={() => setLimit((l) => l + PAGE)}>{t('Daha eski günleri göster')}</button>
-          )}
-          {targets?.mode === 'auto' && (
-            <p className="muted small" style={{ marginTop: 12 }}>{t('Hedef sütunu güncel profilinize göredir; geçmiş günlerin hedefleri saklanmaz.')}</p>
           )}
         </>
       )}
