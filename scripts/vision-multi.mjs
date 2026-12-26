@@ -21,7 +21,7 @@ const TRUTH = {
 };
 const CROPS = [[0, 0, 0.6], [0.4, 0, 0.6], [0, 0.4, 0.6], [0.4, 0.4, 0.6], [0.2, 0.2, 0.6]];
 
-// 1.4.0'ın etiketleri ve modeli (4 bit SigLIP); güncel modelin ölçümü: scripts/ml/parts-score.mjs
+// 1.4.0'ın etiketleri ve modeli (4 bit SigLIP); güncel modelin ölçümü: tests/e2e/vision.spec.ts
 const lab = JSON.parse(execFileSync('git', ['show', '415bda4:public/models/tabak-labels.json'], { maxBuffer: 1e8 }).toString());
 const labels = lab.labels.map((l) => ({ id: l.id, v: new Float32Array(Buffer.from(l.emb, 'base64').buffer.slice(0)) }));
 const processor = await AutoProcessor.from_pretrained(lab.model, { revision: lab.revision });

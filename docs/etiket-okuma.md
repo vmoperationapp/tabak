@@ -1,6 +1,6 @@
 # Besin etiketini fotoğraftan okuma: yöntem ve ölçüm
 
-Son ölçüm: 2026-12-26. Kısa sonuç: **hiç görülmemiş 40 gerçek ambalaj fotoğrafının 27'sinde (%68) enerji, protein,
+Son ölçüm: 2026-12-26 (1.6.0 eki: ikinci fotoğraf). Kısa sonuç: **hiç görülmemiş 40 gerçek ambalaj fotoğrafının 27'sinde (%68) enerji, protein,
 karbonhidrat ve yağın dördü de doğru okundu.** Önceki okuyucu (Tesseract) kendi sınamasında 25 fotoğrafın 5'inde başarılıydı.
 Kalan üçte birde değer eksik ya da yanlış çıkıyor; uygulama bunları şüpheli sayıp forma yazmıyor. Özellik deneysel ve varsayılan kapalı.
 
@@ -66,6 +66,24 @@ Doğru sayma ölçütü: ±%5 veya ±0,5 g/kcal.
 
 **Uyarısız yanlış:** iki ürünün değerlerini yan yana yazan bir mayonez etiketinde komşu ürünün sütunu alındı; enerjiye uyarı konmamıştı.
 Artık böyle etikette ilk sütun alınıyor ve sonuç şüpheli sayılıyor.
+
+## 1.6.0: aynı etiketin ikinci fotoğrafı
+
+İlk fotoğraf güvenilir okunmazsa uygulama artık bir fotoğraf daha istiyor; iki okuma birbiriyle karşılaştırılıp birbirinin eksiğini kapatıyor
+(`scanLabel`, `src/lib/ocr.ts`). Sayfa kapanınca okumalar silinir. İki kör setin 75 tablosu, güncel kodla yeniden okunarak:
+
+| | Yalnız ilk fotoğraf | Gerekince ikincisiyle |
+|---|---|---|
+| Forma yazılabilen sonuç | 52 | **54** |
+| Bunların dört alanı da doğru | 51 | 53 |
+| Uyarısız yanlış alan | 1 | 1 |
+| `verified` denip yanlış çıkan | 0 | 0 |
+
+**Kazanç bu ölçümde küçük: okunamayan 23 etiketin yalnız 2'si kurtuldu.** İkinci fotoğraf gerçekten çekilmedi, ilkinden hafif eğme, perspektif ve
+ışık değişikliğiyle üretildi; yani ilk fotoğrafın bulanıklığını ve parlamasını da taşıyor. Kişi gerçekten daha yakından çekerse kazanç daha büyük
+olabilir, ama bu ölçülmedi. İlk hesapta kazanç 6 etiket görünmüştü; karşılaştırmada eski kodun okumaları kullanıldığı için yanlıştı, düzeltildi.
+
+Denenip bırakılan: bir okumada eksik kalan alanı öteki okumadan tamamlamak. Tek fotoğrafta hiçbir etiketi kurtarmadı.
 
 ### 1. kör setten sonra ne değişti?
 

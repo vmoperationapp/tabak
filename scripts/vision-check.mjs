@@ -10,7 +10,7 @@ const ex = JSON.parse(await readFile('scripts/eval-exclude.json', 'utf8'));
 const OUT_OF_SCOPE = new Set(ex.kapsam_disi);
 const AMBIGUOUS = new Set(ex.dosyalar.filter((f) => !OUT_OF_SCOPE.has(f)));
 
-// 1.4.0'ın etiketleri ve modeli (4 bit SigLIP); güncel modelin ölçümü: scripts/ml/parts-score.mjs
+// 1.4.0'ın etiketleri ve modeli (4 bit SigLIP); güncel modelin ölçümü: tests/e2e/vision.spec.ts
 const lab = JSON.parse(execFileSync('git', ['show', '415bda4:public/models/tabak-labels.json'], { maxBuffer: 1e8 }).toString());
 const labels = lab.labels.map((l) => ({ id: l.id, v: new Float32Array(Buffer.from(l.emb, 'base64').buffer.slice(0)) }));
 const processor = await AutoProcessor.from_pretrained(lab.model, { revision: lab.revision });

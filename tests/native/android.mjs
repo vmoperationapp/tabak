@@ -58,6 +58,21 @@ async function step(name, fn, ms = 180_000) {
     /* görüntü alınamadı; adımın sonucu değişmez */
   }
 }
+function shot(name) {
+  writeFileSync(join(out, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26, timeout: 30_000 }));
+}
+/** Öndeki uygulamanın ekran ağacı (uiautomator); başka uygulamanın düğmesine basmak için */
+function screen() {
+  sh('uiautomator', 'dump', '/sdcard/ekran.xml');
+  return sh('cat', '/sdcard/ekran.xml');
+}
+function tapOn(pattern) {
+  const node = screen().split('<node').find((n) => pattern.test(n));
+  const b = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number);
+  if (!b) return false;
+  sh('input', 'tap', String((b[0] + b[2]) >> 1), String((b[1] + b[3]) >> 1));
+  return true;
+}
 const go = (hash) => page.evaluate((h) => void (location.hash = h), hash);
 /** Başka uygulama (kamera, dosya seçici, paylaşım) öne geldi mi; geldiyse geri dön */
 async function opens(what, pattern) {
@@ -93,14 +108,14 @@ await step('Öğün kaydı', async () => {
   await page.getByRole('button', { name: /Mercimek çorbası/ }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Öğüne ekle', exact: true }).click();
   await page.locator('.savebar button').last().click();
-  await page.locator('a.list-row', { hasText: 'Mercimek çorbası' }).waitFor();
+  await page.locator('a.list-row:not(.suggestion)', { hasText: 'Mercimek çorbası' }).waitFor();
 });
 await step('Kayıt, uygulama kapatılıp internet kesilince de duruyor', async () => {
   sh('svc', 'wifi', 'disable');
   sh('svc', 'data', 'disable');
   try {
     await open();
-    await page.locator('a.list-row', { hasText: 'Mercimek çorbası' }).waitFor();
+    await page.locator('a.list-row:not(.suggestion)', { hasText: 'Mercimek çorbası' }).waitFor();
   } finally {
     sh('svc', 'wifi', 'enable');
     sh('svc', 'data', 'enable');
@@ -114,9 +129,18 @@ await step('Kamera düğmesi telefonun kamerasını açıyor, çekilen fotoğraf
   await page.locator('label:has(input[name="photo-camera"])').click();
   const app = await opens('kamera', /camera/i);
   await wait(4000);
-  sh('input', 'keyevent', '27');
+  shot('kamera-1');
+  // Kamera uygulamasının ilk açılış soruları (konum, ipucu) çekimi engelliyor
+  for (let i = 0; i < 3 && /(NEXT|Next|OK|Allow|While using the app|Got it|GOT IT)"/.test(screen()); i++) {
+    tapOn(/text="(NEXT|Next|OK|Allow|While using the app|Got it|GOT IT)"/);
+    await wait(1500);
+  }
+  if (!tapOn(/resource-id="[^"]*:id\/shutter_button"/)) sh('input', 'keyevent', '27');
+  await wait(4000);
+  shot('kamera-2');
+  tapOn(/resource-id="[^"]*:id\/(done_button|btn_done|confirm_button)"/) || tapOn(/content-desc="(Done|OK|Bitti)"/);
   await wait(3000);
-  await device.tap({ res: /.*:id\/(done_button|shutter_button|btn_done)/ }, { timeout: 15_000 }).catch(() => undefined);
+  shot('kamera-3');
   await until('uygulamaya dönüş', () => top().includes(PKG), 15_000).catch(back);
   await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).waitFor({ timeout: 15_000 });
   return app;
@@ -170,7 +194,7 @@ await step('Hatırlatıcı bildirimi saatinde geliyor', async () => {
 }, 330_000);
 await step('Health Connect’ten kilo: izin ekranı açılıyor, izin yoksa veri uydurulmuyor', async () => {
   await go('#/kilo');
-  await page.getByRole('button', { name: /uygulamadan|Başka/ }).first().click();
+  await page.getByText('Kilo kayıtlarını içe aktar').click();
   await page.getByRole('button', { name: 'Sağlık uygulamasından al' }).click();
   const app = await opens('izin ekranı', /healthconnect|health\.connect|permission/i);
   await wait(1500);
@@ -180,7 +204,7 @@ await step('Health Connect’ten kilo: izin ekranı açılıyor, izin yoksa veri
   sh('pm', 'grant', PKG, 'android.permission.health.READ_WEIGHT');
   await open();
   await go('#/kilo');
-  await page.getByRole('button', { name: /uygulamadan|Başka/ }).first().click();
+  await page.getByText('Kilo kayıtlarını içe aktar').click();
   await page.getByRole('button', { name: 'Sağlık uygulamasından al' }).click();
   await wait(3000);
   if (!top().includes(PKG)) await back(); // geçmiş izni ayrıca sorulabilir

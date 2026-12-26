@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MASK, MAX_PARTS, outlineOf, pickParts, QUERIES, type Regions } from '../../src/lib/visionParts';
 
-const ids = ['pilav', 'kuru-fasulye', 'etli-kuru-fasulye', 'cacik', 'simit', 'ayran', 'baklava', 'elma', 'muz', 'nar', 'incir'];
+const ids = ['pilav', 'kuru-fasulye', 'etli-kuru-fasulye', 'cacik', 'simit', 'ayran', 'baklava', 'elma', 'muz', 'nar', 'incir', 'mevsim-salata'];
 type Box = [x0: number, y0: number, x1: number, y1: number];
 
 /** Dikdörtgen yiyeceklerden sahne kurar; `names` ad olasılıklarıdır, kalanı "başka" payıdır */
@@ -35,6 +35,11 @@ describe('tabaktaki yiyecekleri ayırma', () => {
   it('emin olmadığında ad iddia etmez, seçenek sorar', () => {
     const [p] = pickParts(scene([{ box: LEFT, names: { elma: 0.4, nar: 0.3, incir: 0.1, muz: 0.05 } }]), ids);
     expect(p).toMatchObject({ id: 'elma', choices: ['elma', 'nar', 'incir'] });
+  });
+
+  it('sık karıştırılan yemekte model emin görünse de sorar, en az iki seçenek verir', () => {
+    const [p] = pickParts(scene([{ box: LEFT, names: { 'mevsim-salata': 0.97, cacik: 0.01 } }]), ids);
+    expect(p).toMatchObject({ id: 'mevsim-salata', choices: ['mevsim-salata', 'cacik'] });
   });
 
   it('bilinen yemeklere benzemeyen bölgeyi ve yiyecek olmayanı göstermez', () => {

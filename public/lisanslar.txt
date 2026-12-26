@@ -29,7 +29,7 @@ workbox-window 7.4.1: MIT
 
 SigLIP 2 base patch16-224 (Google), onnx-community ONNX dönüşümü: Apache-2.0
   https://huggingface.co/google/siglip2-base-patch16-224
-  public/models/siglip2-1 bu modelin görüntü kodlayıcısının 8 bite indirilmiş kopyasıdır (scripts/ml/model-export.py); tabak-ayir-1.onnx (tabaktaki yiyecekleri ayıran küçük ağ) bizim eğittiğimiz ağırlıklardır ve bu modelin son katmanını da içerir (scripts/ml/ayir-export.py).
+  public/models/siglip2-1 bu modelin görüntü kodlayıcısının 8 bite indirilmiş kopyasıdır (scripts/ml/model-export.py); tabak-ayir-1.onnx (tabaktaki yiyecekleri ayıran küçük ağ) bizim eğittiğimiz ağırlıklardır ve bu modelin son katmanını da içerir (scripts/ml/ayir/disa_aktar.py). Eğitim verisi: Food Recognition 2022 (CC0 1.0), Central Asian Food Scenes Dataset (ISSAI, CC BY 4.0, https://huggingface.co/datasets/issai/Central_Asian_Food_Scenes_Dataset) ve scripts/ml/train-set.json içindeki Commons fotoğrafları; görseller dağıtılmaz.
 PaddleOCR PP-OCRv5 ve PP-OCRv6 (PaddlePaddle Authors): Apache-2.0
   https://github.com/PaddlePaddle/PaddleOCR
   Değiştirilmiş kopyalar; ayrıntı ocr/ppocr-1/NOTICE.txt içinde.

@@ -56,3 +56,24 @@ Yeni görünüm ("günün tabağı", çini yeşili ve limon, Young Serif) 18 ekr
 - **Dokunma alanı:** 40 px'ten alçak düğme veya alan yok (cümle içi bağlantılar hariç).
 - Dokunmatik ekranda dokunuştan sonra takılı kalan `:hover` renkleri düzeltildi.
 - Ekran okuyucuyla gerçek cihazda denenmedi.
+
+## 1.6.0: bağımsız görsel denetim (2026-12-26)
+
+Uygulamayı daha önce görmemiş ayrı bir ajan, yalnız ekran görüntülerine bakarak (ana ekran, öğün ekleme, fotoğraf sonucu, raporlar, profil, ilk kurulum;
+açık ve koyu tema) puan verdi. Kod gösterilmedi. Puanlar değişikliklerden **önceki** ekranlara aittir; yeniden puanlatılmadı.
+
+| Ölçüt | 10 üzerinden |
+|---|---|
+| Özgünlük | 7 |
+| Sakinlik | 5 |
+| Okunabilirlik | 7 |
+| Tutarlılık | 6 |
+| Koyu tema | 5 |
+
+Denetimin 12 önerisinin hepsi uygulandı. Başlıcaları: limon rengi yalnız ekranın tek ana eyleminde kaldı, uzun açıklamalar kısaltıldı veya istenince açılır
+oldu, kutu içinde kutular kaldırıldı, koyu temada yüzeyler ve tabak yeniden renklendirildi, son öğünü yeniden eklemek tek dokunuşa indi.
+
+**Tasarım yönü:** Refero'daki referanslardan (Gaia Herbs, OLIPOP, Alison Roman) yalnız his alındı: sıcak zemin, tek cesur öğe, bol boşluk. Görsel, logo
+veya kod alınmadı. Uygulamanın kendi öğesi, hedefin hangi öğünle dolduğunu gösteren "günün tabağı"dır.
+
+**Sınır:** Denetçi bir yapay zekâ ajanıdır, gerçek kullanıcı değil; gerçek kullanıcı denemesi yapılmadı.

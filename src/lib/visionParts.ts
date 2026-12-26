@@ -2,7 +2,7 @@ import { twinsOf } from '../data/visionTwins.ts';
 
 /**
  * Tabaktaki yiyecekleri ayırma. Görsel model fotoğrafı 14×14 parçaya bölerek bir kez okur; ek bir model (tabak-ayir-N.onnx,
- * scripts/ml/ayir-*.py) bu parçalardan her yiyeceğin maskesini ve adının olasılığını çıkarır. Emin olunan yiyecek adıyla,
+ * scripts/ml/ayir/) bu parçalardan her yiyeceğin maskesini ve adının olasılığını çıkarır. Emin olunan yiyecek adıyla,
  * olunmayan "bu hangisi?" diye seçeneklerle gösterilir; hiçbiri kendiliğinden eklenmez. Ölçüm: docs/tabak-analizi.md
  */
 export const QUERIES = 24;
@@ -11,6 +11,11 @@ export const MASK = 56;
 const MIN_OBJECT = 0.2;
 /** Bu olasılığın altında ad iddia edilmez, seçenek sorulur */
 export const SURE = 0.85;
+/**
+ * Model emin görünse de adı iddia edilmeyen, hep sorulan yemekler: geliştirme setlerinde (kör set değil) bu adların en az yarısı yanlıştı.
+ * Lavaş 12, mevsim salata 8, bratwurst 7, sahanda yumurta 7, vanilyalı dondurma 3 yanlış; doğruları sırasıyla 2, 8, 1, 3, 0.
+ */
+const ASK_ONLY = new Set(['lavas', 'mevsim-salata', 'dy-bratwurst', 'sahanda-yumurta', 'us-vanilyali-dondurma']);
 /** İlk üç adın toplam olasılığı bunun da altındaysa bölge gösterilmez */
 const MIN_CHOICES = 0.35;
 /** Üst üste binen iki bölgeden az emin olunan düşer (kesişim / birleşim) */
@@ -63,7 +68,7 @@ export function pickParts({ obj, mask, prob }: Regions, ids: string[]): Part[] {
   const used: { q: number; top: number }[] = [];
   for (const { q, top, p } of seen) {
     if (out.length === MAX_PARTS) break;
-    const sure = p[0] >= SURE;
+    const sure = p[0] >= SURE && !ASK_ONLY.has(ids[top[0]]);
     if (!sure && p.reduce((s, v) => s + v, 0) < MIN_CHOICES) continue;
     if (used.some((u) => u.top === top[0])) continue;
     const mine = mask.subarray(q * AREA, (q + 1) * AREA);
@@ -75,7 +80,7 @@ export function pickParts({ obj, mask, prob }: Regions, ids: string[]): Part[] {
     out.push({
       id: ids[top[0]],
       ...(sure && same.length ? { twins: same } : {}),
-      ...(sure ? {} : { choices: top.filter((_, i) => i === 0 || p[i] >= 0.03).map((l) => ids[l]) }),
+      ...(sure ? {} : { choices: top.filter((_, i) => i < 2 || p[i] >= 0.03).map((l) => ids[l]) }),
       ...pin,
       outline: outlineOf(mine),
     });

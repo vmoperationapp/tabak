@@ -10,7 +10,7 @@ export const VISION_MODEL = {
   id: 'google/siglip2-base-patch16-224',
   /** public/models altındaki klasör; model değişirse numarayı artır */
   dir: 'siglip2-1',
-  /** Tabaktaki yiyecekleri ayıran ek model (scripts/ml/ayir-export.py); değişirse adındaki numarayı artır */
+  /** Tabaktaki yiyecekleri ayıran ek model (scripts/ml/ayir/disa_aktar.py); değişirse adındaki numarayı artır */
   splitter: 'tabak-ayir-1.onnx',
   splitterMb: 20,
   /** Yaklaşık indirme (indirme uyarısı için): model, ayırma dosyası ve çalıştırıcı */
