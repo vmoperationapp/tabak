@@ -77,7 +77,7 @@ export default defineConfig(({ mode }) => ({
             // Sürümlü/hash'li büyük dosyalar: bir kez indir, önbellekten kullan
             // (/ort/ model çalıştırıcısıdır; etiket okuma da kullanır, bkz. removeVisionModel)
             urlPattern: ({ url }) =>
-              url.origin === self.location.origin && (url.pathname.includes('/ort/') || url.pathname.includes('/vision.worker-') || url.pathname.includes('/models/tabak-pool-')),
+              url.origin === self.location.origin && (url.pathname.includes('/ort/') || url.pathname.includes('/vision.worker-')),
             handler: 'CacheFirst',
             options: {
               cacheName: 'tabak-gorsel-model',
@@ -99,7 +99,7 @@ export default defineConfig(({ mode }) => ({
             options: { cacheName: 'tabak-etiket-okuma', expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [200] } },
           },
           {
-            // Modelin kendisini worker saklar (src/lib/visionDownload.ts). Etiket gömmeleri küçük; çevrimdışı çalışır, çevrimiçiyken arka planda yenilenir
+            // Modeli ve ayırma dosyasını worker saklar (src/lib/visionDownload.ts). Etiket gömmeleri küçük; çevrimdışı çalışır, çevrimiçiyken arka planda yenilenir
             urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/models/tabak-labels'),
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'tabak-gorsel-etiket', cacheableResponse: { statuses: [200] } },

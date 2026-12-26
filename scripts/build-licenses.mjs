@@ -5,11 +5,11 @@ import { join } from 'node:path';
 
 /** Tarayıcıya giden paketler: package.json bağımlılıkları ve onların pakete giren alt parçaları */
 const direct = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies);
-const nested = ['@capacitor/core', '@capacitor/filesystem', '@capacitor/share', 'onnxruntime-common', 'scheduler', 'workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'workbox-expiration', 'workbox-cacheable-response', 'workbox-window'];
+const nested = ['@capacitor/core', '@capacitor/android', '@capacitor/ios', '@capacitor/filesystem', '@capacitor/share', '@capacitor/local-notifications', '@capgo/capacitor-health', 'onnxruntime-common', 'scheduler', 'workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'workbox-expiration', 'workbox-cacheable-response', 'workbox-window'];
 const MICROSOFT_MIT = readFileSync('node_modules/zod/LICENSE', 'utf8').replace(/Copyright \(c\).*/, 'Copyright (c) Microsoft Corporation');
 
 const OTHER = [
-  { name: 'SigLIP 2 base patch16-224 (Google), onnx-community ONNX dönüşümü', license: 'Apache-2.0', url: 'https://huggingface.co/google/siglip2-base-patch16-224', note: 'public/models/siglip2-1 bu modelin görüntü kodlayıcısının 8 bite indirilmiş kopyasıdır (scripts/ml/model-export.py); tabak-pool-2.onnx son katmanının pencere maskesi eklenmiş kopyasıdır (scripts/ml/pool-export.py).' },
+  { name: 'SigLIP 2 base patch16-224 (Google), onnx-community ONNX dönüşümü', license: 'Apache-2.0', url: 'https://huggingface.co/google/siglip2-base-patch16-224', note: 'public/models/siglip2-1 bu modelin görüntü kodlayıcısının 8 bite indirilmiş kopyasıdır (scripts/ml/model-export.py); tabak-ayir-1.onnx (tabaktaki yiyecekleri ayıran küçük ağ) bizim eğittiğimiz ağırlıklardır ve bu modelin son katmanını da içerir (scripts/ml/ayir-export.py).' },
   { name: 'PaddleOCR PP-OCRv5 ve PP-OCRv6 (PaddlePaddle Authors)', license: 'Apache-2.0', url: 'https://github.com/PaddlePaddle/PaddleOCR', note: 'Değiştirilmiş kopyalar; ayrıntı ocr/ppocr-1/NOTICE.txt içinde.' },
   { name: 'USDA FoodData Central: FNDDS 2024-10-31, SR Legacy 2018-04', license: 'CC0-1.0 (kamu malı)', url: 'https://fdc.nal.usda.gov/' },
   { name: 'Open Food Facts (yalnız sorulan ürün, istek anında)', license: 'ODbL-1.0', url: 'https://world.openfoodfacts.org/terms-of-use' },

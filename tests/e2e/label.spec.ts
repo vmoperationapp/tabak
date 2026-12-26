@@ -136,3 +136,25 @@ test('etiket okuma kendiliğinden açık değildir', async ({ page }) => {
   await expect(page.getByRole('dialog').locator('input[name=kcal]')).toBeVisible();
   await expect(page.getByLabel('Galeriden besin etiketi fotoğrafı seç')).toHaveCount(0);
 });
+
+test('ilk fotoğraf güvenilir okunmazsa forma yazılmaz, ikinci fotoğrafla birlikte okunur', async ({ page }) => {
+  test.setTimeout(120_000);
+  const dialog = await openCustomFood(page);
+  const rows: [string, string][] = [
+    ['Enerji (kJ/kcal)', '2025 / 484'],
+    ['Yağ (g)', '22,5'],
+    ['Karbonhidrat (g)', '62,0'],
+    ['Lif (g)', '3,2'],
+    ['Protein (g)', '7,4'],
+    ['Tuz (g)', '0,75'],
+  ];
+  const gallery = dialog.getByLabel('Galeriden besin etiketi fotoğrafı seç');
+  // Protein satırı kadraja girmemiş
+  await gallery.setInputFiles(pick(await drawLabel(page, rows.filter(([name]) => !name.startsWith('Protein')))));
+  await expect(dialog.getByText(/Bir fotoğraf daha çekin/)).toBeVisible({ timeout: 60_000 });
+  await expect(dialog.getByLabel(/^Enerji/)).toHaveValue('');
+  await gallery.setInputFiles(pick(await drawLabel(page, rows)));
+  await expect(dialog.getByText(/Değerler forma yazıldı/)).toBeVisible({ timeout: 60_000 });
+  await expect(dialog.getByLabel(/^Enerji/)).toHaveValue('484');
+  await expect(dialog.getByLabel(/^Protein/)).toHaveValue('7,4');
+});

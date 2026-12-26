@@ -1,132 +1,176 @@
-import type { LabelVector } from './visionScore';
 import { twinsOf } from '../data/visionTwins.ts';
 
 /**
- * Tabaktaki farklı yiyecekleri kendiliğinden bulma. Görsel model fotoğrafı 14×14 parçaya bölerek bir kez okur; modelin son
- * katmanı (havuzlama) bu parçaların yalnız bir penceresine bakacak biçimde yeniden uygulanır (scripts/ml/pool-export.py).
- * Böylece fotoğraf bir kez incelenir ama yüzden çok bölgenin ayrı ayrı neye benzediği bilinir. Ölçüm: docs/tabak-analizi.md
+ * Tabaktaki yiyecekleri ayırma. Görsel model fotoğrafı 14×14 parçaya bölerek bir kez okur; ek bir model (tabak-ayir-N.onnx,
+ * scripts/ml/ayir-*.py) bu parçalardan her yiyeceğin maskesini ve adının olasılığını çıkarır. Emin olunan yiyecek adıyla,
+ * olunmayan "bu hangisi?" diye seçeneklerle gösterilir; hiçbiri kendiliğinden eklenmez. Ölçüm: docs/tabak-analizi.md
  */
-const GRID = 14;
-const DIM = 768;
-/** Pencere kenarı, fotoğrafın kısa kenarına oran */
-const SCALES = [0.25, 0.35, 0.5];
-/** Pencere kendi en iyi etiketine bu benzerliğin altında oy vermez */
-const MIN_VOTE = 0.04;
-/** Etiketler arası olasılığın keskinliği */
-const SHARP = 0.02;
-/** Bir yiyeceğin sayılması için toplam oy ve en emin pencerenin olasılığı */
-const MIN_TOTAL = 1.5;
-const MIN_PEAK = 0.25;
-/** Aynı yere iki ayrı ad verilmesin: seçilenler arası en az uzaklık (0–1) */
-const MIN_APART = 0.22;
-export const MAX_PARTS = 4;
+export const QUERIES = 24;
+export const MASK = 56;
+/** Bir bölgenin yiyecek sayılması için gereken puan */
+const MIN_OBJECT = 0.2;
+/** Bu olasılığın altında ad iddia edilmez, seçenek sorulur */
+export const SURE = 0.85;
+/** İlk üç adın toplam olasılığı bunun da altındaysa bölge gösterilmez */
+const MIN_CHOICES = 0.35;
+/** Üst üste binen iki bölgeden az emin olunan düşer (kesişim / birleşim) */
+const MAX_OVERLAP = 0.5;
+const CHOICES = 3;
+export const MAX_PARTS = 8;
 
 export interface Part {
+  /** En olası yemek */
   id: string;
   /** Fotoğrafta aynı görünen öteki yemekler (visionTwins) */
   twins?: string[];
-  /** Yiyeceğin fotoğraftaki yaklaşık ortası: genişliğe ve yüksekliğe oran (0–1) */
+  /** Emin olunmadığında kullanıcıya sorulan yemekler, en olasıdan başlayarak (ilki `id`) */
+  choices?: string[];
+  /** Numaranın fotoğraftaki yeri: genişliğe ve yüksekliğe oran (0–1), yiyeceğin üstünde */
   x: number;
   y: number;
+  /** Yiyeceğin çevresi: 1000×1000 birimlik SVG yolu */
+  outline?: string;
 }
 
-export interface Windows {
-  count: number;
-  /** [pencere, 196]: pencerenin içinde 0, dışında çok küçük sayı */
+export interface Regions {
+  /** [24] yiyecek puanı, 0–1 */
+  obj: ArrayLike<number>;
+  /** [24, 56, 56] maske olasılığı, 0–1 */
   mask: Float32Array;
-  centers: { x: number; y: number }[];
+  /** [24, etiket] ad olasılığı; kalanı "bilinen yemeklerden biri değil" payıdır */
+  prob: Float32Array;
 }
 
-const steps = (n: number) => {
-  const out: number[] = [];
-  const step = Math.max(1, n >> 1);
-  for (let i = 0; i < GRID - n; i += step) out.push(i);
-  out.push(GRID - n);
-  return out;
-};
-
-/** Fotoğrafın en-boy oranına göre yarı yarıya örtüşen kareler. */
-export function partWindows(width: number, height: number): Windows {
-  const masks: Float32Array[] = [];
-  const centers: Windows['centers'] = [];
-  for (const scale of SCALES) {
-    const side = Math.min(width, height) * scale;
-    const cells = (edge: number) => Math.max(2, Math.min(GRID, Math.round((GRID * side) / edge)));
-    const nx = cells(width);
-    const ny = cells(height);
-    for (const y of steps(ny))
-      for (const x of steps(nx)) {
-        const m = new Float32Array(GRID * GRID).fill(-1e9);
-        for (let r = y; r < y + ny; r++) m.fill(0, r * GRID + x, r * GRID + x + nx);
-        masks.push(m);
-        centers.push({ x: (x + nx / 2) / GRID, y: (y + ny / 2) / GRID });
-      }
-  }
-  const mask = new Float32Array(masks.length * GRID * GRID);
-  masks.forEach((m, i) => mask.set(m, i * GRID * GRID));
-  return { count: masks.length, mask, centers };
-}
-
-/**
- * Her pencere en çok benzediği yiyeceklere oy verir. En çok oyu alan yiyecek seçilir, ona ait pencereler susar ve sıradaki
- * yiyecek kalan pencerelerden bulunur.
- */
-export function pickParts(emb: ArrayLike<number>, centers: Windows['centers'], labels: LabelVector[], max = MAX_PARTS): Part[] {
-  const n = centers.length;
-  const L = labels.length;
-  const prob = new Float32Array(n * L);
-  const vote = new Float32Array(n * L);
-  const s = new Float32Array(L);
-  // Aynı görünen yemeklerin oyları bölünmesin: hepsi listede önce gelenin hesabına yazılır
-  const at = new Map(labels.map((l, i) => [l.id, i]));
-  const twins = labels.map((l) => twinsOf(l.id).filter((id) => at.has(id)));
+export function pickParts({ obj, mask, prob }: Regions, ids: string[]): Part[] {
+  const L = ids.length;
+  const AREA = MASK * MASK;
+  // Aynı görünen yemeklerin olasılığı bölünmesin: hepsi listede önce gelenin hesabına yazılır
+  const at = new Map(ids.map((id, i) => [id, i]));
+  const twins = ids.map((id) => twinsOf(id).filter((x) => at.has(x)));
   const main = twins.map((g, i) => Math.min(i, ...g.map((id) => at.get(id)!)));
-  for (let w = 0; w < n; w++) {
-    let norm = 0;
-    for (let i = 0; i < DIM; i++) norm += emb[w * DIM + i] ** 2;
-    norm = Math.sqrt(norm) || 1;
-    let best = -Infinity;
-    for (let l = 0; l < L; l++) {
-      const v = labels[l].v;
-      let d = 0;
-      for (let i = 0; i < DIM; i++) d += v[i] * emb[w * DIM + i];
-      s[l] = d / norm;
-      if (s[l] > best) best = s[l];
-    }
-    let sum = 0;
-    for (let l = 0; l < L; l++) sum += Math.exp((s[l] - best) / SHARP);
-    for (let l = 0; l < L; l++) {
-      const p = Math.exp((s[l] - best) / SHARP) / sum;
-      prob[w * L + main[l]] += p;
-      if (s[l] >= MIN_VOTE) vote[w * L + main[l]] += p;
-    }
+
+  const seen: { q: number; top: number[]; p: number[] }[] = [];
+  for (let q = 0; q < QUERIES; q++) {
+    if (obj[q] < MIN_OBJECT) continue;
+    const sum = new Float32Array(L);
+    for (let l = 0; l < L; l++) sum[main[l]] += prob[q * L + l];
+    const top = [...sum.keys()].sort((a, b) => sum[b] - sum[a]).slice(0, CHOICES);
+    seen.push({ q, top, p: top.map((l) => sum[l]) });
   }
-  const open = new Uint8Array(n).fill(1);
-  const used = new Set<number>();
+  seen.sort((a, b) => b.p[0] - a.p[0]);
+
   const out: Part[] = [];
-  while (out.length < max) {
-    let top = -1;
-    let topSum = MIN_TOTAL;
-    for (let l = 0; l < L; l++) {
-      if (used.has(l)) continue;
-      let sum = 0;
-      for (let w = 0; w < n; w++) if (open[w]) sum += vote[w * L + l];
-      if (sum >= topSum) [top, topSum] = [l, sum];
-    }
-    if (top < 0) break;
-    let x = 0;
-    let y = 0;
-    let peak = 0;
-    for (let w = 0; w < n; w++) {
-      if (!open[w]) continue;
-      const v = vote[w * L + top];
-      x += (v * centers[w].x) / topSum;
-      y += (v * centers[w].y) / topSum;
-      peak = Math.max(peak, v);
-      if (prob[w * L + top] > 0.25) open[w] = 0;
-    }
-    used.add(top);
-    if (peak >= MIN_PEAK && out.every((p) => Math.hypot(p.x - x, p.y - y) >= MIN_APART)) out.push({ id: labels[top].id, ...(twins[top].length ? { twins: twins[top] } : {}), x, y });
+  const used: { q: number; top: number }[] = [];
+  for (const { q, top, p } of seen) {
+    if (out.length === MAX_PARTS) break;
+    const sure = p[0] >= SURE;
+    if (!sure && p.reduce((s, v) => s + v, 0) < MIN_CHOICES) continue;
+    if (used.some((u) => u.top === top[0])) continue;
+    const mine = mask.subarray(q * AREA, (q + 1) * AREA);
+    if (used.some((u) => overlap(mine, mask.subarray(u.q * AREA, (u.q + 1) * AREA)) > MAX_OVERLAP)) continue;
+    const pin = pinOf(mine);
+    if (!pin) continue;
+    used.push({ q, top: top[0] });
+    const same = twins[top[0]];
+    out.push({
+      id: ids[top[0]],
+      ...(sure && same.length ? { twins: same } : {}),
+      ...(sure ? {} : { choices: top.filter((_, i) => i === 0 || p[i] >= 0.03).map((l) => ids[l]) }),
+      ...pin,
+      outline: outlineOf(mine),
+    });
   }
   return out;
+}
+
+function overlap(a: Float32Array, b: Float32Array): number {
+  let both = 0;
+  let any = 0;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i] > 0.5;
+    const y = b[i] > 0.5;
+    if (x && y) both++;
+    if (x || y) any++;
+  }
+  return any ? both / any : 0;
+}
+
+/** Ağırlık merkezi; hilal gibi yiyeceklerde dışarıda kalabileceği için yiyeceğin en yakın noktasına çekilir. */
+function pinOf(m: Float32Array): { x: number; y: number } | null {
+  let n = 0;
+  let sx = 0;
+  let sy = 0;
+  for (let i = 0; i < m.length; i++) {
+    if (m[i] <= 0.5) continue;
+    n++;
+    sx += i % MASK;
+    sy += Math.floor(i / MASK);
+  }
+  if (!n) return null;
+  let best = Infinity;
+  let at = 0;
+  for (let i = 0; i < m.length; i++) {
+    if (m[i] <= 0.5) continue;
+    const d = Math.hypot((i % MASK) - sx / n, Math.floor(i / MASK) - sy / n);
+    if (d < best) [best, at] = [d, i];
+  }
+  return { x: ((at % MASK) + 0.5) / MASK, y: (Math.floor(at / MASK) + 0.5) / MASK };
+}
+
+/** Maskenin 0,5 eş yükselti çizgisi (yürüyen kareler). Fotoğrafın kenarına dayanan yiyecekte çizgi kenarda kapanır. */
+export function outlineOf(m: Float32Array, size = MASK): string {
+  const W = size + 2;
+  const at = (r: number, c: number) => (r < 1 || c < 1 || r > size || c > size ? 0 : m[(r - 1) * size + c - 1]);
+  const links = new Map<number, number[]>();
+  const link = (a: number, b: number) => {
+    links.set(a, [...(links.get(a) ?? []), b]);
+    links.set(b, [...(links.get(b) ?? []), a]);
+  };
+  // Kenar numarası: yatay (r,c)-(r,c+1) → 2(rW+c), dikey (r,c)-(r+1,c) → 2(rW+c)+1
+  for (let r = 0; r < W - 1; r++)
+    for (let c = 0; c < W - 1; c++) {
+      const [a, b, d, e] = [at(r, c) > 0.5, at(r, c + 1) > 0.5, at(r + 1, c + 1) > 0.5, at(r + 1, c) > 0.5];
+      const top = 2 * (r * W + c);
+      const left = top + 1;
+      const right = 2 * (r * W + c + 1) + 1;
+      const bottom = 2 * ((r + 1) * W + c);
+      const cut = [a !== b && top, b !== d && right, d !== e && bottom, e !== a && left].filter((x) => x !== false);
+      if (cut.length === 2) link(cut[0], cut[1]);
+      else if (cut.length === 4) {
+        // Çapraz iki köşe: ortadaki değer hangisiyse o birleşik sayılır
+        const joined = (at(r, c) + at(r, c + 1) + at(r + 1, c + 1) + at(r + 1, c)) / 4 > 0.5;
+        if (joined === a) {
+          link(top, right);
+          link(bottom, left);
+        } else {
+          link(top, left);
+          link(bottom, right);
+        }
+      }
+    }
+  const unit = (v: number) => Math.round(Math.min(1, Math.max(0, (v - 0.5) / size)) * 1000);
+  const point = (edge: number) => {
+    const r = Math.floor(edge / 2 / W);
+    const c = (edge >> 1) % W;
+    const vertical = edge % 2 === 1;
+    const from = at(r, c);
+    const to = vertical ? at(r + 1, c) : at(r, c + 1);
+    const s = (0.5 - from) / (to - from);
+    return `${unit(c + (vertical ? 0 : s))} ${unit(r + (vertical ? s : 0))}`;
+  };
+  let path = '';
+  while (links.size) {
+    const [start] = links.keys();
+    const loop: number[] = [];
+    let now: number | undefined = start;
+    while (now !== undefined) {
+      loop.push(now);
+      const next: number[] = links.get(now) ?? [];
+      links.delete(now);
+      now = next.find((x) => links.has(x));
+    }
+    // Birkaç noktalık kırıntı çizilmez
+    if (loop.length >= 8) path += `M${loop.map(point).join('L')}Z`;
+  }
+  return path;
 }

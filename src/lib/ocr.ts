@@ -82,13 +82,17 @@ export async function recognizeLabel(image: Blob, onProgress?: (ratio: number) =
   });
 }
 
-/** Uygulamanın çağırdığı tek işlev: fotoğraf → 100 g değerleri. `signal` iptal edilirse OcrCancelled ile reddedilir. */
-export async function scanLabel(image: Blob, options: { onProgress?: (ratio: number) => void; signal?: AbortSignal } = {}): Promise<LabelResult> {
-  const { onProgress, signal } = options;
+/**
+ * Uygulamanın çağırdığı tek işlev: fotoğraf → 100 g değerleri. `signal` iptal edilirse OcrCancelled ile reddedilir.
+ * `reads` aynı etiketin önceki fotoğraflarından okunanlardır; yenisi eklenir ve hepsi birbiriyle karşılaştırılır (docs/etiket-okuma.md).
+ */
+export async function scanLabel(image: Blob, options: { reads?: string[]; onProgress?: (ratio: number) => void; signal?: AbortSignal } = {}): Promise<LabelResult> {
+  const { reads = [], onProgress, signal } = options;
   if (signal?.aborted) throw new OcrCancelled();
   signal?.addEventListener('abort', cancelRecognition, { once: true });
   try {
-    return parseLabel(await recognizeLabel(image, onProgress, signal));
+    reads.push(await recognizeLabel(image, onProgress, signal));
+    return parseLabel(reads.join('\f'));
   } finally {
     signal?.removeEventListener('abort', cancelRecognition);
   }

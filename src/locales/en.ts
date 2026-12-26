@@ -1,5 +1,14 @@
 /** Türkçe kaynak metin → İngilizce karşılığı. Eksik veya fazla anahtarı tests/unit/i18n.test.ts yakalar. */
 export const EN: Record<string, string> = {
+  'Kilo ölçümleriniz telefonunuzun sağlık uygulamasından okunur. Yalnız kilo istenir, hiçbir şey yazılmaz.': 'Your weight readings are read from your phone\'s health app. Only weight is requested; nothing is written.',
+  'Sağlık uygulamasından al': 'Get from health app',
+  'Ya da dosyadan alın:': 'Or import from a file:',
+  'Sağlık uygulamasına ulaşılamadı ya da izin verilmedi. İzni telefonun ayarlarından açabilirsiniz.': 'The health app is unavailable or permission was not given. You can allow it in your phone\'s settings.',
+  'Kamera yalnız siz fotoğraf çekerken veya barkod okuturken kullanılır. Bildirim izni yalnız hatırlatıcı kurarsanız, kilo okuma izni yalnız sağlık uygulamasından kilo almak isterseniz sorulur. Konum ve rehber izni istenmez.': 'The camera is used only while you take a photo or scan a barcode. Notification permission is asked only if you set a reminder, and weight-reading permission only if you import weight from the health app. Location and contacts are never requested.',
+  'Hepsi tek yemekse': 'If it is all one dish',
+  'Ayrı ayrı yiyeceklerse': 'If they are separate foods',
+  'Bu hangisi olabilir?': 'Which of these is it?',
+  '{0} numaralı yiyecek hangisi?': 'Which food is number {0}?',
   'çay bardağı': 'tea glass (100 ml)',
   'diş': 'clove',
   'demet': 'bunch',
@@ -826,7 +835,7 @@ export const EN: Record<string, string> = {
   'Dosya okunuyor…': 'Reading file…',
   'Dosya seç': 'Choose file',
   'Kilo dosyası seç': 'Choose weight file',
-  'Bu dosyada kilo kaydı bulunamadı.': 'No weight entries were found in this file.',
+  'Kilo kaydı bulunamadı.': 'No weight entries were found in this file.',
   '{0} yeni ölçüm bulundu.': '{0} new measurements found.',
   '{0} gün için zaten kaydınız var; onlara dokunulmaz.': 'You already have entries for {0} days; they will not be changed.',
   '{0} satır okunamadı.': '{0} lines could not be read.',
@@ -873,7 +882,7 @@ export const EN: Record<string, string> = {
   'Profil, öğünler, fotoğraflar, su, kilo, notlar, özel yemekler, tarifler, plan, alışveriş listesi ve ayarlar bu cihazdan kalıcı olarak silinir.': 'Your profile, meals, photos, water, weight, notes, custom foods, recipes, plan, shopping list and settings will be permanently deleted from this device.',
 
   // Besin etiketi okuma
-  'Etiketteki değerler okunamadı. Tabloyu yakından, düz ve parlamadan çekin ya da değerleri elle yazın.': 'The values on the label could not be read. Take the photo close up, straight on and without glare, or type the values in.',
+  'Etiketteki değerler okunamadı. Tabloyu yakından, düz ve parlamadan bir kez daha çekin ya da değerleri elle yazın.': 'The values on the label could not be read. Take another photo of the table up close, flat and without glare, or type the values.',
   'Etiket okunamadı. Tekrar deneyin ya da değerleri elle yazın.': 'The label could not be read. Try again or type the values in.',
   'Okuma dosyaları henüz inmemiş ve çevrimdışısınız. Değerleri elle yazabilirsiniz.': 'The reading files have not been downloaded yet and you are offline. You can type the values in.',
   'Etiketi çek': 'Photograph label',
@@ -890,7 +899,7 @@ export const EN: Record<string, string> = {
   'Etikette okunamadı; paketten yazın.': 'Not readable on the label; type it in from the package.',
   'Şeker': 'Sugar',
   'Tuz': 'Salt',
-  'Etiket güvenilir okunamadı; yanlış sayı girmemek için forma bir şey yazılmadı. Tabloyu yakından, düz ve parlamadan çekin ya da değerleri elle yazın.': 'The label could not be read reliably; nothing was filled in, to avoid wrong numbers. Take the photo close up, straight on and without glare, or type the values in.',
+  'Etiket güvenilir okunamadı; yanlış sayı girmemek için forma bir şey yazılmadı. Bir fotoğraf daha çekin: iki fotoğraf birlikte okunur.': 'The label could not be read reliably, so nothing was filled in to avoid wrong numbers. Take another photo: both are read together.',
   'Besin etiketinden doldur (deneysel)': 'Fill in from the nutrition label (experimental)',
   'Besin etiketini okuma (deneysel)': 'Reading nutrition labels (experimental)',
   'Özel yemek eklerken paketin besin tablosunu çekersiniz; okunabilen değerler forma yazılır, siz paketle karşılaştırıp kaydedersiniz. Fotoğraf cihazınızda okunur ve saklanmaz.': 'When adding a custom food you photograph the nutrition table; the values that can be read are filled in, and you check them against the package before saving. The photo is read on your device and not stored.',

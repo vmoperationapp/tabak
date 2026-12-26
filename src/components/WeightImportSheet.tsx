@@ -17,7 +17,7 @@ export function WeightImportSheet({ open, today, onClose }: { open: boolean; tod
   );
 }
 
-type State = { kind: 'idle' | 'busy' | 'empty' | 'error' } | { kind: 'ready'; rows: ImportedWeight[]; existing: number; skipped: number };
+type State = { kind: 'idle' | 'busy' | 'empty' | 'error' | 'denied' } | { kind: 'ready'; rows: ImportedWeight[]; existing: number; skipped: number };
 
 function ImportForm({ today, onClose }: { today: string; onClose: () => void }) {
   const toast = useToast();
@@ -31,17 +31,44 @@ function ImportForm({ today, onClose }: { today: string; onClose: () => void }) 
     try {
       const { readWeightFile } = await import('../lib/weightImport');
       const { rows, skipped } = await readWeightFile(file);
-      const past = rows.filter((r) => r.date <= today);
-      const have = new Set((await db.weights.toCollection().primaryKeys()) as string[]);
-      const fresh = past.filter((r) => !have.has(r.date));
-      setState(past.length ? { kind: 'ready', rows: fresh, existing: past.length - fresh.length, skipped } : { kind: 'empty' });
+      await offer(rows, skipped);
     } catch {
       setState({ kind: 'error' });
     }
   }
 
+  async function offer(rows: ImportedWeight[], skipped = 0) {
+    const past = rows.filter((r) => r.date <= today);
+    const have = new Set((await db.weights.toCollection().primaryKeys()) as string[]);
+    const fresh = past.filter((r) => !have.has(r.date));
+    setState(past.length ? { kind: 'ready', rows: fresh, existing: past.length - fresh.length, skipped } : { kind: 'empty' });
+  }
+
+  /** Yalnız telefon uygulamasında: Health Connect ya da Apple Health */
+  async function fromPhone() {
+    if (!__NATIVE__) return;
+    setState({ kind: 'busy' });
+    try {
+      const { readHealthWeights } = await import('../lib/native');
+      const rows = await readHealthWeights();
+      if (rows) await offer(rows);
+      else setState({ kind: 'denied' });
+    } catch {
+      setState({ kind: 'denied' });
+    }
+  }
+
   return (
     <div className="prose">
+      {__NATIVE__ && (
+        <>
+          <p>{t('Kilo ölçümleriniz telefonunuzun sağlık uygulamasından okunur. Yalnız kilo istenir, hiçbir şey yazılmaz.')}</p>
+          <button type="button" className="btn btn-primary btn-block" disabled={state.kind === 'busy'} onClick={() => void fromPhone()}>
+            {t('Sağlık uygulamasından al')}
+          </button>
+          <p>{t('Ya da dosyadan alın:')}</p>
+        </>
+      )}
       <p>
         <strong>iPhone:</strong> {t('Sağlık uygulamasında sağ üstteki profil resminize, sonra “Tüm Sağlık Verilerini Dışa Aktar”a dokunun ve oluşan zip dosyasını burada seçin.')}
       </p>
@@ -54,7 +81,8 @@ function ImportForm({ today, onClose }: { today: string; onClose: () => void }) 
         <input type="file" name="weight-file" accept=".zip,.xml,.csv,application/zip,text/xml,text/csv" onChange={pick} disabled={state.kind === 'busy'} aria-label={t('Kilo dosyası seç')} />
       </label>
       <div role="status">
-        {state.kind === 'empty' && <p>{t('Bu dosyada kilo kaydı bulunamadı.')}</p>}
+        {state.kind === 'empty' && <p>{t('Kilo kaydı bulunamadı.')}</p>}
+        {state.kind === 'denied' && <p>{t('Sağlık uygulamasına ulaşılamadı ya da izin verilmedi. İzni telefonun ayarlarından açabilirsiniz.')}</p>}
         {state.kind === 'error' && <p>{t('Dosya okunamadı.')}</p>}
         {state.kind === 'ready' && (
           <>

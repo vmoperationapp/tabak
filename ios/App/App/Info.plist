@@ -22,6 +22,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Öğün fotoğrafı çekmek ve barkod okumak için kullanılır. Görüntü cihazınızdan çıkmaz.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>İsterseniz kilo ölçümleriniz Sağlık uygulamasından okunup kilo günlüğünüze eklenir. Başka sağlık verisi okunmaz, hiçbir yere gönderilmez.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Tabak, Sağlık uygulamasına veri yazmaz.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Öğününüze galeriden fotoğraf eklemek için kullanılır. Fotoğraf cihazınızdan çıkmaz.</string>
 	<key>LSRequiresIPhoneOS</key>

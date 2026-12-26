@@ -91,7 +91,7 @@ await step('Öğün kaydı', async () => {
   await page.locator('.cta-dock a').click();
   await page.getByLabel('Yemek ara').fill('mercimek corbasi');
   await page.getByRole('button', { name: /Mercimek çorbası/ }).first().click();
-  await page.getByRole('dialog').getByRole('button', { name: /ekle/i }).last().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Öğüne ekle', exact: true }).click();
   await page.locator('.savebar button').last().click();
   await page.locator('a.list-row', { hasText: 'Mercimek çorbası' }).waitFor();
 });
@@ -168,6 +168,25 @@ await step('Hatırlatıcı bildirimi saatinde geliyor', async () => {
   sh('am', 'start', '-n', `${PKG}/.MainActivity`);
   return `${time} için "${n}", kurulu alarm satırı ${alarms}`;
 }, 330_000);
+await step('Health Connect’ten kilo: izin ekranı açılıyor, izin yoksa veri uydurulmuyor', async () => {
+  await go('#/kilo');
+  await page.getByRole('button', { name: /uygulamadan|Başka/ }).first().click();
+  await page.getByRole('button', { name: 'Sağlık uygulamasından al' }).click();
+  const app = await opens('izin ekranı', /healthconnect|health\.connect|permission/i);
+  await wait(1500);
+  await back();
+  await page.getByText(/izin verilmedi|bulunamadı|yeni ölçüm/).waitFor();
+  // İzin verilince sorgu çalışmalı; öykünücüde kayıt olmadığı için boş dönmesi beklenir
+  sh('pm', 'grant', PKG, 'android.permission.health.READ_WEIGHT');
+  await open();
+  await go('#/kilo');
+  await page.getByRole('button', { name: /uygulamadan|Başka/ }).first().click();
+  await page.getByRole('button', { name: 'Sağlık uygulamasından al' }).click();
+  await wait(3000);
+  if (!top().includes(PKG)) await back(); // geçmiş izni ayrıca sorulabilir
+  await page.getByText('Kilo kaydı bulunamadı.').waitFor();
+  return app;
+});
 await step('Yedek dosyası paylaşım menüsüne veriliyor', async () => {
   await go('#/ayarlar/yedek');
   await page.getByRole('button', { name: 'Yedeği indir' }).click();

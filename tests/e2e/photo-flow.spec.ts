@@ -6,7 +6,7 @@ import { heroNumber, startWithoutProfile } from './helpers';
 test.use({ serviceWorkers: 'block' });
 const WORKER = `onmessage = (e) => {
   // Gerçek worker gibi indirmenin bittiğini önbelleğe yazar (src/lib/visionDownload.ts)
-  if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => c.put('/sahte/model.json', new Response('{}'))).then(() => postMessage({ type: 'ready', ms: 1 }));
+  if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => Promise.all(['model.json', 'tabak-ayir-1.onnx'].map((f) => c.put('/sahte/' + f, new Response('{}'))))).then(() => postMessage({ type: 'ready', ms: 1 }));
   // Dokunulan yer kare ve küçük gelir: ona başka yanıt ver
   if (e.data.type === 'classify' && e.data.width === 70 && e.data.height === 70) postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [{ id: 'cacik', score: 0.09 }] });
   else if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [
@@ -150,6 +150,50 @@ test('model cihazda yoksa sormadan indirilmez; indirince aynı fotoğraf incelen
   await expect(page.getByRole('group', { name: 'Olası yemekler' })).toHaveCount(0);
   await get.click();
   await expect(page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button')).toHaveCount(3);
+});
+
+test('eski sürümden gelen kişiye yalnız eksik olan küçük dosya sorulur', async ({ page }) => {
+  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
+  await startWithoutProfile(page);
+  // Eski sürümden kalan durum: özellik açık, önbellekte ana model var ama ayırıcı yok. Sayfa yenilenmez: Playwright'ın WebKit'i service
+  // worker kapalıyken önbelleği yenilemede boşaltıyor.
+  await page.evaluate(async () => {
+    await (await caches.open('tabak-gorsel-siglip2')).put('/sahte/model.json', new Response('{}'));
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('tabak');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put({ key: 'visionEnabled', value: true });
+        tx.oncomplete = () => (open.result.close(), resolve());
+      };
+    });
+  });
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
+  const get = page.getByRole('button', { name: /^Modeli indir \(\d{1,2} MB\)/ });
+  await get.click();
+  await expect(page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button')).toHaveCount(3);
+});
+
+test('emin olunmayan yiyecekte ad iddia edilmez, numarasıyla sorulur', async ({ page }) => {
+  const outline = 'M100 300L400 300L400 700L100 700Z';
+  const body = WORKER.replaceAll("ms: 900, guesses: [\n", `ms: 900, parts: e.data.parts ? [{ id: 'pirinc-pilavi', x: 0.75, y: 0.5, outline: '${outline}' }, { id: 'cacik', choices: ['cacik', 'yogurt', 'ayran'], x: 0.25, y: 0.5, outline: '${outline}' }] : [], guesses: [\n`);
+  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  await startWithoutProfile(page);
+  await page.goto('./#/ayarlar/gorsel');
+  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
+  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.goto('./#/');
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
+  const ask = page.getByRole('group', { name: '2 numaralı yiyecek hangisi?' });
+  await expect(ask.getByRole('button')).toHaveText([/Cacık/, /Yoğurt/, /Ayran/]);
+  await expect(page.locator('.part-lines path')).toHaveCount(2);
+  // Tek yemek de parçalanmış olabilir: bütün fotoğrafın ilk tahmini katlanmadan görünür
+  await expect(page.getByRole('group', { name: 'Hepsi tek yemekse' }).getByRole('button')).toHaveText([/Kuru fasulye/]);
+  await ask.getByRole('button', { name: 'Ayran' }).click();
+  await expect(page.locator('.selected-items')).toContainText('Ayran');
+  await expect(page.locator('.part-pin.on')).toHaveText(['2']);
+  await expect(page.locator('.part-lines path.on')).toHaveCount(1);
 });
 
 test('fotoğrafta ayırt edilemeyen yemekler tek satırda, türü seçilerek eklenir', async ({ page }) => {

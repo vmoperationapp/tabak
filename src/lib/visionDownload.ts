@@ -1,4 +1,4 @@
-import { MODEL_CACHE, OLD_CACHES } from './visionConfig';
+import { MODEL_CACHE, OLD_CACHES, VISION_MODEL } from './visionConfig';
 
 /**
  * Görsel modelin indirilmesi. Dosya parçalıdır (scripts/ml/model-export.py): her biten parça önbelleğe yazılır, bağlantı koparsa
@@ -68,7 +68,33 @@ export async function loadModel(dir: string, onProgress: (loaded: number, total:
   return out;
 }
 
-/** Model bu cihaza bütünüyle indirilmiş mi? */
+/** Tabağı ayıran ek model: ana modelle aynı önbellekte durur, eski sürümünün dosyası silinir */
+export async function loadSplitter(url: string): Promise<Uint8Array> {
+  const cache = await openCache();
+  const have = await cache?.match(url);
+  if (have) return new Uint8Array(await have.arrayBuffer());
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Tabak ayırma dosyası yüklenemedi');
+  const bytes = await res.arrayBuffer();
+  await cache?.put(url, new Response(bytes.slice(0))).catch(() => undefined);
+  if (cache) {
+    for (const r of await cache.keys()) if (r.url.includes('/tabak-ayir-') && !r.url.endsWith(url)) await cache.delete(r);
+    // 1.5.0'ın ayırma dosyası service worker önbelleğindeydi
+    const old = await caches.open('tabak-gorsel-model');
+    for (const r of await old.keys()) if (r.url.includes('/tabak-pool-')) await old.delete(r);
+  }
+  return new Uint8Array(bytes);
+}
+
+/** İncelemeden önce indirilmesi gereken yaklaşık MB; 0 ise her şey cihazda. Eski sürümden gelen kullanıcıya yalnız eksik dosya sorulur. */
+export async function missingVisionMb(): Promise<number> {
+  if (__NATIVE__) return 0;
+  const urls = (await (await openCache())?.keys())?.map((r) => r.url) ?? [];
+  if (!urls.some((u) => u.endsWith('/model.json'))) return VISION_MODEL.approxDownloadMb;
+  return urls.some((u) => u.endsWith(VISION_MODEL.splitter)) ? 0 : VISION_MODEL.splitterMb;
+}
+
+/** Ana model bu cihaza bütünüyle indirilmiş mi? */
 export async function isVisionModelCached(): Promise<boolean> {
   if (__NATIVE__) return true;
   const cache = await openCache();

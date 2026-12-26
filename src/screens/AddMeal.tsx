@@ -194,6 +194,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const range = useMemo(() => kcalRange(items), [items]);
   const photoUrl = useObjectUrl(photo?.blob);
   const parts = !picking && found && found.blob === photo?.blob ? found.parts : [];
+  const isPicked = (p: Part) => items.some((x) => x.foodId === p.id || p.twins?.includes(x.foodId) || p.choices?.includes(x.foodId));
 
   const change = <T,>(setter: (v: T) => void) => (v: T) => {
     setter(v);
@@ -465,8 +466,13 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         <div className={picking || parts.length ? 'photo-preview whole' : 'photo-preview'}>
             <img src={photoUrl} alt={t('Öğün fotoğrafı önizlemesi')} width={photo.width} height={photo.height} />
             {/* Yerler aşağıdaki listede aynı numarayla yazılıdır */}
+            {parts.length > 0 && (
+              <svg className="part-lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                {parts.map((p, i) => p.outline && <path key={i} className={isPicked(p) ? 'on' : undefined} d={p.outline} />)}
+              </svg>
+            )}
             {parts.map((p, i) => (
-              <span key={p.id} className={items.some((x) => x.foodId === p.id) ? 'part-pin on' : 'part-pin'} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }} aria-hidden="true">{i + 1}</span>
+              <span key={i} className={isPicked(p) ? 'part-pin on' : 'part-pin'} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }} aria-hidden="true">{i + 1}</span>
             ))}
             {picking && (
               <button type="button" className="spot-layer" aria-label={t('Fotoğraf: tanınacak yiyeceğe dokunun')} onClick={pickSpot}>

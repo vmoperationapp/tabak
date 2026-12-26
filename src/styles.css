@@ -1486,6 +1486,26 @@ fieldset > legend {
   background: var(--limon);
   color: var(--limon-ink);
 }
+.part-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Beyaz çizgi her yemeğin üstünde görünsün diye koyu gölgeli */
+.part-lines path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.8));
+}
+.part-lines path.on {
+  stroke: var(--limon);
+  stroke-width: 3.5;
+}
 .part-no {
   width: 30px;
   height: 30px;
@@ -1549,6 +1569,26 @@ fieldset > legend {
 .guess-twins .guess {
   border-bottom: 0;
 }
+/* Tek yemek mi, ayrı yiyecekler mi: bütün fotoğrafın tahmini ile parçaların başlığı */
+.guess-whole {
+  padding-top: 10px;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+.guess-ask {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.guess-ask .grow {
+  flex: 1;
+  min-width: 0;
+}
+.guess-ask p {
+  line-height: 30px;
+}
+.guess-ask .twins,
 .guess-twins .twins {
   display: flex;
   flex-wrap: wrap;

@@ -25,6 +25,8 @@ type State = { kind: 'idle' } | { kind: 'busy'; progress: number } | { kind: 'do
 export function LabelReader({ onResult }: { onResult: (r: LabelResult) => void }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   const abort = useRef<AbortController>(null);
+  // Aynı etiketin ikinci fotoğrafı öncekinin eksiğini kapatır; bu sayfa kapanınca okumalar da gider
+  const reads = useRef<string[]>([]);
   useEffect(
     () => () => {
       if (!abort.current) return;
@@ -46,17 +48,18 @@ export function LabelReader({ onResult }: { onResult: (r: LabelResult) => void }
     try {
       const { scanLabel } = await import('../lib/ocr');
       const result = await scanLabel(file, {
+        reads: reads.current,
         signal: ctl.signal,
         onProgress: (progress) => !ctl.signal.aborted && setState({ kind: 'busy', progress }),
       });
       if (ctl.signal.aborted) return;
       if (result.missing.length === FORM_FIELDS.length) {
-        setState({ kind: 'error', message: t('Etiketteki değerler okunamadı. Tabloyu yakından, düz ve parlamadan çekin ya da değerleri elle yazın.') });
+        setState({ kind: 'error', message: t('Etiketteki değerler okunamadı. Tabloyu yakından, düz ve parlamadan bir kez daha çekin ya da değerleri elle yazın.') });
         return;
       }
       // Şüpheli sonucun sayıları forma yazılmaz: ölçümde bu grupta her 10 değerden 4'ü yanlıştı (docs/etiket-okuma.md)
       if (result.suspect) {
-        setState({ kind: 'error', message: t('Etiket güvenilir okunamadı; yanlış sayı girmemek için forma bir şey yazılmadı. Tabloyu yakından, düz ve parlamadan çekin ya da değerleri elle yazın.') });
+        setState({ kind: 'error', message: t('Etiket güvenilir okunamadı; yanlış sayı girmemek için forma bir şey yazılmadı. Bir fotoğraf daha çekin: iki fotoğraf birlikte okunur.') });
         return;
       }
       setState({ kind: 'done', result });

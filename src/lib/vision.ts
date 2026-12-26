@@ -1,7 +1,7 @@
 import type { VisionGuess } from './visionScore';
 import type { Part } from './visionParts';
 import { MODEL_CACHE, OLD_CACHES } from './visionConfig';
-import { isVisionModelCached } from './visionDownload';
+import { missingVisionMb } from './visionDownload';
 import { tapSquare, type Spot } from './visionCrop';
 
 /**
@@ -65,8 +65,8 @@ export function prepareVision(onProgress?: (p: Progress) => void): Promise<numbe
   return readyPromise;
 }
 
-/** İnceleme indirme gerektirmeden başlayabilir mi? (Önbellek kapalıysa bile bu oturumda yüklenen model kullanılır.) */
-export const visionAvailable = async () => loaded || isVisionModelCached();
+/** İnceleme başlamadan önce inecek MB; 0 ise hemen başlar. (Önbellek kapalıysa bile bu oturumda yüklenen model kullanılır.) */
+export const visionMissing = async () => (loaded ? 0 : missingVisionMb());
 
 /**
  * Fotoğrafı ana iş parçacığında çözüp RGBA piksellerini döndürür (fotoğraflar zaten en çok

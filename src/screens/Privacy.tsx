@@ -30,7 +30,11 @@ export function PrivacyScreen() {
 
       <section className="prose">
         <h2>{t('İzinler')}</h2>
-        <p>{t('Kamera yalnız siz fotoğraf çekerken veya barkod okuturken, mikrofon yalnız siz mikrofon düğmesine dokununca kullanılır. Konum, rehber ve bildirim izni istenmez.')}</p>
+        <p>
+          {__NATIVE__
+            ? t('Kamera yalnız siz fotoğraf çekerken veya barkod okuturken kullanılır. Bildirim izni yalnız hatırlatıcı kurarsanız, kilo okuma izni yalnız sağlık uygulamasından kilo almak isterseniz sorulur. Konum ve rehber izni istenmez.')
+            : t('Kamera yalnız siz fotoğraf çekerken veya barkod okuturken, mikrofon yalnız siz mikrofon düğmesine dokununca kullanılır. Konum, rehber ve bildirim izni istenmez.')}
+        </p>
       </section>
 
       <section className="prose">

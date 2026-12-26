@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Food } from '../lib/types';
 import type { VisionGuess } from '../lib/visionScore';
 import type { Part } from '../lib/visionParts';
-import { classifyPhoto, prepareVision, visionAvailable, type Progress } from '../lib/vision';
-import { VISION_MODEL } from '../lib/visionConfig';
+import { classifyPhoto, prepareVision, visionMissing, type Progress } from '../lib/vision';
 import type { Spot } from '../lib/visionCrop';
 import { typicalPortion } from '../data/typical';
 import { describePortion, makeItem, scaleNutrients } from '../lib/portions';
@@ -16,8 +15,8 @@ import { Plate } from './Plate';
 
 type State =
   | { kind: 'loading' }
-  | { kind: 'missing' }
-  | { kind: 'done'; guesses: VisionGuess[]; parts: Part[]; ms: number }
+  | { kind: 'missing'; mb: number }
+  | { kind: 'done'; guesses: VisionGuess[]; whole?: VisionGuess; parts: Part[]; ms: number }
   | { kind: 'error'; message: string };
 
 const mb = (b: number) => fmt0(b / 1e6);
@@ -96,6 +95,27 @@ export function VisionSuggestions({
     );
   };
 
+  /** Yeri belli ama adından emin olunmayan yiyecek: ad iddia edilmez, kullanıcı seçer */
+  const question = (p: Part, mark: number) => {
+    const list = [...new Set(p.choices)].map((x) => foods.get(x)).filter((f) => f !== undefined);
+    if (!list.length) return null;
+    return (
+      <div key={`${mark}-${p.id}`} className="guess-ask" role="group" aria-label={t('{0} numaralı yiyecek hangisi?', mark)}>
+        <span className="part-no" aria-hidden="true">{mark}</span>
+        <div className="grow">
+          <p>{t('Bu hangisi olabilir?')}</p>
+          <div className="twins">
+            {list.map((f) => (
+              <button key={f.id} type="button" className="chip" aria-pressed={selected.has(f.id)} onClick={() => onToggle(f)}>
+                {f.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const row = (id: string, mark?: number) => {
     const f = foods.get(id);
     if (!f) return null;
@@ -123,18 +143,20 @@ export function VisionSuggestions({
     let alive = true;
     const setState = (s: State) => setLast({ blob, spot, state: s });
     // Model yoksa sormadan indirilmez: eski sürümde özelliği açmış kişinin mobil verisi habersiz harcanmasın
-    visionAvailable()
-      .then((here) => (here ? classifyPhoto(blob, spot) : null))
-      .then((r) => {
+    visionMissing()
+      .then(async (mb) => ({ mb, r: mb ? null : await classifyPhoto(blob, spot) }))
+      .then(({ mb, r }) => {
         if (!alive) return;
         if (!r) {
-          setState({ kind: 'missing' });
+          setState({ kind: 'missing', mb });
           return;
         }
         // Tek yiyecek görülüyorsa bütün fotoğrafın önerileri yeterli
         const parts = r.parts.length > 1 ? r.parts : [];
-        const isPart = (id: string) => parts.some((p) => p.id === id || p.twins?.includes(id));
-        setState({ kind: 'done', guesses: r.guesses.filter((g) => !isPart(g.id)), parts, ms: r.ms });
+        const isPart = (id: string) => parts.some((p) => p.id === id || p.twins?.includes(id) || p.choices?.includes(id));
+        // Tek yemek de parçalara ayrılmış olabilir (imam bayıldının üstündeki domates gibi): bütün fotoğrafın ilk tahmini katlanmaz
+        const whole = parts.length && r.guesses[0] && !isPart(r.guesses[0].id) ? r.guesses[0] : undefined;
+        setState({ kind: 'done', guesses: r.guesses.filter((g) => g !== whole && !isPart(g.id)), whole, parts, ms: r.ms });
         if (!spot) report.current(blob, parts);
       })
       .catch((e) => {
@@ -161,7 +183,7 @@ export function VisionSuggestions({
       )}
       {state.kind === 'missing' && (
         <div className="model-missing">
-          <p>{t('Fotoğrafı inceleyen model bu cihazda yok ya da yenilendi. Yaklaşık {0} MB indirilir, bir kez iner ve sonra çevrimdışı çalışır.', VISION_MODEL.approxDownloadMb)}</p>
+          <p>{t('Fotoğrafı inceleyen model bu cihazda yok ya da yenilendi. Yaklaşık {0} MB indirilir, bir kez iner ve sonra çevrimdışı çalışır.', state.mb)}</p>
           {download?.failed && <p className="error-text" role="alert">{t('Model yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.')}</p>}
           {download && !download.failed ? (
             <div role="status">
@@ -173,7 +195,7 @@ export function VisionSuggestions({
               </p>
             </div>
           ) : (
-            <button type="button" className="btn btn-secondary btn-block" onClick={fetchModel}>{t('Modeli indir ({0} MB)', VISION_MODEL.approxDownloadMb)}</button>
+            <button type="button" className="btn btn-secondary btn-block" onClick={fetchModel}>{t('Modeli indir ({0} MB)', state.mb)}</button>
           )}
         </div>
       )}
@@ -183,9 +205,16 @@ export function VisionSuggestions({
           <p style={{ marginTop: 6 }}>{spot ? t('Burada katalogdaki bir yemek tanınamadı. Başka bir yere dokunun ya da yemeği aşağıdan arayın.') : t('Fotoğrafta katalogdaki bir yemek tanınamadı. Yemeği aşağıdan arayarak ekleyin.')}</p>
         ) : (
           <>
+            {state.whole && (
+              <div className="guess-list" role="group" aria-label={t('Hepsi tek yemekse')}>
+                <p className="guess-whole">{t('Hepsi tek yemekse')}</p>
+                {suggestion(state.whole)}
+              </div>
+            )}
             {state.parts.length > 0 && (
               <div className="guess-list" role="group" aria-label={t('Tabakta ayrı ayrı görünenler')}>
-                {state.parts.map((p, i) => suggestion(p, i + 1))}
+                {state.whole && <p className="guess-whole">{t('Ayrı ayrı yiyeceklerse')}</p>}
+                {state.parts.map((p, i) => (p.choices ? question(p, i + 1) : suggestion(p, i + 1)))}
               </div>
             )}
             {state.guesses.length > 0 &&

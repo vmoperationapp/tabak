@@ -1,7 +1,10 @@
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
+import { Health } from '@capgo/capacitor-health';
+import { dateKey } from './dates';
 import type { ReminderEvent } from './ics';
+import type { ImportedWeight } from './weightImport';
 
 /**
  * Yalnız iOS/Android uygulamasında yüklenen parçalar (docs/native.md). Web derlemesinde `__NATIVE__` false olduğundan bu dosya
@@ -39,7 +42,8 @@ const CHANNEL = 'hatirlatici';
 
 /**
  * Hatırlatıcıları telefonun kendi bildirimi olarak her gün yineletir; sunucu yoktur. Önce eskileri kaldırılır, boş liste hepsini kapatır.
- * Bildirim izni verilmezse false döner ve hiçbir şey kurulmaz. Dakiklik izni (exact alarm) istenmez: telefon birkaç dakika kaydırabilir.
+ * Bildirim izni verilmezse false döner ve hiçbir şey kurulmaz. Dakiklik izni (exact alarm) istenmez: telefon birkaç dakika kaydırabilir;
+ * `isExactNotification: false` olmazsa eklenti "Alarmlar ve hatırlatıcılar" ayar ekranını açıyor.
  */
 export async function scheduleReminders(events: ReminderEvent[], channelName: string): Promise<boolean> {
   if (events.length) {
@@ -56,8 +60,23 @@ export async function scheduleReminders(events: ReminderEvent[], channelName: st
   await LocalNotifications.schedule({
     notifications: events.map((e, i) => {
       const [hour, minute] = e.time.split(':').map(Number);
-      return { id: REMINDER_IDS.first + i, title: e.title, body: e.body, channelId: CHANNEL, schedule: { on: { hour, minute }, allowWhileIdle: true } };
+      return { id: REMINDER_IDS.first + i, title: e.title, body: e.body, channelId: CHANNEL, isExactNotification: false, schedule: { on: { hour, minute }, allowWhileIdle: true } };
     }),
   });
   return true;
+}
+
+/**
+ * Telefonun sağlık uygulamasındaki (Health Connect ya da Apple Health) kilo ölçümleri; günün son ölçümü alınır. Yalnız kilo okunur,
+ * hiçbir şey yazılmaz. `null`: sağlık uygulaması yok ya da izin verilmedi. Apple, okuma izninin reddedildiğini uygulamaya bildirmez;
+ * o durumda liste boş gelir.
+ */
+export async function readHealthWeights(): Promise<ImportedWeight[] | null> {
+  if (!(await Health.isAvailable()).available) return null;
+  const status = await Health.requestAuthorization({ read: ['weight'], write: [], requestHistoryAccess: true });
+  if (!status.readAuthorized.includes('weight') && status.readDenied.includes('weight')) return null;
+  const { samples } = await Health.readSamples({ dataType: 'weight', startDate: new Date(2000, 0, 1).toISOString(), endDate: new Date().toISOString(), limit: 10_000, ascending: true });
+  const byDay = new Map<string, number>();
+  for (const s of samples) if (s.value >= 20 && s.value <= 400) byDay.set(dateKey(new Date(s.startDate)), Math.round(s.value * 10) / 10);
+  return [...byDay].map(([date, kg]) => ({ date, kg }));
 }
