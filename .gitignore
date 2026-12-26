@@ -15,6 +15,7 @@ blob-report/
 eval/photos/
 eval/plates/
 eval/plates-blind/
+eval/ai-lab/
 # Derleme öncesi node_modules'tan kopyalanan ONNX Runtime WASM dosyaları
 public/ort/
 .claude/settings.local.json

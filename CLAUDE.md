@@ -23,6 +23,9 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Üyelik, abonelik, hesap, bulut yapay zekâsı ve analitik bu kurallarla çelişir; kullanıcı açıkça karar vermeden AÇMA
   (`docs/yol-haritasi.md` bölüm 5, `docs/karar-ticari.md`). Üyeliğin yalnız tasarımı ve kapalı çekirdeği var: `src/lib/membership.ts`
   (`MEMBERSHIP_ENABLED = false`), `docs/uyelik-mimarisi.md`. Bugünkü özelliklerin hiçbiri paralı yapılmaz.
+- Yapay zekâ test modu (`dev/ai-lab/`, `#/gelistirici`, `docs/ai-test-modu.md`) yalnız `npm run dev` içindedir; kişisel üyelik bağlantısı canlı sürüme EKLENMEZ.
+  Araçlara API anahtarı geçmez, kota dolunca durur, ücretli yola geçmez. Fotoğraf seti ve sonuçlar `eval/ai-lab/` altında kalır. Pakette iz kalırsa
+  `scripts/check-bundle.mjs` derlemeyi durdurur; bu denetimi gevşetme.
 - `scripts/multimodal-bench.mjs calistir` gerçek para harcar: kullanıcı onayı, onun anahtarı ve `--tavan` olmadan çalıştırma
   (`docs/multimodal-karsilastirma.md`).
 

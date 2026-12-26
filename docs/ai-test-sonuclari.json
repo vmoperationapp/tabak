@@ -1,0 +1,872 @@
+{
+ "aciklama": "docs/ai-test-modu.md içindeki ölçümün seti ve yanıtları. Sıra, sorulma sırasıdır. Fotoğraflar depoda yoktur. NutriMass tartıları veri setinin kendisinden alınır.",
+ "kaynaklar": {
+  "n5k-<no>": "Nutrition5k dish_<no>, CC BY 4.0, https://github.com/google-research-datasets/Nutrition5k",
+  "nm-<no>": "NutriMass photo_<no>, CC BY 4.0 (Zenodo)",
+  "tr-*": "Wikimedia Commons; başlık ve lisans aşağıda"
+ },
+ "fotograflar": {
+  "n5k-1562690950": {
+   "kabul": [
+    "/pineapple/",
+    "/broccoli/",
+    "us-cilek|us-yaban-mersini"
+   ],
+   "g": 202,
+   "kcal": 109,
+   "yanit": {
+    "yerel": "us-cilek 150 g 54; us-yaban-mersini 150 g 96",
+    "gpt-6.2-sol": "(Broccoli) 55 g 20; us-cilek 45 g 14; us-yaban-mersini 20 g 11; (Pineapple) 85 g 43",
+    "gpt-6-luna": "(Broccoli) 55 g 19; us-cilek 65 g 21; us-yaban-mersini 15 g 9; (Pineapple chunks) 75 g 38",
+    "claude-sonnet-5-6": "(roasted broccoli) 80 g 60; (pineapple chunks) 130 g 65; us-cilek 70 g 22; us-yaban-mersini 25 g 14"
+   }
+  },
+  "tr-lahmacun_1": {
+   "kabul": [
+    "lahmacun"
+   ],
+   "baslik": "File:Armenian lahmacun (1).JPG",
+   "lisans": "CC0",
+   "yazar": "Agamitsudinho",
+   "yanit": {
+    "yerel": "lahmacun 160 g 368",
+    "gpt-6.2-sol": "lahmacun 300 g 660",
+    "gpt-6-luna": "lahmacun 220 g 550",
+    "claude-sonnet-5-6": "lahmacun 300 g 690"
+   }
+  },
+  "nm-247": {
+   "kabul": [
+    "tavuk-izgara|tavuk-sote",
+    "yumurta-haslama",
+    "makarna"
+   ],
+   "yanit": {
+    "yerel": "makarna 180 g 284; sahanda-yumurta 115 g 230; patates-kizartmasi 120 g 374",
+    "gpt-6.2-sol": "sahanda-yumurta 50 g 90; makarna 120 g 190; tavuk-izgara 45 g 80",
+    "gpt-6-luna": "makarna 180 g 285; sahanda-yumurta 55 g 95; tavuk-izgara 60 g 100",
+    "claude-sonnet-5-6": "makarna 180 g 280; sahanda-yumurta 55 g 110; tavuk-sote 60 g 100"
+   }
+  },
+  "tr-baklava_0": {
+   "kabul": [
+    "baklava"
+   ],
+   "baslik": "File:Iraqi food-Baklava and others.jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Flickr upload bot",
+   "yanit": {
+    "yerel": "baklava 80 g 344; us-sogan-halkasi 120 g 422; us-kizarmis-but 85 g 205",
+    "gpt-6.2-sol": "baklava 650 g 2925; kadayif 110 g 500",
+    "gpt-6-luna": "baklava 850 g 4000",
+    "claude-sonnet-5-6": "baklava 1100 g 4950"
+   }
+  },
+  "tr-cig-kofte_1": {
+   "kabul": [
+    "cig-kofte"
+   ],
+   "baslik": "File:Çiğköfte 2013-11-12 03-26.jpg",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Yakupismail",
+   "yanit": {
+    "yerel": "lavas 70 g 193; cig-kofte 200 g 380",
+    "gpt-6.2-sol": "cig-kofte 320 g 576; lavas 100 g 280",
+    "gpt-6-luna": "cig-kofte 220 g 440; lavas 140 g 385",
+    "claude-sonnet-5-6": "cig-kofte 350 g 700; lavas 160 g 450"
+   }
+  },
+  "nm-136": {
+   "kabul": [
+    "us-avokado",
+    "/corn|rice cake|puffed|crisp ?bread|cracker/",
+    "yumurta-haslama"
+   ],
+   "yanit": {
+    "yerel": "us-avokado 60 g 96; yumurta-haslama 50 g 78; us-tahil-bari 43 g 203",
+    "gpt-6.2-sol": "us-avokado 70 g 112; yumurta-haslama 50 g 78; (Puffed grain cake) 9 g 35",
+    "gpt-6-luna": "us-avokado 70 g 112; yumurta-haslama 50 g 78; (Rice cake) 9 g 35",
+    "claude-sonnet-5-6": "us-avokado 80 g 130; yumurta-haslama 52 g 78; (puffed corn cake) 10 g 38"
+   }
+  },
+  "n5k-1561147967": {
+   "kabul": [
+    "us-peynirli-pizza",
+    "mevsim-salata"
+   ],
+   "g": 85,
+   "kcal": 178,
+   "yanit": {
+    "yerel": "mevsim-salata 150 g 80; us-badem 28 g 170; us-peynirli-pizza 119 g 317",
+    "gpt-6.2-sol": "us-peynirli-pizza 65 g 175; mevsim-salata 45 g 25",
+    "gpt-6-luna": "us-peynirli-pizza 120 g 310; mevsim-salata 70 g 35",
+    "claude-sonnet-5-6": "us-peynirli-pizza 80 g 210; mevsim-salata 60 g 40"
+   }
+  },
+  "nm-88": {
+   "kabul": [
+    "/lettuce|green|salad/",
+    "/mozzarella|cheese/",
+    "domates"
+   ],
+   "yanit": {
+    "yerel": "domates 120 g 22; mevsim-salata 150 g 80",
+    "gpt-6.2-sol": "(Poached egg) 50 g 72; domates 15 g 3; (Lettuce leaf) 6 g 1",
+    "gpt-6-luna": "beyaz-peynir 45 g 120; domates 20 g 4; (Lettuce) 25 g 4",
+    "claude-sonnet-5-6": "(mozzarella cheese) 65 g 165; domates 18 g 3; (lettuce leaf) 10 g 2"
+   }
+  },
+  "n5k-1566920365": {
+   "kabul": [
+    "us-tatli-patates",
+    "yumurta-haslama|us-cirpilmis-yumurta"
+   ],
+   "g": 871,
+   "kcal": 490,
+   "yanit": {
+    "yerel": "us-tatli-patates 150 g 123; dy-ravioli 250 g 245",
+    "gpt-6.2-sol": "(Poutine) 350 g 780",
+    "gpt-6-luna": "beyaz-peynir 180 g 477",
+    "claude-sonnet-5-6": "yumurta-haslama 220 g 115; us-tatli-patates 130 g 130; (green salsa (salsa verde)) 80 g 35"
+   }
+  },
+  "nm-38": {
+   "kabul": [
+    "/chocolate/",
+    "us-cikolatali-kurabiye",
+    "mandalina|portakal"
+   ],
+   "yanit": {
+    "yerel": "portakal 150 g 71",
+    "gpt-6.2-sol": "mandalina 75 g 40; (Plain sweet biscuits (2)) 22 g 105; (Milk chocolate (6 squares)) 30 g 160",
+    "gpt-6-luna": "mandalina 85 g 45; (Plain tea biscuits) 28 g 130; (Dark chocolate) 30 g 160",
+    "claude-sonnet-5-6": "mandalina 75 g 38; (two square butter biscuits) 24 g 115; (milk chocolate, 6 squares) 28 g 150"
+   }
+  },
+  "n5k-1563996509": {
+   "kabul": [
+    "/cauliflower/",
+    "mevsim-salata",
+    "tavuk-izgara|tavuk-sote",
+    "us-firin-patates|patates-kizartmasi"
+   ],
+   "g": 316,
+   "kcal": 365,
+   "yanit": {
+    "yerel": "us-firin-patates 285 g 265; tavuk-izgara 150 g 248",
+    "gpt-6.2-sol": "tavuk-izgara 105 g 173; mevsim-salata 65 g 20; (Cooked cauliflower) 90 g 23; (Roasted potato pieces) 55 g 75",
+    "gpt-6-luna": "tavuk-izgara 100 g 165; mevsim-salata 100 g 25; (Roasted cauliflower) 70 g 25; us-firin-patates 100 g 150",
+    "claude-sonnet-5-6": "tavuk-izgara 120 g 200; mevsim-salata 70 g 70; (cooked cauliflower) 90 g 35; (roasted potatoes) 80 g 110"
+   }
+  },
+  "tr-iskender_0": {
+   "kabul": [
+    "iskender"
+   ],
+   "baslik": "File:Iskender kebab NYC.jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Dencey",
+   "yanit": {
+    "yerel": "sarma 120 g 198; iskender 350 g 700; lavas 70 g 193; pirinc-pilavi 150 g 255",
+    "gpt-6.2-sol": "iskender 400 g 780; sarma 100 g 170; bazlama 90 g 240",
+    "gpt-6-luna": "iskender 420 g 780; beyaz-ekmek 100 g 275; sarma 120 g 200",
+    "claude-sonnet-5-6": "iskender 600 g 1050; sarma 150 g 260; lavas 110 g 300"
+   }
+  },
+  "n5k-1559842047": {
+   "kabul": [
+    "/broccoli/",
+    "armut",
+    "mandalina|portakal"
+   ],
+   "g": 285,
+   "kcal": 154,
+   "yanit": {
+    "yerel": "mandalina 160 g 85; elma 180 g 94",
+    "gpt-6.2-sol": "elma 155 g 81; mandalina 75 g 40; (Broccoli florets) 65 g 22",
+    "gpt-6-luna": "mandalina 100 g 53; armut 180 g 103; (Broccoli) 90 g 31",
+    "claude-sonnet-5-6": "armut 180 g 100; mandalina 80 g 42; (broccoli florets) 80 g 28"
+   }
+  },
+  "n5k-1565711527": {
+   "kabul": [
+    "/brussels/",
+    "us-cirpilmis-yumurta",
+    "dy-patates-mucveri|patates-kizartmasi"
+   ],
+   "g": 302,
+   "kcal": 485,
+   "yanit": {
+    "yerel": "us-cirpilmis-yumurta 110 g 204; pirinc-pilavi 150 g 255",
+    "gpt-6.2-sol": "us-cirpilmis-yumurta 110 g 175; (Roasted Brussels sprouts) 85 g 65; pirinc-pilavi 140 g 230",
+    "gpt-6-luna": "us-cirpilmis-yumurta 160 g 240; pirinc-pilavi 140 g 230; (Brussels sprouts) 90 g 40",
+    "claude-sonnet-5-6": "us-cirpilmis-yumurta 120 g 185; (roasted brussels sprouts) 90 g 75; (shredded hash browns) 80 g 160"
+   }
+  },
+  "nm-103": {
+   "kabul": [
+    "/chocolate/",
+    "mandalina|portakal",
+    "/mozzarella|cheese/"
+   ],
+   "yanit": {
+    "yerel": "mandalina 160 g 85; us-vanilyali-dondurma 120 g 248",
+    "gpt-6.2-sol": "(Milk chocolate) 40 g 215; mandalina 75 g 40; us-vanilyali-dondurma 55 g 115",
+    "gpt-6-luna": "us-vanilyali-dondurma 65 g 137; mandalina 100 g 53; (Milk chocolate) 40 g 214",
+    "claude-sonnet-5-6": "(milk chocolate squares) 50 g 270; mandalina 80 g 40; (scoop of white cream cheese or curd) 60 g 120"
+   }
+  },
+  "tr-iskender_1": {
+   "kabul": [
+    "iskender"
+   ],
+   "baslik": "File:Bursa or iskender kebabı.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "yanit": {
+    "yerel": "iskender 350 g 700; haydari 75 g 98",
+    "gpt-6.2-sol": "iskender 400 g 760",
+    "gpt-6-luna": "iskender 380 g 760",
+    "claude-sonnet-5-6": "iskender 500 g 850"
+   }
+  },
+  "n5k-1564427430": {
+   "kabul": [
+    "tavuk-izgara|tavuk-sote",
+    "siyah-zeytin"
+   ],
+   "g": 170,
+   "kcal": 346,
+   "yanit": {
+    "yerel": "us-trail-mix 50 g 227",
+    "gpt-6.2-sol": "tavuk-izgara 75 g 124; siyah-zeytin 32 g 46",
+    "gpt-6-luna": "(Cooked chicken pieces) 100 g 165; siyah-zeytin 35 g 51",
+    "claude-sonnet-5-6": "tavuk-izgara 110 g 180; siyah-zeytin 40 g 95"
+   }
+  },
+  "n5k-1558376306": {
+   "kabul": [
+    "sucuk|dy-bratwurst"
+   ],
+   "g": 108,
+   "kcal": 372,
+   "yanit": {
+    "yerel": "kuru-kayisi 32 g 77",
+    "gpt-6.2-sol": "sucuk 100 g 450",
+    "gpt-6-luna": "(Roasted chestnuts) 100 g 220",
+    "claude-sonnet-5-6": "(cooked sausage pieces) 150 g 400"
+   }
+  },
+  "nm-232": {
+   "kabul": [
+    "/buckwheat|grain/",
+    "tavuk-izgara|tavuk-sote",
+    "pirinc-pilavi",
+    "dy-bratwurst|sucuk"
+   ],
+   "yanit": {
+    "yerel": "dy-bratwurst 75 g 250; pirinc-pilavi 150 g 255; tavuk-izgara 150 g 248",
+    "gpt-6.2-sol": "(Cooked buckwheat) 125 g 115; (Hot dog sausage) 55 g 155; tavuk-izgara 65 g 115; pirinc-pilavi 105 g 155",
+    "gpt-6-luna": "(Cooked buckwheat) 150 g 138; pirinc-pilavi 120 g 156; tavuk-izgara 70 g 116; (Sausage) 65 g 180",
+    "claude-sonnet-5-6": "(cooked buckwheat) 130 g 140; pirinc-pilavi 100 g 135; (boiled sausage (frankfurter)) 50 g 135; tavuk-sote 60 g 100"
+   }
+  },
+  "n5k-1563897981": {
+   "kabul": [
+    "us-cirpilmis-yumurta",
+    "us-bacon"
+   ],
+   "g": 138,
+   "kcal": 244,
+   "yanit": {
+    "yerel": "us-cirpilmis-yumurta 110 g 204; us-bacon 24 g 112",
+    "gpt-6.2-sol": "us-cirpilmis-yumurta 95 g 150; us-bacon 8 g 43",
+    "gpt-6-luna": "us-cirpilmis-yumurta 130 g 195; sucuk 25 g 105",
+    "claude-sonnet-5-6": "us-cirpilmis-yumurta 100 g 155; us-bacon 12 g 60"
+   }
+  },
+  "tr-asure_0": {
+   "kabul": [
+    "asure"
+   ],
+   "baslik": "File:63c8h Gratis-Verpflegung von freiwillig und ehrenamtlich zubereiteter Aşure, einer Süßspeise, auf der Mahnwache am Klagesmarkt in Hannover zu den Protesten in der Türkei 2013.jpg",
+   "lisans": "CC BY 3.0",
+   "yazar": "Bernd Schwabe in Hannover",
+   "yanit": {
+    "yerel": "us-granola 110 g 462; us-muffin 130 g 488",
+    "gpt-6.2-sol": "asure 1100 g 1650; us-brownie 300 g 1320; (Frosted chocolate cake) 500 g 1900",
+    "gpt-6-luna": "asure 300 g 390; us-brownie 180 g 720",
+    "claude-sonnet-5-6": "asure 2000 g 2400; us-brownie 500 g 2000; (chocolate cake with sprinkles and candies) 700 g 2800"
+   }
+  },
+  "n5k-1566850031": {
+   "kabul": [
+    "/carrot/",
+    "tavuk-izgara|tavuk-sote",
+    "domates",
+    "/onion/"
+   ],
+   "g": 662,
+   "kcal": 617,
+   "yanit": {
+    "yerel": "us-patates-salatasi 275 g 462",
+    "gpt-6.2-sol": "tavuk-izgara 170 g 280; domates 65 g 12; (Shredded carrots) 30 g 12; (Sliced red onion) 15 g 6; (Creamy dressing) 55 g 140",
+    "gpt-6-luna": "tavuk-izgara 230 g 380; domates 100 g 18; (Shredded carrots) 35 g 14; (Red onion) 20 g 8; (Creamy dressing) 70 g 350",
+    "claude-sonnet-5-6": "tavuk-izgara 220 g 360; (creamy white dressing) 80 g 240; domates 100 g 20; (shredded carrot) 35 g 14; (sliced red onion) 20 g 8"
+   }
+  },
+  "tr-adana_0": {
+   "kabul": [
+    "adana"
+   ],
+   "baslik": "File:Adana kebab with bulgur.jpg",
+   "lisans": "CC BY 3.0",
+   "yazar": "Sandstein",
+   "yanit": {
+    "yerel": "mevsim-salata 150 g 80; adana 180 g 504",
+    "gpt-6.2-sol": "adana 145 g 390; bulgur-pilavi 200 g 255; (Shredded red cabbage salad) 45 g 20; mevsim-salata 55 g 10; (Grilled tomato) 55 g 10; (Grilled green pepper) 25 g 6",
+    "gpt-6-luna": "adana 150 g 390; bulgur-pilavi 250 g 330; mevsim-salata 100 g 25; (Pickled red cabbage) 50 g 15; (Grilled green pepper) 30 g 10; (Grilled tomato) 40 g 10",
+    "claude-sonnet-5-6": "adana 150 g 400; bulgur-pilavi 200 g 300; mevsim-salata 80 g 25; (red cabbage salad) 60 g 30; domates 60 g 15; (grilled green pepper) 30 g 10"
+   }
+  },
+  "tr-borek_0": {
+   "kabul": [
+    "ispanakli-borek|kiymali-borek|patatesli-borek|su-boregi"
+   ],
+   "baslik": "File:Bosnian börek.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "BosnianGourmet",
+   "yanit": {
+    "yerel": "beyaz-ekmek 30 g 80; pogaca 70 g 245",
+    "gpt-6.2-sol": "(Spiral börek) 650 g 1950; (Mini flaky pastries) 500 g 1700",
+    "gpt-6-luna": "pogaca 550 g 1650; (Coiled savory pastry) 700 g 2100",
+    "claude-sonnet-5-6": "(spiral coiled borek (filling not visible)) 1200 g 3600; pogaca 900 g 3000"
+   }
+  },
+  "n5k-1565638515": {
+   "kabul": [
+    "taze-fasulye",
+    "et-sote|us-domuz-kaburga"
+   ],
+   "g": 165,
+   "kcal": 199,
+   "yanit": {
+    "yerel": "tavuk-izgara 150 g 248",
+    "gpt-6.2-sol": "(Cooked asparagus) 100 g 30; (Cooked chicken pieces) 65 g 130",
+    "gpt-6-luna": "(Cooked asparagus) 100 g 25; levrek 70 g 120",
+    "claude-sonnet-5-6": "(cooked asparagus) 130 g 50; (shredded cooked meat (chicken or pork)) 90 g 180"
+   }
+  },
+  "n5k-1566850099": {
+   "kabul": [
+    "mevsim-salata"
+   ],
+   "g": 112,
+   "kcal": 113,
+   "yanit": {
+    "yerel": "mevsim-salata 150 g 80",
+    "gpt-6.2-sol": "mevsim-salata 85 g 30",
+    "gpt-6-luna": "mevsim-salata 150 g 45",
+    "claude-sonnet-5-6": "mevsim-salata 80 g 60; (broccoli florets) 60 g 28"
+   }
+  },
+  "nm-79": {
+   "kabul": [
+    "us-avokado",
+    "/mozzarella|cheese/",
+    "domates"
+   ],
+   "yanit": {
+    "yerel": "us-avokado 60 g 96; domates 120 g 22",
+    "gpt-6.2-sol": "us-avokado 65 g 104; domates 16 g 3; (Poached egg) 50 g 72",
+    "gpt-6-luna": "beyaz-peynir 45 g 120; domates 18 g 3; us-avokado 65 g 104",
+    "claude-sonnet-5-6": "us-avokado 70 g 110; (mozzarella cheese) 70 g 180; domates 20 g 4"
+   }
+  },
+  "nm-174": {
+   "kabul": [
+    "/carrot/",
+    "/corn|rice cake|puffed|crisp ?bread|cracker/",
+    "yumurta-haslama"
+   ],
+   "yanit": {
+    "yerel": "yumurta-haslama 50 g 78; yulaf 40 g 152",
+    "gpt-6.2-sol": "(Raw carrot) 75 g 31; yumurta-haslama 50 g 78; (Puffed grain cake) 9 g 35",
+    "gpt-6-luna": "(Carrot) 90 g 37; yumurta-haslama 50 g 78; (Rice cake) 9 g 35",
+    "claude-sonnet-5-6": "(carrot) 80 g 33; yumurta-haslama 52 g 78; (puffed corn cake) 10 g 38"
+   }
+  },
+  "nm-29": {
+   "kabul": [
+    "elma",
+    "/corn|rice cake|puffed|crisp ?bread|cracker/",
+    "/lettuce|green|salad/"
+   ],
+   "yanit": {
+    "yerel": "elma 180 g 94; mevsim-salata 150 g 80; us-patates-salatasi 275 g 462",
+    "gpt-6.2-sol": "(Puffed grain cake) 8 g 31; elma 130 g 68; (Lettuce leaf) 12 g 2",
+    "gpt-6-luna": "(Rice cake) 9 g 35; elma 170 g 88; (Lettuce leaf) 15 g 2",
+    "claude-sonnet-5-6": "elma 150 g 78; (corn cake (puffed)) 10 g 38; (lettuce leaf) 15 g 2"
+   }
+  },
+  "nm-139": {
+   "kabul": [
+    "us-avokado",
+    "/corn|rice cake|puffed|crisp ?bread|cracker/",
+    "/mozzarella|cheese/"
+   ],
+   "yanit": {
+    "yerel": "us-avokado 60 g 96; us-vanilyali-dondurma 120 g 248; us-tahil-bari 43 g 203",
+    "gpt-6.2-sol": "us-avokado 65 g 104; (Puffed grain cake) 9 g 35; (Poached egg) 50 g 72",
+    "gpt-6-luna": "us-avokado 75 g 120; (Rice cake) 9 g 35; beyaz-peynir 55 g 145",
+    "claude-sonnet-5-6": "us-avokado 80 g 130; (soft white fresh cheese (mozzarella-like)) 60 g 145; (puffed corn cake) 10 g 38"
+   }
+  },
+  "nm-241": {
+   "kabul": [
+    "tavuk-izgara|tavuk-sote",
+    "makarna",
+    "pirinc-pilavi"
+   ],
+   "yanit": {
+    "yerel": "makarna 180 g 284; pirinc-pilavi 150 g 255; us-kizarmis-tavuk-gogsu 175 g 425",
+    "gpt-6.2-sol": "makarna 145 g 230; pirinc-pilavi 80 g 120; tavuk-sote 45 g 85",
+    "gpt-6-luna": "makarna 200 g 315; pirinc-pilavi 100 g 130; tavuk-sote 65 g 120",
+    "claude-sonnet-5-6": "makarna 180 g 280; pirinc-pilavi 100 g 135; tavuk-sote 60 g 100"
+   }
+  },
+  "nm-124": {
+   "kabul": [
+    "/lettuce|green|salad/",
+    "/mozzarella|cheese/",
+    "/tortilla|wrap|flatbread|lavash/"
+   ],
+   "yanit": {
+    "yerel": "lavas 70 g 193; mevsim-salata 150 g 80",
+    "gpt-6.2-sol": "lavas 20 g 60; (Romaine lettuce) 12 g 2; yogurt 50 g 45",
+    "gpt-6-luna": "us-vanilyali-dondurma 55 g 115; lavas 45 g 140; (Lettuce) 25 g 4",
+    "claude-sonnet-5-6": "lavas 40 g 122; (soft white cheese (mozzarella or ricotta scoop)) 60 g 140; (lettuce leaf) 12 g 2"
+   }
+  },
+  "tr-hamsi_0": {
+   "kabul": [
+    "hamsi"
+   ],
+   "baslik": "File:Hamsi EL.JPG",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Elelicht",
+   "yanit": {
+    "yerel": "hamsi 150 g 375",
+    "gpt-6.2-sol": "hamsi 180 g 430; mevsim-salata 75 g 25",
+    "gpt-6-luna": "hamsi 300 g 750; mevsim-salata 100 g 25",
+    "claude-sonnet-5-6": "hamsi 300 g 810; mevsim-salata 150 g 45"
+   }
+  },
+  "n5k-1566587102": {
+   "kabul": [
+    "tavuk-izgara|us-kizarmis-tavuk-gogsu|us-kizarmis-but|us-barbeku-tavuk"
+   ],
+   "g": 146,
+   "kcal": 214,
+   "yanit": {
+    "yerel": "us-elmali-turta 150 g 444",
+    "gpt-6.2-sol": "us-lazanya 130 g 210",
+    "gpt-6-luna": "musakka 100 g 160",
+    "claude-sonnet-5-6": "us-lazanya 110 g 180"
+   }
+  },
+  "n5k-1565020867": {
+   "kabul": [
+    "yumurta-haslama|us-cirpilmis-yumurta",
+    "/berr/",
+    "us-bacon",
+    "us-tatli-patates"
+   ],
+   "g": 325,
+   "kcal": 256,
+   "yanit": {
+    "yerel": "us-bacon 24 g 112; beyaz-peynir 30 g 84; us-tatli-patates 150 g 123; us-badem 28 g 170",
+    "gpt-6.2-sol": "(Raspberries) 40 g 21; (Blackberries) 25 g 11; us-bacon 16 g 86; us-tatli-patates 65 g 75; beyaz-peynir 35 g 93",
+    "gpt-6-luna": "us-yaban-mersini 80 g 40; beyaz-peynir 45 g 120; us-bacon 25 g 130; (Roasted sweet potato pieces) 50 g 45",
+    "claude-sonnet-5-6": "(raspberries and blackberries) 90 g 45; us-tatli-patates 80 g 90; us-bacon 25 g 130; (white pieces, likely egg white) 40 g 25"
+   }
+  },
+  "nm-48": {
+   "kabul": [
+    "/carrot/",
+    "yumurta-haslama",
+    "kasar"
+   ],
+   "yanit": {
+    "yerel": "kasar 20 g 72; yumurta-haslama 50 g 78",
+    "gpt-6.2-sol": "kasar 20 g 70; (Carrot) 60 g 25; yumurta-haslama 50 g 75",
+    "gpt-6-luna": "kasar 25 g 90; yumurta-haslama 50 g 78; (Carrot) 70 g 29",
+    "claude-sonnet-5-6": "kasar 25 g 88; (carrot) 75 g 31; yumurta-haslama 52 g 78"
+   }
+  },
+  "n5k-1563984167": {
+   "kabul": [
+    "yumurta-haslama|us-cirpilmis-yumurta",
+    "kavun"
+   ],
+   "g": 608,
+   "kcal": 292,
+   "yanit": {
+    "yerel": "beyaz-peynir 30 g 84",
+    "gpt-6.2-sol": "beyaz-peynir 150 g 398; kavun 85 g 29",
+    "gpt-6-luna": "beyaz-peynir 150 g 400; kavun 100 g 34",
+    "claude-sonnet-5-6": "yumurta-haslama 220 g 115; kavun 120 g 42"
+   }
+  },
+  "nm-112": {
+   "kabul": [
+    "us-avokado",
+    "beyaz-ekmek",
+    "yumurta-haslama"
+   ],
+   "yanit": {
+    "yerel": "us-avokado 60 g 96; yumurta-haslama 50 g 78; tam-bugday-ekmegi 30 g 74",
+    "gpt-6.2-sol": "us-avokado 70 g 112; yumurta-haslama 50 g 78; tam-bugday-ekmegi 40 g 100",
+    "gpt-6-luna": "us-avokado 70 g 112; yumurta-haslama 50 g 78; tam-bugday-ekmegi 55 g 138",
+    "claude-sonnet-5-6": "us-avokado 80 g 130; yumurta-haslama 52 g 78; beyaz-ekmek 55 g 145"
+   }
+  },
+  "n5k-1558630176": {
+   "kabul": [
+    "elma"
+   ],
+   "g": 142,
+   "kcal": 74,
+   "yanit": {
+    "yerel": "elma 180 g 94",
+    "gpt-6.2-sol": "elma 150 g 78",
+    "gpt-6-luna": "elma 180 g 95",
+    "claude-sonnet-5-6": "elma 160 g 85"
+   }
+  },
+  "tr-kisir_0": {
+   "kabul": [
+    "kisir"
+   ],
+   "baslik": "File:Kisir salad in Turkey 13.11.2026.jpg",
+   "lisans": "CC BY 4.0",
+   "yazar": "Wiki leylek",
+   "yanit": {
+    "yerel": "kisir 150 g 225",
+    "gpt-6.2-sol": "kisir 350 g 560",
+    "gpt-6-luna": "kisir 450 g 765",
+    "claude-sonnet-5-6": "kisir 600 g 1000"
+   }
+  },
+  "n5k-1560444914": {
+   "kabul": [
+    "kavun",
+    "/pineapple/",
+    "karpuz"
+   ],
+   "g": 166,
+   "kcal": 62,
+   "yanit": {
+    "yerel": "karpuz 200 g 60; kavun 160 g 54",
+    "gpt-6.2-sol": "karpuz 105 g 32; kavun 40 g 14; (Pineapple) 55 g 28",
+    "gpt-6-luna": "karpuz 100 g 30; kavun 60 g 20",
+    "claude-sonnet-5-6": "karpuz 140 g 42; kavun 55 g 20; (pineapple chunks) 60 g 30"
+   }
+  },
+  "tr-midye_0": {
+   "kabul": [
+    "midye-dolma"
+   ],
+   "baslik": "File:Golden Kokorecci Midye Dolma Sahne sokak beyoglu Istanbul 4685.jpg",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Nevit",
+   "yanit": {
+    "yerel": "midye-dolma 100 g 170",
+    "gpt-6.2-sol": "midye-dolma 1100 g 1870",
+    "gpt-6-luna": "midye-dolma 450 g 675",
+    "claude-sonnet-5-6": "midye-dolma 4500 g 8100"
+   }
+  },
+  "n5k-1558722207": {
+   "kabul": [
+    "elma"
+   ],
+   "g": 160,
+   "kcal": 83,
+   "yanit": {
+    "yerel": "elma 180 g 94",
+    "gpt-6.2-sol": "elma 170 g 88",
+    "gpt-6-luna": "elma 180 g 94",
+    "claude-sonnet-5-6": "elma 160 g 85"
+   }
+  },
+  "n5k-1557862783": {
+   "kabul": [
+    "/cauliflower/",
+    "us-biftek|et-sote",
+    "tavuk-izgara|tavuk-sote"
+   ],
+   "g": 258,
+   "kcal": 443,
+   "yanit": {
+    "yerel": "us-bacon 24 g 112; kuzu-sis 150 g 315",
+    "gpt-6.2-sol": "us-biftek 110 g 275; us-patates-puresi 130 g 145; tavuk-izgara 85 g 140",
+    "gpt-6-luna": "us-biftek 110 g 275; us-patates-puresi 180 g 200",
+    "claude-sonnet-5-6": "us-biftek 130 g 290; (cooked cauliflower) 100 g 35; tavuk-izgara 90 g 145"
+   }
+  },
+  "nm-130": {
+   "kabul": [
+    "/corn|rice cake|puffed|crisp ?bread|cracker/",
+    "salatalik",
+    "/mozzarella|cheese/",
+    "/tortilla|wrap|flatbread|lavash/"
+   ],
+   "yanit": {
+    "yerel": "salatalik 100 g 15; lavas 70 g 193; yulaf 40 g 152",
+    "gpt-6.2-sol": "beyaz-peynir 35 g 90; lavas 20 g 60; salatalik 25 g 4; (Puffed grain cake) 8 g 31",
+    "gpt-6-luna": "(Flour tortilla) 35 g 110; (Rice cake) 9 g 35; (Fresh cheese) 40 g 70; salatalik 35 g 5",
+    "claude-sonnet-5-6": "lavas 30 g 90; (soft white cheese (cream cheese or labneh)) 50 g 100; (corn cake (puffed)) 10 g 38; salatalik 60 g 9"
+   }
+  },
+  "nm-256": {
+   "kabul": [
+    "yumurta-haslama",
+    "dy-bratwurst|sucuk",
+    "/tortilla|wrap|flatbread|lavash/"
+   ],
+   "yanit": {
+    "yerel": "lavas 70 g 193; dy-bratwurst 75 g 250; sahanda-yumurta 115 g 230",
+    "gpt-6.2-sol": "sahanda-yumurta 50 g 95; lavas 35 g 100; (Hot dog sausage) 45 g 125",
+    "gpt-6-luna": "lavas 55 g 165; sahanda-yumurta 55 g 95; (Sausage) 55 g 155",
+    "claude-sonnet-5-6": "sahanda-yumurta 50 g 100; lavas 45 g 135; (sausage (frankfurter)) 45 g 125"
+   }
+  },
+  "tr-su-boregi_0": {
+   "kabul": [
+    "ispanakli-borek|kiymali-borek|patatesli-borek|su-boregi"
+   ],
+   "baslik": "File:Su böreği - kol böreği.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "yanit": {
+    "yerel": "baklava 80 g 344; us-pepperoni-pizza 102 g 281",
+    "gpt-6.2-sol": "su-boregi 450 g 1260; ispanakli-borek 1550 g 4340; (Sesame-topped börek) 2500 g 8000; (Round flatbread) 150 g 405",
+    "gpt-6-luna": "kiymali-borek 1800 g 5400",
+    "claude-sonnet-5-6": "ispanakli-borek 2500 g 6500; su-boregi 3500 g 10500"
+   }
+  },
+  "n5k-1563898107": {
+   "kabul": [
+    "/raspberr/",
+    "us-yaban-mersini",
+    "yogurt",
+    "us-bacon",
+    "/pineapple/",
+    "us-cirpilmis-yumurta"
+   ],
+   "g": 424,
+   "kcal": 441,
+   "yanit": {
+    "yerel": "us-cirpilmis-yumurta 110 g 204; us-yaban-mersini 150 g 96; us-bacon 24 g 112; yulaf 40 g 152",
+    "gpt-6.2-sol": "us-cirpilmis-yumurta 115 g 180; us-bacon 10 g 54; (Pineapple chunks) 100 g 50; us-yaban-mersini 20 g 11; (Raspberries) 25 g 13; (Chia pudding) 80 g 100",
+    "gpt-6-luna": "us-cirpilmis-yumurta 150 g 225; us-bacon 25 g 130; karpuz 100 g 50; us-yaban-mersini 35 g 20; us-cilek 50 g 26; (Chia pudding) 80 g 100",
+    "claude-sonnet-5-6": "us-cirpilmis-yumurta 100 g 155; us-bacon 12 g 60; (pineapple chunks) 100 g 50; (raspberries) 30 g 16; us-yaban-mersini 20 g 11; (chia pudding) 80 g 110"
+   }
+  },
+  "n5k-1566502573": {
+   "kabul": [
+    "mevsim-salata",
+    "tavuk-izgara|tavuk-sote|et-sote|us-domuz-kaburga",
+    "/corn/",
+    "nohut|leblebi"
+   ],
+   "g": 487,
+   "kcal": 822,
+   "yanit": {
+    "yerel": "humus 60 g 144; tavuk-izgara 150 g 248",
+    "gpt-6.2-sol": "(Chickpea salad) 135 g 215; mevsim-salata 55 g 20; tavuk-izgara 100 g 175; dy-kuskus 80 g 110; (Corn on the cob) 30 g 29",
+    "gpt-6-luna": "nohut 140 g 230; ispanak-yemegi 100 g 50; tavuk-izgara 100 g 165; bulgur-pilavi 100 g 150; (Corn on the cob) 45 g 40",
+    "claude-sonnet-5-6": "(chickpea salad with peppers and onion) 170 g 260; tavuk-izgara 130 g 230; (fresh spinach leaves) 60 g 15; (corn on the cob piece) 60 g 55; (yellow rice) 40 g 65"
+   }
+  },
+  "n5k-1559233756": {
+   "kabul": [
+    "us-cilek",
+    "us-bacon",
+    "us-tatli-patates|us-firin-patates",
+    "/pineapple/"
+   ],
+   "g": 222,
+   "kcal": 190,
+   "yanit": {
+    "yerel": "us-cilek 150 g 54; us-bacon 24 g 112; us-firin-patates 285 g 265",
+    "gpt-6.2-sol": "us-cilek 45 g 14; (Pineapple) 45 g 23; us-bacon 12 g 65; (Roasted potato chunks) 95 g 140",
+    "gpt-6-luna": "us-cilek 35 g 11; kavun 50 g 17; (Sliced cured meat) 20 g 55; (Cooked potato pieces) 100 g 87",
+    "claude-sonnet-5-6": "(roasted potato chunks) 110 g 160; us-cilek 60 g 20; (pineapple pieces) 50 g 25; us-bacon 20 g 100"
+   }
+  },
+  "nm-204": {
+   "kabul": [
+    "yumurta-haslama",
+    "/mozzarella|cheese/",
+    "yogurt"
+   ],
+   "yanit": {
+    "yerel": "yumurta-haslama 50 g 78; yogurt 150 g 95; us-patates-puresi 250 g 285; kasar 20 g 72",
+    "gpt-6.2-sol": "yumurta-haslama 50 g 78; yogurt 150 g 95; (Soft white cheese) 45 g 115",
+    "gpt-6-luna": "yumurta-haslama 50 g 78; yogurt 150 g 95; (Fresh cheese, likely soft white cheese) 60 g 160",
+    "claude-sonnet-5-6": "yogurt 150 g 95; yumurta-haslama 50 g 75; (scoop of soft white cheese) 60 g 130"
+   }
+  },
+  "tr-yaprak-sarma_0": {
+   "kabul": [
+    "sarma|etli-sarma"
+   ],
+   "baslik": "File:Yaprak sarma (etli).jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "yanit": {
+    "yerel": "sarma 120 g 198; haydari 75 g 98",
+    "gpt-6.2-sol": "etli-sarma 230 g 390; yogurt 130 g 85",
+    "gpt-6-luna": "sarma 250 g 425; yogurt 120 g 75",
+    "claude-sonnet-5-6": "etli-sarma 300 g 510; yogurt 200 g 130"
+   }
+  },
+  "n5k-1563909550": {
+   "kabul": [
+    "taze-fasulye",
+    "us-kizarmis-pirinc|pirinc-pilavi|dy-biryani",
+    "mevsim-salata"
+   ],
+   "g": 273,
+   "kcal": 310,
+   "yanit": {
+    "yerel": "taze-fasulye 200 g 170; pirinc-pilavi 150 g 255",
+    "gpt-6.2-sol": "taze-fasulye 100 g 65; pirinc-pilavi 125 g 200; mevsim-salata 45 g 25",
+    "gpt-6-luna": "taze-fasulye 140 g 120; ispanak-yemegi 100 g 50; (Yellow rice dish) 150 g 230",
+    "claude-sonnet-5-6": "(cooked green beans) 120 g 90; (yellow seasoned rice) 150 g 240; (fresh spinach leaves) 35 g 9"
+   }
+  },
+  "n5k-1563565289": {
+   "kabul": [
+    "/corn/"
+   ],
+   "g": 88,
+   "kcal": 93,
+   "yanit": {
+    "yerel": "us-sushi 180 g 169",
+    "gpt-6.2-sol": "(Corn on the cob) 45 g 43",
+    "gpt-6-luna": "(Corn on the cob, cut into rounds) 65 g 62",
+    "claude-sonnet-5-6": "(corn on the cob pieces) 90 g 87"
+   }
+  },
+  "nm-133": {
+   "kabul": [
+    "/corn|rice cake|puffed|crisp ?bread|cracker/",
+    "/mozzarella|cheese/",
+    "domates"
+   ],
+   "yanit": {
+    "yerel": "domates 120 g 22; us-vanilyali-dondurma 120 g 248; yulaf 40 g 152",
+    "gpt-6.2-sol": "beyaz-peynir 40 g 105; domates 17 g 3; (Puffed grain cake) 8 g 31",
+    "gpt-6-luna": "beyaz-peynir 40 g 105; domates 20 g 4; (Rice cake) 9 g 35",
+    "claude-sonnet-5-6": "(scoop of soft white cheese) 60 g 130; domates 20 g 4; (puffed corn cake) 10 g 38"
+   }
+  },
+  "nm-163": {
+   "kabul": [
+    "elma",
+    "us-avokado",
+    "salatalik",
+    "/lettuce|green|salad/"
+   ],
+   "yanit": {
+    "yerel": "salatalik 100 g 15; us-avokado 60 g 96; elma 180 g 94; mevsim-salata 150 g 80",
+    "gpt-6.2-sol": "elma 130 g 68; (Lettuce) 12 g 2; salatalik 35 g 5; us-avokado 70 g 112",
+    "gpt-6-luna": "elma 160 g 83; salatalik 45 g 7; mevsim-salata 30 g 5; us-avokado 65 g 104",
+    "claude-sonnet-5-6": "elma 160 g 83; us-avokado 70 g 112; salatalik 60 g 9; (lettuce leaf) 12 g 2"
+   }
+  },
+  "nm-244": {
+   "kabul": [
+    "tavuk-izgara|tavuk-sote",
+    "makarna",
+    "dy-bratwurst|sucuk"
+   ],
+   "yanit": {
+    "yerel": "makarna 180 g 284; dy-bratwurst 75 g 250; us-kizarmis-tavuk-gogsu 175 g 425",
+    "gpt-6.2-sol": "makarna 140 g 220; (Frankfurter) 50 g 145; tavuk-izgara 45 g 80",
+    "gpt-6-luna": "makarna 180 g 285; (Hot dog sausage) 55 g 165; tavuk-izgara 65 g 110",
+    "claude-sonnet-5-6": "makarna 160 g 250; (sausage (frankfurter)) 50 g 140; tavuk-sote 60 g 100"
+   }
+  },
+  "nm-253": {
+   "kabul": [
+    "tavuk-izgara|tavuk-sote",
+    "yumurta-haslama",
+    "/tortilla|wrap|flatbread|lavash/"
+   ],
+   "yanit": {
+    "yerel": "sahanda-yumurta 115 g 230; lavas 70 g 193; us-nugget 96 g 295",
+    "gpt-6.2-sol": "sahanda-yumurta 50 g 90; lavas 40 g 115; tavuk-izgara 55 g 100",
+    "gpt-6-luna": "lavas 45 g 140; sahanda-yumurta 55 g 95; tavuk-sote 55 g 100",
+    "claude-sonnet-5-6": "sahanda-yumurta 50 g 100; lavas 45 g 135; tavuk-sote 65 g 105"
+   }
+  },
+  "nm-157": {
+   "kabul": [
+    "/carrot/",
+    "/corn|rice cake|puffed|crisp ?bread|cracker/",
+    "salatalik"
+   ],
+   "yanit": {
+    "yerel": "us-sushi 180 g 169; yulaf 40 g 152",
+    "gpt-6.2-sol": "(Raw carrot) 65 g 27; salatalik 40 g 6; (Puffed grain cake) 8 g 31",
+    "gpt-6-luna": "(Carrot) 90 g 37; (Zucchini) 20 g 3; (Rice cake) 9 g 35",
+    "claude-sonnet-5-6": "(carrot) 90 g 37; salatalik 60 g 9; (puffed corn cake) 10 g 38"
+   }
+  },
+  "nm-15": {
+   "kabul": [
+    "elma",
+    "us-avokado",
+    "muz",
+    "/carrot/"
+   ],
+   "yanit": {
+    "yerel": "muz 120 g 107; us-avokado 60 g 96; armut 170 g 97",
+    "gpt-6.2-sol": "elma 150 g 78; muz 120 g 107; us-avokado 130 g 208; (Carrot) 80 g 33",
+    "gpt-6-luna": "elma 180 g 94; muz 120 g 107; (Avocado) 150 g 240; (Carrot) 100 g 41",
+    "claude-sonnet-5-6": "elma 150 g 78; muz 120 g 107; us-avokado 200 g 320; (carrot) 80 g 33"
+   }
+  },
+  "tr-borek_1": {
+   "kabul": [
+    "ispanakli-borek|kiymali-borek|patatesli-borek|su-boregi"
+   ],
+   "baslik": "File:Ispanaklı tepsi böreği.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Mümtaz",
+   "yanit": {
+    "yerel": "ispanakli-borek 150 g 353",
+    "gpt-6.2-sol": "ispanakli-borek 300 g 840",
+    "gpt-6-luna": "ispanakli-borek 300 g 840",
+    "claude-sonnet-5-6": "ispanakli-borek 900 g 2350"
+   }
+  },
+  "nm-148": {
+   "kabul": [
+    "/carrot/",
+    "/corn|rice cake|puffed|crisp ?bread|cracker/",
+    "/mozzarella|cheese/"
+   ],
+   "yanit": {
+    "yerel": "yulaf 40 g 152; yogurt 150 g 95",
+    "gpt-6.2-sol": "(Carrot) 65 g 27; (Puffed grain cake) 8 g 31; beyaz-peynir 35 g 93",
+    "gpt-6-luna": "(Carrot) 75 g 31; (Rice cake) 9 g 35; (White cheese) 40 g 105",
+    "claude-sonnet-5-6": "(soft white fresh cheese (mozzarella-like)) 60 g 145; (raw carrot) 80 g 33; (puffed corn cake) 10 g 38"
+   }
+  }
+ }
+}

@@ -1,5 +1,8 @@
 # Fotoğraftan porsiyon ve kalori: ne denendi, ne seçildi
 
+> **Güncelleme, 26 Aralık 2026:** cihazda çalışan yöntemler için sonuç değişmedi. Bulut modelleri ise yeni 48 tartılı tabakta "hep aynı kalori" tabanını geçti:
+> 141 kcal'ye karşı ChatGPT 84, Claude 66 (`docs/ai-test-modu.md`).
+
 Kısa sonuç (26 Aralık 2026): **ücretsiz ve cihazda çalışan hiçbir yöntem, fotoğraftan gramı güvenilir ölçemedi.** Uygulama bu yüzden sayı uydurmuyor. Tipik porsiyonu
 yazıyor, olası kalori aralığını gösteriyor ve "Az, Orta, Bol" ile tek dokunuşta düzelttiriyor.
 

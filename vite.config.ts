@@ -4,6 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
+import { aiLab } from './dev/ai-lab/plugin.ts';
 
 // GitHub Pages proje sayfaları /<depo-adı>/ altında yayınlanır.
 // Dağıtım iş akışı BASE_PATH'i ayarlar; yerelde kök (/) kullanılır.
@@ -30,6 +31,8 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    // Yapay zekâ test ekranının yerel ucu; yalnız `npm run dev` (docs/ai-test-modu.md)
+    aiLab(),
     VitePWA({
       // Uygulama paketinde dosyalar zaten cihazdadır; service worker yalnız web sürümünde
       disable: mode === 'native',

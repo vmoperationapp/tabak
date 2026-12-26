@@ -19,6 +19,8 @@ const ReportScreen = lazy(() => import('./screens/Report').then((m) => ({ defaul
 const RecipesScreen = lazy(() => import('./screens/Recipes').then((m) => ({ default: m.RecipesScreen })));
 const PlanScreen = lazy(() => import('./screens/Plan').then((m) => ({ default: m.PlanScreen })));
 const ShoppingScreen = lazy(() => import('./screens/Shopping').then((m) => ({ default: m.ShoppingScreen })));
+// Yapay zekâ test ekranı yalnız `npm run dev` içinde vardır; derlemede bu satır null olur ve dosya pakete girmez (tests/unit/ailab.test.ts)
+const AiLab = import.meta.env.DEV ? lazy(() => import('../dev/ai-lab/AiLab')) : null;
 
 type Tab = 'bugun' | 'gecmis' | 'kilo' | 'ayarlar';
 
@@ -118,6 +120,10 @@ export default function App() {
     case 'ayarlar':
       screen = <SettingsScreen sub={second} query={route.query} today={today} />;
       tab = setup ? null : 'ayarlar';
+      break;
+    case 'gelistirici':
+      screen = AiLab ? <AiLab /> : <NotFound />;
+      if (AiLab) tab = null;
       break;
     default:
       screen = <NotFound />;

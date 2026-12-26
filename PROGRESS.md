@@ -66,7 +66,24 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | iOS ve Android derlemesi, gerçek cihaz testi | 🟡 Kısmi | `ionic-team/capacitor` (MIT) | İkisi de GitHub'da derleniyor; Android öykünücüsünde 11/11 deneme, iPhone simülatöründe temel akış geçti (`docs/native.md`) | Gerçek telefon testi; mağaza için Apple ve Google hesapları |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
 
-## Son istek (2026-12-26): 1.6.0
+## Son istek (2026-12-26): mevcut üyeliklerle yapay zekâ testi, ek bütçe 0 $
+
+Canlı sürüme bir şey eklenmedi; yalnız geliştirme ortamı. Ayrıntı, kaynaklar ve sınırlar: `docs/ai-test-modu.md`.
+
+| Görev | Durum | Yararlanılan kaynak | Gerçek test sonucu | Kalan eksik |
+|---|---|---|---|---|
+| Hermes Agent'ın sürümü ve kurulumumuz | 🟡 Kısmi | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (MIT) | Son sürüm v1.1.1; depo ve bağlantı kılavuzları okundu. Bu bilgisayarda kurulu değil | Kurulum başka bir bilgisayarda; sürümüne buradan bakılamadı |
+| ChatGPT, resmî OAuth | ✅ Tamam | [openai/codex](https://github.com/openai/codex) (Apache-2.0) | İki model, 62'şer fotoğraf; haftalık kotanın yaklaşık %3'ü | Yok |
+| Grok, resmî OAuth | 🔵 Hazır, giriş bekliyor | `@xai-official/grok` (Apache-2.0) | Araç açılıyor, fotoğraf desteği bildiriyor, "giriş gerekli" diyor | `grok login` |
+| Gemini ücretsiz kota | 🔵 Hazır, anahtar bekliyor | Gemini API belgeleri | Ücretsiz katmanı olan modeller belirlendi; çağrı yapılmadı | Faturasız projeden anahtar |
+| Claude Pro, Claude Code | 🟡 Kısmi | Claude Code 2.1.x | 62 fotoğraf, bu uygulamadaki Claude Code ile, kör | Komut satırıyla aynı koşulda tekrar: `claude auth login` |
+| Yalnız geliştirmede çalışan test modu | ✅ Tamam | Yok, kendi kodumuz | Ekran, toplu ölçüm, kota freni; `ailab.test.ts` (11), `core.spec.ts` | Yok |
+| Aynı fotoğraflarla karşılaştırma | 🟡 İki sağlayıcı ölçüldü, iki sağlayıcı bekliyor | [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k), NutriMass, Wikimedia Commons | Kalori hatası: Tabak 193, taban 141, ChatGPT 84, Claude 66 kcal | Grok ve Gemini; tartılmış Türk tabağı |
+| Canlıya sızmama | ✅ Tamam | Yok, kendi kodumuz | `scripts/check-bundle.mjs` iki derlemede de iz bulmadı; iz kalırsa derleme durur | Yok |
+
+Test turu: tür denetimi temiz, birim testleri 378/378, tarayıcı testleri 112 geçti, 0 hata, 20 atlandı (Chromium ve WebKit).
+
+## Önceki istek (2026-12-26): 1.6.0
 
 | Görev | Durum | Yararlanılan kaynak | Gerçek test sonucu | Kalan eksik |
 |---|---|---|---|---|
@@ -149,9 +166,9 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 
 | Konu | Gereken |
 |---|---|
-| Bulut yapay zekâsı, asistan, çoklu sağlayıcı | Önce ölçüm: sağlayıcı hesabı, API anahtarı ve yaklaşık 1 $ harcama onayı (`docs/multimodal-karsilastirma.md`) |
+| Bulut yapay zekâsı, asistan, çoklu sağlayıcı | İlk ölçüm yapıldı, kaloride kazanç var (`docs/ai-test-modu.md`). Canlıda kullanmak API, sunucu, ücret ve gizlilik kararı ister; kişisel üyelikle yapılamaz |
 | Üyelik, abonelik, analitik, bulut eşitleme | Tasarım hazır ve kapalı (`docs/uyelik-mimarisi.md`); sunucu, hesap ve gizlilik metinleri gerekir |
 | Android uygulaması | Deneme APK'sını bir telefonda denemek; dağıtım için Google hesabı ve imza anahtarı |
 | iOS uygulaması, Apple Health | Ücretli Apple geliştirici hesabı (yılda 99 $) ve iPhone |
 | Gerçek telefon testi | Yedi madde: `docs/native.md` |
-| Fotoğraftan gram ve kalori | Tartılmış Türk tabağı fotoğrafları |
+| Fotoğraftan gram ve kalori | Tartılmış Türk tabağı fotoğrafları; bulut ölçümü de bunlarsız eksik |

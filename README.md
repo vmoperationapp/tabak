@@ -59,6 +59,8 @@ npm run preview
 
 Önizleme `http://localhost:4173` adresindedir; service worker ve çevrimdışı çalışma yalnız bu derlemede etkin.
 
+Geliştirme sunucusunda ayrıca bir yapay zekâ test ekranı vardır (`http://localhost:5173/#/gelistirici`); yayınlanan sürümde yoktur: `docs/ai-test-modu.md`.
+
 ## Testler
 
 ```powershell
@@ -172,6 +174,7 @@ src/
   locales/             İngilizce metinler ve yemek adları
   data/                yemek kataloğu, USDA yemekleri, tarifler, malzemeler, vitamin ve mineraller, öneri şablonları
 public/models/         görsel model (97 MB, 5 parça), yemek etiketlerinin vektörleri (docs/kendi-model.md) ve tabağı ayıran ağ (docs/tabak-analizi.md)
+dev/ai-lab/            yapay zekâ test modu, yalnız `npm run dev` (docs/ai-test-modu.md)
 android/, ios/         Capacitor projeleri (docs/native.md)
 scripts/               ORT kopyalama, lisans listesi, besin verisi üretimi, görsel model ve değerlendirme betikleri
 tests/unit, tests/e2e  Vitest ve Playwright testleri

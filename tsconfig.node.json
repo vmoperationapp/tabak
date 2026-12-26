@@ -15,5 +15,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "pwa-assets.config.ts", "tests", "src/vite-env.d.ts"]
+  "include": ["vite.config.ts", "playwright.config.ts", "pwa-assets.config.ts", "dev/ai-lab/bench.ts", "tests", "src/vite-env.d.ts"]
 }

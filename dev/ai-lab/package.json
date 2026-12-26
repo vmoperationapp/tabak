@@ -1,0 +1,11 @@
+{
+  "name": "tabak-ai-lab-araclari",
+  "private": true,
+  "type": "module",
+  "description": "Yalnız geliştirme: sağlayıcıların resmî komut satırı araçları. Uygulamanın bağımlılığı değildir, yayına girmez.",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.358",
+    "@openai/codex": "0.180.0",
+    "@xai-official/grok": "1.0.116"
+  }
+}
