@@ -120,8 +120,10 @@ istekte sorulmamalı.
    tek başına kanıtlanmış değil.
 2. **Yine de "doğru" değiller.** En iyisi bile 48 tabağın 21'inde kaloriyi %20'den fazla şaşırdı. En büyük hatalar üst üste ya da kapta duran yiyeceklerde: 392 gramlık bir tabağa
    245 ve 260 g dendi.
-3. Ad bulmada fark küçük: uygulamanın gösterdiği seçenekler 72/90 yiyeceği kapsıyor. Bulutun farkı daha az yanlış ad ve gram.
-4. Ölçümden önce yazılmış eşikler (`docs/multimodal-karsilastirma.md`: 88 yiyeceğin en az 65'i, en çok 22 yanlış, kalori tabanının belirgin altı) başka bir set içindi.
+3. **Bulut modellerinin sıralaması kesin değil.** Aynı tabaklarda Claude'un kalori hatası iki ChatGPT modelinden 18 kcal az (aralıklar −34 … −2 ve −32 … −3), ama Grok ve
+   Gemini'den farkı sıfırı içeriyor (−26 … +7 ve −32 … +5). Grok, Gemini ve ChatGPT kendi aralarında ayrışmıyor. On ikili karşılaştırma yapıldığı için sınırdaki farklar da kanıt sayılmaz.
+4. Ad bulmada fark küçük: uygulamanın gösterdiği seçenekler 72/90 yiyeceği kapsıyor. Bulutun farkı daha az yanlış ad ve gram.
+5. Ölçümden önce yazılmış eşikler (`docs/multimodal-karsilastirma.md`: 88 yiyeceğin en az 65'i, en çok 22 yanlış, kalori tabanının belirgin altı) başka bir set içindi.
    Orana çevrilince (%74, %25) `gpt-6.2-sol` (%77, %22) ve `claude-sonnet-5-6` (%77, %9) geçiyor, `gpt-6-luna` (%68, %32), `grok-4.7` (%66, %17) ve `gemini-3.5-flash-lite` (%69, %31) geçmiyor.
    Bir fark var: listemizde olmayan bir yiyeceğe kendi adını yazmak burada yanlış sayılmadı, eski sette sayılıyordu.
 
