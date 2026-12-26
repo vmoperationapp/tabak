@@ -12,22 +12,22 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
   18 yaş altı, hamilelik/emzirme, yeme bozukluğu öyküsü veya özel tıbbi beslenme bildirilirse otomatik
   zayıflama hedefi üretilmez. Uzmanın verdiği hedef elle girilebilir.
 - **Öğün ekleme:** 144 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
-  ölçüleri (kase, dilim, kaşık…), yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
+  ölçüleri (kase, dilim, kaşık…), yazım hatasına dayanıklı arama, son yenenleri tek dokunuşla yeniden ekleme, yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
 - **Besin kaynakları:** Türk mutfağı kataloğu, Türkçe adlı 88 ABD ve 64 dünya yemeği, USDA'nın 5.129 yemeklik listesi (cihazda, Türkçe kelimeyle aranır) ve barkodla paketli
   ürünler (Open Food Facts; kamerayla okutma ya da numarayı yazma). Favoriler ve son kullanılanlar.
 - **Yazarak veya söyleyerek ekleme:** “2 yumurta, 1 dilim ekmek ve çay” gibi bir cümleden yemekleri bulur; onaylamadan
   eklemez. Ses, destekleyen tarayıcıda cihazda çözülür; diğerlerinde klavyenin mikrofon tuşu kullanılır.
 - **Geçmiş ve rapor:** aylık takvim, gün listesi, haftalık ve aylık rapor; lif, vitamin ve mineraller; CSV dışa aktarma.
-- **Tarifler:** 23 ev yemeği tarifi, kendi tarifini ekleme, evdeki malzemeye göre sıralama.
+- **Tarifler:** 23 ev yemeği tarifi, kendi tarifini ekleme (malzemeleri liste olarak yazabilirsiniz), evdeki malzemeye göre sıralama.
 - **Haftalık plan ve alışveriş listesi:** boş öğünleri tercihlere göre doldurur; malzemeleri kişi sayısına göre toplar.
-- **Hatırlatıcılar:** öğün ve su saatleri telefonun takvimine eklenir.
+- **Hatırlatıcılar:** öğün ve su saatleri telefonun takvimine eklenir; telefon uygulamasında bildirim olarak gelir.
 - **Dil ve tema:** Türkçe ve İngilizce; açık, koyu veya cihaz ayarı.
 - **Fotoğraf:** kamera veya galeri; fotoğraf cihazda 1024 px'e küçültülür ve öğünle saklanır.
 - **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model 272 yemek arasından önerir (doğru yemek Türk mutfağı
-  fotoğraflarının %97'sinde, ABD ve dünya mutfağının %98'inde önerilerin içinde; bağımsız Türk yemeği setinde %89–95). Tabaktaki farklı yiyeceklerin yaklaşık yarısını kendiliğinden ayırır (kör ölçümde %55, 22 yanlış adla); kalanlara dokunulur ([docs/tabak-analizi.md](docs/tabak-analizi.md)). Gram fotoğraftan tahmin edilmez; tipik porsiyon gelir,
+  fotoğraflarının %97'sinde, ABD ve dünya mutfağının %98'inde önerilerin içinde; bağımsız Türk yemeği setinde %89–95). Çok yiyecekli tabakta yiyeceklerin çevresini çizer: 88 yiyeceklik sınamada 47'sinin adını yazdı (19 yanlışla), sorduğu seçeneklerle birlikte 68'ini (%77) buldu; kalanlara dokunulur ([docs/tabak-analizi.md](docs/tabak-analizi.md)). Gram fotoğraftan tahmin edilmez; tipik porsiyon olası kalori aralığıyla gelir, “Az, Orta, Bol” ile düzeltilir,
   kullanıcı düzeltir. Ayrıntı: [docs/kendi-model.md](docs/kendi-model.md).
 - **Besin etiketi okuma (deneysel, isteğe bağlı):** cihazda çalışır; gerçek ambalaj fotoğraflarının yaklaşık üçte ikisini tam okur
-  ([docs/etiket-okuma.md](docs/etiket-okuma.md)). Emin olunamayan sonuç forma yazılmaz.
+  ([docs/etiket-okuma.md](docs/etiket-okuma.md)). Emin olunamayan sonuç forma yazılmaz, ikinci fotoğraf istenir.
 - **Ne yesem?:** kalan enerji, öğün saati, beslenme tercihi (vejetaryen, vegan, pesketaryen, domuz eti yok), alerjenler ve evdeki malzemelere göre
   katalogdan 2–3 örnek tabak; porsiyon ve tahmini değerleriyle. Hedef aşıldığında telafi önerilmez.
 - **Su:** hızlı ekleme, özel miktar, günlük hedef; hekimin belirlediği alt veya üst sınır. İsteğe bağlı şişkinlik notu.
@@ -127,10 +127,10 @@ kullanımda izin ister.
 
 Her iki durumda da ilk açılıştan sonra uygulama internetsiz çalışır.
 
-## iOS ve Android uygulaması (hazırlık)
+## iOS ve Android uygulaması (deneme)
 
-Aynı kod Capacitor ile yerel uygulama olarak da paketlenebilir. Projeler `android/` ve `ios/` altında; henüz hiç derlenmedi ve mağazaya
-gönderilmedi. Gerekenler, adımlar ve onay bekleyen işler: [docs/native.md](docs/native.md).
+Aynı kod Capacitor ile yerel uygulama olarak da paketlenebilir. Projeler `android/` ve `ios/` altında. Android deneme APK'sı ve iOS
+simülatör sürümü GitHub Actions'ta derlenip öykünücüde deneniyor; gerçek telefonda denenmedi, mağazaya gönderilmedi. Ayrıntı ve kalan işler: [docs/native.md](docs/native.md).
 
 ```powershell
 npm run build:native
@@ -158,7 +158,7 @@ npm run build:native
   kaynaklar ve lisanslar.
 - Paketli ürün bilgisi Open Food Facts'ten gelir (ODbL, gönüllü verisi). Dışarıya yalnız barkod numarası gider.
 - Türk mutfağı katalog değerleri 100 g için yaklaşık tahminlerdir (standart tarifler, genel besin tabloları ve USDA malzemelerinden
-  hesap; laboratuvar ölçümü değildir). USDA'nın hazır yemek kayıtlarıyla karşılaştırma: `docs/katalog-usda.json`. Porsiyon gramajları her yemekte varsayım olarak gösterilir.
+  hesap; laboratuvar ölçümü değildir). Karşılaştırmalar: USDA hazır yemekleri `docs/katalog-usda.json`; Almanya (BLS 4.0) ve İngiltere (CoFID 2021) resmî tabloları `docs/katalog-resmi.json`. Porsiyon gramajları her yemekte varsayım olarak gösterilir.
 
 ## Proje yapısı
 
@@ -171,7 +171,7 @@ src/
   workers/             görsel model worker'ı
   locales/             İngilizce metinler ve yemek adları
   data/                yemek kataloğu, USDA yemekleri, tarifler, malzemeler, vitamin ve mineraller, öneri şablonları
-public/models/         görsel model (97 MB, 5 parça), yemek etiketlerinin vektörleri (docs/kendi-model.md) ve tabağı ayıran parça (docs/tabak-analizi.md)
+public/models/         görsel model (97 MB, 5 parça), yemek etiketlerinin vektörleri (docs/kendi-model.md) ve tabağı ayıran ağ (docs/tabak-analizi.md)
 android/, ios/         Capacitor projeleri (docs/native.md)
 scripts/               ORT kopyalama, lisans listesi, besin verisi üretimi, görsel model ve değerlendirme betikleri
 tests/unit, tests/e2e  Vitest ve Playwright testleri
@@ -187,11 +187,12 @@ kaynaklar ve lisanslar). Dosya her derlemeden önce `scripts/build-licenses.mjs`
 
 Uygulama tasarlanırken incelenen açık kaynak projeler ve lisansları PROGRESS.md'de; onlardan kod kopyalanmadı.
 
-USDA FoodData Central verisi (FNDDS ve SR Legacy) kamu malıdır. Open Food Facts verisi Open Database License (ODbL) ile sunulur ve
+USDA FoodData Central verisi (FNDDS ve SR Legacy) kamu malıdır. Yalnız karşılaştırmada kullanılanlar: Bundeslebensmittelschlüssel 4.0 (Max Rubner-Institut,
+2025, CC BY 4.0, DOI 10.25826/Data20251217-134202-0) ve CoFID 2021 (Open Government Licence v3.0). Open Food Facts verisi Open Database License (ODbL) ile sunulur ve
 kaynağı uygulamada gösterilir. Barkod çözücü zxing-wasm ve barcode-detector (MIT).
 
 Uygulama kodu bu depoda. Yazı tipleri (Atkinson Hyperlegible Next, Young Serif) SIL Open Font
 License ile npm paketlerinden gelir. İsteğe bağlı görsel model Google SigLIP 2 base'dir (Apache-2.0;
-onnx-community'nin ONNX dönüşümü, 8 bite sıkıştırıldı) ve yalnız kullanıcı açarsa uygulamanın kendi adresinden indirilir. Yemekleri ayıran katman Wikimedia Commons
-fotoğraflarıyla eğitildi; başlık, lisans ve yazar listesi `scripts/ml/train-set.json` içindedir (fotoğraflar depoda değil). Etiket okuma
+onnx-community'nin ONNX dönüşümü, 8 bite sıkıştırıldı) ve yalnız kullanıcı açarsa uygulamanın kendi adresinden indirilir. Yemek adları Wikimedia Commons
+fotoğraflarıyla eğitildi; başlık, lisans ve yazar listesi `scripts/ml/train-set.json` içindedir (fotoğraflar depoda değil). Tabağı ayıran ağın eğitim verisi: `scripts/ml/ayir/README.md`. Etiket okuma
 PaddleOCR'ın PP-OCRv5 ve PP-OCRv6 modellerini kullanır (Apache-2.0; küçültülmüş hâlleri ve lisans metni `public/ocr/ppocr-1/` içinde).

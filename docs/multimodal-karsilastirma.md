@@ -9,7 +9,9 @@ Aynı fotoğraf, aynı istem, aynı puanlama. "+": fotoğrafta olmayan ya da lis
 
 | | Ayar tabakları, 80 yiyecek | Kör tabaklar, 88 yiyecek | NutriMass, 274 yiyecek ¹ | Kalori hatası (NutriMass, ortalama) | Fotoğraf başına |
 |---|---|---|---|---|---|
-| **Tabak 1.5.0** (cihazda, tipik porsiyon) | 44 (+23) | 50 (+22) | 106 (+89) | 144 kcal | 1–2 sn, bu bilgisayarın tarayıcısı |
+| **Tabak 1.6.0** (cihazda, tipik porsiyon), adı doğrudan yazılan | 45 (+11) | 47 (+19) | 117 (+4) | yeniden ölçülmedi | 1,4 sn, bu bilgisayarın tarayıcısı |
+| Tabak 1.6.0, sorduğu seçeneklerle birlikte | 65 | 68 | ölçülmedi | | |
+| Tabak 1.5.0 | 44 (+23) | 50 (+22) | 106 (+89) | 144 kcal | 1–2 sn |
 | Qwen3-VL 4B, 4 bit (Apache-2.0) | **61** (+92) | **59** (+142) | 105 (+164) | 159 kcal | 7–9 sn, ekran kartında |
 | Qwen3-VL 2B (Apache-2.0) | 21 (+181) | yarıda kesildi | ölçülmedi | | 14–16 sn, ekran kartında |
 | Hiç bakmadan hep aynı kaloriyi yazmak | | | | **109 kcal** | |

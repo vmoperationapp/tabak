@@ -1,6 +1,7 @@
 # Kendi tanıma başlığımız ve tabak ayırma denemesi
 
-Tarih: 2026-12-25; dünya mutfağı ve 64 yeni Türk yemeği 2026-12-26'da eklendi. **Uygulamadaki güncel sürüm 4. bölümdedir (1.5.0)**; 1–3 önceki sürümlerin ölçümüdür. İki soru: (1) Uygulamadaki SigLIP modelinin üstüne kendi eğittiğimiz küçük bir sınıflandırıcı öneriyi
+Tarih: 2026-12-25; dünya mutfağı ve 64 yeni Türk yemeği 2026-12-26'da eklendi. **Uygulamadaki güncel etiketler 4. bölümdedir (1.5.0'dan beri aynı)**; 1–3 önceki sürümlerin ölçümüdür. Tabağı kendiliğinden ayırma
+1.6.0'da ayrı bir ağa geçti: [tabak-analizi.md](tabak-analizi.md). İki soru: (1) Uygulamadaki SigLIP modelinin üstüne kendi eğittiğimiz küçük bir sınıflandırıcı öneriyi
 iyileştirir mi? (2) Tabaktaki tek bir yiyeceğe dokununca onu ayırıp tanımak işe yarar mı?
 
 **Kısa sonuç:** (1) Evet, iki ayrı sınama setinde de; dosya boyutu ve kod değişmiyor. (2) Dokunulan yerin çevresinden kare
@@ -70,6 +71,8 @@ uygulama–Node farkının nedeni çalışma motoru değil. Küçültme yöntemi
 görselinde dört küçültme yöntemi ilk 3'te 252–254 aralığında kaldı; değiştirmek için neden yok.
 
 ## 2. Tabakta dokunarak ayırma
+
+Bu bölümdeki SlimSAM ve "kendiliğinden ayırma önerilmez" kararı 1.2.0 içindir; güncel ayırma için [tabak-analizi.md](tabak-analizi.md).
 
 24 çok yiyecekli fotoğraf, 80 yiyecek (`scripts/ml/plate-set.json`). Her yiyecek için bir dokunma noktası ve katalog kimliği elle işaretlendi.
 
@@ -204,6 +207,7 @@ sıra bir miktar geriledi; doğru yemek dört öneri içinde kalıyor.
 
 `W` geçici çalışma klasörüdür. Adımlar yarıda kalırsa sürer. Commons içeriği değişebilir; birebir aynı küme için `train-set.json` başlıkları esastır.
 `final` ve `eval`, `scripts/ml/text-labels.json` dosyasını metin tabanı sayar. `final` çıktısı `W/siglip-labels-head.json`, `public/models/tabak-labels-2.json` üzerine kopyalanır.
+Etiketler değişirse `tabak-ayir-1.onnx` de yeniden üretilir (`scripts/ml/ayir/README.md`): etiket vektörleri o dosyanın da içindedir.
 
 ```
 node scripts/ml/head-fetch.mjs W                     # seçim ve indirme (dakikada ~10 istek)

@@ -142,7 +142,7 @@
   {"id":"dolma-biber","recipe":{"kcal":119,"protein":5.4,"carb":8.8,"fat":6.4},"catalog":{"kcal":120,"protein":6,"carb":10,"fat":6}},
   {"id":"sarma","recipe":{"kcal":167,"protein":2.7,"carb":19.6,"fat":8},"catalog":{"kcal":165,"protein":3,"carb":20,"fat":8}},
   {"id":"levrek","recipe":{"kcal":144,"protein":23,"carb":0.2,"fat":5},"catalog":{"kcal":130,"protein":23.5,"carb":0,"fat":3.8}},
-  {"id":"humus","recipe":{"kcal":188,"protein":7.3,"carb":15.3,"fat":9.9},"catalog":{"kcal":180,"protein":7.5,"carb":14,"fat":10}},
+  {"id":"humus","recipe":{"kcal":233,"protein":8.1,"carb":15,"fat":14.8},"catalog":{"kcal":240,"protein":8.5,"carb":14.5,"fat":15}},
   {"id":"sutlac","recipe":{"kcal":130,"protein":3.1,"carb":23.2,"fat":2.8},"catalog":{"kcal":130,"protein":3.5,"carb":22,"fat":3}}
  ]
 }

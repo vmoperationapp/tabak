@@ -1,7 +1,7 @@
 {
   "name": "tabak",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "description": "Tabak: cihazda çalışan Türkçe beslenme, su ve kilo takip PWA'sı",
   "scripts": {

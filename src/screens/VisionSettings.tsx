@@ -73,7 +73,7 @@ export function VisionSettings() {
 
   return (
     <div className="prose">
-      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model tanıdığı 272 yemekten en olası 4 tanesini önerir. Tabakta birden çok yiyecek seçebilirse onları numarayla ayrıca gösterir; göremediklerine siz dokunursunuz. Seçtikleriniz tipik porsiyonla eklenir; gram fotoğraftan tahmin edilmez, siz düzeltirsiniz.')}</p>
+      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model tanıdığı 272 yemekten en olası 4 tanesini önerir. Tabakta birden çok yiyecek varsa çevresini çizip numaralar, emin olmadığının adını size sorar; göremediklerine siz dokunursunuz. Seçtikleriniz tipik porsiyonla eklenir; gram fotoğraftan tahmin edilmez, siz düzeltirsiniz.')}</p>
       <ul>
         <li>{t('Fotoğrafınız cihazdan çıkmaz; inceleme tarayıcıda yapılır.')}</li>
         {!__NATIVE__ && <li>{t('Açınca yaklaşık {0} MB model ve çalışma dosyası bu uygulamanın kendi adresinden bir kez indirilir. Sonra çevrimdışı da çalışır. Wi-Fi önerilir.', VISION_MODEL.approxDownloadMb)}</li>}
@@ -88,9 +88,9 @@ export function VisionSettings() {
           <li>{t('Son eklenen 64 Türk yemeğinden 9’u bağımsız sette ölçüldü: 180 fotoğrafın 160’ı (%89)')}</li>
           <li>{t('ABD mutfağı: 59 fotoğrafın 59’u; dünya mutfağı: 163 fotoğrafın 159’u (%98)')}</li>
         </ul>
-        <p>{t('Çok yiyecekli tabak daha zordur: 28 yeni fotoğraftaki 88 yiyeceğin 48’i (%55) kendiliğinden bulundu, 22 yanlış ad önerildi. Yiyeceğe dokununca başka bir sette 80 yiyeceğin 68’i (%85) öneriler arasında çıktı.')}</p>
+        <p>{t('Çok yiyecekli tabak daha zordur: 28 fotoğraftaki 88 yiyeceğin 47’sinin adı doğrudan yazıldı, sorulan seçeneklerle birlikte 68’i (%77) bulundu; 19 yanlış ad çıktı. Yiyeceğe dokununca başka bir sette 80 yiyeceğin 69’u (%86) öneriler arasındaydı.')}</p>
         <p>{t('En çok et sote, lokum, aşure ve karnıyarık karışıyor. İnceleme süresi telefona göre değişir; her fotoğrafta ekranda yazar.')}</p>
-        <p className="muted small">{t('Model: Google SigLIP 2 base (Apache-2.0), 8 bit. Yemekleri ayıran katman, Wikimedia Commons’taki 1.152 fotoğrafla bu uygulama için eğitildi.')}</p>
+        <p className="muted small">{t('Model: Google SigLIP 2 base (Apache-2.0), 8 bit. Yemek adları Wikimedia Commons’taki 1.152 fotoğrafla, tabağı ayıran ek ağ buna ek olarak iki açık veri setiyle bu uygulama için eğitildi.')}</p>
       </div>
 
       {lowMemory && (

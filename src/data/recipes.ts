@@ -152,8 +152,8 @@ export const RECIPES: Recipe[] = [
     ['Rinse and dry the fish; rub both sides with olive oil and salt.', 'Grill for 6-8 minutes per side.', 'Serve with lemon.'],
   ),
   r(
-    'humus', 8, 20, 760,
-    [['nohut', 200], ['tahin', 80], ['limon-suyu', 40], ['sarimsak', 8], ['zeytinyagi', 20], ['tuz', 5]],
+    'humus', 8, 20, 830,
+    [['nohut', 200], ['tahin', 150], ['limon-suyu', 40], ['sarimsak', 8], ['zeytinyagi', 30], ['tuz', 5]],
     ['Bir gece bekletilmiş nohudu çok yumuşak olana kadar haşlayın.', 'Tahin, limon, sarımsak ve tuzla blenderdan geçirin.', 'Haşlama suyuyla kıvamını açın.', 'Zeytinyağı gezdirip servis edin.'],
     ['Boil the soaked chickpeas until very soft.', 'Blend with tahini, lemon, garlic and salt.', 'Loosen with some of the cooking water.', 'Drizzle with olive oil and serve.'],
   ),

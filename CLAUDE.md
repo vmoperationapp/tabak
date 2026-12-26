@@ -58,7 +58,8 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Katalog (`src/data/catalog.ts`): 144 Türk yemeği, 100 g için YAKLAŞIK değerler (doğrulanmış
   laboratuvar değeri değil). TürKomp değerleri izinsiz KOPYALANMAZ. Karbonhidrat lif hariç. Dosyanın sonundaki yemekler USDA malzeme
   karışımından hesaplandı (`MIXES`, `scripts/build-micros.mjs`; enerji %15'ten, makro 4 g'dan fazla saparsa betik durur). USDA'nın hazır yemek
-  kayıtlarıyla karşılaştırma: `scripts/compare-fndds.mjs` → `docs/katalog-usda.json`.
+  kayıtlarıyla karşılaştırma: `scripts/compare-fndds.mjs` → `docs/katalog-usda.json`; Almanya ve İngiltere resmî tablolarıyla `scripts/compare-official.py` → `docs/katalog-resmi.json`.
+- Miktarı tahmin olan kalem `guess` işareti taşır; kalori aralığı gösterilir, "Az, Orta, Bol" ile düzeltilir (`docs/porsiyon.md`).
   Öneri şablonları `src/data/templates.ts`, motor `src/lib/suggestions.ts`.
 - Tasarım: günün tabağı. Bugün ekranında dilimli kenarlı bir çini tabak; kenarındaki yapraklar hedefin ne kadarının hangi öğünle dolduğunu gösterir
   (`src/lib/plate.ts`, `src/components/Plate.tsx`), ortasında "Kalan" rakamı. Tek cesur öğe budur; gerisi sakin kalır. Renkler çini yeşili, krem, limon
@@ -67,8 +68,10 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   alınmadı). Kart kitinden kaçınıldı. `:hover` yalnız `@media (hover: hover)` içinde: dokunmatikte takılı kalıyor.
 - Yerel uygulama: Capacitor 9 (`capacitor.config.json`, `android/`, `ios/`, `docs/native.md`), web kodunun aynısı. `npm run build:native` →
   `dist-native`; `__NATIVE__` derleme sabiti service worker'ı ve kurulum yardımını kapatır, paylaşımı `src/lib/native.ts` üzerinden yapar. Simge, açılış
-  ekranı ve sürüm `scripts/native-assets.mjs` ile üretilir; sürüm yükselince yeniden çalıştır. Projeler HİÇ derlenmedi: Android SDK lisansını kullanıcı
-  kabul eder. İmza dosyası depoya girmez.
+  ekranı ve sürüm `scripts/native-assets.mjs` ile üretilir; sürüm yükselince yeniden çalıştır. Derleme ve öykünücü/simülatör denemesi yalnız GitHub Actions'ta
+  (`.github/workflows/native.yml`, `tests/native/`); bu bilgisayarda SDK yok, lisansını kullanıcı kabul eder. Gerçek telefonda denenmedi. İmza dosyası depoya girmez.
+  Kilo Health Connect / Apple Health'ten yalnız okunur (`readHealthWeights`, @capgo/capacitor-health); eklentinin istediği öteki sağlık izinleri manifestte çıkarılır.
+- Hibrit (cihaz + bulut) analiz: `src/lib/hybrid.ts`, `server/`; KAPALI, kullanıcı kararı olmadan açma. Anahtar yalnız sunucuda durur (`docs/hibrit-mimari.md`).
 
 - USDA: 88 ABD (`us-`) ve 64 dünya mutfağı (`dy-`) yemeği `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31 ve SR Legacy). Elle
   değiştirme; seçim `scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>` içinde. API anahtarı yok.
@@ -86,7 +89,7 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   "yok" sayılmaz.
 - Open Food Facts: `src/lib/openfoodfacts.ts`, tarayıcıdan doğrudan ve anahtarsız. Eksik besin değeri 0
   sayılmaz, kullanıcıdan istenir; enerji makrolarla tutmuyorsa da sorulur. Barkod `normalizeBarcode` ile 13 haneye getirilir. Bulunan ürün `foods` tablosuna `off-<barkod>` olarak yazılır, sonra çevrimdışı gelir.
-- Tarifler: 23 ev yemeği `src/data/recipes.ts`, 41 malzeme `src/data/ingredients.ts`. Kişisel tarif `foods`
+- Tarifler: 23 ev yemeği `src/data/recipes.ts`, 71 malzeme `src/data/ingredients.ts`. Kişisel tarif `foods`
   tablosunda `recipe` alanı olan sıradan bir yemektir (`src/lib/recipes.ts`); CustomFoodSheet ile düzenlenmez, tarifi
   silinir. `malz-<id>` yemekleri yalnız tarif düzenleyicide görünür.
 - Lif, vitamin, mineral: `src/data/micros.json` elle değiştirilmez, `scripts/build-micros.mjs` üretir (USDA SR Legacy
@@ -98,7 +101,7 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Yazarak/söyleyerek ekleme: `src/lib/textParse.ts` kural tabanlıdır, tanımadığını "anlaşılamayan" diye bildirir.
   Ses yalnız cihaz içi tanımayla (`processLocally`); sunuculu Web Speech KULLANMA. `available()` sorgusu bazı
   Chromium türevlerinde sekmeyi çökertir: yalnız düğmeye dokununca çağrılır (`src/lib/dictation.ts`).
-- Hatırlatıcı bildirim göndermez (sunucu ister); takvime `.ics` dosyası verir (`src/lib/ics.ts`).
+- Hatırlatıcı: web'de bildirim yok (sunucu ister), takvime `.ics` dosyası verir (`src/lib/ics.ts`). Telefon uygulamasında yerel bildirim kurar (`src/lib/native.ts`).
 - Hata kaydı yalnız cihazda (`src/lib/errorLog.ts`), gönderilmez.
 - Porsiyon sayfası (`PortionSheet`) kendi formunu taşır; başka bir `<form>` içine koyma, sayfa yenilenir.
 - Referans depolar (openCalory, Fud AI, OpenMeal: MIT; OpenNutriTracker: GPL-3.0) yalnız davranış için incelendi, kod
@@ -123,9 +126,9 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - Model: Google SigLIP 2 base/224 görüntü kodlayıcı (Apache-2.0), 8 bit, 97 MB; `scripts/ml/model-export.py` üretir, `public/models/siglip2-1/`
   altında beş parça ve `model.json` olarak durur. Uygulamanın kendi adresinden, kullanıcı açınca iner (`src/lib/visionDownload.ts`: biten parça yeniden
   inmez, SHA-256 denetlenir). Ayarlar `src/lib/visionConfig.ts`. Daha küçük 4 bit dosya doğruluğu düşürüyor (`docs/gorsel-model.md`, "Sıkıştırma").
-- Dosya adındaki numara: model değişirse klasör, `tabak-labels-N.json` ve `tabak-pool-N.onnx` BİRLİKTE yeni numara alır; etiketler yalnız kendi
+- Dosya adındaki numara: model değişirse klasör, `tabak-labels-N.json` ve `tabak-ayir-N.onnx` BİRLİKTE yeni numara alır; etiketler yalnız kendi
   modeliyle anlamlıdır ve eski dosya service worker önbelleğinde kalabilir.
-- Sonuç (uygulama içi, gösterilen 4 öneride): Türk 102/105, ABD 59/59, dünya 159/163, yeni Türk yemekleri 52/53; dokunarak 68/80. Telefonda süre
+- Sonuç (uygulama içi, gösterilen 4 öneride): Türk 102/105, ABD 59/59, dünya 159/163, yeni Türk yemekleri 52/53; dokunarak 69/80. Telefonda süre
   ÖLÇÜLMEDİ; Chromium'un işlemci yavaşlatması worker'ı etkilemez, onunla telefon hızı iddiasında bulunma.
 - Aday 272: 135 katalog + 73 ABD (`us-`) + 64 dünya mutfağı (`dy-`). Metin gömmeleri (`npm run vision:embeddings` → `scripts/ml/text-labels.json`; Python ve
   torch ister) 1.152 Commons fotoğrafıyla düzeltildi (`scripts/ml/head-train.py`, rapor `docs/kendi-model.md`). Eğitim üç aşamalıdır: ilk Türk ve ABD, sonra
@@ -134,14 +137,17 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   yeniden üretilir; `tests/unit/vision.test.ts` tutarlılığı denetler.
 - Fotoğrafta ayırt edilemeyen yemekler (`src/data/visionTwins.ts`) tek öneride çıkar, türünü kullanıcı seçer.
 - `scripts/eval-set.json` ve sınama fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
-- Tabak: `src/lib/visionParts.ts` tek model geçişinden pencere pencere yiyecek arar. Uygulama içinde kör sette 48/88 yiyecek, 22 yanlış ad (1.4.0: 37 ve 9);
-  segmentasyon değildir. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`). Kör set `scripts/ml/plate-blind-set.json` ile ayar YAPILMAZ.
-  SlimSAM, Grounding DINO, OWLv2 ve Qwen3-VL denendi, eklenmedi (`docs/tabak-analizi.md`). iPhone için Whisper denendi, eklenmedi (`docs/konusma.md`).
-  Fotoğraftan gram tahmini Nutrition5k'te denendi (`docs/nutrition5k.md`), Türk yemeğiyle ölçülmediği için eklenmedi.
+- Tabak: `src/lib/visionParts.ts` + `public/models/tabak-ayir-1.onnx` (19 MB, kendi eğittiğimiz segmentasyon ağı, SigLIP 2'nin 196 parçasını okur; eğitim
+  `scripts/ml/ayir/`). Emin olunan ad yazılır (`SURE = 0.85`), ötekiler en çok üç seçenekle sorulur; `ASK_ONLY` adları hep sorulur. Uygulama içinde 88 yiyecekte
+  47 ad (+19 yanlış), seçeneklerle 68; zor sette 160'ta 67 (+10), ekranda 144. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
+- `plate-blind-set.json` ve `plate-hard-set.json` artık birkaç kez ölçüldü; sonraki iddia için YENİ fotoğraf seti kur. Bunlarla ayar YAPILMAZ. Etiketler değişirse ayırıcı
+  da yeniden dışa aktarılır (içinde etiket vektörleri var) ve dosya numarası artar.
+- Denenip eklenmeyenler: SlimSAM, Grounding DINO, OWLv2, Qwen3-VL, RF-DETR-seg (`docs/tabak-analizi.md`); Whisper, Moonshine-tr (`docs/konusma.md`); CalorieK, calorie-lens ve
+  Nutrition5k ile gram/kalori (`docs/porsiyon.md`, `docs/nutrition5k.md`).
 - Etiket okuma (Ayarlar > Fotoğraftan öneri ve etiket okuma, varsayılan kapalı): PaddleOCR modelleri `public/ocr/ppocr-1/` (depoda, 4,5 MB;
   `scripts/ml/ocr-shrink.py` üretir, değişirse klasör adını artır, yolu `ocr.worker.ts` içinde). Akış: `src/lib/ocr.ts` (ana iş parçacığı) →
   `src/workers/ocr.worker.ts` → `labelScan.ts` (arama) → `ppocr.ts` (kutu ve satır) → `labelLayout.ts` (sütun–satır eşleme) → `labelParser.ts`
-  (değerler). ONNX Runtime dosyası görsel modelle ortaktır. `suspect` sonuç forma YAZILMAZ.
+  (değerler). ONNX Runtime dosyası görsel modelle ortaktır. `suspect` sonuç forma YAZILMAZ; ikinci fotoğraf istenir, iki okuma birlikte çözülür.
 - Etiket okuyucuyu değiştirirken: başarı yalnız koda bakılmadan ölçülen setle söylenir. Son kör ölçüm 27/40 (`docs/etiket-okuma.md`); geliştirme
   setindeki oran hep daha yüksek çıkıyor. "0 yanlış `verified`" kuralını bozan değişikliği alma. Fotoğraf setleri depo dışındadır.
 - Worker `src/workers/vision.worker.ts`. Ön işleme el ile: ana iş parçacığında RGBA'ya çözme, worker'da

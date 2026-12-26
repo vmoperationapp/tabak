@@ -1,20 +1,77 @@
 # Tabaktaki yiyecekleri kendiliğinden ayırma
 
-Son güncelleme: 2026-12-26 (sürüm 1.5.0). Soru: telefonda çalışacak bir yöntem tabaktaki farklı yiyecekleri kendiliğinden bulabilir mi, başka
-bir model bunu daha iyi yapar mı?
+Son güncelleme: 2026-12-26 (sürüm 1.6.0). Soru: telefonda çalışacak bir yöntem tabaktaki farklı yiyecekleri kendiliğinden bulup sınırını çizebilir mi?
 
-**Kısa sonuç:** Ayar yapılmamış 28 fotoğraftaki 88 yiyeceğin, uygulamanın içinde ölçülünce **48'ini (%55)** buluyor; 1.4.0'da 37'ydi (%42).
-Bedeli: yanlış önerilen ad 9'dan 22'ye çıktı. Bulunanlar ancak kullanıcı dokununca öğüne eklenir. Denenen altı seçenekten
-hiçbiri daha küçük bir bedelle daha iyi sonuç vermedi; en büyük kazanç modeli değiştirmekten değil, **aynı modeli daha az sıkıştırmaktan** geldi.
+**Kısa sonuç:** 1.6.0'da pencere taramasının yerini, kendi eğittiğimiz küçük bir **segmentasyon** ağı aldı (19 MB, SigLIP 2'nin üstünde). Yiyeceğin çevresini
+çiziyor; emin olduğu yiyeceğin adını yazıyor, emin olmadığında "Bu hangisi olabilir?" diye en çok üç ad soruyor.
 
-## Karşılaştırma
+| | 1.5.0 | **1.6.0** |
+|---|---|---|
+| Kör set (28 fotoğraf, 88 yiyecek): adı doğrudan yazılan | 48 (%55) | 47 (%53) |
+| Kör set: yanlış yazılan ad | 22 | **19** |
+| Kör set: adı yazılan ya da sorulan seçenekler içinde olan | 48 (%55) | **68 (%77)** |
+| Kör set: ekranda bir dokunuşla eklenebilen | 51 (%58) | **71 (%81)** |
+| Zor set (82 fotoğraf, 160 yiyecek): yanlış yazılan ad | 29 | **10** |
+| Zor set: ekranda bir dokunuşla eklenebilen | 125 (%78) | **144 (%90)** |
 
-Bütün satırlar aynı fotoğraflarda. Eşikler yalnız ayar setinde (24 tabak, 80 yiyecek) ve NutriMass'ta seçildi. "+": fotoğrafta olmadığı hâlde önerilen ad.
+**Dürüst okuma:** model daha çok yiyeceği "emin olarak" adlandırmıyor; kör sette bu sayı bir azaldı. İlerleme, yanlış adların azalmasında ve eskiden hiç
+gösterilmeyen yiyeceklerin artık soruyla ekrana gelmesinde. Fotoğraf başına kör sette 2,5, zor sette 1,7 soru çıkıyor. Kör sette 88 yiyeceğin 17'si hâlâ
+hiçbir biçimde ekrana gelmiyor.
+
+Bütün sayılar uygulamanın içinde, gerçek modelle, Chromium'da ölçüldü. Hiçbir ad kendiliğinden öğüne eklenmez.
+
+## Zor set: yemek türüne göre
+
+82 fotoğraf bilerek zor seçildi. Etiketler model çalıştırılmadan yazıldı (`scripts/ml/plate-hard-set.json`; fotoğraflar depoda değil).
+
+| Grup | Yiyecek | Adı doğrudan yazılan: 1.5.0 → 1.6.0 | Yanlış ad | Ekranda eklenebilen |
+|---|---|---|---|---|
+| Türk yemekleri | 46 | 18 → 13 | 5 → 1 | 32 → **39** |
+| Çorbalar | 21 | 11 → 9 | 6 → 1 | 17 → 19 |
+| Karışık tabaklar | 33 | 18 → 19 | 9 → 6 | 20 → **27** |
+| Salatalar | 19 | 12 → 8 | 0 → 2 | 18 → 19 |
+| Ev yemekleri | 41 | 34 → 18 | 9 → 0 | 38 → 40 |
+| **Toplam** | **160** | **93 → 67** | **29 → 10** | **125 → 144** |
+
+Yeni sürüm daha az iddia ediyor: ev yemeklerinde 16 doğru adı artık yazmıyor, soruyor. Karşılığında dokuz yanlış adın hepsi kalktı.
+
+## Yöntem
+
+- Görsel model fotoğrafı 14×14 parçaya bölerek **bir kez** okur. `public/models/tabak-ayir-1.onnx` bu parçaları alır; 24 sorguyla her yiyecek için bir puan,
+  56×56'lık bir maske ve 272 yemeğe dağılmış ad olasılığı verir. Masaüstünde tek çekirdekte 38 ms sürer.
+- Dosya iki ağın ortak oyudur: bölgeleri birincisi çizer; ikincisi aynı bölgeyi bulduysa ad oyunun yarısı onundur. Eski etiketlerimiz de oya katılır.
+- Ad olasılığı 0,85 ve üstüyse yazılır, altındaysa üç seçenekle sorulur, üçünün toplamı 0,35'in altındaysa gösterilmez.
+- Beş ad **her zaman sorulur**, çünkü geliştirme setlerinde model emin görünürken bu adların en az yarısı yanlıştı: lavaş, mevsim salata, bratwurst, sahanda
+  yumurta, vanilyalı dondurma.
+- Tek yemek de parçalara ayrılabildiği için bütün fotoğrafın ilk tahmini "Hepsi tek yemekse" satırında ayrıca durur. Tek yemekli 471 fotoğrafta doğru ad
+  30 kez katlanmış listenin içinde kalıyordu, şimdi 15 kez.
+- Kod: `src/lib/visionParts.ts`, `src/workers/vision.worker.ts`, `src/components/VisionSuggestions.tsx`. Eğitim: `scripts/ml/ayir/README.md`.
+- **Alan, hacim veya gram çıkmaz.** Maske yalnız yiyeceğin yerini gösterir.
+
+## Denenen segmentasyon modelleri
+
+### Bölge kalitesi: kendi ağımız ve RF-DETR
+
+Aynı eğitim verisi, aynı 600 doğrulama fotoğrafı (Food Recognition 2022), tek sınıf "yiyecek":
+
+| Model | Kutu AP50 | Maske AP50 | En iyi F1 (maske) | Ek dosya |
+|---|---|---|---|---|
+| [RF-DETR-seg-nano](https://huggingface.co/Roboflow/rf-detr-seg-nano) (Apache-2.0), 900 adım ince ayar | **0,692** | **0,673** | **0,681** | 33 MB, kendi gövdesiyle |
+| Bizim ağ | 0,658 | 0,632 | 0,662 | 19 MB, adlandırma dahil |
+
+RF-DETR'nin çizimi biraz daha iyi. Ama aynı adlandırmayla tabaktaki yiyecekte fark yaratmıyor: 80 yiyecekte 52 doğru ve 73 yanlış, bizimki 56 ve 67 (eşik 0,4);
+NutriMass'te ikisi eşit. İkinci bir görsel gövdenin indirme ve bekleme bedelini karşılamadığı için eklenmedi. RF-DETR tam eğitilmedi (bir geçiş 72 dakika
+sürüyordu); daha uzun eğitim farkı büyütebilir.
+
+### Hazır modeller ve önceki sürümler
+
+Bütün satırlar aynı fotoğraflarda. Bu tabloda yalnız doğrudan yazılan ad sayılır. Eşikler yalnız ayar setinde (24 tabak, 80 yiyecek) ve NutriMass'ta seçildi. "+": fotoğrafta olmadığı hâlde önerilen ad.
 
 | Yöntem | Ayar seti, 80 yiyecek | **Kör set, 88 yiyecek** | İndirme | Telefona uygun mu? |
 |---|---|---|---|---|
 | 1.4.0: SigLIP 1, 4 bit, pencereler | 38 (+22) | 37 (+9) | 64 MB | Evet |
-| **1.5.0: SigLIP 2, 8 bit, pencereler** | **44 (+21)** | **48 (+22)** | 108 MB | Evet |
+| 1.5.0: SigLIP 2, 8 bit, pencereler | 44 (+21) | 48 (+22) | 108 MB | Evet |
+| **1.6.0: SigLIP 2 + kendi segmentasyon ağımız** | **45 (+11)** | **47 (+19)** | 121 MB | Evet |
 | Grounding DINO tiny kutuları + bizim etiketler | 45 (+13) | 38 (+13) | yaklaşık +172 MB | Hayır: ikinci büyük model |
 | OWLv2 base kutuları + bizim etiketler | 37 (+14) | 38 (+19) | yaklaşık +155 MB | Hayır: girişi 18 kat büyük |
 | OWLv2 base, yemek adlarıyla doğrudan | 28 (+72) | 15 (+12) | yaklaşık 155 MB | Hayır |
@@ -23,8 +80,20 @@ Bütün satırlar aynı fotoğraflarda. Eşikler yalnız ayar setinde (24 tabak,
 | Qwen3-VL 2B | 21 (+181) | yarıda kesildi | yaklaşık 4 GB | Hayır |
 
 - Nesne bulucular ve Qwen ekran kartında (RTX 4060 Laptop) ölçüldü. İndirme boyutu parametre sayısından 8 bit için hesaplandı; bu modeller tarayıcıda denenmedi.
-- Grounding DINO daha az yanlış ad veriyor ama 10 yiyecek daha az buluyor. İkinci bir büyük modelin indirme ve bekleme bedelini karşılamıyor.
+- Grounding DINO daha az yanlış ad veriyor ama kör sette 9 yiyecek daha az buluyor. İkinci bir büyük modelin indirme ve bekleme bedelini karşılamıyor.
 - Yalnız yer bulan modeller için ad verme işi yine bizim etiketlerde; asıl zorluk yeri bulmak değil, küçük parçayı doğru adlandırmak.
+
+Bakılıp ölçülmeyenler: SAM 3 / 3.1 (erişim izni ister, 3,5 GB), `vil-uob/sam3-litetext-l` (2,4 GB), EdgeTAM ve SAM 2.1 tiny (yalnız sınır çizer, ad vermez;
+SlimSAM ile aynı eksik), EfficientSAM3 (lisansı yok), FastVLM (ticari kullanıma kapalı).
+
+### Uygulamaya alınmayan kendi denemelerimiz
+
+| Deneme | Sonuç (ayar seti / NutriMass) |
+|---|---|
+| Emin olunmayan bölgeye yakından ikinci bakış (model bir kez daha çalışır) | 47 (+12) / 121 (+37): kazanç küçük, bekleme iki katı |
+| Bütün fotoğrafın puanını bölge adlarına katmak | Üç sette toplam 241 → 246 doğru, 63 → 66 yanlış: fark yok |
+| "Emin" demek için yiyecek puanı ya da bütün fotoğrafla uyum koşulu | Aynı doğruda daha az yanlış vermedi |
+| Eşik 0,75 | Kör sette 49 (+28): yanlış fazla |
 
 ### Gövde modeli: SigLIP 1 mi, SigLIP 2 mi, daha büyük giriş mi?
 
@@ -40,30 +109,22 @@ Aynı eğitim, sıkıştırılmamış modeller, ilk 4 öneride doğru sayısı:
 
 384 px'in kazancı küçük, bekleme süresi üç kat; 224 px seçildi. Sıkıştırma ölçümü: [gorsel-model.md](gorsel-model.md).
 
-## Yöntem
+## Kör set ve ne kadar kör olduğu
 
-- Görsel model fotoğrafı 14×14 parçaya bölerek **bir kez** okur. Modelin son katmanı (havuzlama) ayrı, 6,5 MB'lık bir dosyadır
-  (`scripts/ml/pool-export.py` → `public/models/tabak-pool-2.onnx`) ve bu parçaların yalnız bir penceresine bakacak biçimde birçok kez uygulanır.
-- Pencereler: fotoğrafın kısa kenarının %25, %35 ve %50'si kadar, yarı yarıya örtüşen kareler. Her pencere 272 yemeğe benzerliğine göre
-  oy verir; en çok oyu alan seçilir, onun pencereleri susar, sıradaki aranır. En çok 4 yiyecek, aralarında en az %22 uzaklık.
-- Fotoğrafta ayırt edilemeyen yemekler (et ve tavuk döner dürüm, etli ve etsiz kuru fasulye gibi) oylarını birleştirir ve tek satırda çıkar;
-  türünü kişi seçer (`src/data/visionTwins.ts`).
-- Kod: `src/lib/visionParts.ts`, `src/workers/vision.worker.ts`; ekranda numaralı işaretler `src/components/VisionSuggestions.tsx`.
-- Bu bir **görüntü bölütleme (segmentasyon) değildir**: yiyeceğin sınırını çizmez, yalnız yaklaşık yerini ve adını verir. Alan, hacim veya gram çıkmaz.
+28 Wikimedia Commons fotoğrafı; yiyecekler **model çalıştırılmadan önce** gözle etiketlendi. Başlık, lisans, kişi ve adresler
+`scripts/ml/plate-blind-set.json` içinde, fotoğraflar depoda değil. Etiketleyen tek kişi (Claude) olduğu için küçük etiket hataları olabilir.
 
-## Ayrıntılı sonuç
+Bu sette 1.6.0'ın üç ayarı ölçüldü, hepsi burada:
 
-| Set | Bütün fotoğraf, ilk 4 | Kendiliğinden ayırma | İkisi birlikte |
+| Ayar | Doğru | Yanlış | Seçeneklerle birlikte |
 |---|---|---|---|
-| **Kör: 28 fotoğraf, 88 yiyecek** | 38 (+74) | **48 (+22)** | 51 |
-| Ayar seti: 24 tabak, 80 yiyecek | 31 (+65) | 44 (+21) | 48 |
-| NutriMass: 88 fotoğraf, 274 yiyecek (165'i listede) | 102 (+250) | 105 (+81) | 127 |
+| İlk ölçüm: eşik 0,85, sorulacak adlar listesi yok | 50 | 29 | 67 |
+| Eşik 0,75, liste var | 49 | 28 | 66 |
+| **Yayımlanan: eşik 0,85, liste var** | **47** | **19** | **68** |
 
-- Uygulamanın içinde, gerçek modelle (Chromium ve WebKit) kör set aynı çıktı: 48/88, 22 yanlış; ekrandaki bütün önerilerle 51/88.
-- Kör setle ayar yapılmadı, ama bu set 1.4.0'da ve eğitim denemelerinde de ölçüldü; artık ilk kez görülen bir set değil.
-- Yer: kör sette bulunan ve yeri işaretli 46 yiyeceğin 44'ünde gösterilen nokta doğru yiyeceğin üzerindeydi.
-- **Dokunarak tanıtma** 80 yiyeceğin 68'ini (%85) buluyor (1.4.0: 66); en güvenilir yol hâlâ bu.
-- Tek yemekli 260 fotoğrafın 84'ünde birden çok yiyecek görüldü ve toplam 61 yanlış ad gösterildi.
+Liste ve eşik öteki üç setle (24 tabak, NutriMass, zor set) seçildi, kör setin hatalarına bakılarak değil. Ama ilk kör sonuç yanlış adın arttığını gösterdiği
+için bu düzeltmeye gidildi; set 1.4.0 ve 1.5.0'da da ölçülmüştü. **Artık tam anlamıyla kör sayılmaz.** Zor set de son eşik seçiminde kullanıldı. Bir
+sonraki sürüm yeni fotoğraflarla ölçülmeli.
 
 ## Tek yemekli fotoğrafta bağımsız sınama
 
@@ -72,34 +133,23 @@ kullanılmadı. **247'sinde (%95) doğru yemek ilk 4 öneride** (1.4.0: 231), 21
 Yeni eklenen yemeklerden sette bulunan 9'u için 180 fotoğrafın 160'ı (%89); en zayıflar et sote 12/20, lokum 15/20. Veri
 setinin yeniden dağıtım izni belirsiz olduğu için yalnız ölçümde kullanıldı; fotoğraflar depoda yok.
 
-## Kör set
-
-28 Wikimedia Commons fotoğrafı; yiyecekler **model çalıştırılmadan önce** gözle etiketlendi. Başlık, lisans, kişi ve adresler
-`scripts/ml/plate-blind-set.json` içinde, fotoğraflar depoda değil. Etiketleyen tek kişi (Claude) olduğu için küçük etiket hataları olabilir.
-
 ## Sınırlar
 
-- Üst üste binen, sosa gömülü ve küçük yiyecekleri (garnitür, zeytin) çoğunlukla kaçırır.
-- Yalnız tanıdığı 272 yemeği arar. Katalogdaki diğer yemekler ve kendi yemekleriniz aranarak eklenir.
-- Süre gerçek telefonda **ölçülmedi**.
+- Üst üste binen, sosa gömülü ve küçük yiyecekleri (garnitür, zeytin) kaçırabilir.
+- Yalnız tanıdığı 272 yemeği sorar. Listede olmayan bir yiyeceğe benzer bir ad yakıştırabilir; kalan yanlışların çoğu budur.
+- **Dokunarak tanıtma** 80 yiyeceğin 69'unu (%86) öneriler arasına getiriyor; 1.5.0'da 68'di, yani değişmedi.
+- Süre gerçek telefonda **ölçülmedi**; Android öykünücüsünde bütün inceleme 5–7 sn sürdü.
+- Eğitim verisinden CAFSD'nin görselleri webden toplanmış; lisansı CC BY 4.0 yazıyor ama görsellerin tek tek hakları doğrulanmadı. Görseller dağıtılmıyor.
 
 ## Yeniden üretme
 
-```powershell
-node --no-warnings scripts/ml/parts-embed.mjs <fotoğraf klasörü> <çıktı klasörü> --jobs 6
-```
+Uygulama içinde (`VISION_BLIND`: fotoğraf klasörü, `VISION_PLATES`: etiket dosyası, varsayılanı kör set):
 
 ```powershell
-node --no-warnings scripts/ml/parts-score.mjs tabak <çıktı klasörü> scripts/ml/plate-blind-set.json
+$env:VISION_E2E = '1'; $env:VISION_BLIND = '<klasör>'; $env:VISION_PLATES = 'scripts/ml/plate-hard-set.json'; npx playwright test vision -g "kendiliğinden"
 ```
 
-Uygulama içinde (`VISION_BLIND`: kör set fotoğraflarının klasörü):
-
-```powershell
-$env:VISION_E2E = '1'; $env:VISION_BLIND = '<klasör>'; npx playwright test vision -g "kendiliğinden"
-```
-
-Hazır nesne bulucular (`owl` veya `dino`; ekran kartı gerekir):
+Eğitim ve RF-DETR karşılaştırması: `scripts/ml/ayir/README.md`. Hazır nesne bulucular (`owl` veya `dino`; ekran kartı gerekir):
 
 ```powershell
 python scripts/ml/plate-detect.py dino scripts/ml/plate-set.json=eval/plates scripts/ml/plate-blind-set.json=<kör klasör>

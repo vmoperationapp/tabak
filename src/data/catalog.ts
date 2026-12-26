@@ -217,7 +217,7 @@ const BASE: Food[] = [
   }),
   f('kisir', 'Kısır', 'salata_meze', [150, 3.5, 22, 5.5], [m('porsiyon', 150)], { aliases: ['bulgur'], allergens: ['gluten'] }),
   f('cacik', 'Cacık', 'salata_meze', [45, 2.5, 3.5, 2.2], [m('kase', 200)], { aliases: ['yogurt', 'salatalik'], allergens: ['sut'], addon: true }),
-  f('humus', 'Humus', 'salata_meze', [180, 7.5, 14, 10], [m('yemek kaşığı', 20)], { aliases: ['nohut'], allergens: ['susam'], addon: true }),
+  f('humus', 'Humus', 'salata_meze', [240, 8.5, 14.5, 15], [m('yemek kaşığı', 20)], { aliases: ['nohut'], allergens: ['susam'], addon: true }),
   f('domates', 'Domates', 'sebze', [18, 0.9, 2.7, 0.2], [m('orta boy', 120)], { addon: true }),
   f('salatalik', 'Salatalık', 'sebze', [15, 0.7, 3.1, 0.1], [m('adet', 100)], { aliases: ['hiyar'], addon: true }),
 

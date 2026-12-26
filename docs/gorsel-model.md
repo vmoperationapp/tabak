@@ -4,8 +4,8 @@ Tarih: 2026-11-30, son ölçüm 2026-12-25. Amaç: ücretsiz, cihazda (tarayıc�
 fotoğraftan önerecek kadar iyi olup olmadığını küçük bir örnek setle sınamak. Kural: sahte tanıma
 sonucu üretmemek; model yeterli değilse yalnız fotoğraf + elle giriş akışını bırakmak.
 
-> **Güncel durum (1.5.0, 2026-12-26):** Model artık SigLIP 2 base (8 bit, 97 MB), uygulamanın kendi adresinden iner; aday sayısı 272, ekranda 4 öneri var. Doğru yemek bu
-> dördün içinde: Türk 102/105 (%97), ABD 59/59, dünya mutfağı 159/163 (%98). Yöntem ve veri: [kendi-model.md](kendi-model.md), 4. bölüm. Aşağıda "Sıkıştırma" bölümü
+> **Güncel durum (1.6.0, 2026-12-26):** Model artık SigLIP 2 base (8 bit, 97 MB), uygulamanın kendi adresinden iner; aday sayısı 272, ekranda 4 öneri var. Doğru yemek bu
+> dördün içinde: Türk 102/105 (%97), ABD 59/59, dünya mutfağı 159/163 (%98). Tek yemek tanıma 1.6.0'da değişmedi; tabağı ayıran yeni ağ (19 MB): [tabak-analizi.md](tabak-analizi.md). Yöntem ve veri: [kendi-model.md](kendi-model.md), 4. bölüm. Aşağıda "Sıkıştırma" bölümü
 > güncel modeli anlatır; gerisi yalnız metin gömmeli ilk sürümün (1.1.0) ölçümüdür ve karşılaştırma tabanı olarak durur.
 
 ## Sıkıştırma (1.5.0)
@@ -24,7 +24,7 @@ sonucu üretmemek; model yeterli değilse yalnız fotoğraf + elle giriş akış
 - Dosyayı `scripts/ml/model-export.py` üretir (`onnx-community/siglip2-base-patch16-224-ONNX`, sürüm sabit). Beş parça hâlinde `public/models/siglip2-1/`
   altındadır; GitHub'ın dosya sınırı ve yarıda kalan indirmenin sürmesi için bölündü.
 - İndirme (`src/lib/visionDownload.ts`): biten parça yeniden inmez, sonunda SHA-256 denetlenir, bozuk dosya saklanmaz. Eski 64 MB'lık model yenisi inince silinir.
-- Eski sürümde özelliği açmış kişiye habersiz 108 MB indirilmez; ilk fotoğrafta sorulur.
+- Eski sürümde özelliği açmış kişiye habersiz 121 MB indirilmez; ilk fotoğrafta sorulur.
 
 ## Yöntem
 

@@ -1,0 +1,1824 @@
+{
+ "not": "100 g başına [kcal, protein, karbonhidrat (lif hariç), yağ]. kcalFark: kataloğumuz tabloya göre yüzde kaç farklı. BLS 4.0: Max Rubner-Institut 2025, CC BY 4.0, DOI 10.25826/Data20251217-134202-0. CoFID 2021: Open Government Licence v3.0.",
+ "yemekler": [
+  {
+   "id": "beyaz-peynir",
+   "ad": "Beyaz peynir (tam yağlı)",
+   "katalog": [
+    280,
+    17,
+    2,
+    22
+   ],
+   "bls": {
+    "kod": "M012200",
+    "ad": "Feta mind. 45 % Fett i. Tr.",
+    "deger": [
+     284.0,
+     15.7,
+     0.0,
+     24.1
+    ],
+    "kcalFark": -1
+   },
+   "cofid": {
+    "kod": "12-525",
+    "ad": "Cheese, Feta",
+    "deger": [
+     250.0,
+     15.6,
+     1.5,
+     20.2
+    ],
+    "kcalFark": 12
+   }
+  },
+  {
+   "id": "siyah-zeytin",
+   "ad": "Siyah zeytin",
+   "katalog": [
+    265,
+    2,
+    4,
+    27
+   ],
+   "bls": {
+    "kod": "H520800",
+    "ad": "Oliven geschwärzt, in Salzlake, abgetropft",
+    "deger": [
+     140.0,
+     0.8,
+     0.0,
+     14.8
+    ],
+    "kcalFark": 89
+   }
+  },
+  {
+   "id": "yesil-zeytin",
+   "ad": "Yeşil zeytin",
+   "katalog": [
+    145,
+    1,
+    4,
+    15
+   ],
+   "bls": {
+    "kod": "H510802",
+    "ad": "Oliven grün, gesäuert, abgetropft",
+    "deger": [
+     132.0,
+     1.2,
+     0.0,
+     13.6
+    ],
+    "kcalFark": 10
+   },
+   "cofid": {
+    "kod": "14-340",
+    "ad": "Olives, green, in brine, drained, flesh and skin",
+    "deger": [
+     103.0,
+     0.9,
+     0.0,
+     11.0
+    ],
+    "kcalFark": 41
+   }
+  },
+  {
+   "id": "yumurta-haslama",
+   "ad": "Haşlanmış yumurta",
+   "katalog": [
+    155,
+    13,
+    1,
+    11
+   ],
+   "bls": {
+    "kod": "E111132",
+    "ad": "Hühnerei gekocht",
+    "deger": [
+     144.0,
+     14.1,
+     0.3,
+     9.6
+    ],
+    "kcalFark": 8
+   },
+   "cofid": {
+    "kod": "12-940",
+    "ad": "Eggs, chicken, whole, boiled",
+    "deger": [
+     143.0,
+     14.1,
+     0.0,
+     9.6
+    ],
+    "kcalFark": 8
+   }
+  },
+  {
+   "id": "sahanda-yumurta",
+   "ad": "Sahanda yumurta (tereyağlı)",
+   "katalog": [
+    200,
+    12,
+    1,
+    16
+   ],
+   "bls": {
+    "kod": "Y710162",
+    "ad": "Spiegelei gebraten in Butter",
+    "deger": [
+     204.0,
+     13.2,
+     0.4,
+     16.6
+    ],
+    "kcalFark": -2
+   },
+   "cofid": {
+    "kod": "12-944",
+    "ad": "Eggs, chicken, whole, fried in sunflower oil",
+    "deger": [
+     200.0,
+     14.7,
+     0.0,
+     15.7
+    ],
+    "kcalFark": 0
+   }
+  },
+  {
+   "id": "beyaz-ekmek",
+   "ad": "Beyaz ekmek",
+   "katalog": [
+    265,
+    8.5,
+    46.7,
+    2.5
+   ],
+   "bls": {
+    "kod": "B311000",
+    "ad": "Weizenbrot/Weißbrot",
+    "deger": [
+     272.0,
+     8.7,
+     50.5,
+     3.0
+    ],
+    "kcalFark": -3
+   },
+   "cofid": {
+    "kod": "11-1145",
+    "ad": "Bread, white, average",
+    "deger": [
+     236.0,
+     8.7,
+     48.7,
+     2.1
+    ],
+    "kcalFark": 12
+   }
+  },
+  {
+   "id": "tam-bugday-ekmegi",
+   "ad": "Tam buğday ekmeği",
+   "katalog": [
+    245,
+    10,
+    36.7,
+    3.5
+   ],
+   "bls": {
+    "kod": "B111000",
+    "ad": "Weizenvollkornbrot",
+    "deger": [
+     180.0,
+     7.6,
+     31.9,
+     0.9
+    ],
+    "kcalFark": 36
+   },
+   "cofid": {
+    "kod": "11-981",
+    "ad": "Bread, wholemeal, average",
+    "deger": [
+     217.0,
+     9.4,
+     42.0,
+     2.5
+    ],
+    "kcalFark": 13
+   }
+  },
+  {
+   "id": "yulaf",
+   "ad": "Yulaf ezmesi (kuru)",
+   "katalog": [
+    380,
+    13,
+    57.6,
+    7
+   ],
+   "bls": {
+    "kod": "C133000",
+    "ad": "Hafer Flocken",
+    "deger": [
+     348.0,
+     13.2,
+     53.3,
+     6.7
+    ],
+    "kcalFark": 9
+   }
+  },
+  {
+   "id": "bal",
+   "ad": "Bal",
+   "katalog": [
+    304,
+    0.3,
+    82,
+    0
+   ],
+   "bls": {
+    "kod": "S120000",
+    "ad": "Honig",
+    "deger": [
+     305.0,
+     0.4,
+     74.1,
+     0.0
+    ],
+    "kcalFark": 0
+   },
+   "cofid": {
+    "kod": "17-050",
+    "ad": "Honey",
+    "deger": [
+     288.0,
+     0.4,
+     76.4,
+     0.0
+    ],
+    "kcalFark": 6
+   }
+  },
+  {
+   "id": "recel",
+   "ad": "Reçel",
+   "katalog": [
+    250,
+    0.4,
+    62,
+    0.1
+   ],
+   "bls": {
+    "kod": "S132000",
+    "ad": "Konfitüre extra",
+    "deger": [
+     234.0,
+     0.4,
+     56.3,
+     0.2
+    ],
+    "kcalFark": 7
+   }
+  },
+  {
+   "id": "tahin",
+   "ad": "Tahin",
+   "katalog": [
+    595,
+    17,
+    11.9,
+    54
+   ],
+   "bls": {
+    "kod": "Q901000",
+    "ad": "Tahin (Sesammus)",
+    "deger": [
+     595.0,
+     18.0,
+     0.7,
+     56.0
+    ],
+    "kcalFark": 0
+   },
+   "cofid": {
+    "kod": "14-847",
+    "ad": "Tahini paste",
+    "deger": [
+     607.0,
+     18.5,
+     0.9,
+     58.9
+    ],
+    "kcalFark": -2
+   }
+  },
+  {
+   "id": "tereyagi",
+   "ad": "Tereyağı",
+   "katalog": [
+    717,
+    0.9,
+    0.1,
+    81
+   ],
+   "bls": {
+    "kod": "Q611000",
+    "ad": "Butter mild gesäuert",
+    "deger": [
+     747.0,
+     1.2,
+     0.6,
+     82.2
+    ],
+    "kcalFark": -4
+   },
+   "cofid": {
+    "kod": "17-685",
+    "ad": "Butter, salted",
+    "deger": [
+     744.0,
+     0.6,
+     0.6,
+     82.2
+    ],
+    "kcalFark": -4
+   }
+  },
+  {
+   "id": "yogurt",
+   "ad": "Yoğurt (tam yağlı)",
+   "katalog": [
+    63,
+    3.5,
+    4.7,
+    3.3
+   ],
+   "bls": {
+    "kod": "M141300",
+    "ad": "Joghurt mild, mind. 3,5 % Fett",
+    "deger": [
+     67.0,
+     4.0,
+     4.1,
+     3.5
+    ],
+    "kcalFark": -6
+   },
+   "cofid": {
+    "kod": "12-184",
+    "ad": "Yogurt, whole milk, plain",
+    "deger": [
+     79.0,
+     5.7,
+     7.8,
+     3.0
+    ],
+    "kcalFark": -20
+   }
+  },
+  {
+   "id": "sut",
+   "ad": "Süt (yarım yağlı)",
+   "katalog": [
+    46,
+    3.3,
+    4.8,
+    1.5
+   ],
+   "bls": {
+    "kod": "M111200",
+    "ad": "Milch fettarm, frisch, 1,5 % Fett, pasteurisiert",
+    "deger": [
+     44.0,
+     3.5,
+     3.9,
+     1.5
+    ],
+    "kcalFark": 5
+   },
+   "cofid": {
+    "kod": "12-313",
+    "ad": "Milk, semi-skimmed, pasteurised, average",
+    "deger": [
+     46.0,
+     3.5,
+     4.7,
+     1.7
+    ],
+    "kcalFark": 0
+   }
+  },
+  {
+   "id": "ayran",
+   "ad": "Ayran",
+   "katalog": [
+    37,
+    1.7,
+    2.5,
+    1.8
+   ],
+   "bls": {
+    "kod": "M2S8300",
+    "ad": "Ayran, Joghurtgetränk, gesalzen",
+    "deger": [
+     39.0,
+     2.3,
+     2.7,
+     2.0
+    ],
+    "kcalFark": -5
+   }
+  },
+  {
+   "id": "seker",
+   "ad": "Toz şeker",
+   "katalog": [
+    387,
+    0,
+    100,
+    0
+   ],
+   "bls": {
+    "kod": "S111000",
+    "ad": "Zucker weiß (Raffinadezucker/Weißzucker)",
+    "deger": [
+     400.0,
+     0.0,
+     100.0,
+     0.0
+    ],
+    "kcalFark": -3
+   }
+  },
+  {
+   "id": "portakal-suyu",
+   "ad": "Portakal suyu",
+   "katalog": [
+    45,
+    0.7,
+    10.4,
+    0.2
+   ],
+   "bls": {
+    "kod": "F603600",
+    "ad": "Orangensaft",
+    "deger": [
+     41.0,
+     0.8,
+     8.5,
+     0.0
+    ],
+    "kcalFark": 10
+   }
+  },
+  {
+   "id": "kola",
+   "ad": "Kola",
+   "katalog": [
+    42,
+    0,
+    10.6,
+    0
+   ],
+   "bls": {
+    "kod": "N330000",
+    "ad": "Colagetränk koffeinhaltig",
+    "deger": [
+     41.0,
+     0.0,
+     10.3,
+     0.0
+    ],
+    "kcalFark": 2
+   },
+   "cofid": {
+    "kod": "17-175",
+    "ad": "Cola",
+    "deger": [
+     41.0,
+     0.0,
+     10.9,
+     0.0
+    ],
+    "kcalFark": 2
+   }
+  },
+  {
+   "id": "mercimek-corbasi",
+   "ad": "Mercimek çorbası",
+   "katalog": [
+    70,
+    3.5,
+    9.5,
+    2
+   ],
+   "bls": {
+    "kod": "X4A8070",
+    "ad": "Rote-Linsensuppe mit Koriander",
+    "deger": [
+     91.0,
+     4.9,
+     9.4,
+     3.2
+    ],
+    "kcalFark": -23
+   },
+   "cofid": {
+    "kod": "17-808",
+    "ad": "Soup, lentil, homemade",
+    "deger": [
+     121.0,
+     5.9,
+     14.6,
+     4.8
+    ],
+    "kcalFark": -42
+   }
+  },
+  {
+   "id": "domates-corbasi",
+   "ad": "Domates çorbası (sütlü, kaşarlı)",
+   "katalog": [
+    50,
+    1.7,
+    4.3,
+    2.8
+   ],
+   "bls": {
+    "kod": "X444343",
+    "ad": "Tomatensuppe gebunden",
+    "deger": [
+     44.0,
+     0.5,
+     1.9,
+     3.7
+    ],
+    "kcalFark": 14
+   }
+  },
+  {
+   "id": "sebze-corbasi",
+   "ad": "Sebze çorbası",
+   "katalog": [
+    35,
+    0.7,
+    4.6,
+    1.3
+   ],
+   "bls": {
+    "kod": "X416713",
+    "ad": "Gemüsesuppe",
+    "deger": [
+     25.0,
+     0.9,
+     1.9,
+     1.3
+    ],
+    "kcalFark": 40
+   },
+   "cofid": {
+    "kod": "17-684",
+    "ad": "Soup, vegetable, homemade",
+    "deger": [
+     55.0,
+     1.0,
+     3.7,
+     4.2
+    ],
+    "kcalFark": -36
+   }
+  },
+  {
+   "id": "dolma-biber",
+   "ad": "Etli biber dolması",
+   "katalog": [
+    120,
+    6,
+    10,
+    6
+   ],
+   "cofid": {
+    "kod": "19-632",
+    "ad": "Peppers, stuffed with beef, rice and vegetables, homemade",
+    "deger": [
+     99.0,
+     6.2,
+     9.2,
+     4.3
+    ],
+    "kcalFark": 21
+   }
+  },
+  {
+   "id": "sarma",
+   "ad": "Zeytinyağlı yaprak sarma",
+   "katalog": [
+    165,
+    3,
+    20,
+    8
+   ],
+   "cofid": {
+    "kod": "15-823",
+    "ad": "Vine leaves, stuffed with rice",
+    "deger": [
+     263.0,
+     2.6,
+     23.8,
+     17.8
+    ],
+    "kcalFark": -37
+   }
+  },
+  {
+   "id": "musakka",
+   "ad": "Patlıcan musakka (kıymalı)",
+   "katalog": [
+    110,
+    3.4,
+    2.9,
+    9.1
+   ],
+   "cofid": {
+    "kod": "19-609",
+    "ad": "Moussaka, homemade",
+    "deger": [
+     128.0,
+     8.5,
+     4.5,
+     8.0
+    ],
+    "kcalFark": -14
+   }
+  },
+  {
+   "id": "pirinc-pilavi",
+   "ad": "Pirinç pilavı (tereyağlı)",
+   "katalog": [
+    170,
+    3,
+    30,
+    4
+   ],
+   "cofid": {
+    "kod": "11-968",
+    "ad": "Rice, pilau, plain, homemade",
+    "deger": [
+     134.0,
+     2.5,
+     24.3,
+     3.7
+    ],
+    "kcalFark": 27
+   }
+  },
+  {
+   "id": "bulgur-pilavi",
+   "ad": "Bulgur pilavı",
+   "katalog": [
+    140,
+    3.5,
+    23,
+    3.8
+   ],
+   "bls": {
+    "kod": "X987612",
+    "ad": "Bulgur gekocht (mit Fett und Salz)",
+    "deger": [
+     171.0,
+     5.1,
+     28.2,
+     3.6
+    ],
+    "kcalFark": -18
+   }
+  },
+  {
+   "id": "makarna",
+   "ad": "Makarna (haşlanmış, sade)",
+   "katalog": [
+    158,
+    5.8,
+    29.1,
+    0.9
+   ],
+   "bls": {
+    "kod": "E401032",
+    "ad": "Teigwaren eifrei, gekocht",
+    "deger": [
+     146.0,
+     5.4,
+     28.7,
+     0.7
+    ],
+    "kcalFark": 8
+   },
+   "cofid": {
+    "kod": "11-720",
+    "ad": "Pasta, white,  twists, fusilli, dried, boiled in unsalted water",
+    "deger": [
+     146.0,
+     4.8,
+     32.9,
+     0.4
+    ],
+    "kcalFark": 8
+   }
+  },
+  {
+   "id": "patates-kizartmasi",
+   "ad": "Patates kızartması",
+   "katalog": [
+    312,
+    3.4,
+    37.6,
+    15
+   ],
+   "bls": {
+    "kod": "K130492",
+    "ad": "Pommes frites tiefgefroren, frittiert",
+    "deger": [
+     203.0,
+     2.9,
+     25.9,
+     9.0
+    ],
+    "kcalFark": 54
+   }
+  },
+  {
+   "id": "tavuk-izgara",
+   "ad": "Izgara tavuk göğsü",
+   "katalog": [
+    165,
+    31,
+    0,
+    3.6
+   ],
+   "bls": {
+    "kod": "V4A6172",
+    "ad": "Hähnchen Brust, ohne Haut, gegrillt",
+    "deger": [
+     138.0,
+     28.4,
+     0.0,
+     2.7
+    ],
+    "kcalFark": 20
+   },
+   "cofid": {
+    "kod": "18-323",
+    "ad": "Chicken, breast, grilled without skin, meat only",
+    "deger": [
+     148.0,
+     32.0,
+     0.0,
+     2.2
+    ],
+    "kcalFark": 11
+   }
+  },
+  {
+   "id": "tavuk-kanat",
+   "ad": "Izgara tavuk kanat",
+   "katalog": [
+    255,
+    24,
+    0,
+    17
+   ],
+   "bls": {
+    "kod": "V417172",
+    "ad": "Hähnchen Flügel, mit Haut, gegrillt",
+    "deger": [
+     286.0,
+     28.8,
+     0.0,
+     19.0
+    ],
+    "kcalFark": -11
+   }
+  },
+  {
+   "id": "izgara-kofte",
+   "ad": "Izgara köfte",
+   "katalog": [
+    230,
+    18,
+    5,
+    15
+   ],
+   "cofid": {
+    "kod": "19-642",
+    "ad": "Kofta, beef, homemade",
+    "deger": [
+     290.0,
+     25.3,
+     1.3,
+     20.5
+    ],
+    "kcalFark": -21
+   }
+  },
+  {
+   "id": "kuzu-sis",
+   "ad": "Kuzu şiş",
+   "katalog": [
+    210,
+    26,
+    0,
+    11
+   ],
+   "cofid": {
+    "kod": "19-150",
+    "ad": "Shish kebab, meat only",
+    "deger": [
+     206.0,
+     29.0,
+     0.0,
+     10.0
+    ],
+    "kcalFark": 2
+   }
+  },
+  {
+   "id": "tavuk-doner",
+   "ad": "Tavuk döner (yalnız et)",
+   "katalog": [
+    190,
+    20,
+    3,
+    11
+   ],
+   "bls": {
+    "kod": "V422072",
+    "ad": "Geflügel Dönerfleisch, gegrillt",
+    "deger": [
+     268.0,
+     27.6,
+     0.0,
+     17.5
+    ],
+    "kcalFark": -29
+   }
+  },
+  {
+   "id": "et-doner",
+   "ad": "Et döner (yalnız et)",
+   "katalog": [
+    250,
+    18,
+    3,
+    19
+   ],
+   "cofid": {
+    "kod": "19-539",
+    "ad": "Doner kebabs, meat only",
+    "deger": [
+     377.0,
+     23.5,
+     0.0,
+     31.4
+    ],
+    "kcalFark": -34
+   }
+  },
+  {
+   "id": "tavuk-doner-durum",
+   "ad": "Tavuk döner dürüm",
+   "katalog": [
+    210,
+    11,
+    19.5,
+    8.9
+   ],
+   "bls": {
+    "kod": "Y921162",
+    "ad": "Döner Kebab, Fladenbrot gefüllt mit Grillfleisch (Geflügel), Rohkost und Sauce",
+    "deger": [
+     199.0,
+     13.1,
+     18.0,
+     7.9
+    ],
+    "kcalFark": 6
+   }
+  },
+  {
+   "id": "et-doner-durum",
+   "ad": "Et döner dürüm",
+   "katalog": [
+    200,
+    11.5,
+    20,
+    7.2
+   ],
+   "bls": {
+    "kod": "Y921062",
+    "ad": "Döner Kebab, Fladenbrot gefüllt mit Grillfleisch (Kalb/Rind), Rohkost und Sauce",
+    "deger": [
+     177.0,
+     11.2,
+     20.0,
+     5.3
+    ],
+    "kcalFark": 13
+   },
+   "cofid": {
+    "kod": "19-526",
+    "ad": "Doner kebab in pitta bread with salad",
+    "deger": [
+     248.0,
+     14.1,
+     12.5,
+     16.0
+    ],
+    "kcalFark": -19
+   }
+  },
+  {
+   "id": "levrek",
+   "ad": "Izgara levrek / çipura",
+   "katalog": [
+    130,
+    23.5,
+    0,
+    3.8
+   ],
+   "cofid": {
+    "kod": "16-386",
+    "ad": "Bass, sea, flesh only, baked",
+    "deger": [
+     154.0,
+     23.2,
+     0.0,
+     6.8
+    ],
+    "kcalFark": -16
+   }
+  },
+  {
+   "id": "hamsi",
+   "ad": "Hamsi tava",
+   "katalog": [
+    250,
+    18,
+    9,
+    16
+   ],
+   "bls": {
+    "kod": "T104162",
+    "ad": "Sardelle gebraten ohne Fett (Ofen)",
+    "deger": [
+     231.0,
+     23.9,
+     0.0,
+     15.1
+    ],
+    "kcalFark": 8
+   }
+  },
+  {
+   "id": "lahmacun",
+   "ad": "Lahmacun",
+   "katalog": [
+    230,
+    10,
+    30,
+    8
+   ],
+   "bls": {
+    "kod": "Y9A1070",
+    "ad": "Türkische Pizza (Lahmacun) ungefüllt",
+    "deger": [
+     218.0,
+     9.7,
+     22.0,
+     9.4
+    ],
+    "kcalFark": 6
+   }
+  },
+  {
+   "id": "ispanakli-borek",
+   "ad": "Ispanaklı börek",
+   "katalog": [
+    235,
+    6,
+    22,
+    13
+   ],
+   "bls": {
+    "kod": "X9A3000",
+    "ad": "Blätterteigtaschen gefüllt mit Blattspinat und Schafskäse, gebacken",
+    "deger": [
+     360.0,
+     8.9,
+     18.0,
+     27.4
+    ],
+    "kcalFark": -35
+   }
+  },
+  {
+   "id": "mucver",
+   "ad": "Kabak mücveri",
+   "katalog": [
+    190,
+    5,
+    12,
+    13.5
+   ],
+   "bls": {
+    "kod": "X558312",
+    "ad": "Zucchinipuffer gebraten",
+    "deger": [
+     95.0,
+     4.2,
+     10.0,
+     4.0
+    ],
+    "kcalFark": 100
+   }
+  },
+  {
+   "id": "humus",
+   "ad": "Humus",
+   "katalog": [
+    240,
+    8.5,
+    14.5,
+    15
+   ],
+   "bls": {
+    "kod": "H960000",
+    "ad": "Hummus/Kichererbsenmus",
+    "deger": [
+     324.0,
+     5.9,
+     8.0,
+     28.5
+    ],
+    "kcalFark": -26
+   }
+  },
+  {
+   "id": "cacik",
+   "ad": "Cacık",
+   "katalog": [
+    45,
+    2.5,
+    3.5,
+    2.2
+   ],
+   "cofid": {
+    "kod": "12-547",
+    "ad": "Tzatziki",
+    "deger": [
+     76.0,
+     3.4,
+     3.4,
+     5.5
+    ],
+    "kcalFark": -41
+   }
+  },
+  {
+   "id": "baklava",
+   "ad": "Fıstıklı baklava",
+   "katalog": [
+    430,
+    7,
+    45,
+    25
+   ],
+   "bls": {
+    "kod": "D702000",
+    "ad": "Baklava",
+    "deger": [
+     561.0,
+     8.2,
+     44.8,
+     38.0
+    ],
+    "kcalFark": -23
+   },
+   "cofid": {
+    "kod": "11-842",
+    "ad": "Pastries, Greek, baklava, retail",
+    "deger": [
+     456.0,
+     6.7,
+     54.1,
+     25.1
+    ],
+    "kcalFark": -6
+   }
+  },
+  {
+   "id": "sutlac",
+   "ad": "Sütlaç",
+   "katalog": [
+    130,
+    3.5,
+    22,
+    3
+   ],
+   "bls": {
+    "kod": "X810033",
+    "ad": "Milchreis gesüßt, mit Milch 3,5 % Fett",
+    "deger": [
+     140.0,
+     4.9,
+     22.4,
+     3.2
+    ],
+    "kcalFark": -7
+   }
+  },
+  {
+   "id": "irmik-helvasi",
+   "ad": "İrmik helvası",
+   "katalog": [
+    295,
+    4.5,
+    43,
+    11.5
+   ],
+   "cofid": {
+    "kod": "17-799",
+    "ad": "Halva, semolina, homemade",
+    "deger": [
+     342.0,
+     2.2,
+     49.1,
+     16.7
+    ],
+    "kcalFark": -14
+   }
+  },
+  {
+   "id": "lokum",
+   "ad": "Lokum",
+   "katalog": [
+    345,
+    0,
+    88,
+    0
+   ],
+   "cofid": {
+    "kod": "17-122",
+    "ad": "Turkish delight, without nuts",
+    "deger": [
+     295.0,
+     0.6,
+     77.9,
+     0.0
+    ],
+    "kcalFark": 17
+   }
+  },
+  {
+   "id": "domates",
+   "ad": "Domates",
+   "katalog": [
+    18,
+    0.9,
+    2.7,
+    0.2
+   ],
+   "bls": {
+    "kod": "G561100",
+    "ad": "Tomate roh",
+    "deger": [
+     22.0,
+     0.9,
+     3.2,
+     0.1
+    ],
+    "kcalFark": -18
+   }
+  },
+  {
+   "id": "salatalik",
+   "ad": "Salatalık",
+   "katalog": [
+    15,
+    0.7,
+    3.1,
+    0.1
+   ],
+   "bls": {
+    "kod": "G520100",
+    "ad": "Gurke roh",
+    "deger": [
+     16.0,
+     1.1,
+     2.0,
+     0.2
+    ],
+    "kcalFark": -6
+   }
+  },
+  {
+   "id": "elma",
+   "ad": "Elma",
+   "katalog": [
+    52,
+    0.3,
+    11.4,
+    0.2
+   ],
+   "bls": {
+    "kod": "F110100",
+    "ad": "Apfel roh",
+    "deger": [
+     58.0,
+     0.4,
+     11.7,
+     0.5
+    ],
+    "kcalFark": -10
+   }
+  },
+  {
+   "id": "muz",
+   "ad": "Muz",
+   "katalog": [
+    89,
+    1.1,
+    20.2,
+    0.3
+   ],
+   "bls": {
+    "kod": "F503100",
+    "ad": "Banane roh",
+    "deger": [
+     79.0,
+     1.3,
+     15.9,
+     0.4
+    ],
+    "kcalFark": 13
+   }
+  },
+  {
+   "id": "portakal",
+   "ad": "Portakal",
+   "katalog": [
+    47,
+    0.9,
+    9.4,
+    0.1
+   ],
+   "bls": {
+    "kod": "F603100",
+    "ad": "Orange roh",
+    "deger": [
+     49.0,
+     1.0,
+     8.8,
+     0.2
+    ],
+    "kcalFark": -4
+   }
+  },
+  {
+   "id": "mandalina",
+   "ad": "Mandalina",
+   "katalog": [
+    53,
+    0.8,
+    11.5,
+    0.3
+   ],
+   "bls": {
+    "kod": "F606100",
+    "ad": "Mandarine roh",
+    "deger": [
+     53.0,
+     1.0,
+     10.1,
+     0.3
+    ],
+    "kcalFark": 0
+   }
+  },
+  {
+   "id": "kuru-kayisi",
+   "ad": "Kuru kayısı",
+   "katalog": [
+    240,
+    3.4,
+    55,
+    0.5
+   ],
+   "bls": {
+    "kod": "F201400",
+    "ad": "Aprikose getrocknet",
+    "deger": [
+     216.0,
+     2.7,
+     44.0,
+     0.2
+    ],
+    "kcalFark": 11
+   },
+   "cofid": {
+    "kod": "14-031",
+    "ad": "Apricots, dried",
+    "deger": [
+     188.0,
+     4.8,
+     43.4,
+     0.7
+    ],
+    "kcalFark": 28
+   }
+  },
+  {
+   "id": "karpuz",
+   "ad": "Karpuz",
+   "katalog": [
+    30,
+    0.6,
+    7.2,
+    0.2
+   ],
+   "bls": {
+    "kod": "F535100",
+    "ad": "Wassermelone roh",
+    "deger": [
+     35.0,
+     0.6,
+     7.0,
+     0.4
+    ],
+    "kcalFark": -14
+   }
+  },
+  {
+   "id": "kavun",
+   "ad": "Kavun",
+   "katalog": [
+    34,
+    0.8,
+    7.3,
+    0.2
+   ],
+   "bls": {
+    "kod": "F533100",
+    "ad": "Honigmelone roh",
+    "deger": [
+     46.0,
+     0.5,
+     10.1,
+     0.1
+    ],
+    "kcalFark": -26
+   }
+  },
+  {
+   "id": "uzum",
+   "ad": "Üzüm",
+   "katalog": [
+    69,
+    0.7,
+    17,
+    0.2
+   ],
+   "bls": {
+    "kod": "F310100",
+    "ad": "Weintraube roh",
+    "deger": [
+     61.0,
+     0.8,
+     12.2,
+     0.3
+    ],
+    "kcalFark": 13
+   }
+  },
+  {
+   "id": "seftali",
+   "ad": "Şeftali",
+   "katalog": [
+    39,
+    0.9,
+    8,
+    0.3
+   ],
+   "bls": {
+    "kod": "F203100",
+    "ad": "Pfirsich roh",
+    "deger": [
+     39.0,
+     0.7,
+     8.0,
+     0.1
+    ],
+    "kcalFark": 0
+   }
+  },
+  {
+   "id": "kiraz",
+   "ad": "Kiraz",
+   "katalog": [
+    63,
+    1.1,
+    14,
+    0.2
+   ],
+   "bls": {
+    "kod": "F211100",
+    "ad": "Süßkirsche roh",
+    "deger": [
+     70.0,
+     0.9,
+     15.3,
+     0.3
+    ],
+    "kcalFark": -10
+   }
+  },
+  {
+   "id": "armut",
+   "ad": "Armut",
+   "katalog": [
+    57,
+    0.4,
+    12,
+    0.1
+   ],
+   "bls": {
+    "kod": "F130100",
+    "ad": "Birne roh",
+    "deger": [
+     58.0,
+     0.3,
+     13.2,
+     0.3
+    ],
+    "kcalFark": -2
+   }
+  },
+  {
+   "id": "incir",
+   "ad": "Taze incir",
+   "katalog": [
+    74,
+    0.8,
+    16.5,
+    0.3
+   ],
+   "bls": {
+    "kod": "F505100",
+    "ad": "Feige roh",
+    "deger": [
+     52.0,
+     1.3,
+     9.6,
+     0.5
+    ],
+    "kcalFark": 42
+   },
+   "cofid": {
+    "kod": "14-091",
+    "ad": "Figs, whole green fruit, raw",
+    "deger": [
+     43.0,
+     1.3,
+     9.5,
+     0.3
+    ],
+    "kcalFark": 72
+   }
+  },
+  {
+   "id": "erik",
+   "ad": "Erik",
+   "katalog": [
+    46,
+    0.7,
+    10,
+    0.3
+   ],
+   "bls": {
+    "kod": "F220100",
+    "ad": "Pflaume roh",
+    "deger": [
+     48.0,
+     0.3,
+     10.7,
+     0.2
+    ],
+    "kcalFark": -4
+   }
+  },
+  {
+   "id": "nar",
+   "ad": "Nar",
+   "katalog": [
+    83,
+    1.7,
+    14.5,
+    1.2
+   ],
+   "bls": {
+    "kod": "F506100",
+    "ad": "Granatapfel roh",
+    "deger": [
+     79.0,
+     0.7,
+     16.1,
+     0.6
+    ],
+    "kcalFark": 5
+   },
+   "cofid": {
+    "kod": "14-226",
+    "ad": "Pomegranate, flesh and pips",
+    "deger": [
+     51.0,
+     1.3,
+     11.8,
+     0.2
+    ],
+    "kcalFark": 63
+   }
+  },
+  {
+   "id": "ceviz",
+   "ad": "Ceviz içi",
+   "katalog": [
+    654,
+    15,
+    7,
+    65
+   ],
+   "bls": {
+    "kod": "H120100",
+    "ad": "Walnuss",
+    "deger": [
+     721.0,
+     16.1,
+     3.0,
+     70.6
+    ],
+    "kcalFark": -9
+   },
+   "cofid": {
+    "kod": "14-879",
+    "ad": "Walnuts, kernel only",
+    "deger": [
+     688.0,
+     14.7,
+     3.3,
+     68.5
+    ],
+    "kcalFark": -5
+   }
+  },
+  {
+   "id": "findik",
+   "ad": "Fındık içi",
+   "katalog": [
+    628,
+    15,
+    7,
+    61
+   ],
+   "bls": {
+    "kod": "H130100",
+    "ad": "Haselnuss",
+    "deger": [
+     667.0,
+     16.2,
+     4.2,
+     63.3
+    ],
+    "kcalFark": -6
+   },
+   "cofid": {
+    "kod": "14-874",
+    "ad": "Hazelnuts, kernel only",
+    "deger": [
+     650.0,
+     14.1,
+     6.0,
+     63.5
+    ],
+    "kcalFark": -3
+   }
+  },
+  {
+   "id": "antep-fistigi",
+   "ad": "Antep fıstığı içi",
+   "katalog": [
+    560,
+    20,
+    16.5,
+    45.5
+   ],
+   "bls": {
+    "kod": "H250700",
+    "ad": "Pistazie geröstet ohne Fett, gesalzen",
+    "deger": [
+     588.0,
+     23.0,
+     8.6,
+     49.3
+    ],
+    "kcalFark": -5
+   }
+  },
+  {
+   "id": "aycekirdegi",
+   "ad": "Ayçekirdeği içi",
+   "katalog": [
+    585,
+    21,
+    11.5,
+    51.5
+   ],
+   "bls": {
+    "kod": "H430100",
+    "ad": "Sonnenblumenkern",
+    "deger": [
+     564.0,
+     26.1,
+     4.8,
+     47.6
+    ],
+    "kcalFark": 4
+   },
+   "cofid": {
+    "kod": "14-846",
+    "ad": "Sunflower seeds, toasted",
+    "deger": [
+     602.0,
+     20.5,
+     19.3,
+     49.2
+    ],
+    "kcalFark": -3
+   }
+  },
+  {
+   "id": "kabak-cekirdegi",
+   "ad": "Kabak çekirdeği içi",
+   "katalog": [
+    560,
+    30,
+    4.7,
+    49
+   ],
+   "bls": {
+    "kod": "H310100",
+    "ad": "Kürbiskern",
+    "deger": [
+     588.0,
+     35.5,
+     2.8,
+     46.3
+    ],
+    "kcalFark": -5
+   },
+   "cofid": {
+    "kod": "14-842",
+    "ad": "Pumpkin seeds",
+    "deger": [
+     565.0,
+     24.4,
+     15.2,
+     45.6
+    ],
+    "kcalFark": -1
+   }
+  },
+  {
+   "id": "zeytinyagi",
+   "ad": "Zeytinyağı",
+   "katalog": [
+    884,
+    0,
+    0,
+    100
+   ],
+   "bls": {
+    "kod": "Q120000",
+    "ad": "Olivenöl",
+    "deger": [
+     899.0,
+     0.0,
+     0.0,
+     99.9
+    ],
+    "kcalFark": -2
+   }
+  },
+  {
+   "id": "aycicek-yagi",
+   "ad": "Ayçiçek yağı",
+   "katalog": [
+    884,
+    0,
+    0,
+    100
+   ],
+   "bls": {
+    "kod": "Q320000",
+    "ad": "Sonnenblumenöl",
+    "deger": [
+     900.0,
+     0.0,
+     0.0,
+     100.0
+    ],
+    "kcalFark": -2
+   }
+  },
+  {
+   "id": "salca",
+   "ad": "Domates salçası",
+   "katalog": [
+    82,
+    4.3,
+    15,
+    0.5
+   ],
+   "bls": {
+    "kod": "R160000",
+    "ad": "Tomatenmark",
+    "deger": [
+     81.0,
+     3.4,
+     13.2,
+     0.2
+    ],
+    "kcalFark": 1
+   }
+  },
+  {
+   "id": "ketcap",
+   "ad": "Ketçap",
+   "katalog": [
+    101,
+    1,
+    27,
+    0.1
+   ],
+   "bls": {
+    "kod": "R141100",
+    "ad": "Tomatenketchup",
+    "deger": [
+     98.0,
+     1.4,
+     21.2,
+     0.1
+    ],
+    "kcalFark": 3
+   },
+   "cofid": {
+    "kod": "17-709",
+    "ad": "Tomato ketchup",
+    "deger": [
+     115.0,
+     1.6,
+     28.6,
+     0.1
+    ],
+    "kcalFark": -12
+   }
+  },
+  {
+   "id": "mayonez",
+   "ad": "Mayonez",
+   "katalog": [
+    680,
+    1,
+    0.6,
+    75
+   ],
+   "bls": {
+    "kod": "Q991000",
+    "ad": "Mayonnaise (Fertigprodukt)",
+    "deger": [
+     750.0,
+     1.5,
+     2.3,
+     81.2
+    ],
+    "kcalFark": -9
+   }
+  }
+ ]
+}
