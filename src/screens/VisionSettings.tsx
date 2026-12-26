@@ -72,16 +72,16 @@ export function VisionSettings() {
 
   return (
     <div className="prose">
-      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model katalogdaki yemeklerden en olası 4 tanesini önerir. Tabakta birden çok yiyecek varsa fotoğrafta tek tek dokunursunuz; uygulama kendiliğinden ayırmaz. Seçtikleriniz tipik porsiyonla eklenir; gram fotoğraftan tahmin edilmez, siz düzeltirsiniz.')}</p>
+      <p>{t('Öğün fotoğrafı eklediğinizde, cihazınızda çalışan bir görsel model tanıdığı 208 yemekten en olası 4 tanesini önerir. Tabakta birden çok yiyecek seçebilirse onları numarayla ayrıca gösterir; göremediklerine siz dokunursunuz. Seçtikleriniz tipik porsiyonla eklenir; gram fotoğraftan tahmin edilmez, siz düzeltirsiniz.')}</p>
       <ul>
         <li>{t('Fotoğrafınız cihazdan çıkmaz; inceleme tarayıcıda yapılır.')}</li>
-        <li>{t('İlk açılışta yaklaşık {0} MB model ve çalışma dosyası indirilir (model Hugging Face’ten, sürümü sabit). Sonra çevrimdışı da çalışır. Wi-Fi önerilir.', VISION_MODEL.approxDownloadMb + 4)}</li>
-        <li>{t('Yalnız katalogdaki yemekleri tanıyabilir; kendi eklediğiniz yemekleri tanımaz.')}</li>
+        <li>{t('İlk açılışta yaklaşık {0} MB model ve çalışma dosyası indirilir (model Hugging Face’ten, sürümü sabit). Sonra çevrimdışı da çalışır. Wi-Fi önerilir.', VISION_MODEL.approxDownloadMb + 10)}</li>
+        <li>{t('Katalogdaki her yemeği tanımaz; kendi eklediğiniz yemekleri de tanımaz. Tanımadığını arayarak eklersiniz.')}</li>
       </ul>
 
       <div className="panel">
         <h2 style={{ fontSize: '1.1rem' }}>{t('Ölçülen doğruluk')}</h2>
-        <p style={{ marginTop: 6 }}>{t('Uygulamanın içinde, eğitimde kullanılmamış fotoğraflarla ölçüldü (208 aday yemek). Doğru yemek önerilen 4 yemeğin içindeydi: Türk mutfağında 105 fotoğrafın 92’si (%88), ABD mutfağında 59 fotoğrafın 56’sı (%95), dünya mutfağında 163 fotoğrafın 155’i (%95). Birden çok yiyecekli 24 tabakta dokunulan 80 yiyeceğin 65 tanesi (%81) dört öneri içinde çıktı. Özellikle yayla çorbası, kısır ve mercimek köftesi karışabiliyor. İnceleme süresi telefona göre değişir; her fotoğrafta ekranda yazar.')}</p>
+        <p style={{ marginTop: 6 }}>{t('Eğitimde kullanılmamış fotoğraflarla ölçüldü. Doğru yemek önerilenlerin içindeydi: Türk mutfağında 105 fotoğrafın 94’ü (%90), bağımsız ikinci bir Türk yemeği setinde 260 fotoğrafın 232’si (%89), ABD mutfağında 59 fotoğrafın 56’sı (%95), dünya mutfağında 163 fotoğrafın 155’i (%95). Çok yiyecekli 28 yeni fotoğraftaki 88 yiyeceğin 37’si (%42) kendiliğinden ayrı ayrı bulundu, 9 yanlış ad eklendi; yiyeceğe dokununca başka bir sette 80 yiyeceğin 65’i (%81) öneriler arasında çıktı. Özellikle kısır, karnıyarık, yayla çorbası ve mercimek köftesi karışabiliyor. İnceleme süresi telefona göre değişir; her fotoğrafta ekranda yazar.')}</p>
         <p className="muted small" style={{ marginTop: 6 }}>{t('Model: Google SigLIP base (Apache-2.0), 4 bit. Yemekleri ayıran katman, Wikimedia Commons’taki 930 fotoğrafla bu uygulama için eğitildi.')}</p>
       </div>
 

@@ -177,3 +177,32 @@ test('kamera gerçek EAN-13 görüntüsünü okur', async ({ browserName, baseUR
     await browser.close();
   }
 });
+
+test('USDA listesi: Türkçe kelimeyle cihazda aranır, eklenince saklanır; dışarı istek gitmez', async ({ page, baseURL }) => {
+  const outside: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().startsWith('http') && new URL(r.url()).origin !== new URL(baseURL!).origin) outside.push(r.url());
+  });
+  await startWithoutProfile(page);
+  await openAddMeal(page);
+  await page.getByLabel('Yemek ara').fill('hindistan cevizi sütü');
+  await page.getByLabel('Yemek ara').fill('kaju');
+  await page.getByRole('button', { name: /USDA listesinde de ara/ }).click();
+  const results = page.getByRole('list', { name: 'USDA arama sonuçları' });
+  await expect(results.getByRole('listitem').first()).toContainText(/cashew/i);
+
+  await results.getByRole('button', { name: /^Cashews, unsalted/ }).first().click();
+  await page.getByRole('dialog').getByText('Gram', { exact: true }).click();
+  await page.getByRole('dialog').getByLabel('Miktar').fill('30');
+  await expect(page.getByRole('dialog')).toContainText('USDA FoodData Central');
+  await page.getByRole('dialog').getByRole('button', { name: 'Öğüne ekle' }).click();
+  await expect(page.locator('.selected-items')).toContainText('Cashews');
+  await saveMeal(page);
+  expect(await idbCount(page, 'foods')).toBe(1);
+
+  // Kaydedilen yemek artık sıradan aramada çıkar
+  await openAddMeal(page);
+  await page.getByLabel('Yemek ara').fill('cashews');
+  await expect(page.locator('#food-results li').first()).toContainText('Cashews, unsalted');
+  expect(outside).toEqual([]);
+});

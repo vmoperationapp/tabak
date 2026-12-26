@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../../src/data/catalog';
+import { USDA_FOODS } from '../../src/data/usda';
 import { normalizeTr, searchFoods } from '../../src/lib/search';
 import type { Food } from '../../src/lib/types';
 
@@ -45,4 +46,10 @@ describe('Türkçe arama', () => {
   it('boş sorgu sonuç döndürmez', () => {
     expect(searchFoods('   ', CATALOG)).toEqual([]);
   });
+});
+
+describe('arama sırası', () => {
+  it.each([
+    ['yumurta', 'yumurta-haslama'], ['yumur', 'yumurta-haslama'], ['peynir', 'beyaz-peynir'], ['ekmek', 'beyaz-ekmek'], ['köfte', 'izgara-kofte'], ['pilav', 'pirinc-pilavi'], ['tost', 'kasarli-tost'], ['elma', 'elma'], ['çorba', 'mercimek-corbasi'],
+  ])('genel sözcükte en yaygın yemek başta: %s', (q, id) => expect(searchFoods(q, [...USDA_FOODS, ...CATALOG])[0].id).toBe(id));
 });

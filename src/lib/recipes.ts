@@ -3,7 +3,7 @@ import { RECIPE_BY_FOOD, type Recipe } from '../data/recipes';
 import { t } from './i18n';
 import { sumNutrients, itemNutrients } from './portions';
 import { normalizeTr } from './search';
-import { MICRO_KEYS, type AllergenId, type Food, type MealItem, type Micros, type RecipeData } from './types';
+import { MICRO_KEYS, type AllergenId, type Food, type FoodDiet, type MealItem, type Micros, type RecipeData } from './types';
 
 /**
  * Kişisel tarif → yemek. Tarif `foods` tablosunda sıradan bir yemek gibi durur; böylece arama, favori,
@@ -22,6 +22,15 @@ export const allergensKnown = (f: Food | undefined): boolean =>
   !!f && !f.allergensPartial && (f.source === 'katalog' || f.source === 'usda' || f.allergens !== undefined);
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
+
+const DIET_ORDER: FoodDiet[] = ['et', 'deniz', 'vejetaryen', 'vegan'];
+/** Karışımın beslenme biçimi en kısıtlayıcı malzemeninkidir; et olduğu biliniyorsa bilinmeyenler sonucu değiştirmez. */
+function mixDiet(used: (Food | undefined)[]): Pick<Food, 'diet' | 'pork'> {
+  const list = used.map((f) => f?.diet);
+  const diet = list.includes('et') ? 'et' : list.includes(undefined) ? undefined : DIET_ORDER.find((d) => list.includes(d));
+  const pork = used.some((f) => f?.pork) ? true : used.some((f) => !f || (!f.diet && !f.vegetarian && f.pork === undefined)) ? undefined : false;
+  return { ...(diet ? { diet } : {}), ...(pork !== undefined ? { pork } : {}) };
+}
 
 export function recipeToFood(id: string, name: string, recipe: RecipeData, foods: Map<string, Food>): Omit<Food, 'source' | 'createdAt' | 'updatedAt'> {
   const total = recipeTotalGrams(recipe);
@@ -51,6 +60,7 @@ export function recipeToFood(id: string, name: string, recipe: RecipeData, foods
     per100: { kcal: r1(n.kcal * k), protein: r1(n.protein * k), carb: r1(n.carb * k), fat: r1(n.fat * k) },
     measures: [{ label: t('porsiyon'), grams: Math.max(1, Math.round(total / recipe.servings)) }],
     vegetarian: used.every((f) => f?.vegetarian === true),
+    ...mixDiet(used),
     allergens,
     ...(used.every(allergensKnown) ? {} : { allergensPartial: true }),
     ...(Object.keys(micros).length ? { micros } : {}),

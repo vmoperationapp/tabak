@@ -63,7 +63,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest,json}', 'lisanslar.txt'],
         // Görsel model dosyaları büyük; yalnızca kullanıcı açarsa indirilip ayrı önbelleğe alınır.
         globIgnores: ['**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js', '**/ocr.worker-*.js'],
         navigateFallback: 'index.html',
@@ -74,7 +74,7 @@ export default defineConfig({
             // Sürümlü/hash'li büyük dosyalar: bir kez indir, önbellekten kullan
             // (/ort/ model çalıştırıcısıdır; etiket okuma da kullanır, bkz. removeVisionModel)
             urlPattern: ({ url }) =>
-              url.origin === self.location.origin && (url.pathname.includes('/ort/') || url.pathname.includes('/vision.worker-')),
+              url.origin === self.location.origin && (url.pathname.includes('/ort/') || url.pathname.includes('/vision.worker-') || url.pathname.includes('/models/tabak-pool-')),
             handler: 'CacheFirst',
             options: {
               cacheName: 'tabak-gorsel-model',

@@ -51,6 +51,8 @@ export const INGREDIENT_FOODS: Food[] = INGREDIENTS.flatMap((x) => {
       ],
       allergens: ALLERGENS[x.id] ?? [],
       vegetarian: x.aisle !== 'et_balik',
+      diet: x.id === 'levrek' ? ('deniz' as const) : x.aisle === 'et_balik' ? ('et' as const) : x.aisle === 'sut_yumurta' ? ('vejetaryen' as const) : ('vegan' as const),
+      pork: false,
       source: 'usda' as const,
     },
   ];

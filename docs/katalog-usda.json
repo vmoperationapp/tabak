@@ -1,0 +1,404 @@
+{
+ "not": "100 g başına [kcal, protein, karbonhidrat (lif hariç), yağ]. kcalFark: katalog USDA kaydına göre yüzde.",
+ "yemekler": [
+  {
+   "id": "baklava",
+   "ad": "Fıstıklı baklava",
+   "usda": "Baklava",
+   "fdcId": 2708044,
+   "katalog": [
+    430,
+    7,
+    45,
+    25
+   ],
+   "usdaDeger": [
+    440,
+    6.6,
+    35.1,
+    29.3
+   ],
+   "kcalFark": -2
+  },
+  {
+   "id": "humus",
+   "ad": "Humus",
+   "usda": "Hummus, plain",
+   "fdcId": 2707402,
+   "katalog": [
+    180,
+    7.5,
+    14,
+    10
+   ],
+   "usdaDeger": [
+    243,
+    7.3,
+    9.5,
+    17.1
+   ],
+   "kcalFark": -26
+  },
+  {
+   "id": "sarma",
+   "ad": "Zeytinyağlı yaprak sarma",
+   "usda": "Grape leaves stuffed with rice",
+   "fdcId": 2709064,
+   "katalog": [
+    165,
+    3,
+    20,
+    8
+   ],
+   "usdaDeger": [
+    168,
+    2.3,
+    10.8,
+    12
+   ],
+   "kcalFark": -2
+  },
+  {
+   "id": "etli-sarma",
+   "ad": "Etli yaprak sarma",
+   "usda": "Stuffed grape leaves with beef and rice",
+   "fdcId": 2706621,
+   "katalog": [
+    125,
+    5.2,
+    9.3,
+    6.5
+   ],
+   "usdaDeger": [
+    228,
+    8.2,
+    8.2,
+    17
+   ],
+   "kcalFark": -45
+  },
+  {
+   "id": "dolma-biber",
+   "ad": "Etli biber dolması",
+   "usda": "Stuffed pepper, with rice and meat",
+   "fdcId": 2709073,
+   "katalog": [
+    120,
+    6,
+    10,
+    6
+   ],
+   "usdaDeger": [
+    178,
+    7.8,
+    9.2,
+    11.7
+   ],
+   "kcalFark": -33
+  },
+  {
+   "id": "sutlac",
+   "ad": "Sütlaç",
+   "usda": "Pudding, rice",
+   "fdcId": 2705685,
+   "katalog": [
+    130,
+    3.5,
+    22,
+    3
+   ],
+   "usdaDeger": [
+    108,
+    3.2,
+    18.1,
+    2.1
+   ],
+   "kcalFark": 20
+  },
+  {
+   "id": "cacik",
+   "ad": "Cacık",
+   "usda": "Tzatziki dip",
+   "fdcId": 2705448,
+   "katalog": [
+    45,
+    2.5,
+    3.5,
+    2.2
+   ],
+   "usdaDeger": [
+    91,
+    5.2,
+    3.9,
+    6
+   ],
+   "kcalFark": -51
+  },
+  {
+   "id": "mercimek-corbasi",
+   "ad": "Mercimek çorbası",
+   "usda": "Soup, lentil",
+   "fdcId": 2707462,
+   "katalog": [
+    70,
+    3.5,
+    9.5,
+    2
+   ],
+   "usdaDeger": [
+    60,
+    3.8,
+    6.5,
+    0.7
+   ],
+   "kcalFark": 17
+  },
+  {
+   "id": "tavuk-izgara",
+   "ad": "Izgara tavuk göğsü",
+   "usda": "Chicken breast, baked, broiled, or roasted, skin not eaten, from raw",
+   "fdcId": 2705956,
+   "katalog": [
+    165,
+    31,
+    0,
+    3.6
+   ],
+   "usdaDeger": [
+    161,
+    30.2,
+    0,
+    3.5
+   ],
+   "kcalFark": 2
+  },
+  {
+   "id": "patates-kizartmasi",
+   "ad": "Patates kızartması",
+   "usda": "Potato, french fries, from fresh, fried",
+   "fdcId": 2709458,
+   "katalog": [
+    312,
+    3.4,
+    37.6,
+    15
+   ],
+   "usdaDeger": [
+    198,
+    1.9,
+    16.9,
+    13.1
+   ],
+   "kcalFark": 58
+  },
+  {
+   "id": "yumurta-haslama",
+   "ad": "Haşlanmış yumurta",
+   "usda": "Egg, whole, boiled or poached",
+   "fdcId": 2707154,
+   "katalog": [
+    155,
+    13,
+    1,
+    11
+   ],
+   "usdaDeger": [
+    143,
+    12.4,
+    1,
+    10
+   ],
+   "kcalFark": 8
+  },
+  {
+   "id": "pirinc-pilavi",
+   "ad": "Pirinç pilavı (tereyağlı)",
+   "usda": "Rice, white, cooked, fat added, NS as to fat type",
+   "fdcId": 2708407,
+   "katalog": [
+    170,
+    3,
+    30,
+    4
+   ],
+   "usdaDeger": [
+    148,
+    2.6,
+    26.8,
+    2.8
+   ],
+   "kcalFark": 15
+  },
+  {
+   "id": "bulgur-pilavi",
+   "ad": "Bulgur pilavı",
+   "usda": "Bulgur, fat added",
+   "fdcId": 2708439,
+   "katalog": [
+    140,
+    3.5,
+    23,
+    3.8
+   ],
+   "usdaDeger": [
+    121,
+    2.9,
+    13.1,
+    5.1
+   ],
+   "kcalFark": 16
+  },
+  {
+   "id": "makarna",
+   "ad": "Makarna (haşlanmış, sade)",
+   "usda": "Pasta, cooked",
+   "fdcId": 2708357,
+   "katalog": [
+    158,
+    5.8,
+    29.1,
+    0.9
+   ],
+   "usdaDeger": [
+    157,
+    5.8,
+    28.9,
+    0.9
+   ],
+   "kcalFark": 1
+  },
+  {
+   "id": "taze-fasulye",
+   "ad": "Zeytinyağlı taze fasulye",
+   "usda": "Green beans, fresh, cooked with oil",
+   "fdcId": 2709859,
+   "katalog": [
+    85,
+    1.8,
+    7,
+    5.5
+   ],
+   "usdaDeger": [
+    68,
+    2,
+    4.5,
+    3.3
+   ],
+   "kcalFark": 25
+  },
+  {
+   "id": "beyaz-peynir",
+   "ad": "Beyaz peynir (tam yağlı)",
+   "usda": "Cheese, Feta",
+   "fdcId": 2705714,
+   "katalog": [
+    280,
+    17,
+    2,
+    22
+   ],
+   "usdaDeger": [
+    273,
+    19.7,
+    5.6,
+    19.1
+   ],
+   "kcalFark": 3
+  },
+  {
+   "id": "yogurt",
+   "ad": "Yoğurt (tam yağlı)",
+   "usda": "Yogurt, whole milk, plain",
+   "fdcId": 2705418,
+   "katalog": [
+    63,
+    3.5,
+    4.7,
+    3.3
+   ],
+   "usdaDeger": [
+    78,
+    3.8,
+    5.6,
+    4.5
+   ],
+   "kcalFark": -19
+  },
+  {
+   "id": "ceviz",
+   "ad": "Ceviz içi",
+   "usda": "Walnuts, excluding honey roasted",
+   "fdcId": 2707531,
+   "katalog": [
+    654,
+    15,
+    7,
+    65
+   ],
+   "usdaDeger": [
+    730,
+    14.6,
+    5.7,
+    69.7
+   ],
+   "kcalFark": -10
+  },
+  {
+   "id": "musakka",
+   "ad": "Patlıcan musakka (kıymalı)",
+   "usda": "Eggplant and meat casserole",
+   "fdcId": 2710144,
+   "katalog": [
+    110,
+    3.4,
+    2.9,
+    9.1
+   ],
+   "usdaDeger": [
+    96,
+    7.1,
+    3.2,
+    5.5
+   ],
+   "kcalFark": 15
+  },
+  {
+   "id": "nohut",
+   "ad": "Nohut yemeği (etsiz)",
+   "usda": "Chickpeas, from dried, fat added",
+   "fdcId": 2707415,
+   "katalog": [
+    120,
+    6,
+    16,
+    3.5
+   ],
+   "usdaDeger": [
+    211,
+    8.2,
+    18.4,
+    8.9
+   ],
+   "kcalFark": -43
+  },
+  {
+   "id": "kuru-fasulye",
+   "ad": "Kuru fasulye (etsiz)",
+   "usda": "White beans, from dried, fat added",
+   "fdcId": 2707354,
+   "katalog": [
+    110,
+    6,
+    15,
+    3
+   ],
+   "usdaDeger": [
+    188,
+    9,
+    17.4,
+    6.8
+   ],
+   "kcalFark": -41
+  }
+ ]
+}

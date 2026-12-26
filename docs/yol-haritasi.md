@@ -1,6 +1,6 @@
 # Yol haritası
 
-Son güncelleme: 2026-12-26. Her görevin durumu, kaynağı ve test sonucu [PROGRESS.md](../PROGRESS.md) dosyasındadır; burada yalnız
+Son güncelleme: 2026-12-26. Her görevin durumu, kaynağı ve test sonucu [kontrol-listesi.md](kontrol-listesi.md) dosyasındadır; burada yalnız
 kurallar, kalan işlerin sırası ve 5. bölümün kararı durur.
 
 ## Kurallar
@@ -15,7 +15,7 @@ kurallar, kalan işlerin sırası ve 5. bölümün kararı durur.
 1. **Gerçek telefon denemesi.** Kamera, barkod, etiket okuma, söyleyerek ekleme, hatırlatıcı dosyası, ana ekrana kurulum ve
    fotoğraf inceleme süresi. Süre ölçülmeden "5 saniye" kriteri kapanmaz.
 2. **TürKomp karşılaştırması.** Türk mutfağı değerleri şimdilik yalnız kendi tariflerimizle ve USDA ile karşılaştırıldı
-   (`docs/katalog-denetimi.json`).
+   (`docs/katalog-denetimi.json`, `docs/katalog-usda.json`). TürKomp değerlerini kullanmak izin ister.
 3. **Bölüm 5 kararı.** Aşağıdaki maddeler karara bağlıdır.
 4. **Yerel uygulama kararı.** Health Connect, gerçek widget, giyilebilir cihazlar ve doğrudan Apple Health bağlantısı web
    uygulamasından yapılamaz.

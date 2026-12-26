@@ -6,7 +6,7 @@ import { fmt0, fmt1, fmtKcal, parseDecimal, toInputNumber } from '../lib/format'
 import { Sheet } from './Sheet';
 import { NumberField, Stepper } from './Fields';
 import { useFavorites } from '../hooks/useData';
-import { toggleFavorite } from '../lib/repo';
+import { keepUsdaFood, toggleFavorite } from '../lib/repo';
 import { IconInfo, IconStar } from './Icons';
 
 /** Kalemden, katalogda artık olmayan yemekler için geçici yemek tanımı üretir. */
@@ -50,10 +50,11 @@ const SOURCE_NOTE: Record<Food['source'], string> = {
   ozel: t('Bu sizin eklediğiniz bir yemek; değerler girdiğiniz bilgilere dayanır.'),
 };
 
-function FavoriteButton({ foodId }: { foodId: string }) {
+function FavoriteButton({ food }: { food: Food }) {
+  const foodId = food.id;
   const on = useFavorites().includes(foodId);
   return (
-    <button type="button" className="btn btn-quiet" aria-pressed={on} onClick={() => void toggleFavorite(foodId)}>
+    <button type="button" className="btn btn-quiet" aria-pressed={on} onClick={() => void keepUsdaFood(food).then(() => toggleFavorite(foodId))}>
       <IconStar filled={on} />
       {on ? t('Favorilerden çıkar') : t('Favorilere ekle')}
     </button>
@@ -175,7 +176,7 @@ function PortionForm({ food, initial, submitLabel, onSubmit }: { food: Food; ini
       </button>
       {!food.id.startsWith('malz-') && (
         <div style={{ marginTop: 8, textAlign: 'center' }}>
-          <FavoriteButton foodId={food.id} />
+          <FavoriteButton food={food} />
         </div>
       )}
     </form>

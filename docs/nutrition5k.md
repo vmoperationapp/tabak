@@ -6,13 +6,31 @@ porsiyon" varsaymaktan daha iyi tahmin ediyor mu? Betik: `scripts/ml/nutrition5k
 **Kısa sonuç:** Bu veri setinde evet, önceden konan eşik geçildi. Ama **uygulamaya şimdi eklenmesi önerilmiyor**:
 Türk yemeği ve gerçek telefon fotoğrafıyla **ölçülmedi**. En iyi durumda bile tahminlerin yaklaşık yarısı %20'den fazla şaşıyor.
 
+> **Güncelleme (2026-12-26): test bölmesinin tamamı ölçüldü.** 507 tabaktan 506'sı (birinin kütlesi 0). Aynı 848 eğitim tabağı, aynı ayar yolu.
+> Aşağıdaki 250 tabaklık ölçümün sonucu değişmedi; hatalar biraz büyüdü, özellikle kaloride.
+>
+> | Yöntem (bilinmeyen uzaklık) | Gram hatası | Kalori hatası | Gram, tabak silinmiş | Kalori, tabak silinmiş |
+> |---|---|---|---|---|
+> | Taban: hep ortanca | 116,8 g | 166,9 kcal | aynı | aynı |
+> | Tipik porsiyon, yiyecekler doğru seçilmiş | 78,0 g (%39) | 106,4 kcal (%42) | aynı | aynı |
+> | Alan + tahmini derinlik | 65,8 g (%33) | 116,1 kcal (%45) | 76,8 g (%39) | 128,6 kcal (%50) |
+> | SigLIP | 43,5 g (%22) | 68,7 kcal (%27) | 48,4 g (%24) | 77,6 kcal (%30) |
+> | **SigLIP + tahmini derinlik** | **38,6 g (%19)**, GA 34,0–43,5 | **65,0 kcal (%25)**, GA 56,6–74,1 | 48,0 g (%24) | 77,5 kcal (%30) |
+>
+> Sıkı denetimde (tabak silinmiş, testle aynı gün çekilenler eğitimde yok) tipik porsiyona göre gramda %35, kaloride %24 daha az hata; iki farkın GA'sı da
+> 0'ı içermiyor.
+>
+> **Telefon fotoğrafıyla sınandı, işe yaramadı.** Bu yöntem NutriMass'in tartılmış 88 tabağının 261 iPhone fotoğrafında denendi: en iyi tahmin 78,4 g
+> (%35), tipik porsiyon 84,8 g (%38). Kaloride tahmin (144,7–166 kcal) tipik porsiyondan (133,3 kcal) **daha kötü**. Laboratuvar düzeneğindeki kazanç telefona
+> taşınmıyor; bu yüzden gram tahmini uygulamaya eklenmedi. (NutriMass'in lisansı Zenodo'da CC BY 4.0, deposunda belirsiz; yalnız ölçümde kullanıldı.)
+
 ## Veri
 
 - **Nutrition5k**, Google Research, **CC BY 4.0**. Thames ve ark., *Nutrition5k: Towards Automatic Nutritional
   Understanding of Generic Food*, CVPR 2021. Lisans, kaynak gösterilerek ticari kullanıma da izin verir. Görseller depoya girmez.
 - ABD'de kafeterya tabakları; tek düzenek, tepeden, yaklaşık 36 cm'den. Her tabak tartılmış.
 - **Test: resmî derinlikli test bölmesindeki 507 tabaktan rastgele 250'si** (tohum sabit; ortalama 198 g, 248 kcal).
-  Tamamı ölçülmedi.
+  Tamamının ölçümü yukarıdaki güncellemede.
 - Eğitim: resmî eğitim bölmesinden 900 tabak, 848'i kullanıldı. 51'i çıkarıldı, çünkü resmî bölmede aynı tabağın
   dakikalar arayla çekilmiş taramaları hem eğitimde hem testte var. 1 kayıt (3051 g) etiket hatası sayıldı.
 - İndirirken atlanan: eğitimde 2 tabak (dosyası yok), testte 0. Kütlesi 0 olan çıkmadı.

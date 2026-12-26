@@ -42,8 +42,10 @@ async function readPanel(page: Page) {
   const panel = page.locator('.panel', { hasText: 'olası yemekler' });
   await expect(panel.getByText(/İnceleme .* sn sürdü|tanınamadı/)).toBeVisible({ timeout: 120_000 });
   const ms = Number((/İnceleme ([\d,]+) sn/.exec(await panel.innerText())?.[1] ?? 'NaN').replace(',', '.')) * 1000;
-  const guesses = (await panel.getByRole('group', { name: 'Olası yemekler' }).getByRole('button').allInnerTexts()).map((g) => g.trim());
-  return { ms, guesses };
+  const read = async (name: string) => (await panel.getByRole('group', { name }).getByRole('button').allInnerTexts()).map((g) => g.replace(/^\s*\d+\s*/, '').trim());
+  const parts = await read('Tabakta ayrı ayrı görünenler');
+  // Ayrı ayrı bulunanlar "Olası yemekler" listesinde yinelenmez; ekranda gösterilen bütün öneriler ikisinin toplamıdır
+  return { ms, parts, guesses: [...(await read('Olası yemekler')), ...parts] };
 }
 
 const nameOf = (id: string) => (CATALOG_BY_ID.get(id) ?? USDA_BY_ID.get(id))!.name;
@@ -54,15 +56,15 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
     const photos = PHOTOS.filter((_, i) => i % CHUNKS === chunk);
     const loadMs = await enableVision(page);
 
-    const results: { file: string; ms: number; rank: number; guesses: string[] }[] = [];
+    const results: { file: string; ms: number; rank: number; parts: number; guesses: string[] }[] = [];
     await page.goto('./#/');
     await openAddMeal(page);
     for (const file of photos) {
       if (results.length) await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
       await page.getByLabel('Galeriden fotoğraf seç').setInputFiles({ name: file, mimeType: 'image/jpeg', buffer: readFileSync(join(DIR, file)) });
-      const { ms, guesses } = await readPanel(page);
+      const { ms, guesses, parts } = await readPanel(page);
       const truth = nameOf(file.replace(/_\d+\.jpg$/, ''));
-      results.push({ file, ms, guesses, rank: guesses.indexOf(truth) + 1 });
+      results.push({ file, ms, guesses, parts: parts.length, rank: guesses.indexOf(truth) + 1 });
     }
     console.log(`OLCUM ${JSON.stringify({ browserName, loadMs, results })}`);
 
@@ -98,5 +100,30 @@ for (let part = 0; part < 2; part++) {
       }
     }
     console.log(`TABAK ${JSON.stringify({ browserName, results })}`);
+  });
+}
+
+// Kendiliğinden ayırma, kör set (scripts/ml/plate-blind-set.json; fotoğraflar depoda değil, klasör VISION_BLIND ile verilir)
+const BLIND = process.env.VISION_BLIND ?? 'eval/plates-blind';
+for (let part = 0; part < 2; part++) {
+  test(`kendiliğinden ayırma, parça ${part + 1}/2`, async ({ page, browserName }) => {
+    test.skip(!existsSync(BLIND), 'kör set fotoğrafları yok');
+    const set = JSON.parse(readFileSync('scripts/ml/plate-blind-set.json', 'utf8')).gorseller as Record<string, { yiyecekler: { id: string }[] }>;
+    await enableVision(page);
+    await page.goto('./#/');
+    await openAddMeal(page);
+    const c = { browserName, total: 0, parts: 0, partsWrong: 0, shown: 0, ms: [] as number[] };
+    for (const [i, [file, { yiyecekler }]] of Object.entries(set).filter((_, k) => k % 2 === part).entries()) {
+      if (i) await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
+      await page.getByLabel('Galeriden fotoğraf seç').setInputFiles({ name: file, mimeType: 'image/jpeg', buffer: readFileSync(join(BLIND, file)) });
+      const { guesses, parts, ms } = await readPanel(page);
+      const truth = yiyecekler.map((f) => nameOf(f.id));
+      c.total += truth.length;
+      c.parts += truth.filter((n) => parts.includes(n)).length;
+      c.partsWrong += parts.filter((n) => !truth.includes(n)).length;
+      c.shown += truth.filter((n) => guesses.includes(n)).length;
+      c.ms.push(ms);
+    }
+    console.log(`AYIRMA ${JSON.stringify(c)}`);
   });
 }

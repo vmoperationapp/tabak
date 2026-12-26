@@ -49,7 +49,7 @@ export default function App() {
 
   useEffect(() => {
     if (offlineReady) {
-      toast.show(t('Uygulama çevrimdışı kullanıma hazır.'));
+      toast.show(t('Uygulama çevrimdışı kullanıma hazır.'), { wait: true });
       setOfflineReady(false);
     }
   }, [offlineReady, setOfflineReady, toast]);

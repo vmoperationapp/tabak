@@ -2,15 +2,19 @@
 // Fotoğraftan öneri için görsel modeli ana iş parçacığını kilitlemeden çalıştırır.
 // Fotoğraf bu worker'dan dışarı gönderilmez; yalnız yemek kimlikleri ve skorlar döner.
 import { env, SiglipVisionModel, Tensor, type PreTrainedModel } from '@huggingface/transformers';
+import type { InferenceSession, Tensor as OrtTensor } from 'onnxruntime-web/wasm';
 import { INPUT_SIZE, MIN_SCORE, MODEL_CACHE, TOP_K, VISION_MODEL } from '../lib/visionConfig';
 import { decodeLabels, rankLabels, type LabelVector } from '../lib/visionScore';
+import { partWindows, pickParts, type Part } from '../lib/visionParts';
 import { resizeBicubicRGB, toSiglipCHW } from '../lib/resize';
 
-type InMsg = { type: 'init'; base: string } | { type: 'classify'; id: number; pixels: ArrayBuffer; width: number; height: number };
+type InMsg = { type: 'init'; base: string } | { type: 'classify'; id: number; pixels: ArrayBuffer; width: number; height: number; parts: boolean };
 
 let ready: Promise<void> | null = null;
 let model: PreTrainedModel;
 let labels: LabelVector[];
+/** Tabaktaki yiyecekleri ayıran küçük ek dosya; indirilemezse öneriler onsuz çalışır */
+let pool: InferenceSession | null = null;
 
 const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 
@@ -40,6 +44,7 @@ function init(base: string) {
       device: 'wasm',
       progress_callback,
     });
+    pool = await loadPool(base).catch(() => null);
     post({ type: 'ready', ms: Math.round(performance.now() - t0) });
   })();
   ready.catch((e) => {
@@ -47,6 +52,24 @@ function init(base: string) {
     post({ type: 'error', message: String(e?.message ?? e) });
   });
   return ready;
+}
+
+async function loadPool(base: string): Promise<InferenceSession> {
+  const res = await fetch(`${base}models/tabak-pool-1.onnx`);
+  if (!res.ok) throw new Error('Ayırma dosyası yüklenemedi');
+  // Modelin kendi çalıştırıcısı kullanılır: ikinci bir ONNX Runtime açmak telefonda gereksiz bellek harcar
+  const main = Object.values((model as unknown as { sessions: Record<string, InferenceSession> }).sessions)[0];
+  const Session = main.constructor as unknown as typeof InferenceSession;
+  return Session.create(new Uint8Array(await res.arrayBuffer()), { executionProviders: ['wasm'] });
+}
+
+const ort = (data: Float32Array, dims: number[]) => (new Tensor('float32', data, dims) as unknown as { ort_tensor: OrtTensor }).ort_tensor;
+
+async function findParts(tokens: Float32Array, width: number, height: number): Promise<Part[]> {
+  if (!pool) return [];
+  const { mask, count, centers } = partWindows(width, height);
+  const { emb } = await pool.run({ tokens: ort(tokens, [196, 768]), mask: ort(mask, [count, 196]) });
+  return pickParts(emb.data as Float32Array, centers, labels);
 }
 
 self.onmessage = async (ev: MessageEvent<InMsg>) => {
@@ -68,7 +91,8 @@ self.onmessage = async (ev: MessageEvent<InMsg>) => {
       const out = await model({ pixel_values });
       const emb = (out.pooler_output as { data: Float32Array }).data;
       const guesses = rankLabels(emb, labels, TOP_K, MIN_SCORE);
-      post({ type: 'result', id: msg.id, guesses, ms: Math.round(performance.now() - t0) });
+      const parts = msg.parts ? await findParts((out.last_hidden_state as { data: Float32Array }).data, msg.width, msg.height).catch(() => []) : [];
+      post({ type: 'result', id: msg.id, guesses, parts, ms: Math.round(performance.now() - t0) });
     } catch (e) {
       post({ type: 'result', id: msg.id, error: String((e as Error)?.message ?? e) });
     }

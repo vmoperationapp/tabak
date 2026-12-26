@@ -1,0 +1,669 @@
+{
+ "aciklama": "Otomatik tabak analizinin kör sınaması: 26 Aralık 2026, etiketler model çalıştırılmadan önce gözle verildi; ayar yapılmadan bir kez ölçüldü. Kurallar plate-set.json ile aynı. Görseller depoda değildir.",
+ "gorseller": {
+  "101.jpg": {
+   "baslik": "File:Steak frites at Bistro du Coin - Sarah Stierch.jpg",
+   "lisans": "CC BY 4.0",
+   "yazar": "Missvain",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Steak_frites_at_Bistro_du_Coin_-_Sarah_Stierch.jpg/960px-Steak_frites_at_Bistro_du_Coin_-_Sarah_Stierch.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "us-biftek",
+     "x": 0.5,
+     "y": 0.7
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.4,
+     "y": 0.3
+    }
+   ]
+  },
+  "103.jpg": {
+   "baslik": "File:Bavette steak frites and salad - Boston, MA.jpg",
+   "lisans": "CC0",
+   "yazar": "Daderot",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Bavette_steak_frites_and_salad_-_Boston%2C_MA.jpg/960px-Bavette_steak_frites_and_salad_-_Boston%2C_MA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "us-biftek",
+     "x": 0.3,
+     "y": 0.65
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.5,
+     "y": 0.33
+    }
+   ]
+  },
+  "104.jpg": {
+   "baslik": "File:The girl and the fig - April 2023 - Sarah Stierch 04.jpg",
+   "lisans": "CC BY 4.0",
+   "yazar": "Missvain",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/The_girl_and_the_fig_-_April_2023_-_Sarah_Stierch_04.jpg/960px-The_girl_and_the_fig_-_April_2023_-_Sarah_Stierch_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "us-biftek",
+     "x": 0.27,
+     "y": 0.58
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.6,
+     "y": 0.33
+    }
+   ]
+  },
+  "105.jpg": {
+   "baslik": "File:Bavette's Steakhouse & Bar - March 2022 - Sarah Stierch 05 (cropped).jpg",
+   "lisans": "CC BY 4.0",
+   "yazar": "Missvain",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bavette%27s_Steakhouse_%26_Bar_-_March_2022_-_Sarah_Stierch_05_%28cropped%29.jpg/960px-Bavette%27s_Steakhouse_%26_Bar_-_March_2022_-_Sarah_Stierch_05_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "us-biftek",
+     "x": 0.37,
+     "y": 0.7
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.64,
+     "y": 0.3
+    }
+   ]
+  },
+  "106.jpg": {
+   "baslik": "File:Steak-frites as served at Le Relais de Venise - L'Entrecote.jpg",
+   "lisans": "Public domain",
+   "yazar": "Dcollard",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Steak-frites_as_served_at_Le_Relais_de_Venise_-_L%27Entrecote.jpg/960px-Steak-frites_as_served_at_Le_Relais_de_Venise_-_L%27Entrecote.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "us-biftek",
+     "x": 0.6,
+     "y": 0.68
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.4,
+     "y": 0.45
+    }
+   ]
+  },
+  "000.jpg": {
+   "baslik": "File:Turkish breakfast photo1.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Sami Mlouhi",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Turkish_breakfast_photo1.jpg/960px-Turkish_breakfast_photo1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "portakal-suyu",
+     "x": 0.1,
+     "y": 0.42
+    },
+    {
+     "id": "domates",
+     "x": 0.56,
+     "y": 0.53
+    },
+    {
+     "id": "yumurta-haslama",
+     "x": 0.62,
+     "y": 0.6
+    }
+   ]
+  },
+  "003.jpg": {
+   "baslik": "File:Breakfast 1240765.jpg",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Nevit Dilmen (talk)",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Breakfast_1240765.jpg/960px-Breakfast_1240765.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "recel",
+     "x": 0.33,
+     "y": 0.45
+    },
+    {
+     "id": "bal",
+     "x": 0.42,
+     "y": 0.58
+    },
+    {
+     "id": "salatalik",
+     "x": 0.47,
+     "y": 0.4
+    },
+    {
+     "id": "domates",
+     "x": 0.72,
+     "y": 0.51
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.34,
+     "y": 0.59
+    },
+    {
+     "id": "kasar",
+     "x": 0.64,
+     "y": 0.47
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.41,
+     "y": 0.28
+    }
+   ]
+  },
+  "004.jpg": {
+   "baslik": "File:Breakfast (5798987309).jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Matt @ PEK from Taipei, Taiwan",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Breakfast_%285798987309%29.jpg/960px-Breakfast_%285798987309%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "portakal-suyu",
+     "x": 0.15,
+     "y": 0.5
+    },
+    {
+     "id": "domates",
+     "x": 0.44,
+     "y": 0.56
+    },
+    {
+     "id": "us-cirpilmis-yumurta",
+     "x": 0.6,
+     "y": 0.51
+    },
+    {
+     "id": "us-pancake",
+     "x": 0.48,
+     "y": 0.74
+    },
+    {
+     "id": "yumurta-haslama",
+     "x": 0.61,
+     "y": 0.19
+    }
+   ]
+  },
+  "006.jpg": {
+   "baslik": "File:Köfte-pilav-cacık.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/K%C3%B6fte-pilav-cac%C4%B1k.jpg/960px-K%C3%B6fte-pilav-cac%C4%B1k.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "izgara-kofte",
+     "x": 0.44,
+     "y": 0.34
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.56,
+     "y": 0.63
+    },
+    {
+     "id": "domates",
+     "x": 0.34,
+     "y": 0.51
+    }
+   ]
+  },
+  "008.jpg": {
+   "baslik": "File:Döner - Ankara.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "E4024",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/D%C3%B6ner_-_Ankara.jpg/960px-D%C3%B6ner_-_Ankara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "et-doner",
+     "x": 0.45,
+     "y": 0.4
+    },
+    {
+     "id": "domates",
+     "x": 0.15,
+     "y": 0.31
+    },
+    {
+     "id": "bulgur-pilavi",
+     "x": 0.15,
+     "y": 0.55
+    },
+    {
+     "id": "ayran",
+     "x": 0.85,
+     "y": 0.08
+    }
+   ]
+  },
+  "012.jpg": {
+   "baslik": "File:Mezze bowl at Hons All-Day Dining, Le Press, Hazratganj, Lucknow (2025-08-03).jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Contrapunctus-1",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Mezze_bowl_at_Hons_All-Day_Dining%2C_Le_Press%2C_Hazratganj%2C_Lucknow_%282025-08-03%29.jpg/960px-Mezze_bowl_at_Hons_All-Day_Dining%2C_Le_Press%2C_Hazratganj%2C_Lucknow_%282025-08-03%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "dy-falafel",
+     "x": 0.6,
+     "y": 0.2
+    },
+    {
+     "id": "cacik",
+     "x": 0.29,
+     "y": 0.42
+    },
+    {
+     "id": "humus",
+     "x": 0.47,
+     "y": 0.75
+    }
+   ]
+  },
+  "014.jpg": {
+   "baslik": "File:Traditional cuisine of Bosnia and Herzegovina - Peksimeti, meze, smoked beef, hurmašica and smokvara-bs.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Minja Klarić",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Traditional_cuisine_of_Bosnia_and_Herzegovina_-_Peksimeti%2C_meze%2C_smoked_beef%2C_hurma%C5%A1ica_and_smokvara-bs.jpg/960px-Traditional_cuisine_of_Bosnia_and_Herzegovina_-_Peksimeti%2C_meze%2C_smoked_beef%2C_hurma%C5%A1ica_and_smokvara-bs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "us-biftek",
+     "x": 0.22,
+     "y": 0.48
+    },
+    {
+     "id": "domates",
+     "x": 0.56,
+     "y": 0.43
+    },
+    {
+     "id": "kasar",
+     "x": 0.48,
+     "y": 0.55
+    },
+    {
+     "id": "kola",
+     "x": 0.32,
+     "y": 0.68
+    }
+   ]
+  },
+  "015.jpg": {
+   "baslik": "File:Mostly mezze for caroling at home, Ehrenbach.jpg",
+   "lisans": "CC0",
+   "yazar": "Gerda Arendt",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Mostly_mezze_for_caroling_at_home%2C_Ehrenbach.jpg/960px-Mostly_mezze_for_caroling_at_home%2C_Ehrenbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "humus",
+     "x": 0.15,
+     "y": 0.4
+    },
+    {
+     "id": "yesil-zeytin",
+     "x": 0.4,
+     "y": 0.8
+    },
+    {
+     "id": "dy-tabbule",
+     "x": 0.67,
+     "y": 0.83
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.42,
+     "y": 0.36
+    },
+    {
+     "id": "kasar",
+     "x": 0.51,
+     "y": 0.45
+    },
+    {
+     "id": "tam-bugday-ekmegi",
+     "x": 0.87,
+     "y": 0.55
+    }
+   ]
+  },
+  "016.jpg": {
+   "baslik": "File:Ehrenbach, Easter mezze.jpg",
+   "lisans": "CC0",
+   "yazar": "Gerda Arendt",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Ehrenbach%2C_Easter_mezze.jpg/960px-Ehrenbach%2C_Easter_mezze.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "humus",
+     "x": 0.48,
+     "y": 0.88
+    },
+    {
+     "id": "yesil-zeytin",
+     "x": 0.24,
+     "y": 0.46
+    },
+    {
+     "id": "dy-tabbule",
+     "x": 0.78,
+     "y": 0.42
+    }
+   ]
+  },
+  "019.jpg": {
+   "baslik": "File:Meze Lido Restaurant Adalar.JPG",
+   "lisans": "CC BY 3.0",
+   "yazar": "Benreis",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Meze_Lido_Restaurant_Adalar.JPG/960px-Meze_Lido_Restaurant_Adalar.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "humus",
+     "x": 0.36,
+     "y": 0.37
+    },
+    {
+     "id": "us-patates-salatasi",
+     "x": 0.84,
+     "y": 0.78
+    }
+   ]
+  },
+  "025.jpg": {
+   "baslik": "File:20240815 Falafel Plate Restaurant The Hummusapiens Berlin anagoria.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Anagoria",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/20240815_Falafel_Plate_Restaurant_The_Hummusapiens_Berlin_anagoria.jpg/960px-20240815_Falafel_Plate_Restaurant_The_Hummusapiens_Berlin_anagoria.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "humus",
+     "x": 0.56,
+     "y": 0.42
+    },
+    {
+     "id": "dy-falafel",
+     "x": 0.85,
+     "y": 0.55
+    },
+    {
+     "id": "kisir",
+     "x": 0.25,
+     "y": 0.17
+    }
+   ]
+  },
+  "038.jpg": {
+   "baslik": "File:Turkey2002 100 0079.jpg",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Gürkan Sengün",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Turkey2002_100_0079.jpg/960px-Turkey2002_100_0079.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "et-doner",
+     "x": 0.55,
+     "y": 0.45
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.3,
+     "y": 0.5
+    },
+    {
+     "id": "kola",
+     "x": 0.22,
+     "y": 0.11
+    }
+   ]
+  },
+  "044.jpg": {
+   "baslik": "File:Hong Kong style Full breakfast in Bay's Kitchen and Bar.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Peachyeung316",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Hong_Kong_style_Full_breakfast_in_Bay%27s_Kitchen_and_Bar.jpg/960px-Hong_Kong_style_Full_breakfast_in_Bay%27s_Kitchen_and_Bar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta",
+     "x": 0.42,
+     "y": 0.42
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.4,
+     "y": 0.7
+    },
+    {
+     "id": "domates",
+     "x": 0.56,
+     "y": 0.6
+    },
+    {
+     "id": "dy-patates-mucveri",
+     "x": 0.19,
+     "y": 0.68
+    }
+   ]
+  },
+  "045.jpg": {
+   "baslik": "File:Full Breakfast Set of Breakfast from FOOD2 by Maxims.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Peachyeung316",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Full_Breakfast_Set_of_Breakfast_from_FOOD2_by_Maxims.jpg/960px-Full_Breakfast_Set_of_Breakfast_from_FOOD2_by_Maxims.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta",
+     "x": 0.47,
+     "y": 0.5
+    },
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.22,
+     "y": 0.5
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.32,
+     "y": 0.42
+    },
+    {
+     "id": "domates",
+     "x": 0.37,
+     "y": 0.47
+    }
+   ]
+  },
+  "046.jpg": {
+   "baslik": "File:Kenyan breakfast, Qaffee Spot, 2025 (01).jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Bahnfrend",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Kenyan_breakfast%2C_Qaffee_Spot%2C_2025_%2801%29.jpg/960px-Kenyan_breakfast%2C_Qaffee_Spot%2C_2025_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.2,
+     "y": 0.62
+    },
+    {
+     "id": "us-bacon",
+     "x": 0.41,
+     "y": 0.72
+    },
+    {
+     "id": "us-latte",
+     "x": 0.82,
+     "y": 0.57
+    }
+   ]
+  },
+  "047.jpg": {
+   "baslik": "File:Full Breakfast from Rozie's Cafe, Port Dalhousie.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Gogerr",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Full_Breakfast_from_Rozie%27s_Cafe%2C_Port_Dalhousie.jpg/960px-Full_Breakfast_from_Rozie%27s_Cafe%2C_Port_Dalhousie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "tam-bugday-ekmegi",
+     "x": 0.42,
+     "y": 0.3
+    },
+    {
+     "id": "sahanda-yumurta",
+     "x": 0.58,
+     "y": 0.6
+    },
+    {
+     "id": "domates",
+     "x": 0.7,
+     "y": 0.34
+    }
+   ]
+  },
+  "057.jpg": {
+   "baslik": "File:A flight meal from South Africa.jpg",
+   "lisans": "CC BY 4.0",
+   "yazar": "Chandapiwa Malema",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/A_flight_meal_from_South_Africa.jpg/960px-A_flight_meal_from_South_Africa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.42,
+     "y": 0.2
+    },
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.57,
+     "y": 0.58
+    }
+   ]
+  },
+  "066.jpg": {
+   "baslik": "File:Canadian A&W, Pembina, Winnipeg, MB.jpg",
+   "lisans": "CC BY 4.0",
+   "yazar": "Enzo Arcamone",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Canadian_A%26W%2C_Pembina%2C_Winnipeg%2C_MB.jpg/960px-Canadian_A%26W%2C_Pembina%2C_Winnipeg%2C_MB.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "us-sogan-halkasi",
+     "x": 0.65,
+     "y": 0.5
+    },
+    {
+     "id": "us-cheeseburger",
+     "x": 0.25,
+     "y": 0.45
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.84,
+     "y": 0.24
+    },
+    {
+     "id": "kola",
+     "x": 0.07,
+     "y": 0.25
+    }
+   ]
+  },
+  "067.jpg": {
+   "baslik": "File:Appetizers for a Greek meal (5178298876).jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Geoff Peters from Vancouver, BC, Canada",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Appetizers_for_a_Greek_meal_%285178298876%29.jpg/960px-Appetizers_for_a_Greek_meal_%285178298876%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "sarma",
+     "x": 0.42,
+     "y": 0.42
+    },
+    {
+     "id": "cacik",
+     "x": 0.41,
+     "y": 0.2
+    },
+    {
+     "id": "dy-yunan-salatasi",
+     "x": 0.6,
+     "y": 0.3
+    }
+   ]
+  },
+  "069.jpg": {
+   "baslik": "File:Carbonara Biggs diner meal.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Chammy17",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Carbonara_Biggs_diner_meal.jpg/960px-Carbonara_Biggs_diner_meal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "dy-kremali-makarna",
+     "x": 0.62,
+     "y": 0.65
+    },
+    {
+     "id": "us-kizarmis-tavuk-gogsu",
+     "x": 0.17,
+     "y": 0.52
+    }
+   ]
+  },
+  "071.jpg": {
+   "baslik": "File:Fish and chips de panais Fish and parnip chips (6032496238).jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Isabelle Hurbain-Palatin",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Fish_and_chips_de_panais_Fish_and_parnip_chips_%286032496238%29.jpg/960px-Fish_and_chips_de_panais_Fish_and_parnip_chips_%286032496238%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.3,
+     "y": 0.5
+    },
+    {
+     "id": "dy-kizarmis-balik",
+     "x": 0.85,
+     "y": 0.45
+    }
+   ]
+  },
+  "075.jpg": {
+   "baslik": "File:Fish and Chips (39718).jpg",
+   "lisans": "CC0",
+   "yazar": "গীতাশ্ৰী গগৈ আপ্তে",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Fish_and_Chips_%2839718%29.jpg/960px-Fish_and_Chips_%2839718%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "dy-kizarmis-balik",
+     "x": 0.28,
+     "y": 0.35
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.35,
+     "y": 0.65
+    },
+    {
+     "id": "us-coleslaw",
+     "x": 0.65,
+     "y": 0.38
+    }
+   ]
+  },
+  "076.jpg": {
+   "baslik": "File:Another one from L.Kivu.JPG",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Mwenjew",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Another_one_from_L.Kivu.JPG/960px-Another_one_from_L.Kivu.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.4,
+     "y": 0.55
+    },
+    {
+     "id": "levrek",
+     "x": 0.67,
+     "y": 0.33
+    }
+   ]
+  }
+ }
+}

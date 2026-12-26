@@ -98,3 +98,26 @@ test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim kor
   await page.getByRole('button', { name: 'Bütün fotoğrafa dön' }).click();
   await expect(guesses.getByRole('button')).toHaveCount(3);
 });
+
+test('tabakta ayrı ayrı görünen yiyecekler numarayla gösterilir; dokunmadan hiçbiri eklenmez', async ({ page }) => {
+  // Bütün fotoğraf istenince iki ayrı yiyecek ve yerleri de gelir
+  const body = WORKER.replaceAll("ms: 900, guesses: [\n", "ms: 900, parts: e.data.parts ? [{ id: 'cacik', x: 0.25, y: 0.5 }, { id: 'kuru-fasulye', x: 0.75, y: 0.5 }] : [], guesses: [\n");
+  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  await startWithoutProfile(page);
+  await page.goto('./#/ayarlar/gorsel');
+  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
+  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.goto('./#/');
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
+
+  const parts = page.getByRole('group', { name: 'Tabakta ayrı ayrı görünenler' });
+  await expect(parts.getByRole('button')).toHaveText([/Cacık/, /Kuru fasulye/]);
+  await expect(page.locator('.part-pin')).toHaveText(['1', '2']);
+  // İki listede birden olan yemek bir kez yazılır
+  await expect(page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button')).toHaveText([/Pirinç pilavı/, /Nohut/]);
+  await expect(page.locator('.savebar .totals strong')).toHaveText('0 kcal');
+
+  await parts.getByRole('button', { name: 'Kuru fasulye' }).click();
+  await expect(page.locator('.selected-items')).toContainText('tipik porsiyon');
+  await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
+});

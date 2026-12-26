@@ -5,7 +5,8 @@ import { lang } from './i18n';
 import { recipeTotalGrams } from './recipes';
 import { addDays, daysBetween } from './dates';
 import { suggestionPool, buildFit } from './suggestions';
-import type { AllergenId, Food, FoodCategory, MealItem, MealType, PlannedMeal, ShoppingItem } from './types';
+import type { Prefs } from './foodFit';
+import type { Food, FoodCategory, MealItem, MealType, PlannedMeal, ShoppingItem } from './types';
 
 /**
  * Haftalık plan ve alışveriş listesi. Planlanan yemek yenmiş sayılmaz (Fud AI `FoodPlanning` ile aynı
@@ -16,14 +17,12 @@ import type { AllergenId, Food, FoodCategory, MealItem, MealType, PlannedMeal, S
 export const PLAN_SHARE: Record<MealType, number> = { kahvalti: 0.27, ogle: 0.33, aksam: 0.3, ara: 0.1 };
 const REPEAT_GAP_DAYS = 3;
 
-export interface AutoPlanInput {
+export interface AutoPlanInput extends Prefs {
   dates: string[];
   types: MealType[];
   /** Zaten planlanmış öğünler: dolu yerler atlanır, yakındaki tekrarlar önlenir */
   existing: Pick<PlannedMeal, 'date' | 'type' | 'items' | 'templateId'>[];
   kcalTarget?: number;
-  vegetarian: boolean;
-  allergens: AllergenId[];
   pantry: string[];
   foods: Map<string, Food>;
   /** Önerilmeyecek şablonlar */

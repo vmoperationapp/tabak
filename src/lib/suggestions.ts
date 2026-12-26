@@ -1,6 +1,7 @@
 import { t } from './i18n';
 import { TEMPLATES, type MealTemplate } from '../data/templates';
-import type { AllergenId, Food, MealItem, MealType, Nutrients } from './types';
+import { fits, foodFit, type Prefs } from './foodFit';
+import type { Food, MealItem, MealType, Nutrients } from './types';
 import type { Targets } from './nutrition';
 import { makeItem, mealNutrients } from './portions';
 import { normalizeTr } from './search';
@@ -37,14 +38,12 @@ const SCALES = [0.5, 0.75, 1, 1.25, 1.5];
 /** Kalan enerji bunun altındaysa yalnız hafif seçenekler gösterilir. */
 export const LOW_REMAINING_KCAL = 150;
 
-export interface SuggestionInput {
+export interface SuggestionInput extends Prefs {
   now: Date;
   mealType?: MealType;
   targets?: Targets;
   hasMacroTargets?: boolean;
   consumed: Nutrients;
-  vegetarian: boolean;
-  allergens: AllergenId[];
   pantry: string[];
   foods: Map<string, Food>;
 }
@@ -77,9 +76,7 @@ function templateFoods(tpl: MealTemplate, foods: Map<string, Food>): Food[] | nu
   return list;
 }
 
-function allowed(fs: Food[], vegetarian: boolean, allergens: AllergenId[]): boolean {
-  return fs.every((f) => (!vegetarian || f.vegetarian) && !(f.allergens ?? []).some((a) => allergens.includes(a)));
-}
+const allowed = (fs: Food[], prefs: Prefs): boolean => fs.every((f) => fits(foodFit(f, prefs)));
 
 function roundQty(q: number, base: number): number {
   if (base >= 2) return Math.max(1, Math.round(q));
@@ -105,10 +102,10 @@ export interface PoolEntry {
 }
 
 /** Tercih ve alerjenlere uyan şablonlar (haftalık plan için). */
-export function suggestionPool(type: MealType, input: Pick<SuggestionInput, 'foods' | 'vegetarian' | 'allergens' | 'pantry'>): PoolEntry[] {
+export function suggestionPool(type: MealType, input: Prefs & Pick<SuggestionInput, 'foods' | 'pantry'>): PoolEntry[] {
   return TEMPLATES.filter((tpl) => tpl.mealTypes.includes(type)).flatMap((template) => {
     const fs = templateFoods(template, input.foods);
-    return fs && allowed(fs, input.vegetarian, input.allergens) ? [{ template, foods: fs, pantryMatches: pantryMatches(fs, input.pantry) }] : [];
+    return fs && allowed(fs, input) ? [{ template, foods: fs, pantryMatches: pantryMatches(fs, input.pantry) }] : [];
   });
 }
 
@@ -148,7 +145,7 @@ export function suggestMeals(input: SuggestionInput, count = 3): SuggestionResul
   }
 
   const pool = TEMPLATES.map((tpl) => ({ tpl, fs: templateFoods(tpl, input.foods) })).filter(
-    (x): x is { tpl: MealTemplate; fs: Food[] } => x.fs !== null && allowed(x.fs, input.vegetarian, input.allergens),
+    (x): x is { tpl: MealTemplate; fs: Food[] } => x.fs !== null && allowed(x.fs, input),
   );
 
   let candidates = pool.filter((x) => x.tpl.mealTypes.includes(mealType));

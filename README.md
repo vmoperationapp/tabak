@@ -11,9 +11,9 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
   enerji harcaması, sınırlı kalori açığı ve makro hedefleri. Hesap adımları ve kaynaklar uygulamada görünür.
   18 yaş altı, hamilelik/emzirme, yeme bozukluğu öyküsü veya özel tıbbi beslenme bildirilirse otomatik
   zayıflama hedefi üretilmez. Uzmanın verdiği hedef elle girilebilir.
-- **Öğün ekleme:** ~75 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
+- **Öğün ekleme:** 144 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
   ölçüleri (kase, dilim, kaşık…), yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
-- **Besin kaynakları:** Türk mutfağı kataloğu, ABD'de yaygın 88 yemek ve dünya mutfağından 64 yemek (USDA, uygulamaya gömülü) ve barkodla paketli
+- **Besin kaynakları:** Türk mutfağı kataloğu, Türkçe adlı 88 ABD ve 64 dünya yemeği, USDA'nın 5.129 yemeklik listesi (cihazda, Türkçe kelimeyle aranır) ve barkodla paketli
   ürünler (Open Food Facts; kamerayla okutma ya da numarayı yazma). Favoriler ve son kullanılanlar.
 - **Yazarak veya söyleyerek ekleme:** “2 yumurta, 1 dilim ekmek ve çay” gibi bir cümleden yemekleri bulur; onaylamadan
   eklemez. Ses, destekleyen tarayıcıda cihazda çözülür; diğerlerinde klavyenin mikrofon tuşu kullanılır.
@@ -23,17 +23,17 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
 - **Hatırlatıcılar:** öğün ve su saatleri telefonun takvimine eklenir.
 - **Dil ve tema:** Türkçe ve İngilizce; açık, koyu veya cihaz ayarı.
 - **Fotoğraf:** kamera veya galeri; fotoğraf cihazda 1024 px'e küçültülür ve öğünle saklanır.
-- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası 4 yemeği önerir (doğru yemek Türk mutfağı
-  fotoğraflarının %88'inde, ABD ve dünya mutfağının %95'inde bu dördün içinde). Tabaktaki yiyeceklere tek tek dokunularak ayrı ayrı tanıtılır. Gram fotoğraftan tahmin edilmez; tipik porsiyon gelir,
+- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model olası yemekleri önerir (doğru yemek Türk mutfağı
+  fotoğraflarının yaklaşık %90'ında, ABD ve dünya mutfağının %95'inde önerilerin içinde). Tabaktaki farklı yiyeceklerin bir kısmını kendiliğinden ayırır (kör ölçümde %42); kalanlara dokunulur ([docs/tabak-analizi.md](docs/tabak-analizi.md)). Gram fotoğraftan tahmin edilmez; tipik porsiyon gelir,
   kullanıcı düzeltir. Ayrıntı: [docs/kendi-model.md](docs/kendi-model.md).
 - **Besin etiketi okuma (deneysel, isteğe bağlı):** cihazda çalışır; gerçek ambalaj fotoğraflarının yaklaşık üçte ikisini tam okur
   ([docs/etiket-okuma.md](docs/etiket-okuma.md)). Emin olunamayan sonuç forma yazılmaz.
-- **Ne yesem?:** kalan enerji, öğün saati, vejetaryen tercihi, alerjenler ve evdeki malzemelere göre
+- **Ne yesem?:** kalan enerji, öğün saati, beslenme tercihi (vejetaryen, vegan, pesketaryen, domuz eti yok), alerjenler ve evdeki malzemelere göre
   katalogdan 2–3 örnek tabak; porsiyon ve tahmini değerleriyle. Hedef aşıldığında telafi önerilmez.
 - **Su:** hızlı ekleme, özel miktar, günlük hedef; hekimin belirlediği alt veya üst sınır. İsteğe bağlı şişkinlik notu.
 - **Kilo:** ölçüm kaydı, grafik, yeterli ölçüm varsa 7 günlük ortalama; Apple Sağlık dışa aktarımından veya CSV'den geçmiş alma.
 - **Veriler:** sürümlü JSON yedek (fotoğraflı/fotoğrafsız ya da yalnız özel yemekler), isteğe bağlı parola ile şifreleme,
-  doğrulamalı geri yükleme, tüm verileri silme.
+  doğrulamalı geri yükleme, tüm verileri silme. Neyin nerede tutulduğu Ayarlar > Gizlilik ekranında.
 
 ## Yerelde çalıştırma
 
@@ -144,10 +144,10 @@ Her iki durumda da ilk açılıştan sonra uygulama internetsiz çalışır.
 ## Hesaplama ve içerik notları
 
 - Enerji ve makro hedefleri yaklaşıktır, tıbbi tavsiye değildir. Yöntem ve kaynaklar: Ayarlar → Yöntem,
-  kaynaklar ve gizlilik.
+  kaynaklar ve lisanslar.
 - Paketli ürün bilgisi Open Food Facts'ten gelir (ODbL, gönüllü verisi). Dışarıya yalnız barkod numarası gider.
-- Türk mutfağı katalog değerleri 100 g için yaklaşık tahminlerdir (standart tarifler ve genel besin tablolarından
-  derlenmiştir; laboratuvar ölçümü değildir). Porsiyon gramajları her yemekte varsayım olarak gösterilir.
+- Türk mutfağı katalog değerleri 100 g için yaklaşık tahminlerdir (standart tarifler, genel besin tabloları ve USDA malzemelerinden
+  hesap; laboratuvar ölçümü değildir). USDA'nın hazır yemek kayıtlarıyla karşılaştırma: `docs/katalog-usda.json`. Porsiyon gramajları her yemekte varsayım olarak gösterilir.
 
 ## Proje yapısı
 
@@ -160,15 +160,18 @@ src/
   workers/             görsel model worker'ı
   locales/             İngilizce metinler ve yemek adları
   data/                yemek kataloğu, USDA yemekleri, tarifler, malzemeler, vitamin ve mineraller, öneri şablonları
-public/models/         yemek etiketlerinin vektörleri (fotoğraflarla düzeltilmiş; docs/kendi-model.md)
-scripts/               ORT kopyalama, görsel gömme üretimi ve değerlendirme betikleri
+public/models/         yemek etiketlerinin vektörleri (docs/kendi-model.md) ve tabağı ayıran model parçası (docs/tabak-analizi.md)
+scripts/               ORT kopyalama, lisans listesi, besin verisi üretimi, görsel model ve değerlendirme betikleri
 tests/unit, tests/e2e  Vitest ve Playwright testleri
-PROGRESS.md            her görevin durumu, yararlanılan kaynak, test sonucu, kalan eksik
-docs/                  yol haritası, arayüz denetimi, görsel model raporu, ticari karar
+PROGRESS.md            özet, kabul kriterleri, son test turu, düzeltilen hatalar
+docs/                  kontrol-listesi.md (her görevin durumu, repo, kod, test, eksik), yol haritası, arayüz denetimi, görsel model raporu, ticari karar
 .claude/skills/        frontend-design, web-design-guidelines, webapp-testing (kaynak: SOURCES.md)
 ```
 
 ## Lisanslar
+
+Uygulamayla gelen bütün paketlerin, modellerin ve verilerin lisans metinleri: [public/lisanslar.txt](public/lisanslar.txt) (uygulamada Ayarlar → Yöntem,
+kaynaklar ve lisanslar). Dosya her derlemeden önce `scripts/build-licenses.mjs` ile yenilenir.
 
 Uygulama tasarlanırken incelenen açık kaynak projeler ve lisansları PROGRESS.md'de; onlardan kod kopyalanmadı.
 

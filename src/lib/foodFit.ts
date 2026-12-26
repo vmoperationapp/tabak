@@ -1,23 +1,62 @@
+import { t } from './i18n';
 import { allergensKnown } from './recipes';
-import type { AllergenId, Food, Profile } from './types';
+import type { AllergenId, DietChoice, Food, FoodDiet, Profile } from './types';
+
+export type Prefs = Pick<Profile, 'allergens' | 'vegetarian' | 'diet' | 'noPork'>;
 
 export interface FoodFit {
   /** Yemekte bulunan, profilde bildirilmiş alerjenler */
   conflicts: AllergenId[];
-  /** Vejetaryen profilde et/balık içeren (ya da içerdiği bilinmeyen) yemek */
-  notVegetarian: boolean;
-  /** Profilde alerjen var ama bu yemeğin alerjen bilgisi eksik */
-  unknown: boolean;
+  /** Beslenme biçimine uymuyorsa nedeni, kullanıcıya gösterilecek cümleyle */
+  diet?: string;
+  /** Yemek uyuyor gibi ama alerjen ya da domuz eti bilgisi eksik */
+  unknown?: string;
 }
 
-export function foodFit(food: Food, profile: Pick<Profile, 'allergens' | 'vegetarian'> | null | undefined): FoodFit {
-  if (!profile) return { conflicts: [], notVegetarian: false, unknown: false };
+/** Eski kayıtlarda yalnız `vegetarian` vardır. */
+export const dietOf = (p: Pick<Profile, 'vegetarian' | 'diet'>): DietChoice | undefined => p.diet ?? (p.vegetarian ? 'vejetaryen' : undefined);
+
+const foodDiet = (f: Food): FoodDiet | undefined => f.diet ?? (f.vegetarian ? 'vejetaryen' : undefined);
+
+const ALLOWED: Record<DietChoice, FoodDiet[]> = {
+  balik: ['deniz', 'vejetaryen', 'vegan'],
+  vejetaryen: ['vejetaryen', 'vegan'],
+  vegan: ['vegan'],
+};
+
+function dietProblem(food: Food, choice: DietChoice): string | undefined {
+  const d = foodDiet(food);
+  if (!d) return choice === 'balik' ? t('Et içerip içermediği yazılmamış') : t('Vejetaryen olduğu işaretlenmemiş');
+  if (ALLOWED[choice].includes(d)) return undefined;
+  if (d === 'et') return t('Et veya et suyu içerir ya da içerebilir');
+  if (d === 'deniz') return t('Balık veya deniz ürünü içerir');
+  return food.diet ? t('Süt, yumurta veya bal içerir ya da içerebilir') : t('Vegan olduğu işaretlenmemiş');
+}
+
+export function foodFit(food: Food, profile: Prefs | null | undefined): FoodFit {
+  if (!profile) return { conflicts: [] };
   const conflicts = (food.allergens ?? []).filter((a) => profile.allergens.includes(a));
-  return {
-    conflicts,
-    notVegetarian: profile.vegetarian && !food.vegetarian,
-    unknown: profile.allergens.length > 0 && conflicts.length === 0 && !allergensKnown(food),
-  };
+  const choice = dietOf(profile);
+  const diet = (choice && dietProblem(food, choice)) ?? (profile.noPork && food.pork ? t('Domuz eti içerir ya da içerebilir') : undefined);
+  const unknown =
+    conflicts.length || diet
+      ? undefined
+      : profile.allergens.length > 0 && !allergensKnown(food)
+        ? t('Alerjen bilgisi yok')
+        : profile.noPork && food.pork === undefined && (!foodDiet(food) || foodDiet(food) === 'et')
+          ? t('Domuz eti içerip içermediği yazılmamış')
+          : undefined;
+  return { conflicts, ...(diet ? { diet } : {}), ...(unknown ? { unknown } : {}) };
 }
 
-export const fits = (f: FoodFit): boolean => f.conflicts.length === 0 && !f.notVegetarian;
+export const fits = (f: FoodFit): boolean => f.conflicts.length === 0 && !f.diet;
+
+/** Profilde yemek süzmeye yarayan bir tercih var mı */
+export const hasPrefs = (p: Prefs | null | undefined): boolean => !!p && (!!dietOf(p) || !!p.noPork || p.allergens.length > 0);
+
+export const DIET_LABELS: Record<DietChoice, [name: string, detail: string]> = {
+  balik: [t('Balık yerim, et ve tavuk yemem'), t('Et ve tavuk içeren öneriler gösterilmez')],
+  vejetaryen: [t('Vejetaryen'), t('Et, tavuk ve balık içeren öneriler gösterilmez')],
+  vegan: [t('Vegan'), t('Hayvansal ürün içeren öneriler gösterilmez')],
+};
+export const DIET_SHORT: Record<DietChoice, string> = { balik: t('et ve tavuk yok'), vejetaryen: t('vejetaryen'), vegan: t('vegan') };

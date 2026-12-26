@@ -1,7 +1,7 @@
 import { t } from '../lib/i18n';
 import { useState } from 'react';
 import { ALLERGEN_LABELS } from '../data/catalog';
-import type { AllergenId, Food, Micros } from '../lib/types';
+import type { AllergenId, Food, FoodDiet, Micros } from '../lib/types';
 import type { LabelResult, MainField } from '../lib/labelParser';
 import { parseDecimal, toInputNumber } from '../lib/format';
 import { newId } from '../lib/ids';
@@ -55,7 +55,8 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
   const [protein, setProtein] = useState(initial ? toInputNumber(initial.per100.protein) : '');
   const [carb, setCarb] = useState(initial ? toInputNumber(initial.per100.carb) : '');
   const [fat, setFat] = useState(initial ? toInputNumber(initial.per100.fat) : '');
-  const [vegetarian, setVegetarian] = useState(initial?.vegetarian ?? false);
+  const [diet, setDiet] = useState<FoodDiet | ''>(initial?.diet ?? (initial?.vegetarian ? 'vejetaryen' : ''));
+  const [pork, setPork] = useState(initial?.pork ?? false);
   /** undefined: kullanıcı belirtmedi, "bilinmiyor" kalır */
   const [allergens, setAllergens] = useState<AllergenId[] | undefined>(initial?.allergens);
   const [errors, setErrors] = useState<Errors>({});
@@ -126,7 +127,8 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
             fat: Math.round(per100.fat * 10) / 10,
           },
           measures: [{ label: portionLabel.trim(), grams: measureGrams }],
-          vegetarian,
+          vegetarian: diet === 'vejetaryen' || diet === 'vegan',
+          ...(diet ? { diet, pork: diet === 'et' && pork } : {}),
           ...(labelMicros ? { micros: labelMicros } : {}),
           ...(allergens ? { allergens } : {}),
         });
@@ -212,13 +214,25 @@ function CustomFoodForm({ initial, initialName, onSaved }: { initial?: Food; ini
       {unread.length === 0 && <p className="hint" style={{ marginTop: 6 }}>{t('Bilmediğiniz makroları boş bırakabilirsiniz; 0 kabul edilir.')}</p>}
       <FieldError id="cf-total-err">{errors.total}</FieldError>
 
-      <label className="choice" style={{ marginTop: 16 }}>
-        <input type="checkbox" name="vegetarian" checked={vegetarian} onChange={(e) => setVegetarian(e.target.checked)} />
-        <span className="text">
-          <strong>{t('Et ve balık içermiyor')}</strong>
-          <span>{t('Vejetaryen önerilerde kullanılır.')}</span>
-        </span>
-      </label>
+      <div className="field" style={{ marginTop: 16 }}>
+        <label htmlFor="cf-diet">{t('İçinde ne var? (isteğe bağlı)')}</label>
+        <select id="cf-diet" name="diet" value={diet} onChange={(e) => setDiet(e.target.value as FoodDiet | '')}>
+          <option value="">{t('Belirtmek istemiyorum')}</option>
+          <option value="et">{t('Et, tavuk veya et suyu var')}</option>
+          <option value="deniz">{t('Balık veya deniz ürünü var, et yok')}</option>
+          <option value="vejetaryen">{t('Süt, yumurta veya bal var; et ve balık yok')}</option>
+          <option value="vegan">{t('Hayvansal ürün yok (vegan)')}</option>
+        </select>
+        <p className="hint">{t('Beslenme tercihi seçenlere uygunluğu göstermek için kullanılır.')}</p>
+      </div>
+      {diet === 'et' && (
+        <label className="choice" style={{ marginTop: 8 }}>
+          <input type="checkbox" name="pork" checked={pork} onChange={(e) => setPork(e.target.checked)} />
+          <span className="text">
+            <strong>{t('Domuz eti içerir')}</strong>
+          </span>
+        </label>
+      )}
 
       <details className="explain" open={!!allergens?.length}>
         <summary>{t('Alerjenler (isteğe bağlı)')}</summary>

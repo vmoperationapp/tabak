@@ -49,6 +49,8 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
   const base = {
     kcalTarget: targets?.targets?.kcal,
     vegetarian: profile?.vegetarian ?? false,
+    diet: profile?.diet,
+    noPork: profile?.noPork,
     allergens: profile?.allergens ?? [],
     pantry: profile?.pantry ?? [],
     foods: foods.byId,

@@ -36,6 +36,8 @@ async function store(p: OffProduct, name: string, per100: Nutrients): Promise<Fo
     ...(p.micros ? { micros: p.micros } : {}),
     allergens: p.allergens,
     vegetarian: p.vegetarian,
+    ...(p.diet ? { diet: p.diet } : {}),
+    ...(p.pork !== undefined ? { pork: p.pork } : {}),
   });
 }
 

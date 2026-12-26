@@ -13,6 +13,7 @@ blob-report/
 # Yerel değerlendirme fotoğrafları depoya girmez (telif / kişisel veri)
 eval/photos/
 eval/plates/
+eval/plates-blind/
 # Derleme öncesi node_modules'tan kopyalanan ONNX Runtime WASM dosyaları
 public/ort/
 .claude/settings.local.json

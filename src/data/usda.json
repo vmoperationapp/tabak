@@ -29,6 +29,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706888
   },
   {
@@ -56,6 +57,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706920
   },
   {
@@ -85,6 +87,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2707003
   },
   {
@@ -112,6 +115,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706981
   },
   {
@@ -141,6 +145,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2706993
   },
   {
@@ -171,6 +177,7 @@
     "balik"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "fdcId": 2707034
   },
   {
@@ -200,6 +207,8 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2706965
   },
   {
@@ -229,6 +238,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2706979
   },
   {
@@ -258,6 +269,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2705801
   },
   {
@@ -287,6 +299,7 @@
     "yer_fistigi"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707554
   },
   {
@@ -313,6 +326,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2707044
   },
   {
@@ -340,6 +355,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706092
   },
   {
@@ -373,6 +389,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2710055
   },
   {
@@ -407,6 +424,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708616
   },
   {
@@ -436,6 +454,8 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708636
   },
   {
@@ -465,6 +485,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708811
   },
   {
@@ -493,6 +514,7 @@
     "gluten"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2708831
   },
   {
@@ -521,6 +543,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708750
   },
   {
@@ -548,6 +571,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708514
   },
   {
@@ -576,6 +600,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708534
   },
   {
@@ -601,6 +626,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708590
   },
   {
@@ -629,6 +655,8 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708576
   },
   {
@@ -653,6 +681,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708565
   },
   {
@@ -677,6 +706,7 @@
     "avokado"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709307
   },
   {
@@ -701,6 +731,7 @@
     "cips"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2708202
   },
   {
@@ -731,6 +762,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708294
   },
   {
@@ -757,6 +789,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708312
   },
   {
@@ -786,6 +819,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708331
   },
   {
@@ -811,6 +845,7 @@
     "susam"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2707684
   },
   {
@@ -840,6 +875,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708380
   },
   {
@@ -869,6 +905,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707198
   },
   {
@@ -895,6 +932,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2707180
   },
   {
@@ -919,6 +958,8 @@
     "bacon"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2705889
   },
   {
@@ -943,6 +984,8 @@
     "sausage"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2706191
   },
   {
@@ -968,6 +1011,8 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708744
   },
   {
@@ -993,6 +1038,7 @@
     "sert_kabuklu"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708461
   },
   {
@@ -1024,6 +1070,7 @@
     "soya"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708101
   },
   {
@@ -1052,6 +1099,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2705422
   },
   {
@@ -1079,6 +1127,7 @@
     "yer_fistigi"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2707537
   },
   {
@@ -1108,6 +1157,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2705973
   },
   {
@@ -1137,6 +1187,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706018
   },
   {
@@ -1161,6 +1212,7 @@
     "bbq"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706434
   },
   {
@@ -1186,6 +1238,7 @@
     "bonfile"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2705824
   },
   {
@@ -1210,6 +1263,8 @@
     "ribs"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2705894
   },
   {
@@ -1240,6 +1295,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706499
   },
   {
@@ -1268,6 +1324,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "fdcId": 2706286
   },
   {
@@ -1292,6 +1349,7 @@
     "turkey"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706110
   },
   {
@@ -1322,6 +1380,8 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708952
   },
   {
@@ -1352,6 +1412,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708798
   },
   {
@@ -1377,6 +1439,7 @@
     "soya"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706443
   },
   {
@@ -1406,6 +1469,8 @@
     "soya"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "note": "Kabuklu deniz ürünü içerir.",
    "fdcId": 2708701
   },
@@ -1437,6 +1502,8 @@
     "balik"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2709153
   },
   {
@@ -1467,6 +1534,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "fdcId": 2708959
   },
   {
@@ -1495,6 +1563,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2709149
   },
   {
@@ -1523,6 +1592,8 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "note": "Kabuklu deniz ürünü içerir.",
    "fdcId": 2707139
   },
@@ -1548,6 +1619,7 @@
     "meksika fasulyesi"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706377
   },
   {
@@ -1576,6 +1648,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2709492
   },
   {
@@ -1601,6 +1674,7 @@
     "baked potato"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709383
   },
   {
@@ -1625,6 +1699,7 @@
     "sweet potato"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709699
   },
   {
@@ -1649,6 +1724,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2709543
   },
   {
@@ -1676,6 +1752,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2709815
   },
   {
@@ -1704,6 +1781,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "note": "Sos ayrıca eklenmelidir.",
    "fdcId": 2709591
   },
@@ -1729,6 +1807,8 @@
     "baked beans"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2707390
   },
   {
@@ -1756,6 +1836,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2707687
   },
   {
@@ -1785,6 +1866,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707810
   },
   {
@@ -1810,6 +1892,7 @@
     "rice"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2708408
   },
   {
@@ -1835,6 +1918,7 @@
     "brown rice"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2708414
   },
   {
@@ -1863,6 +1947,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2705709
   },
   {
@@ -1890,6 +1975,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2705764
   },
   {
@@ -1918,6 +2004,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "addon": true,
    "fdcId": 2710212
   },
@@ -1944,6 +2031,7 @@
     "sos"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "addon": true,
    "fdcId": 2709750
   },
@@ -1975,6 +2063,7 @@
     "soya"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708062
   },
   {
@@ -2002,6 +2091,7 @@
     "soya"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707829
   },
   {
@@ -2032,6 +2122,7 @@
     "soya"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707909
   },
   {
@@ -2059,6 +2150,7 @@
     "soya"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707903
   },
   {
@@ -2088,6 +2180,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707995
   },
   {
@@ -2114,6 +2207,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707861
   },
   {
@@ -2141,6 +2235,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2705630
   },
   {
@@ -2168,6 +2263,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708223
   },
   {
@@ -2198,6 +2294,7 @@
     "chips"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709421
   },
   {
@@ -2223,6 +2320,7 @@
     "yer_fistigi"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707574
   },
   {
@@ -2255,6 +2353,7 @@
     "sert_kabuklu"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2707485
   },
   {
@@ -2279,6 +2378,7 @@
     "avocado"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709223
   },
   {
@@ -2303,6 +2403,7 @@
     "blueberry"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709275
   },
   {
@@ -2332,6 +2433,7 @@
     "strawberry"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709283
   },
   {
@@ -2365,6 +2467,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2710386
   },
   {
@@ -2392,6 +2495,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2705503
   },
   {
@@ -2416,6 +2520,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2705513
   },
   {
@@ -2450,6 +2555,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708722
   },
   {
@@ -2484,6 +2590,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708768
   },
   {
@@ -2513,6 +2620,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708838
   },
   {
@@ -2544,6 +2652,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708856
   },
   {
@@ -2571,6 +2680,8 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2710114
   },
   {
@@ -2598,6 +2709,7 @@
     "gluten"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2707652
   },
   {
@@ -2632,6 +2744,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708685
   },
   {
@@ -2658,6 +2772,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2705702
   },
   {
@@ -2688,6 +2803,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2710065
   },
   {
@@ -2713,6 +2829,7 @@
     "balik"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2707455
   },
   {
@@ -2743,6 +2860,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706433
   },
   {
@@ -2776,6 +2894,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707436
   },
   {
@@ -2808,6 +2927,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708708
   },
   {
@@ -2835,6 +2956,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2709160
   },
   {
@@ -2864,6 +2987,8 @@
     "susam"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708724
   },
   {
@@ -2893,6 +3018,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706796
   },
   {
@@ -2921,6 +3047,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706738
   },
   {
@@ -2949,6 +3076,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706437
   },
   {
@@ -2982,6 +3110,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708730
   },
   {
@@ -3017,6 +3146,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707613
   },
   {
@@ -3044,6 +3174,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2709631
   },
   {
@@ -3072,6 +3203,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706538
   },
   {
@@ -3100,6 +3232,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707427
   },
   {
@@ -3126,6 +3259,7 @@
     }
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709129
   },
   {
@@ -3147,6 +3281,7 @@
     }
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2708346
   },
   {
@@ -3178,6 +3313,7 @@
     "soya"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708806
   },
   {
@@ -3206,6 +3342,7 @@
     "balik"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2707124
   },
   {
@@ -3236,6 +3373,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708950
   },
   {
@@ -3264,6 +3402,7 @@
     "balik"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "fdcId": 2710077
   },
   {
@@ -3289,6 +3428,7 @@
     "susam"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 172455
   },
   {
@@ -3316,6 +3456,7 @@
     "gluten"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709131
   },
   {
@@ -3343,6 +3484,7 @@
     "gluten"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2708441
   },
   {
@@ -3371,6 +3513,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706962
   },
   {
@@ -3399,6 +3542,7 @@
     "balik"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "note": "Sos ayrıca eklenmelidir.",
    "fdcId": 2709830
   },
@@ -3434,6 +3578,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708729
   },
   {
@@ -3461,6 +3606,8 @@
     "balik"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "note": "Kabuklu deniz ürünü içerir.",
    "fdcId": 2706711
   },
@@ -3496,6 +3643,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707277
   },
   {
@@ -3523,6 +3671,7 @@
     "gluten"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2710106
   },
   {
@@ -3553,6 +3702,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708070
   },
   {
@@ -3582,6 +3732,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2705683
   },
   {
@@ -3609,6 +3760,7 @@
     "balik"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "fdcId": 2706463
   },
   {
@@ -3643,6 +3795,7 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2708711
   },
   {
@@ -3664,6 +3817,8 @@
     }
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708572
   },
   {
@@ -3694,6 +3849,7 @@
     "muz kizartmasi"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2709559
   },
   {
@@ -3728,6 +3884,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707678
   },
   {
@@ -3762,6 +3919,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708733
   },
   {
@@ -3792,6 +3950,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708342
   },
   {
@@ -3820,6 +3979,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2710108
   },
   {
@@ -3845,6 +4005,7 @@
     "turlu"
    ],
    "vegetarian": true,
+   "diet": "vegan",
    "fdcId": 2710028
   },
   {
@@ -3875,6 +4036,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708031
   },
   {
@@ -3903,6 +4065,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2710105
   },
   {
@@ -3933,6 +4096,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2708720
   },
   {
@@ -3962,6 +4127,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706382
   },
   {
@@ -3986,6 +4152,8 @@
     "alman sosisi"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2706174
   },
   {
@@ -4014,6 +4182,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2709982
   },
   {
@@ -4048,6 +4217,7 @@
     "sut"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708269
   },
   {
@@ -4077,6 +4247,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2708039
   },
   {
@@ -4111,6 +4282,7 @@
     "gluten"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2709552
   },
   {
@@ -4139,6 +4311,8 @@
     "yumurta"
    ],
    "vegetarian": false,
+   "diet": "et",
+   "pork": true,
    "fdcId": 2706620
   },
   {
@@ -4173,6 +4347,7 @@
     "gluten"
    ],
    "vegetarian": false,
+   "diet": "et",
    "fdcId": 2706594
   },
   {
@@ -4204,6 +4379,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "fdcId": 2706244
   },
   {
@@ -4234,6 +4410,7 @@
     "yumurta"
    ],
    "vegetarian": true,
+   "diet": "vejetaryen",
    "fdcId": 2707808
   },
   {
@@ -4268,6 +4445,7 @@
     "sut"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "note": "Kabuklu deniz ürünü içerir.",
    "fdcId": 2706334
   },
@@ -4298,6 +4476,7 @@
     "mussel"
    ],
    "vegetarian": false,
+   "diet": "deniz",
    "note": "Kabuklu deniz ürünü içerir.",
    "fdcId": 2706350
   }

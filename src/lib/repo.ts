@@ -136,6 +136,13 @@ export async function saveBarcodeFood(food: Omit<Food, 'id' | 'source' | 'create
   return f;
 }
 
+/** USDA'nın tam listesinden seçilen yemek, kullanılınca cihaza kaydedilir; sonra aramada ve son kullanılanlarda çıkar. */
+export async function keepUsdaFood(food: Food): Promise<void> {
+  if (!food.id.startsWith('fdc-') || (await db.foods.get(food.id))) return;
+  const now = Date.now();
+  await db.foods.put({ ...food, createdAt: now, updatedAt: now });
+}
+
 /** Favoriyi açar/kapatır; yeni durumu döndürür. */
 export async function toggleFavorite(foodId: string): Promise<boolean> {
   return db.transaction('rw', db.favorites, async () => {

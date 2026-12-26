@@ -1,4 +1,4 @@
-import type { AllergenId, MicroKey, Micros, Nutrients } from './types';
+import type { AllergenId, FoodDiet, MicroKey, Micros, Nutrients } from './types';
 
 /**
  * Open Food Facts barkod sorgusu. Tarayıcıdan doğrudan, anahtarsız yapılır.
@@ -6,7 +6,7 @@ import type { AllergenId, MicroKey, Micros, Nutrients } from './types';
  * Veri lisansı: Open Database License (ODbL); kaynak arayüzde gösterilir.
  */
 const API = 'https://world.openfoodfacts.org/api/v2/product';
-const FIELDS = 'code,product_name,product_name_tr,product_name_en,brands,serving_quantity,nutriments,allergens_tags,ingredients_analysis_tags';
+const FIELDS = 'code,product_name,product_name_tr,product_name_en,brands,serving_quantity,nutriments,allergens_tags,ingredients_analysis_tags,ingredients_tags';
 const TIMEOUT_MS = 10_000;
 
 export interface OffProduct {
@@ -20,6 +20,8 @@ export interface OffProduct {
   /** Kaynakta alerjen bilgisi yoksa undefined: "yok" değil "bilinmiyor" */
   allergens?: AllergenId[];
   vegetarian: boolean;
+  diet?: FoodDiet;
+  pork?: boolean;
   /** Enerji ile makrolar birbirini tutmuyor (ör. kcal alanına kJ yazılmış) */
   suspect: boolean;
   /** Kullanıcının tamamlaması gereken alanlar */
@@ -106,6 +108,19 @@ function isSuspect({ kcal, protein, carb, fat }: OffProduct['per100']): boolean 
   return kcal > calc * 1.5 + 50 || kcal < calc * 0.6 - 20;
 }
 
+const PORK_TAG = /(^|[:-])(pork|bacon|ham|lard|prosciutto|chorizo|speck|pancetta)(-|$)/;
+const SEA_TAG = /(^|[:-])(fish|salmon|tuna|anchov(y|ies)|cod|shrimps?|prawns?|crab|squid|mussels?|seafood)(-|$)/;
+const MEAT_TAG = /(^|[:-])(meat|beef|veal|chicken|turkey|lamb|mutton|poultry|goose|duck)(-|$)/;
+
+/** Malzeme listesi yoksa ya da jelatin gibi kaynağı belirsiz madde varsa "yok" denmez, bilinmiyor kalır. */
+function dietFrom(analysis: string[], ingredients: string[]): Pick<OffProduct, 'diet' | 'pork'> {
+  const pork = ingredients.some((x) => PORK_TAG.test(x));
+  const meat = pork || ingredients.some((x) => MEAT_TAG.test(x));
+  const diet = meat ? 'et' : analysis.includes('en:vegan') ? 'vegan' : analysis.includes('en:vegetarian') ? 'vejetaryen' : analysis.includes('en:non-vegetarian') && ingredients.some((x) => SEA_TAG.test(x)) ? 'deniz' : undefined;
+  const clear = ingredients.length > 0 && !ingredients.some((x) => /gelatin|animal-fat|meat$/.test(x));
+  return { ...(diet ? { diet } : {}), ...(pork ? { pork } : clear || (diet && diet !== 'et') ? { pork: false } : {}) };
+}
+
 /** API yanıtını doğrulayıp sadeleştirir. Topluluk verisi olduğu için hiçbir alana güvenilmez. */
 export function parseOffProduct(barcode: string, json: unknown): OffProduct | null {
   const p = (json as { product?: Record<string, unknown> } | null)?.product;
@@ -133,6 +148,7 @@ export function parseOffProduct(barcode: string, json: unknown): OffProduct | nu
     suspect: isSuspect(per100),
     // Bilinmiyorsa vejetaryen sayılmaz
     vegetarian: tags(p.ingredients_analysis_tags).includes('en:vegetarian'),
+    ...dietFrom(tags(p.ingredients_analysis_tags), tags(p.ingredients_tags)),
     missing: (['kcal', 'protein', 'carb', 'fat'] as const).filter((k) => per100[k] === undefined),
   };
 }

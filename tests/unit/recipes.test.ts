@@ -60,7 +60,7 @@ describe('kişisel tarif', () => {
     const all = new Map([...foods, [own.id, own]]);
     const f = recipeToFood('ozel-t', 'Soslu', { items: [...items, withGrams(makeItem(own, 0, 1), 50)], servings: 2 }, all);
     expect(f.allergensPartial).toBe(true);
-    expect(foodFit({ ...f, source: 'ozel' }, { allergens: ['susam'], vegetarian: false }).unknown).toBe(true);
+    expect(foodFit({ ...f, source: 'ozel' }, { allergens: ['susam'], vegetarian: false }).unknown).toBeTruthy();
     // Bilinmeyen malzeme %5'ten çok olduğu için mikro değer uydurulmaz
     expect(f.micros).toBeUndefined();
   });
@@ -79,10 +79,10 @@ describe('tercihe uygunluk', () => {
   it('alerjen çakışmasını ve vejetaryen uyumsuzluğunu bildirir, bilinmeyeni gizlemez', () => {
     const p = { allergens: ['sut' as const], vegetarian: true };
     expect(foodFit(foods.get('beyaz-peynir')!, p).conflicts).toEqual(['sut']);
-    expect(foodFit(foods.get('izgara-kofte')!, p).notVegetarian).toBe(true);
+    expect(foodFit(foods.get('izgara-kofte')!, p).diet).toMatch(/Et/);
     const off: Food = { ...foods.get('elma')!, id: 'off-1', source: 'off', allergens: undefined };
     const f = foodFit(off, p);
-    expect(f.unknown).toBe(true);
+    expect(f.unknown).toBeTruthy();
     expect(fits(f)).toBe(true);
   });
 });

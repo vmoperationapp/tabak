@@ -7,6 +7,7 @@
 // Kaydı tutarsız olan tek yemek (falafel) SR Legacy'den alınır:
 // https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip
 // Kullanım: node scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>
+import { ingredientsOf, isPork, MEAT, NOT_MEAT, PORK, SEA } from './usda-diet.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 
 const [src, srSrc] = process.argv.slice(2);
@@ -241,16 +242,7 @@ const ALLERGEN_WORDS = {
 };
 // Tam rafine soya yağı AB ve ABD etiket kurallarında alerjen sayılmaz
 const NOT_ALLERGEN = /oil, soybean|soybean oil|peanut butter|cocoa butter|coconut milk|almond milk|cream of tartar|egg ?plant|without|not included|cornbread|corn bread|rice noodle|corn flour|rice flour|butter, no|nondairy/i;
-function ingredients(f, seen = new Set()) {
-  return (f.inputFoods ?? []).flatMap((i) => {
-    const text = i.ingredientDescription ?? i.foodDescription ?? '';
-    const code = String(i.ingredientCode ?? '');
-    const nested = byCode.get(code);
-    if (!nested || seen.has(code)) return [text];
-    seen.add(code);
-    return [text, ...ingredients(nested, seen)];
-  });
-}
+const ingredients = ingredientsOf(byCode);
 function checkAllergens(id, f, marked, ok) {
   const list = ingredients(f).filter((x) => !NOT_ALLERGEN.test(x));
   for (const [a, re] of Object.entries(ALLERGEN_WORDS)) {
@@ -261,10 +253,30 @@ function checkAllergens(id, f, marked, ok) {
 }
 
 // Domuz eti içeren yemeğin adında yazmalıdır (dünya mutfağı)
-const PORK = /\b(pork|bacon|ham|salami|sausage|lard|prosciutto|chorizo)\b/i;
 function checkPork(id, f, name) {
   const hit = ingredients(f).find((x) => PORK.test(x) && !/without|beef sausage|turkey/i.test(x));
   if (hit && id.startsWith('dy-') && !/domuz/i.test(name)) problems.push(`${id}: adında domuz geçmiyor ama malzemede var: ${hit}`);
+}
+
+// Beslenme biçimi: kaynaktaki malzemelerden. Et suyu ve jelatin et sayılır; şüpheli malzeme daha kısıtlayıcı yöne yazılır.
+// Kaynak malzemesi ayrıntı vermediğinde ya da tarifte sık görüldüğünde temkinli karar (alerjenlerdeki kuralın aynısı)
+const DIET = {
+  'us-corn-dog': 'et', 'us-quesadilla': 'et', 'us-kizarmis-pirinc': 'et', 'us-lo-mein': 'et', 'us-stuffing': 'et', 'dy-ravioli': 'et', 'dy-kremali-makarna': 'et',
+  'dy-minestrone': 'et', 'dy-tiramisu': 'et', 'dy-sogan-corbasi': 'et', 'dy-borscht': 'et', 'dy-pierogi': 'et', 'us-egg-roll': 'et', 'us-clam-chowder': 'et',
+  'us-sezar-salata': 'deniz', 'dy-kimchi': 'deniz', 'us-granola': 'vejetaryen', 'us-trail-mix': 'vejetaryen', 'us-barbeku-sos': 'vejetaryen', 'us-fistik-ezmesi': 'vegan',
+};
+const MAY_PORK = new Set(['us-corn-dog', 'us-kizarmis-pirinc', 'us-lo-mein', 'us-egg-roll', 'us-ramen', 'us-clam-chowder', 'dy-minestrone', 'dy-lahana-sarmasi', 'dy-pierogi']);
+function dietOf(id, f, o) {
+  const list = [f.description, ...ingredients(f)].filter((x) => !NOT_MEAT.test(x));
+  const has = (re) => list.find((x) => re.test(x));
+  const pork = list.some(isPork) || MAY_PORK.has(id);
+  const meat = has(MEAT);
+  const sea = has(SEA);
+  if (o.veg && (meat || sea)) problems.push(`${id}: vejetaryen işaretli ama malzemede var: ${meat ?? sea}`);
+  if (!o.veg && !meat && !sea && !DIET[id]) problems.push(`${id}: vejetaryen değil diye işaretli ama malzemede et ya da balık yok`);
+  const animal = o.a?.includes('sut') || o.a?.includes('yumurta') || has(/\b(honey|milk|cheese|butter(?!nut)|cream|whey|eggs?)\b(?!.*(nondairy|peanut|cocoa|coconut|almond|plant))/i);
+  const diet = DIET[id] ?? (o.veg ? (animal ? 'vejetaryen' : 'vegan') : meat ? 'et' : 'deniz');
+  return { diet, ...(pork ? { pork: true } : {}) };
 }
 
 for (const [code, id, name, nameEn, category, measures, o = {}] of PICKS) {
@@ -304,6 +316,7 @@ for (const [code, id, name, nameEn, category, measures, o = {}] of PICKS) {
     ...(o.al ? { aliases: o.al } : {}),
     ...(o.a?.length ? { allergens: o.a } : {}),
     vegetarian: !!o.veg,
+    ...dietOf(id, f, o),
     ...(o.addon ? { addon: true } : {}),
     ...(o.note ? { note: o.note } : {}),
     fdcId: f.fdcId,

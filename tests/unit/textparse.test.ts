@@ -23,13 +23,20 @@ describe('yazarak ekleme', () => {
 
   it('yazım hatasını tolere eder', () => expect(short('mercimek çorbasi, tavk sote').map((s) => s.split(':')[0])).toEqual(['mercimek-corbasi', 'tavuk-sote']));
   it('tanımadığını uydurmaz, ayrıca bildirir', () => {
-    const r = parseMealText('şakşuka ve bir elma', foods);
+    const r = parseMealText('zerde ve bir elma', foods);
     expect(r.items.map((x) => x.food.id)).toEqual(['elma']);
-    expect(r.unknown.join(' ')).toContain('şakşuka');
+    expect(r.unknown.join(' ')).toContain('zerde');
     expect(parseMealText('hiçbir şey yemedim', foods).items).toEqual([]);
     expect(parseMealText('', foods)).toMatchObject({ items: [], unknown: [] });
   });
-  it('niteleyen sözcük başka yemeğe dönüşmez', () => expect(short('sucuklu yumurta').map((s) => s.split(':')[0])).toEqual(['yumurta-haslama']));
+  it('niteleyen sözcük başka yemeğe dönüşmez', () => expect(short('kavurmalı yumurta').map((s) => s.split(':')[0])).toEqual(['yumurta-haslama']));
+  it('katalogdaki yaygın Türk yemekleri kendi adıyla bulunur', () => {
+    const cases: Record<string, string> = {
+      'sucuklu yumurta': 'sucuklu-yumurta', 'iki dilim sucuk': 'sucuk', 'kaşarlı tost': 'kasarli-tost', tost: 'kasarli-tost', 'üç sigara böreği': 'sigara-boregi', 'ıspanaklı börek': 'ispanakli-borek', 'tavuk dürüm': 'tavuk-doner-durum', 'çiğ köfte': 'cig-kofte',
+      'bir dilim karpuz': 'karpuz', 'tavuk çorbası': 'tavuk-corbasi', 'etli nohut': 'etli-nohut', nohut: 'nohut', köfte: 'izgara-kofte', 'yarım porsiyon türlü': 'turlu', 'içli köfte': 'icli-kofte', üzüm: 'uzum', 'antep fıstığı': 'antep-fistigi', 'beş midye dolma': 'midye-dolma', pilav: 'pirinc-pilavi', börek: 'su-boregi', yumurta: 'yumurta-haslama', baklava: 'baklava', patates: 'patates-kizartmasi',
+    };
+    for (const [text, id] of Object.entries(cases)) expect(short(text).map((s) => s.split(':')[0]), text).toEqual([id]);
+  });
   it('kullanıcının kendi yemeği aynı adlı genel yemekten önce gelir', () => {
     const own: Food = { ...CATALOG[0], id: 'ozel-1', name: 'Pilav', source: 'ozel', measures: [{ label: 'tabak', grams: 240 }] };
     expect(short('pilav', [...foods, own])[0]).toMatch(/^ozel-1:/);

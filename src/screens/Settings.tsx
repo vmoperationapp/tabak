@@ -9,7 +9,8 @@ import { saveProfile, deleteCustomFood } from '../lib/repo';
 import { ALLERGEN_LABELS } from '../data/catalog';
 import { DEFAULT_WATER_ML, SOURCES } from '../lib/nutrition';
 import { itemNutrients, makeItem } from '../lib/portions';
-import type { AllergenId, Food, Profile, WaterSettings } from '../lib/types';
+import type { AllergenId, DietChoice, Food, Profile, WaterSettings } from '../lib/types';
+import { DIET_LABELS, dietOf } from '../lib/foodFit';
 import { IconChevronLeft, IconChevronRight, IconEdit, IconInfo, IconPlus, IconTrash } from '../components/Icons';
 import { NumberField } from '../components/Fields';
 import { ConfirmSheet } from '../components/Sheet';
@@ -23,6 +24,7 @@ import { getThemeChoice, setThemeChoice, type ThemeChoice } from '../lib/theme';
 // Yedekleme (zod doğrulaması) ayrı parçada; yalnız bu ekran açılınca yüklenir
 const RemindersScreen = lazy(() => import('./Reminders').then((m) => ({ default: m.RemindersScreen })));
 const ErrorLogScreen = lazy(() => import('./ErrorLog').then((m) => ({ default: m.ErrorLogScreen })));
+const PrivacyScreen = lazy(() => import('./Privacy').then((m) => ({ default: m.PrivacyScreen })));
 const BackupScreen = lazy(() => import('./Backup').then((m) => ({ default: m.BackupScreen })));
 
 export function SettingsScreen({ sub, query, today }: { sub?: string; query: URLSearchParams; today: string }) {
@@ -33,19 +35,20 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
     case 'profil':
       return (
         <SubPage title={profile ? t('Profil ve hedefler') : t('Profil oluştur')} back={query.get('ilk') ? '/' : '/ayarlar'}>
-          <ProfileForm profile={profile} first={!!query.get('ilk')} today={today} />
+          <ProfileForm key={profile?.updatedAt} profile={profile} first={!!query.get('ilk')} today={today} />
         </SubPage>
       );
     case 'su':
       return (
         <SubPage title={t('Su hedefi')}>
-          <NeedsProfile profile={profile}>{(p) => <WaterSettingsForm profile={p} />}</NeedsProfile>
+          <NeedsProfile profile={profile}>{(p) => <WaterSettingsForm key={p.updatedAt} profile={p} />}</NeedsProfile>
         </SubPage>
       );
     case 'tercihler':
       return (
         <SubPage title={t('Tercihler ve alerjenler')}>
-          <NeedsProfile profile={profile}>{(p) => <PreferencesForm profile={p} />}</NeedsProfile>
+          {/* key: kayıt değişince form yeni değerlerle açılır; eski değer yeniden kaydedilip yenisini silmesin */}
+          <NeedsProfile profile={profile}>{(p) => <PreferencesForm key={p.updatedAt} profile={p} />}</NeedsProfile>
         </SubPage>
       );
     case 'yemekler':
@@ -78,6 +81,14 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
       return (
         <SubPage title={t('Fotoğraftan öneri ve etiket okuma')}>
           <VisionSettings />
+        </SubPage>
+      );
+    case 'gizlilik':
+      return (
+        <SubPage title={t('Gizlilik')}>
+          <Suspense fallback={<p className="muted">{t('Yükleniyor…')}</p>}>
+            <PrivacyScreen />
+          </Suspense>
         </SubPage>
       );
     case 'hakkinda':
@@ -173,7 +184,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
           title={t('Tercihler ve alerjenler')}
           sub={
             profile
-              ? [profile.vegetarian ? t('Vejetaryen') : '', profile.allergens.map((a) => ALLERGEN_LABELS[a]).join(', '), profile.pantry.length ? t('{0} malzeme evde', profile.pantry.length) : '']
+              ? [dietOf(profile) ? DIET_LABELS[dietOf(profile)!][0] : '', profile.noPork ? t('Domuz eti yok') : '', profile.allergens.map((a) => ALLERGEN_LABELS[a]).join(', '), profile.pantry.length ? t('{0} malzeme evde', profile.pantry.length) : '']
                   .filter(Boolean)
                   .join('; ') || t('Belirtilmedi')
               : t('Öğün önerilerini kişiselleştirir')
@@ -190,7 +201,8 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
       <h2 style={{ margin: '28px 0 10px' }}>{t('Verileriniz')}</h2>
       <ul className="list">
         <Row to="/ayarlar/yedek" title={t('Yedekleme, geri yükleme ve silme')} sub={lastBackup ? t('Son yedek: {0}', fmtDateTime(lastBackup)) : t('Henüz yedek alınmadı')} />
-        <Row to="/ayarlar/hakkinda" title={t('Yöntem, kaynaklar ve gizlilik')} sub={t('Hesaplar nasıl yapılıyor, veriler nerede')} />
+        <Row to="/ayarlar/gizlilik" title={t('Gizlilik')} sub={t('Ne saklanır, dışarı ne gider')} />
+        <Row to="/ayarlar/hakkinda" title={t('Yöntem, kaynaklar ve lisanslar')} sub={t('Hesaplar nasıl yapılıyor')} />
         {errors > 0 && <Row to="/ayarlar/hatalar" title={t('Hata kayıtları')} sub={t('{0} kayıt, yalnız bu cihazda', errors)} />}
       </ul>
 
@@ -366,7 +378,8 @@ function WaterSettingsForm({ profile }: { profile: Profile }) {
 
 function PreferencesForm({ profile }: { profile: Profile }) {
   const toast = useToast();
-  const [veg, setVeg] = useState(profile.vegetarian);
+  const [diet, setDiet] = useState<DietChoice | undefined>(dietOf(profile));
+  const [noPork, setNoPork] = useState(profile.noPork ?? false);
   const [allergens, setAllergens] = useState<AllergenId[]>(profile.allergens);
   const [pantry, setPantry] = useState<string[]>(profile.pantry);
   const [item, setItem] = useState('');
@@ -382,8 +395,8 @@ function PreferencesForm({ profile }: { profile: Profile }) {
   }
 
   async function save() {
-    const { id: _i, createdAt: _c, updatedAt: _u, ...rest } = profile;
-    await saveProfile({ ...rest, createdAt: profile.createdAt, vegetarian: veg, allergens, pantry });
+    const { id: _i, createdAt: _c, updatedAt: _u, diet: _d, ...rest } = profile;
+    await saveProfile({ ...rest, createdAt: profile.createdAt, vegetarian: diet === 'vejetaryen' || diet === 'vegan', ...(diet ? { diet } : {}), noPork, allergens, pantry });
     toast.show(t('Tercihler kaydedildi.'));
     navigate('/ayarlar');
   }
@@ -391,11 +404,25 @@ function PreferencesForm({ profile }: { profile: Profile }) {
   return (
     <>
       <p className="muted">{t('Bu bilgiler önerilerde, haftalık planda, tariflerde ve yemek aramasındaki uyarılarda kullanılır; cihazınızdan çıkmaz.')}</p>
-      <label className="choice" style={{ marginTop: 16 }}>
-        <input type="checkbox" name="vegetarian" checked={veg} onChange={(e) => setVeg(e.target.checked)} />
+      <fieldset style={{ marginTop: 16 }}>
+        <legend>{t('Beslenme biçimi')}</legend>
+        <div className="choices">
+          {([undefined, 'balik', 'vejetaryen', 'vegan'] as const).map((d) => (
+            <label className="choice" key={d ?? 'hepsi'}>
+              <input type="radio" name="diet" checked={diet === d} onChange={() => setDiet(d)} />
+              <span className="text">
+                <strong>{d ? DIET_LABELS[d][0] : t('Her şeyi yerim')}</strong>
+                {d && <span>{DIET_LABELS[d][1]}</span>}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="choice" style={{ marginTop: 10 }}>
+        <input type="checkbox" name="no-pork" checked={noPork} onChange={(e) => setNoPork(e.target.checked)} />
         <span className="text">
-          <strong>{t('Vejetaryen beslenirim')}</strong>
-          <span>{t('Et, tavuk ve balık içeren öneriler gösterilmez')}</span>
+          <strong>{t('Domuz eti yemem')}</strong>
+          <span>{t('İçeren ya da içerebilecek yemekler önerilmez, aramada işaretlenir. Etin helal kesim olup olmadığını uygulama bilemez.')}</span>
         </span>
       </label>
 
@@ -535,6 +562,17 @@ function CustomFoods() {
   );
 }
 
+/** Özet; metinlerin tamamını scripts/build-licenses.mjs üretir */
+const COMPONENTS = [
+  ['React, Zod, ONNX Runtime Web, zxing-wasm, barcode-detector, Workbox', 'MIT'],
+  ['Dexie, Transformers.js', 'Apache-2.0'],
+  [t('Görsel model SigLIP (Google)'), 'Apache-2.0'],
+  [t('Etiket okuma modelleri PP-OCRv5 ve PP-OCRv6 (PaddleOCR)'), 'Apache-2.0'],
+  ['Atkinson Hyperlegible Next, Bricolage Grotesque', 'SIL OFL 1.1'],
+  [t('USDA FoodData Central verisi'), t('kamu malı (CC0)')],
+  [t('Open Food Facts verisi'), 'ODbL 1.0'],
+];
+
 function About() {
   return (
     <div className="prose">
@@ -560,16 +598,6 @@ function About() {
       </section>
 
       <section className="prose">
-        <h2>{t('Gizlilik')}</h2>
-        <ul>
-          <li>{t('Profil, öğün, fotoğraf, su, kilo ve notlarınız yalnızca bu cihazın tarayıcı veritabanında (IndexedDB) saklanır.')}</li>
-          <li>{t('Sunucu, hesap, reklam veya analiz servisi yoktur; kayıtlarınız hiçbir yere gönderilmez. Barkod aradığınızda yalnız barkod numarası Open Food Facts’e gider; fotoğraftan öneriyi açarsanız model dosyası Hugging Face’ten indirilir. Bu iki istekte karşı taraf, her web sitesi gibi IP adresinizi görür. Söyleyerek eklemede konuşma paketini isterseniz onu uygulama değil tarayıcınız kendi üreticisinden indirir; ses cihazda çözülür.')}</li>
-          <li>{t('Aynı bağlantıyı açan herkes kendi cihazında kendi kayıtlarını görür; kayıtlar cihazlar arasında paylaşılmaz.')}</li>
-          <li>{t('Tarayıcı verilerini silmek kayıtlarınızı da siler. Düzenli yedek alın.')}</li>
-        </ul>
-      </section>
-
-      <section className="prose">
         <h2>{t('Kaynaklar')}</h2>
         <ol>
           {SOURCES.map((s) => (
@@ -580,6 +608,18 @@ function About() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="prose">
+        <h2>{t('Açık kaynak bileşenler')}</h2>
+        <ul>
+          {COMPONENTS.map(([name, license]) => (
+            <li key={name}>{`${name}: ${license}`}</li>
+          ))}
+        </ul>
+        <p>
+          <a href="./lisanslar.txt" target="_blank" rel="noopener">{t('Lisans metinlerinin tamamı')}</a>
+        </p>
       </section>
       <p className="muted small">{t('Tabak sürüm {0}', __APP_VERSION__)}</p>
     </div>

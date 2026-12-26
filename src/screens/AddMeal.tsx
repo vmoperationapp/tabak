@@ -2,8 +2,8 @@ import { t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { db, setSetting } from '../lib/db';
-import { addMeal, deleteMeal, savePlan, updateMeal } from '../lib/repo';
-import { fits, foodFit } from '../lib/foodFit';
+import { addMeal, deleteMeal, keepUsdaFood, savePlan, updateMeal } from '../lib/repo';
+import { fits, foodFit, hasPrefs } from '../lib/foodFit';
 import { daysBetween, isValidDateKey, isValidTimeKey, timeKey } from '../lib/dates';
 import { fmt0, fmtDateLong, fmtG, fmtKcal } from '../lib/format';
 import { describePortion, itemNutrients, makeItem, mealNutrients } from '../lib/portions';
@@ -27,7 +27,9 @@ import { BarcodeSheet } from '../components/BarcodeSheet';
 import { ConfirmSheet } from '../components/Sheet';
 import { FieldError } from '../components/Fields';
 import { TextAddSheet } from '../components/TextAddSheet';
+import { UsdaSearch } from '../components/UsdaSearch';
 import { VisionSuggestions } from '../components/VisionSuggestions';
+import type { Part } from '../lib/visionParts';
 import {
   IconBarcode,
   IconCamera,
@@ -79,6 +81,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   /** Fotoğrafta dokunarak tanıma: açık mı, nereye dokunuldu */
   const [picking, setPicking] = useState(false);
   const [spot, setSpot] = useState<Spot>();
+  const [found, setFound] = useState<{ blob: Blob; parts: Part[] }>();
   const favorites = useFavorites();
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -193,6 +196,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const hiddenCount = useMemo(() => (hideUnfit && q.trim() ? searchFoods(q, foods.list, 200).length - searchFoods(q, pool, 200).length : 0), [hideUnfit, q, foods.list, pool]);
   const totals = useMemo(() => mealNutrients({ items }), [items]);
   const photoUrl = useObjectUrl(photo?.blob);
+  const parts = !picking && found && found.blob === photo?.blob ? found.parts : [];
 
   const change = <T,>(setter: (v: T) => void) => (v: T) => {
     setter(v);
@@ -215,6 +219,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   }
 
   function upsertItem(item: MealItem) {
+    if (portion) void keepUsdaFood(portion.food);
     setItems((list) => {
       const i = list.findIndex((x) => x.uid === item.uid);
       if (i >= 0) {
@@ -456,8 +461,12 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
           <span className="meta">{t('İsteğe bağlı, cihazda kalır')}</span>
         </div>
         {photo && photoUrl ? (
-          <div className={picking ? 'photo-preview whole' : 'photo-preview'}>
+          <div className={picking || parts.length ? 'photo-preview whole' : 'photo-preview'}>
             <img src={photoUrl} alt={t('Öğün fotoğrafı önizlemesi')} width={photo.width} height={photo.height} />
+            {/* Yerler aşağıdaki listede aynı numarayla yazılıdır */}
+            {parts.map((p, i) => (
+              <span key={p.id} className={items.some((x) => x.foodId === p.id) ? 'part-pin on' : 'part-pin'} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }} aria-hidden="true">{i + 1}</span>
+            ))}
             {picking && (
               <button type="button" className="spot-layer" aria-label={t('Fotoğraf: tanınacak yiyeceğe dokunun')} onClick={pickSpot}>
                 {spot && <SpotFrame photo={photo} spot={spot} />}
@@ -488,7 +497,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         {photoBusy && (
           <p className="muted small" role="status" style={{ marginTop: 6 }}>{t('Fotoğraf küçültülüyor…')}</p>
         )}
-        {photo && visionEnabled && <VisionSuggestions blob={photo.blob} foods={foods.byId} selected={new Set(items.map((i) => i.foodId))} spot={spot} picking={picking} onPicking={togglePicking} onToggle={toggleSuggested} />}
+        {photo && visionEnabled && <VisionSuggestions blob={photo.blob} foods={foods.byId} selected={new Set(items.map((i) => i.foodId))} spot={spot} picking={picking} onPicking={togglePicking} onToggle={toggleSuggested} onParts={(blob, parts) => setFound({ blob, parts })} />}
         {photo && items.length === 0 && (
           <p className="hint" style={{ marginTop: 8 }}>{t('Fotoğraftaki yemeği aşağıdan arayıp porsiyonunu seçin; kalori ancak yemek seçilince hesaplanır.')}</p>
         )}
@@ -554,7 +563,9 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
           )}
         </div>
 
-        {showSearchResults && profile && (profile.vegetarian || profile.allergens.length > 0) && (
+        {showSearchResults && <UsdaSearch query={q} render={(f) => <FoodRow food={f} profile={profile} onPick={openFood} />} hide={(f) => foods.byId.has(f.id) || (hideUnfit && !fits(foodFit(f, profile)))} />}
+
+        {showSearchResults && hasPrefs(profile) && (
           <label className="choice" style={{ marginTop: 10 }}>
             <input type="checkbox" name="hide-unfit" checked={hideUnfit} onChange={(e) => void setSetting('hideUnfit', e.target.checked)} />
             <span className="text">
@@ -769,12 +780,12 @@ function FoodRow({ food, profile, onPick }: { food: Food; profile: Profile | nul
           {m ? `1 ${m.label} (${fmt0(m.grams)} g)` : '100 g'}
           {food.source === 'usda' ? ', USDA' : food.source === 'off' ? ', Open Food Facts' : ''}
         </span>
-        {(fit.conflicts.length > 0 || fit.notVegetarian) && (
+        {!fits(fit) && (
           <span className="sub warn-text" style={{ display: 'block' }}>
-            {fit.conflicts.length > 0 ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : food.source === 'katalog' || food.source === 'usda' ? t('Et veya balık içerir') : t('Vejetaryen olduğu işaretlenmemiş')}
+            {fit.conflicts.length > 0 ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
           </span>
         )}
-        {fit.unknown && <span className="sub" style={{ display: 'block' }}>{t('Alerjen bilgisi yok')}</span>}
+        {fit.unknown && <span className="sub" style={{ display: 'block' }}>{fit.unknown}</span>}
       </span>
       <span className="end">{fmtKcal(kcal)}</span>
       <IconChevronRight className="chev" />

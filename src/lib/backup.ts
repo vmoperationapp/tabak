@@ -14,7 +14,7 @@ import { MICRO_KEYS, type DayNote, type Favorite, type Food, type Meal, type Pho
 
 export const BACKUP_FORMAT = 'tabak-yedek';
 /** 2: favoriler ve barkodlu ürünler. 3: tarifler, vitamin-mineral, plan ve alışveriş listesi. Eski sürümler açılmaya devam eder. */
-export const BACKUP_VERSION = 3;
+export const BACKUP_VERSION = 4;
 export const MAX_BACKUP_BYTES = 150 * 1024 * 1024;
 
 const dateStr = z.string().refine(isValidDateKey, t('geçersiz tarih'));
@@ -72,10 +72,12 @@ const food = z.object({
   aliases: z.array(z.string().max(60)).max(30).optional(),
   allergens: z.array(allergen).optional(),
   vegetarian: z.boolean(),
+  diet: z.enum(['et', 'deniz', 'vejetaryen', 'vegan']).optional(),
+  pork: z.boolean().optional(),
   addon: z.boolean().optional(),
   note: z.string().max(500).optional(),
   nameEn: z.string().max(200).optional(),
-  source: z.enum(['ozel', 'off']),
+  source: z.enum(['ozel', 'off', 'usda']),
   barcode: z.string().regex(/^\d{8,14}$/, t('geçersiz barkod')).optional(),
   brand: z.string().max(80).optional(),
   micros: micros.optional(),
@@ -154,6 +156,8 @@ const profile = z.object({
     doctorKind: z.enum(['min', 'max']).optional(),
   }),
   vegetarian: z.boolean(),
+  diet: z.enum(['balik', 'vejetaryen', 'vegan']).optional(),
+  noPork: z.boolean().optional(),
   allergens: z.array(allergen),
   pantry: z.array(z.string().max(60)).max(100),
   createdAt: ts,

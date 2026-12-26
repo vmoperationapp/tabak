@@ -8,7 +8,7 @@ interface ToastItem {
 }
 
 interface ToastApi {
-  show: (message: string, opts?: { actionLabel?: string; onAction?: () => void; duration?: number }) => void;
+  show: (message: string, opts?: { actionLabel?: string; onAction?: () => void; duration?: number; /** Ekrandaki bildirimin (ör. "Geri al") yerini almaz, bitmesini bekler */ wait?: boolean }) => void;
 }
 
 const Ctx = createContext<ToastApi>({ show: () => {} });
@@ -18,11 +18,17 @@ export const useToast = () => useContext(Ctx);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const seq = useRef(0);
+  const busy = useRef(false);
+  busy.current = items.length > 0;
 
   const dismiss = useCallback((id: number) => setItems((l) => l.filter((t) => t.id !== id)), []);
 
   const show = useCallback<ToastApi['show']>(
-    (message, opts = {}) => {
+    function show(message, opts = {}) {
+      if (opts.wait && busy.current) {
+        setTimeout(() => show(message, opts), 1500);
+        return;
+      }
       const id = ++seq.current;
       setItems(() => [{ id, message, actionLabel: opts.actionLabel, onAction: opts.onAction }]);
       setTimeout(() => dismiss(id), opts.duration ?? (opts.onAction ? 10_000 : 3200));

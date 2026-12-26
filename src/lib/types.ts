@@ -51,6 +51,14 @@ export type FoodCategory =
   | 'icecek'
   | 'yag_sos';
 
+/**
+ * Yemeğin içindeki en kısıtlayıcı hayvansal ürün. et: et veya tavuk (balık da olabilir), deniz: yalnız balık ya da deniz ürünü,
+ * vejetaryen: süt, yumurta veya bal, vegan: hiçbiri. Bilinmiyorsa alan boş kalır.
+ */
+export type FoodDiet = 'et' | 'deniz' | 'vejetaryen' | 'vegan';
+/** Kişinin beslenme biçimi; boşsa kısıtlama yok. balik: balık yer, et ve tavuk yemez. */
+export type DietChoice = 'balik' | 'vejetaryen' | 'vegan';
+
 export interface Food {
   id: string;
   name: string;
@@ -62,6 +70,9 @@ export interface Food {
   aliases?: string[];
   allergens?: AllergenId[];
   vegetarian: boolean;
+  diet?: FoodDiet;
+  /** Domuz eti içerir ya da içerebilir. Bilinmiyorsa boş kalır. */
+  pork?: boolean;
   /** Yağ, sos, ekmek gibi bir öğüne eklenen yan ürün */
   addon?: boolean;
   /** Porsiyon/tarif varsayımı */
@@ -220,7 +231,10 @@ export interface Profile {
   targetsMode: 'auto' | 'manual';
   manual?: ManualTargets;
   water: WaterSettings;
+  /** `diet` alanından önceki kayıtlar için de tutulur: vejetaryen veya vegan ise doğru */
   vegetarian: boolean;
+  diet?: DietChoice;
+  noPork?: boolean;
   allergens: AllergenId[];
   pantry: string[];
   createdAt: number;

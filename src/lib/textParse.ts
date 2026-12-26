@@ -1,6 +1,6 @@
 import { typicalPortion } from '../data/typical';
 import { makeItem } from './portions';
-import { normalizeTr } from './search';
+import { GENERIC, normalizeTr } from './search';
 import type { Food, MealItem } from './types';
 
 /**
@@ -48,13 +48,6 @@ const STOP = new Set([
   'bugun', 'dun', 'sabah', 'oglen', 'ogle', 'oglenleyin', 'aksam', 'kahvaltida', 'kahvalti', 'ogun', 'ara', 'ogunde', 'yemeginde', 'yemekte',
   'of', 'some', 'the', 'i', 'for', 'breakfast', 'lunch', 'dinner', 'today',
 ]);
-/** Tek başına söylenen genel adlar → en olası yemek; diğerleri "Bu değilse" listesinde kalır */
-const GENERIC: Record<string, string> = {
-  yumurta: 'yumurta-haslama', ekmek: 'beyaz-ekmek', peynir: 'beyaz-peynir', zeytin: 'siyah-zeytin', pilav: 'pirinc-pilavi', kofte: 'izgara-kofte',
-  corba: 'mercimek-corbasi', salata: 'coban-salatasi', doner: 'et-doner', fasulye: 'kuru-fasulye', borek: 'su-boregi', dolma: 'dolma-biber', tavuk: 'tavuk-izgara',
-  balik: 'levrek', pide: 'kiymali-pide', kahve: 'turk-kahvesi', sote: 'tavuk-sote', coke: 'kola', baklava: 'baklava', yogurt: 'yogurt', sut: 'sut', cay: 'cay',
-  egg: 'yumurta-haslama', eggs: 'yumurta-haslama', bread: 'beyaz-ekmek', rice: 'pirinc-pilavi', cheese: 'beyaz-peynir', tea: 'cay', milk: 'sut', salad: 'coban-salatasi', chicken: 'tavuk-izgara',
-};
 /** Bu sözcükler yeni bir yemeğe geçildiğini gösterir */
 const BREAKS = new Set(['ve', 'and', 'ile', 'with', 'arti', 'plus', 'yedim', 'yedik', 'ictim', 'ictik', 'aldim', 'vardi', 'yaninda', 'sonra', 'ustune', 'ate', 'had', 'drank', 'then', 'also', 'ayrica']);
 const SUFFIXES = ['larini', 'lerini', 'lari', 'leri', 'lar', 'ler', 'sini', 'suyu', 'nin', 'nun', 'dan', 'den', 'tan', 'ten', 'yla', 'yle', 'li', 'lu', 'si', 'su', 'yi', 'yu', 'ni', 'nu', 'la', 'le', 'es', 'i', 'u', 's'];

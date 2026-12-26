@@ -1,4 +1,5 @@
 import type { VisionGuess } from './visionScore';
+import type { Part } from './visionParts';
 import { MODEL_CACHE } from './visionConfig';
 import { tapSquare, type Spot } from './visionCrop';
 
@@ -91,8 +92,8 @@ async function toPixels(blob: Blob, spot?: Spot, maxEdge = 1024): Promise<{ pixe
   }
 }
 
-/** `spot` verilirse yalnız dokunulan yiyeceğin çevresi incelenir. */
-export async function classifyPhoto(blob: Blob, spot?: Spot): Promise<{ guesses: VisionGuess[]; ms: number }> {
+/** `spot` verilirse yalnız dokunulan yiyeceğin çevresi incelenir; yoksa tabaktaki ayrı yiyecekler de aranır (`parts`). */
+export async function classifyPhoto(blob: Blob, spot?: Spot): Promise<{ guesses: VisionGuess[]; parts: Part[]; ms: number }> {
   await prepareVision();
   const id = ++seq;
   const { pixels, width, height } = await toPixels(blob, spot);
@@ -101,10 +102,10 @@ export async function classifyPhoto(blob: Blob, spot?: Spot): Promise<{ guesses:
       if (m.type !== 'error' && (m.type !== 'result' || m.id !== id)) return;
       listeners.delete(l);
       if (m.type === 'error' || m.error) reject(new Error(String(m.error ?? m.message)));
-      else resolve({ guesses: m.guesses as VisionGuess[], ms: Number(m.ms) });
+      else resolve({ guesses: m.guesses as VisionGuess[], parts: (m.parts as Part[] | undefined) ?? [], ms: Number(m.ms) });
     };
     listeners.add(l);
-    getWorker().postMessage({ type: 'classify', id, pixels, width, height }, [pixels]);
+    getWorker().postMessage({ type: 'classify', id, pixels, width, height, parts: !spot }, [pixels]);
   });
 }
 

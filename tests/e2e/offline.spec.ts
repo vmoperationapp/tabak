@@ -29,3 +29,31 @@ test('ilk yüklemeden sonra çevrimdışı yeniden açılır ve kayıt eklenir',
   await expect(page.getByRole('heading', { name: 'Kilo', level: 1 })).toBeVisible();
   await context.setOffline(false);
 });
+
+test('çevrimdışı hazır bildirimi "Geri al" düğmesini ekrandan silmez', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Service worker testi yalnız Chromium’da');
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await context.route('**/sw.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await startWithoutProfile(page);
+  await openAddMeal(page);
+  await addFood(page, 'menemen', 'Menemen');
+  await saveMeal(page);
+  await page.locator('a.list-row', { hasText: 'Menemen' }).click();
+  await page.getByRole('button', { name: 'Öğünü sil' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Öğünü sil' }).click();
+  const undo = page.getByRole('button', { name: 'Geri al' });
+  await expect(undo).toBeVisible();
+  release();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.waitForTimeout(500);
+  await undo.click();
+  await expect(page.locator('a.list-row', { hasText: 'Menemen' })).toBeVisible();
+  // Bekleyen bildirim sırası gelince görünür
+  await expect(page.locator('.toast')).toContainText('çevrimdışı kullanıma hazır');
+});

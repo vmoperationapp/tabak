@@ -8,6 +8,6 @@ import data from './usda.json' with { type: 'json' };
  */
 export const USDA_RELEASE: string = data.release;
 
-export const USDA_FOODS: Food[] = data.foods.map(({ fdcId: _fdcId, ...f }) => localizeFood({ ...f, source: 'usda' } as Food));
+export const USDA_FOODS: Food[] = data.foods.map(({ fdcId: _fdcId, ...f }) => localizeFood({ pork: false, ...f, source: 'usda' } as Food));
 
 export const USDA_BY_ID = new Map(USDA_FOODS.map((f) => [f.id, f]));

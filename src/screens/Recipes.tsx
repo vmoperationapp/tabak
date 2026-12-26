@@ -166,7 +166,7 @@ function RecipeRow({ food, library, pantry = [], profile }: { food: Food; librar
           <span className="sub">{facts.join(', ')}</span>
           {fit && !fits(fit) && (
             <span className="sub warn-text" style={{ display: 'block' }}>
-              {fit.conflicts.length ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : t('Et veya balık içerir')}
+              {fit.conflicts.length ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
             </span>
           )}
         </span>
@@ -199,15 +199,13 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
       <BackHead to="/tarif" toLabel={t('Tarifler')} title={food.name} />
       <p className="muted">{[library ? t('Yaklaşık {0} dakika', library.minutes) : t('Sizin tarifiniz'), t('1 porsiyon ≈ {0} g', fmt0(total / servings))].join(', ')}</p>
 
-      {(fit.conflicts.length > 0 || fit.notVegetarian || fit.unknown) && (
+      {(!fits(fit) || fit.unknown) && (
         <p className="note warn" style={{ marginTop: 12 }}>
           <IconInfo />
           <span>
             {fit.conflicts.length > 0
               ? t('Kaçındığınız alerjeni içerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', '))
-              : fit.notVegetarian
-                ? t('Et veya balık içerir')
-                : t('Alerjen bilgisi eksik; malzemeleri kontrol edin.')}
+              : (fit.diet ?? t('{0}; malzemeleri kontrol edin.', fit.unknown!))}
           </span>
         </p>
       )}

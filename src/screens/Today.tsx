@@ -12,6 +12,7 @@ import { href, navigate } from '../lib/router';
 import { db, setSetting } from '../lib/db';
 import { setPendingPhoto } from '../lib/pendingPhoto';
 import type { Meal, MealType, Nutrients, Profile } from '../lib/types';
+import { DIET_SHORT, dietOf } from '../lib/foodFit';
 import { useAllFoods, useObjectUrl, usePhoto, useProfile, useSetting, useTargets } from '../hooks/useData';
 import { useEatPlan } from '../hooks/useEatPlan';
 import { WaterPanel } from '../components/WaterPanel';
@@ -375,6 +376,8 @@ function SuggestionsSection({
         hasMacroTargets: targets?.hasMacroTargets,
         consumed,
         vegetarian: profile?.vegetarian ?? false,
+        diet: profile?.diet,
+        noPork: profile?.noPork,
         allergens: profile?.allergens ?? [],
         pantry: profile?.pantry ?? [],
         foods: foods.byId,
@@ -395,7 +398,8 @@ function SuggestionsSection({
   }
 
   const filters = [
-    profile?.vegetarian ? t('vejetaryen') : '',
+    profile && dietOf(profile) ? DIET_SHORT[dietOf(profile)!] : '',
+    profile?.noPork ? t('domuz eti yok') : '',
     profile?.allergens.length ? t('alerjenleriniz çıkarıldı') : '',
     profile?.pantry.length ? t('evdeki malzemeler öne alındı') : '',
   ].filter(Boolean);

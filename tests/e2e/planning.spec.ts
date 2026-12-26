@@ -5,7 +5,7 @@ import { addFood, consumed, createProfile, idbCount, openAddMeal, saveMeal, star
 // Tüm veriler sentetiktir.
 const person = { age: '38', height: '168', weight: '74', sex: 'Kadın' as const, lose: true };
 
-async function setPreferences(page: Page, ...chips: string[]) {
+async function setPreferences(page: Page, ...chips: (string | RegExp)[]) {
   await page.goto('./#/ayarlar/tercihler');
   for (const c of chips) await page.getByLabel(c, { exact: true }).check();
   await page.getByRole('button', { name: /kaydet/i }).click();
@@ -66,6 +66,39 @@ test('planda alerjen ve vejetaryen tercihi uygulanır; aramada uyarı çıkar ve
   await expect(page.getByText(/sonuç gizlendi/)).toBeVisible();
 });
 
+test('vegan ve domuz eti tercihleri aramada, tariflerde ve planda uygulanır', async ({ page }) => {
+  await createProfile(page, person);
+  await setPreferences(page, /^Vegan/, /^Domuz eti yemem/);
+  await page.goto('./#/ayarlar/tercihler');
+  await expect(page.getByLabel(/^Vegan/)).toBeChecked();
+  await expect(page.getByLabel(/^Domuz eti yemem/)).toBeChecked();
+
+  await openAddMealAt(page);
+  const find = async (q: string, name: string) => {
+    await page.getByLabel('Yemek ara').fill(q);
+    return page.locator('#food-results li').filter({ hasText: name }).first();
+  };
+  await expect(await find('köfte', 'köfte')).toContainText('Et veya et suyu içerir');
+  await expect(await find('beyaz peynir', 'Beyaz peynir')).toContainText('Süt, yumurta veya bal içerir');
+
+  await page.goto('./#/plan');
+  await page.getByRole('button', { name: 'Planı doldur' }).click();
+  await expect(page.locator('.plan-day .list-row')).toHaveCount(21);
+  const plan = page.locator('main');
+  for (const bad of ['Yumurta', 'Peynir', 'Tavuk', 'Köfte', 'Balık', 'Ayran', 'Bal,']) await expect(plan).not.toContainText(bad);
+});
+
+test('tercih ekranı açıkken kayıt değişirse form eski değerle kalmaz', async ({ page, context }) => {
+  await createProfile(page, person);
+  const other = await context.newPage();
+  await other.goto('./#/ayarlar/tercihler');
+  await expect(other.getByLabel(/^Vegan/)).not.toBeChecked();
+  await setPreferences(page, /^Vegan/);
+  // Eski form kalsaydı buradan kaydetmek yeni tercihi silerdi
+  await expect(other.getByLabel(/^Vegan/)).toBeChecked();
+  await other.close();
+});
+
 async function openAddMealAt(page: Page) {
   await page.goto('./#/');
   await openAddMeal(page);
@@ -110,10 +143,10 @@ test('yazarak ekleme: bulunanlar onaydan sonra eklenir, anlaşılamayan söyleni
   await openAddMeal(page);
   await page.getByRole('button', { name: 'Yazarak veya söyleyerek' }).click();
   const d = page.getByRole('dialog');
-  await d.getByLabel('Ne yediniz?').fill('2 yumurta, bir bardak çay ve şakşuka');
+  await d.getByLabel('Ne yediniz?').fill('2 yumurta, bir bardak çay ve zerde');
   await d.getByRole('button', { name: 'Yemekleri bul' }).click();
   await expect(d.getByRole('list', { name: 'Bulunan yemekler' }).locator('.title')).toHaveText(['Haşlanmış yumurta', 'Çay (şekersiz)']);
-  await expect(d.getByText(/Anlaşılamayan: .*şakşuka/)).toBeVisible();
+  await expect(d.getByText(/Anlaşılamayan: .*zerde/)).toBeVisible();
   await expect(page.locator('.item')).toHaveCount(0);
   expect(await idbCount(page, 'meals')).toBe(0);
   await d.getByRole('button', { name: '2 yemeği ekle' }).click();
