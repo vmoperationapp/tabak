@@ -986,6 +986,14 @@ dialog.sheet::backdrop {
   gap: 8px;
   pointer-events: none;
   padding: 0 16px;
+  /* popover öğesinin tarayıcıdaki hazır görünümü */
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
 }
 body:has(.savebar) .toast-region {
   bottom: calc(var(--safe-b) + 104px);

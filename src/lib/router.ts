@@ -74,6 +74,8 @@ export function useRoute(): Route {
     };
     window.addEventListener('hashchange', on);
     document.addEventListener('click', askOnLink);
+    // İlk çizimle bu an arasında adres değiştiyse olay kaçmıştır; ekran eskisinde kalmasın
+    setHash(shown);
     return () => {
       window.removeEventListener('hashchange', on);
       document.removeEventListener('click', askOnLink);

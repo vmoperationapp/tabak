@@ -16,6 +16,8 @@ import { LabelReader } from './LabelReader';
 type Basis = 'portion' | 'per100';
 
 interface Errors {
+  /** Kayıt yazılamadı */
+  save?: string;
   name?: string;
   portionLabel?: string;
   portionGrams?: string;

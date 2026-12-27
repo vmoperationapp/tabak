@@ -11,7 +11,7 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
   enerji harcaması, sınırlı kalori açığı ve makro hedefleri. Hesap adımları ve kaynaklar uygulamada görünür.
   18 yaş altı, hamilelik/emzirme, yeme bozukluğu öyküsü veya özel tıbbi beslenme bildirilirse otomatik
   zayıflama hedefi üretilmez. Uzmanın verdiği hedef elle girilebilir.
-- **Öğün ekleme:** 144 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
+- **Öğün ekleme:** 158 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
   ölçüleri (kase, dilim, kaşık…), yazım hatasına dayanıklı arama, son yenenleri tek dokunuşla yeniden ekleme, yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
 - **Besin kaynakları:** Türk mutfağı kataloğu, Türkçe adlı 88 ABD ve 64 dünya yemeği, USDA'nın 5.129 yemeklik listesi (cihazda, Türkçe kelimeyle aranır) ve barkodla paketli
   ürünler (Open Food Facts; kamerayla okutma ya da numarayı yazma). Favoriler ve son kullanılanlar.

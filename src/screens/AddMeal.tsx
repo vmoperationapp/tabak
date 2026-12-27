@@ -24,7 +24,7 @@ import { useAllFoods, useFavorites, useObjectUrl, useProfile, useSetting } from 
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { useSave } from '../hooks/useSave';
 import { useToast } from '../components/Toast';
-import { AiCard } from '../components/AiCard';
+import { AiCard, useAiOffer } from '../components/AiCard';
 import { FitNote } from '../components/FitNote';
 import { PortionSheet } from '../components/PortionSheet';
 import { CustomFoodSheet } from '../components/CustomFoodSheet';
@@ -84,6 +84,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [time, setTime] = useState(() => (date === today ? timeKey(new Date()) : DEFAULT_TIME[type]));
   const [items, setItems] = useState<MealItem[]>([]);
   const [photo, setPhoto] = useState<PhotoState>(null);
+  const offer = useAiOffer();
   const [note, setNote] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -714,7 +715,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       {photoBusy && <p className="muted" role="status">{t('Fotoğraf hazırlanıyor…')}</p>}
       {vision}
       {/* İnince ayar açılır, `vision` aynı fotoğrafı hemen inceler */}
-      {photo && items.length === 0 && <AiCard place="photo" />}
+      {photo && items.length === 0 && <AiCard place="photo" offer={offer} />}
       {photo && itemsSection}
 
       {/* Yemek arama */}

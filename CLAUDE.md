@@ -33,11 +33,22 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 
 - Yeni adres Cloudflare'de durağan dosya (`wrangler.jsonc`, `site/`, `npm run deploy:site`), yalnız `/yemilo` yolu. Zift Base'in ana sayfasına (`ziftbase` Pages) ve aynı Cloudflare
   hesabındaki öteki projelere DOKUNMA. Eski adres (GitHub Pages, `/tabak/`) kayıtlar taşınana kadar açık kalır: `main`e gönderim onu günceller; kapatma, yönlendirme koyma.
-- Kayıtlar adrese bağlıdır. Taşıma `src/lib/move.ts`, `src/lib/site.ts`, `#/tasi` (`src/screens/Move.tsx`): eskisi silinmez, birleştirilir, her satır yeniden okunup karşılaştırılır.
+- Kayıtlar adrese bağlıdır. Taşıma `src/lib/move.ts`, `src/lib/site.ts`, `#/tasi` (`src/screens/Move.tsx`): eskisi silinmez, birleştirilir, her satır yeniden okunup karşılaştırılır. Taşınan satırların özeti
+  `movedIn`/`movedOut` ayarlarında durur (burada silinen geri gelmesin); profiller farklıysa sorulur. İki sürüm birbiriyle konuşur: ileti biçimini 1.8.0 ile uyumlu tut.
 - İçeride `tabak` kalan adlar (veritabanı, `tabak-*` anahtar ve önbellekler, `tabak-yedek` biçimi, .ics kimlikleri, depo adı) bilerek duruyor; DEĞİŞTİRME, kayıtlar ve eski yedekler açılmaz.
 - Cloudflare `ziftbase.com` sayfalarına kendi analiz betiğini ekliyor; `site/_headers` içindeki `no-transform` bunu Yemilo'da engeller, KALDIRMA. Her yayından sonra canlı test:
   `YEMILO_URL=https://ziftbase.com/yemilo/ npx playwright test` (`live.spec.ts` bunu denetler).
 - Logo `public/favicon.svg`; aynı çizim `src/components/Brand.tsx` içinde. Simgeler `npx pwa-assets-generator`, paylaşım kartı `scripts/paylas-gorseli.mjs`. Mağaza metinleri `docs/magaza.md`.
+
+- İçerik kuralı (CSP) `site/_headers` içinde; satır içi betik özetlerini `scripts/site-headers.mjs` derlemede yazar, `vite preview` aynı kuralı gönderir. Yeni bir dış istek
+  eklenirse kural da değişmeli. `ziftbase.com` ana sayfası aynı kökendir ve Yemilo kayıtlarını okuyabilir: oraya dış betik konmaz.
+- `npm run deploy:site` temiz klasör ve bütün testlerle başlar, canlı testle biter (`scripts/yayin-oncesi.mjs`).
+
+## Metin kuralı (kullanıcı isteği)
+
+- Ekranda gereksiz açıklama yok: neden böyle yapıldığı, sınırlılık raporu, sürüm ya da yol haritası sözü yazılmaz. Bir ekranda en çok bir kısa cümle; yöntem, kaynak, lisans ve
+  yasal metin Ayarlar > "Bilgi ve yasal" (`#/ayarlar/bilgi`) altında durur. Sağlık ve alerjen uyarıları kısa kalır ama silinmez.
+- `src/screens/Privacy.tsx` değişirse `public/privacypolicy.html` de değişir.
 
 ## Teknik kararlar
 
@@ -45,7 +56,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 - Hash yönlendirme (`src/lib/router.ts`): alt klasörde sunucu yönlendirmesi gerekmez.
   Rotalar: `#/`, `#/gun/YYYY-AA-GG`, `#/ekle?tarih&ogun&oneri&olcek&yemek&plan&planid`, `#/ogun/<id>`, `#/gecmis`,
   `#/tasi`, `#/rapor?tur=hafta|ay&gun`, `#/plan?bas`, `#/alisveris`, `#/tarif[/yeni|/<id>[/duzenle]]`, `#/kilo`,
-  `#/ayarlar[/profil|su|tercihler|yemekler|yedek|hatirlatici|gorsel|gizlilik|hatalar|hakkinda]`.
+  `#/ayarlar[/profil|su|tercihler|yemekler|yedek|hatirlatici|gorsel|bilgi|gizlilik|hatalar|hakkinda|yapay-zeka|kaynaklar]`.
 - Veri: Dexie (IndexedDB) `src/lib/db.ts`, şema sürüm 3. Tablolar: profile, meals, foods (özel, barkodlu ve
   kişisel tarifler), photos, water, dayNotes, weights, settings, favorites, plans, shopping, errors (yedeğe girmez).
   Canlıda sürüm 2 kullanıcıları var; geçiş testi `tests/unit/migration.test.ts`. Şema değişirse `version(n).upgrade` yaz ve yedek
@@ -68,7 +79,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   açık ≤ TEH'nin %25'i, alt sınır K 1200 / E 1500 / belirtilmemiş 1350, VKİ < 18,5 ise açık yok.
   Makro: protein 1,0–1,2 g/kg (%15–30 sınırı), yağ %30, kalan karbonhidrat. Kaynaklar
   `SOURCES` (`src/lib/nutrition.ts`) ve Ayarlar > Yöntem ekranında.
-- Katalog (`src/data/catalog.ts`): 144 Türk yemeği, 100 g için YAKLAŞIK değerler (doğrulanmış
+- Katalog (`src/data/catalog.ts`): 158 Türk yemeği, 100 g için YAKLAŞIK değerler (doğrulanmış
   laboratuvar değeri değil). TürKomp değerleri izinsiz KOPYALANMAZ. Karbonhidrat lif hariç. Dosyanın sonundaki yemekler USDA malzeme
   karışımından hesaplandı (`MIXES`, `scripts/build-micros.mjs`; enerji %15'ten, makro 4 g'dan fazla saparsa betik durur). USDA'nın hazır yemek
   kayıtlarıyla karşılaştırma: `scripts/compare-fndds.mjs` → `docs/katalog-usda.json`; Almanya ve İngiltere resmî tablolarıyla `scripts/compare-official.py` → `docs/katalog-resmi.json`.
@@ -123,6 +134,8 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 - Porsiyon sayfası (`PortionSheet`) kendi formunu taşır; başka bir `<form>` içine koyma, sayfa yenilenir.
 - Referans depolar (openCalory, Fud AI, OpenMeal: MIT; OpenNutriTracker: GPL-3.0) yalnız davranış için incelendi, kod
   kopyalanmadı. GPL kodu ve openCalory'nin ODbL verisi projeye alınmaz.
+- Kayıt yazan her düğme `useSave` (`src/hooks/useSave.ts`) kullanır: yazılamazsa kişi görür. Yarım kalan form `useLeaveGuard` ile korunur; kodla ekran değiştiren
+  düğme `askLeave` içinden geçer. Alerjen ve tercih uyarısı her yemek satırında `FitNote`. Kilo ve boy birimi (kg/lb, cm/ft) `tabak-birim` (localStorage, yedeğe girmez); kayıt hep metrik.
 - Barkod: `src/lib/barcode.ts`, ZXing WASM her tarayıcıda (Safari'de BarcodeDetector yok), CDN yok.
 - Fotoğraf akışı: Bugün'deki kamera düğmesi → öneriye dokun (tipik porsiyonla eklenir ve öyle işaretlenir) →
   kaydet. Üç dokunuş; hiçbir yemek kendiliğinden eklenmez. Adetle yenenlerin tipik miktarı `src/data/typical.ts`.
@@ -167,6 +180,8 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   (değerler). ONNX Runtime dosyası görsel modelle ortaktır. `suspect` sonuç forma YAZILMAZ; ikinci fotoğraf istenir, iki okuma birlikte çözülür.
 - Etiket okuyucuyu değiştirirken: başarı yalnız koda bakılmadan ölçülen setle söylenir. Son kör ölçüm 27/40 (`docs/etiket-okuma.md`); geliştirme
   setindeki oran hep daha yüksek çıkıyor. "0 yanlış `verified`" kuralını bozan değişikliği alma. Fotoğraf setleri depo dışındadır.
+- İndirme kartı `src/components/AiCard.tsx` (karşılama, Bugün, fotoğraf ekranı); durum yalnız `src/lib/visionSetup.ts` içinde, kapatılması `aiCardClosed` ayarında. Ekran, kartın gösterilip
+  gösterilmeyeceğini bilmeden çizilmez (`useAiOffer`), yoksa düğmeler kayar. Model, ayırıcı, ORT ya da OCR dosyası değişirse `visionConfig.ts` içindeki bayt sayıları güncellenir.
 - Worker `src/workers/vision.worker.ts`. Ön işleme el ile: ana iş parçacığında RGBA'ya çözme, worker'da
   224×224 bicubic (`src/lib/resize.ts`), (x/255−0,5)/0,5 ve CHW tensör; ONNX Runtime doğrudan çağrılır. transformers.js uygulamada YOK, yalnız
   ölçüm betiklerinde (worker'da OffscreenCanvas istiyor, WebKit'te çalışmadı).
@@ -184,6 +199,8 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   bilerek değiştiyse `npx playwright test gorunum --update-snapshots`. Örnek kayıtlar `scripts/ornek-veri.mjs`; bütün ekranların görüntüsü `scripts/ekranlar.mjs`.
 - Tarayıcı testleri canlıdaki gibi `/yemilo/` altında koşar; adresler `./` ile açılır. `YEMILO_URL` verilirse derlemeden o adrese karşı koşar (`localhost` yaz, `127.0.0.1` değil).
 - Git Bash `BASE_PATH=/x/` değerini Windows yoluna çevirir; elle denerken `MSYS2_ENV_CONV_EXCL=BASE_PATH` ekle.
+- Service worker ilk ziyarette sayfayı devralır (`clientsClaim`): `page.route` kullanan test dosyasında `test.use({ serviceWorkers: 'block' })` gerekir.
+- Hızlı tam koşu: derle, `npm run preview` aç, `YEMILO_URL=http://localhost:4173/yemilo/` ile iki `--project`'i ayrı `--output` klasörleriyle aynı anda koş (yaklaşık 3 dk).
 - Açık bir `vite preview` varsa Playwright kendi sunucusunu başlatamaz; önce kapat.
 - `npm run test:e2e`: Playwright, Pixel 7 (Chromium) + iPhone 13 (WebKit), üretim derlemesine
   karşı (`npm run build && npm run preview`, port 4173, sunucu her seferinde yeniden kurulur).

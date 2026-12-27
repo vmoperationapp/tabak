@@ -128,3 +128,19 @@ test('küçük fotoğraf yüklenemezse boş tabak yerine baş harfi görünür',
   await page.getByLabel('Yemek ara').fill('menemen');
   await expect(page.locator('#food-results .dish.blank[data-letter="M"]').first()).toBeVisible();
 });
+
+test('ekran çizilirken değişen adres kaçmaz', async ({ page }) => {
+  await startWithoutProfile(page);
+  // İlk çizimden hemen sonra, yönlendirici daha dinlemeye başlamadan adres değişir
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      if (!document.getElementById('root')?.childElementCount) return;
+      watch.disconnect();
+      history.replaceState(null, '', '#/kilo');
+      dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    watch.observe(document, { childList: true, subtree: true });
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Kilo', level: 1 })).toBeVisible();
+});

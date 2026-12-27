@@ -60,7 +60,7 @@ test('planda alerjen ve vejetaryen tercihi uygulanır; aramada uyarı çıkar ve
   await openAddMealAt(page);
   await page.getByLabel('Yemek ara').fill('beyaz peynir');
   const row = page.locator('#food-results li').filter({ hasText: 'Beyaz peynir' }).first();
-  await expect(row).toContainText('İçerir: Süt');
+  await expect(row).toContainText('İçerir ya da içerebilir: Süt');
   await page.getByText('Tercihlerime uymayanları gizle').click();
   await expect(page.locator('#food-results li').filter({ hasText: 'Beyaz peynir' })).toHaveCount(0);
   await expect(page.getByText(/sonuç gizlendi/)).toBeVisible();

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface ToastItem {
   id: number;
@@ -20,6 +20,15 @@ export const useToast = () => useContext(Ctx);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const seq = useRef(0);
+  const region = useRef<HTMLDivElement>(null);
+
+  // Açık bir alt sayfa (dialog) en üst katmandadır; bildirim onun arkasında kalmasın diye her yenisinde üste alınır. Eski tarayıcıda altta görünür.
+  useLayoutEffect(() => {
+    const el = region.current;
+    if (!el?.showPopover) return;
+    if (el.matches(':popover-open')) el.hidePopover();
+    el.showPopover();
+  }, [items]);
 
   const dismiss = useCallback((id: number) => setItems((l) => l.filter((t) => t.id !== id)), []);
 
@@ -44,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={api}>
       {children}
-      <div className="toast-region" role="status" aria-live="polite" aria-atomic="false">
+      <div ref={region} popover="manual" className="toast-region" role="status" aria-live="polite" aria-atomic="false">
         {items.map((t) => (
           <div key={t.id} className={t.onAction ? 'toast' : 'toast toast-info'}>
             <span className="msg">{t.message}</span>

@@ -6,6 +6,13 @@ import { fill, NOW, sampleData } from '../../scripts/ornek-veri.mjs';
 // Aynı ekranların görüntüsü saklı örnekle karşılaştırılır. Kayıtlar sentetiktir.
 test.use({ serviceWorkers: 'block', viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
 
+/** Ekran dışındaki (yana kaydırılan sıradaki) fotoğraflar da denetlensin: hepsi beklemeden iner. Sonradan değiştirmek WebKit'te bazen işe yaramıyor. */
+const EAGER = () => {
+  const set = Element.prototype.setAttribute;
+  HTMLImageElement.prototype.setAttribute = function (k, v) {
+    set.call(this, k, k === 'loading' ? 'eager' : v);
+  };
+};
 const AXE = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
 const ROUTES: [name: string, hash: string][] = [
   ['bugun', ''], ['ekle', 'ekle?ogun=aksam'], ['gecmis', 'gecmis'], ['rapor', 'rapor?tur=hafta'], ['rapor-ay', 'rapor?tur=ay'], ['plan', 'plan'], ['alisveris', 'alisveris'],
@@ -21,7 +28,7 @@ async function check(page: Page, name: string, theme: string, compare: boolean) 
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   // Liste veritabanından sonra çizilebilir: fotoğrafların hepsi inene kadar beklenir, inmeyen olursa aşağıda adıyla yazılır
   await page
-    .waitForFunction(() => [...document.images].every((i) => ((i.loading = 'eager'), i.complete && i.naturalWidth > 0)), undefined, { timeout: process.env.YEMILO_URL ? 25_000 : 7000 })
+    .waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0), undefined, { timeout: process.env.YEMILO_URL ? 25_000 : 7000 })
     .catch(() => {});
   const found = await page.evaluate(async () => {
     const axe = (window as unknown as { axe: { run: (c: Document, o: object) => Promise<{ violations: { id: string; nodes: { target: string[]; failureSummary: string }[] }[] }> } }).axe;
@@ -42,6 +49,7 @@ for (const theme of ['light', 'dark'] as const) {
     const open = async (page: Page) => {
       await page.clock.setFixedTime(NOW);
       await page.addInitScript(AXE);
+      await page.addInitScript(EAGER);
       await page.goto('./');
       await expect(page.getByRole('link', { name: 'Profil oluştur' })).toBeVisible();
     };

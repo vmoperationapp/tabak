@@ -15,7 +15,7 @@ import { DIET_SHORT, dietOf } from '../lib/foodFit';
 import { useAllFoods, useObjectUrl, usePhoto, useProfile, useSetting, useTargets } from '../hooks/useData';
 import { useEatPlan } from '../hooks/useEatPlan';
 import { nextMealType } from '../hooks/useNextMeal';
-import { AiCard } from '../components/AiCard';
+import { AiCard, useAiOffer } from '../components/AiCard';
 import { Brand } from '../components/Brand';
 import { MealMark, Plate } from '../components/Plate';
 import { DishStack, LargePhoto } from '../components/Dish';
@@ -47,14 +47,15 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
   const isToday = date === today;
 
   const consumed = useMemo(() => dayNutrients(meals ?? []), [meals]);
-  const loading = meals === undefined || profile === undefined || onboarded === undefined;
+  const offer = useAiOffer();
+  const loading = meals === undefined || profile === undefined || onboarded === undefined || !offer;
 
   if (loading) {
     return <p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>;
   }
 
   const showWelcome = isToday && profile === null && !onboarded && (meals?.length ?? 0) === 0;
-  if (showWelcome) return <Welcome />;
+  if (showWelcome) return <Welcome offer={offer} />;
 
   const nextType = nextMealType(meals ?? [], isToday);
 
@@ -90,7 +91,15 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
         </a>
       </p>
 
-      {isToday && <AiCard place="today" />}
+      {/* Düğmenin altında: kısa telefonda düğmeyi sekme çubuğunun arkasına itmesin */}
+      {targets?.targets && consumed.kcal > targets.targets.kcal && (
+        <p className="note" style={{ marginTop: 14 }}>
+          <IconInfo />
+          <span>{t('Tek gün belirleyici değildir. Öğün atlamanız ya da telafi etmeniz gerekmez.')}</span>
+        </p>
+      )}
+
+      {isToday && <AiCard place="today" offer={offer} />}
 
       <MealsSection meals={meals ?? []} date={date} />
 
@@ -98,7 +107,7 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
 
       <PlannedSection date={date} today={today} />
 
-      {isToday && <SuggestionsSection consumed={consumed} targets={targets} profile={profile} date={date} />}
+      {isToday && <SuggestionsSection meals={meals ?? []} consumed={consumed} targets={targets} profile={profile} date={date} />}
 
       {isToday && (
         <nav className="tiles section" aria-label={t('Mutfak')}>
@@ -134,7 +143,7 @@ const TABLE = [
   { id: 'simit', x: 47, y: 3, d: 30 },
 ];
 
-function Welcome() {
+function Welcome({ offer }: { offer: ReturnType<typeof useAiOffer> }) {
   useEffect(() => {
     setTopColor(true);
     return () => setTopColor(false);
@@ -162,7 +171,7 @@ function Welcome() {
             onClick={() => void setSetting('onboarded', true)}
           >{t('Profilsiz başla')}</button>
         </div>
-        <AiCard place="welcome" />
+        <AiCard place="welcome" offer={offer} />
         <div className="welcome-more">
           <button type="button" className="btn btn-quiet" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}>
             {lang === 'en' ? 'Türkçe kullan' : 'Use in English'}
@@ -252,12 +261,6 @@ function Hero({
         </a>
       ) : (
         <p className="hero-sum">{sum}</p>
-      )}
-      {over && (
-        <p className="note" style={{ marginTop: 14 }}>
-          <IconInfo />
-          <span>{t('Tek gün belirleyici değildir. Öğün atlamanız ya da telafi etmeniz gerekmez.')}</span>
-        </p>
       )}
       <Macros consumed={consumed} targets={targets?.hasMacroTargets ? target : undefined} />
     </section>
@@ -405,11 +408,13 @@ function PlannedSection({ date, today }: { date: string; today: string }) {
 }
 
 function SuggestionsSection({
+  meals,
   consumed,
   targets,
   profile,
   date,
 }: {
+  meals: Meal[];
   consumed: Nutrients;
   targets: TargetResult | null;
   profile: Profile | null;
@@ -423,6 +428,7 @@ function SuggestionsSection({
         targets: targets?.targets,
         hasMacroTargets: targets?.hasMacroTargets,
         consumed,
+        eaten: meals.map((m) => m.type),
         vegetarian: profile?.vegetarian ?? false,
         diet: profile?.diet,
         noPork: profile?.noPork,
@@ -430,7 +436,7 @@ function SuggestionsSection({
         pantry: profile?.pantry ?? [],
         foods: foods.byId,
       }),
-    [consumed, targets, profile, foods.byId],
+    [meals, consumed, targets, profile, foods.byId],
   );
 
   let intro: string;

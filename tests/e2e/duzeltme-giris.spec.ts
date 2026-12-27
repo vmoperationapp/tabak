@@ -9,6 +9,8 @@ onmessage = (e) => {
   if (e.data.type === 'init') {
     postMessage({ type: 'progress', loaded: 30e6, total: 121e6 });
     done.onmessage = async () => {
+      done.onmessage = null;
+      done.postMessage('alindi');
       const c = await caches.open('tabak-gorsel-siglip2');
       for (const f of ['model.json', 'tabak-ayir-1.onnx']) await c.put('/sahte/' + f, new Response('{}'));
       postMessage({ type: 'ready', ms: 1 });
@@ -19,7 +21,12 @@ onmessage = (e) => {
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 const fakeWorker = (page: Page) => page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
-const finish = (page: Page) => page.evaluate(() => new BroadcastChannel('test-indirme').postMessage(1));
+// Worker'ın kanalı tarayıcıya geç kaydolabilir; ileti alındı yanıtı gelene kadar yinelenir
+const finish = (page: Page) => page.evaluate(() => new Promise<void>((ok) => {
+  const c = new BroadcastChannel('test-indirme');
+  const again = setInterval(() => c.postMessage('bitir'), 50);
+  c.onmessage = () => (clearInterval(again), c.close(), ok());
+}));
 const get = (page: Page) => page.getByRole('button', { name: /^İndir \(yaklaşık 121 MB\)/ });
 const progress = (page: Page) => page.getByRole('progressbar', { name: 'İlerleme' });
 
@@ -37,6 +44,24 @@ test('kısa telefonda karşılamanın bütün düğmeleri kaydırmadan görünü
   ]) await expect(b).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   expect(heavy).toEqual([]);
+});
+
+test('karşılama açılırken düğmeler yer değiştirmez', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: number[] = ((window as unknown as { seen: number[] }).seen = []);
+    const look = () => {
+      const b = [...document.querySelectorAll('.welcome button')].find((x) => x.textContent === 'Profilsiz başla');
+      if (b) seen.push(Math.round(b.getBoundingClientRect().top));
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.goto('./');
+  await expect(page.getByRole('button', { name: /^İndir/ })).toBeVisible();
+  await page.waitForTimeout(800);
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  // Yazı tipi yerleşirken bir iki piksel oynayabilir; kartın gelişi düğmeyi 70 px kaydırıyordu
+  expect(Math.max(...seen) - Math.min(...seen)).toBeLessThanOrEqual(2);
 });
 
 test('karşılamada başlayan indirme ekran değişince sürer, bitince kart kalkar ve fotoğraf hemen incelenir', async ({ page }) => {
@@ -98,7 +123,7 @@ test('fotoğraf önerisinde alerjen uyarısı görünür', async ({ page }) => {
   await page.goto('./#/');
   await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
   const list = page.getByRole('group', { name: 'Olası yemekler' });
-  await expect(list.getByRole('button', { name: /Cacık/ })).toContainText('İçerir: Süt');
+  await expect(list.getByRole('button', { name: /Cacık/ })).toContainText('İçerir ya da içerebilir: Süt');
   await expect(list.getByRole('button', { name: /Nohut/ })).not.toContainText('İçerir');
 });
 
@@ -128,6 +153,26 @@ test('kısa telefonda ana düğme sekme çubuğunun üstündedir; öğün satır
   await expect(row).toContainText('300 kcal');
   expect((await row.locator('.grow').boundingBox())!.width).toBeGreaterThan(120);
   await expect(row.locator('.dish:visible')).toHaveCount(2);
+
+  // Hedef aşılınca çıkan not düğmeyi aşağı itmez
+  await page.evaluate(
+    () =>
+      new Promise<void>((ok) => {
+        const open = indexedDB.open('tabak');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('meals', 'readwrite');
+          const meals = tx.objectStore('meals');
+          const get = meals.get('a');
+          get.onsuccess = () => meals.put({ ...get.result, items: get.result.items.map((i: object) => ({ ...i, grams: 1500, quantity: 1500 })) });
+          tx.oncomplete = () => (open.result.close(), ok());
+        };
+      }),
+  );
+  await page.reload();
+  await expect(page.getByText('Hedefin üzerinde')).toBeVisible();
+  await expect(page.getByText(/Öğün atlamanız ya da telafi etmeniz gerekmez/)).toBeVisible();
+  const after = (await page.locator('.add-next a').boundingBox())!;
+  expect(after.y + after.height).toBeLessThanOrEqual(camera.y + 4);
 });
 
 test('etiket okuma dosyaları inerken sayı görünür ve vazgeçilebilir', async ({ page }) => {

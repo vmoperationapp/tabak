@@ -24,6 +24,9 @@ Maliyet: durağan dosya istekleri Cloudflare'in ücretsiz planında bedavadır. 
 paylaşır. Yemilo'nun adları (`tabak` veritabanı, `tabak-*` önbellekler) kendine özeldir ve yalnız onlara dokunur. `ziftbase.com` köküne bir gün service
 worker konursa kapsamı `/yemilo/` yolunu yönetmemeli; Yemilo'nunki daha dar olduğu için önceliklidir.
 
+**Kural:** `ziftbase.com` altındaki her sayfa, teknik olarak Yemilo'nun kayıtlarını okuyabilir. Bu yüzden ana sayfaya dışarıdan betik, reklam ya da sohbet eklentisi
+konmaz. Tam ayrım ancak ayrı bir alan adıyla (`yemilo.ziftbase.com`) olur; adresi kullanıcı seçti, değişirse kayıtların bir kez daha taşınması gerekir.
+
 **Analiz betiği:** Cloudflare bu alan adındaki sayfalara kendi ziyaretçi analizi betiğini (`static.cloudflareinsights.com`) kendiliğinden ekliyor. Yemilo'nun
 gizlilik sözüyle çeliştiği için yalnız Yemilo sayfalarında `Cache-Control: no-transform` ile engellendi (`site/_headers`); Zift Base'in ayarı değişmedi. İlk canlı
 testte yakalandı, `tests/e2e/live.spec.ts` her yayından sonra denetler. Cloudflare'in ağ hatası bildirimi (NEL başlığı) alan adının ortak ayarıdır ve kapatılmadı;
@@ -47,6 +50,9 @@ Güvenceler (`src/lib/move.ts`):
 - İki sayfa yalnız birbirinin adresinden ve penceresinden gelen iletiyi dinler. Gelen veri yedekle aynı doğrulamadan geçer.
 - Önce ne geldiği gösterilir; onaylanmadan yazılmaz.
 - Yeni adresteki kayıtlar silinmez, gelenler eklenir. Aynı kayıt iki yerde varsa son düzenlenen kalır. Hepsi tek işlemdir: hata olursa hiçbiri yazılmaz.
+- İki yerdeki profil farklıysa hangisinin kalacağı sorulur (alerjen, hedef ve su sınırı yan yana görünür).
+- Taşınan her satırın özeti saklanır (`movedIn` yeni adreste, `movedOut` eskide). Böylece yeniden taşımada yeni adreste silinen kayıt geri gelmez, değiştirilen ezilmez.
+- Fotoğraflar onar onar gider (`veri`, `foto`, `aldim`, `tamam`, `hata` iletileri); 1.8.0'daki sayfayla tek parça konuşulur. Sorun çıkarsa fotoğrafsız taşınabilir.
 - Yazıldıktan sonra her satır ve her fotoğrafın her baytı veritabanından yeniden okunup karşılaştırılır. Ancak hepsi tutarsa "taşındı" denir.
 - Taşımadan sonra eski adrese kayıt girilirse sayısı gösterilir; yeniden taşınınca yalnız onlar eklenir.
 
@@ -68,7 +74,7 @@ fotoğraf, plan ve tarifler birebir gelir; onaysız kapanan sayfa, bozuk dosya v
 npx wrangler@4.177.0 login
 ```
 
-Derle ve yayınla:
+Derle ve yayınla. Komut önce birim ve tarayıcı testlerini koşar, kaydedilmemiş değişiklik ya da kalan test varsa durur; yayından sonra aynı testleri canlıda koşar:
 
 ```powershell
 npm run deploy:site
@@ -105,3 +111,5 @@ npx wrangler@4.177.0 logout
 
 Şimdilik kapanmaz. Herkesin telefonunda taşımanın bittiği tek tek görülmeden kapatılmaz; analiz olmadığı için bunu uygulama söyleyemez, kişilere sormak
 gerekir. Eski şerit "Kayıtlarınız Yemilo'ya taşındı" diyorsa o telefon tamamdır.
+
+Kapandığında `src/lib/site.ts` içindeki eski adres (`OLD_ORIGIN`) kabulü de kaldırılır; yoksa o GitHub adresini sonradan alan biri taşıma penceresi açabilir.

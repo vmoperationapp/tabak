@@ -1,6 +1,6 @@
 # İlerleme
 
-Son güncelleme: 2026-12-27, sürüm **1.8.0** (Yemilo adı, yeni adres, kayıt taşıma).
+Son güncelleme: 2026-12-27, sürüm **1.9.0** (bağımsız denetim, düzeltmeler, sade metinler).
 
 **P0–P3'ün 55 görevi ve 11 ek doğrulama tek listede: [docs/kontrol-listesi.md](docs/kontrol-listesi.md).** Her satırda durum, yararlanılan repo, kod dosyaları,
 test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test turu ve düzeltilen hatalar durur.
@@ -66,7 +66,32 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | iOS ve Android derlemesi, gerçek cihaz testi | 🟡 Kısmi | `ionic-team/capacitor` (MIT) | İkisi de GitHub'da derleniyor; Android öykünücüsünde 11/11 deneme, iPhone simülatöründe temel akış geçti (`docs/native.md`) | Gerçek telefon testi; mağaza için Apple ve Google hesapları |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
 
-## Son istek (2026-12-27): 1.8.0, Yemilo
+## Son istek (2026-12-27): 1.9.0, bağımsız denetim ve düzeltmeler
+
+Altı bağımsız denetçi (sağlık, kayıt güvenliği, güvenlik, tasarım, iş akışı, mühendislik) 1.8.0'ı inceledi; bulgular kodda doğrulandıktan sonra yedi düzeltici ajan
+yaptı. Dışarıdan kod alınmadı.
+
+| Alan | Durum | Ne değişti | Gerçek test sonucu | Kalan eksik |
+|---|---|---|---|---|
+| Sade metinler | ✅ Tamam | Geliştiriciye rapor gibi duran açıklamalar silindi. Yöntem, kaynak, gizlilik ve lisans Ayarlar > "Bilgi ve yasal" altında | `duzeltme-yazi.spec.ts`; sekiz ekran iki temada gözle karşılaştırıldı | — |
+| Yapay zekâyı girişten indirme | ✅ Tamam | Karşılamada, Bugün'de ve fotoğraf ekranında "İndir (yaklaşık 121 MB)"; ilerleme, durdurma, kaldığı yerden sürdürme | `duzeltme-giris.spec.ts`; gerçek dosyalar iki tarayıcı motorunda indi, yarıda durduruldu, sürdü | Gerçek telefonda süre ölçülmedi |
+| Sağlık ve alerjen | ✅ Tamam | Beslenme tercihi profil kaydında silinmiyor; hedef alt sınırın altına inmiyor; riskli profile otomatik plan yok; eksik alerjenler eklendi, eser miktar uyarıya giriyor; uyarı bütün ekleme yollarında | `duzeltme-saglik`, `duzeltme-yiyecek` | Yaş kendiliğinden artmıyor (kayıt yapısı değişmeli). Eskiden kaydedilmiş barkodlu ürünlerde eser miktar bilgisi yok |
+| Kayıt taşıma ve yedek | ✅ Tamam | Farklı profilde hangisinin kalacağı sorulur; burada silinen geri gelmez; fotoğraflar parça parça; sorunlu kaydın adı yazılır | `duzeltme-kayit`, `move`; 1.8.0 ile yeni sürüm arasında 99 öğün iki yönde aynı geldi | Gerçek telefonda denenmedi; 150 MB üstü fotoğraf yalnız sahte boyutla |
+| Yazarak ekleme, arama, barkod | ✅ Tamam | Sonradan yazılan miktar, aralık, az/bol, su; 14 günlük yiyecek; elle girilen barkod hatırlanır | `duzeltme-yiyecek` | Virgülsüz "yumurta ekmek" hâlâ yumurtalı ekmek çıkıyor |
+| Yarım öğün ve tarif | ✅ Tamam | Geri tuşu ve kamera düğmesi yarım işi sormadan silmiyor | `duzeltme-ogun`, `duzeltme-altyapi` | — |
+| Güvenlik ve dayanıklılık | ✅ Tamam | İçerik kuralı (CSP), kayıt hatasında uyarı, veritabanı açılmazsa beyaz ekran yerine ileti, ilk açılıştan çevrimdışı çalışma | `duzeltme-altyapi`, `offline` | Başlıkların canlıda geldiği yayından sonra görülür. Dolu depolama gerçek cihazda denenmedi |
+| Yayın adımları | ✅ Tamam | `deploy:site` ve GitHub yayını testler geçmeden başlamıyor | Kirli klasörde durduğu denendi | Baştan sona ilk kez bu sürümle koşacak |
+
+Son testte bulunan: iPhone motorunda indirme kartı geç çizilip "Profilsiz başla" düğmesini 70 piksel kaydırıyordu; dokunuş boşa gidebiliyordu. Ekran artık kart belli
+olmadan çizilmiyor, testi eski derlemede kaldı, yenisinde geçti.
+Sayfa açılırken adres değişirse ekran eskisinde kalabiliyordu (1.8.0'da da var); yönlendirici artık dinlemeye başlarken adresi yeniden okuyor, testi aynı biçimde doğrulandı.
+
+Son koşu: 633 birim testi; Chromium 124, WebKit 120 akış testi; görünüm ve erişilebilirlik 48/48 (her ekran üç kez). Atlananlar: fotoğraf seti isteyen, canlı adres isteyen
+ve o motorda çalışmayan testler.
+
+Düzeltilmeyenler: çok büyük yazıda makroların ve 320 piksellik telefonda bazı satırların taşması; hedef 3.000 kcal iken otomatik planın ortalama 2.680 kcal çıkması.
+
+## Önceki istek (2026-12-27): 1.8.0, Yemilo
 
 Ad, adres ve taşımanın ayrıntısı: [docs/yemilo-gecisi.md](docs/yemilo-gecisi.md).
 

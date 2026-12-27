@@ -9,7 +9,7 @@ export function FitNote({ food, profile }: { food: Food; profile: Profile | null
   if (!fits(fit)) {
     return (
       <span className="sub warn-text" style={{ display: 'block' }}>
-        {fit.conflicts.length > 0 ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
+        {fit.conflicts.length > 0 ? t('İçerir ya da içerebilir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
       </span>
     );
   }

@@ -352,22 +352,6 @@ export const QUICK_ADDONS: { foodId: string; measureIndex: number; quantity: num
   { foodId: 'seker', measureIndex: 0, quantity: 1 },
 ];
 
-export const CATEGORY_LABELS: Record<FoodCategory, string> = {
-  kahvalti: t('Kahvaltılık'),
-  corba: t('Çorba'),
-  ana_yemek: 'Ana yemek',
-  sebze: 'Sebze',
-  tahil: t('Tahıl ve ekmek'),
-  et_balik: t('Et, tavuk, balık'),
-  hamur_isi: t('Hamur işi'),
-  salata_meze: 'Salata ve meze',
-  tatli: t('Tatlı'),
-  meyve: 'Meyve',
-  kuruyemis: t('Kuruyemiş'),
-  icecek: t('İçecek'),
-  yag_sos: t('Yağ ve sos'),
-};
-
 export const ALLERGEN_LABELS: Record<AllergenId, string> = {
   gluten: 'Gluten',
   sut: t('Süt'),

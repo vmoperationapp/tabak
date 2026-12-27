@@ -14,7 +14,7 @@ da `com.ziftbase.yemilo`; ilk yüklemeden sonra değiştirilemez.
 
 **Türkçe**
 
-> Yemilo öğün, su ve kilo günlüğünüzdür. Türk mutfağından 144 yemek, ev ölçüleriyle: bir kase, iki dilim, bir kaşık.
+> Yemilo öğün, su ve kilo günlüğünüzdür. Türk mutfağından 158 yemek, ev ölçüleriyle: bir kase, iki dilim, bir kaşık.
 >
 > • Yazın, arayın, barkod okutun ya da fotoğrafını çekin; onaylamadan hiçbir yemek eklenmez.
 > • Kalan enerjinize, beslenme tercihinize ve alerjenlerinize göre örnek tabaklar.
@@ -27,7 +27,7 @@ da `com.ziftbase.yemilo`; ilk yüklemeden sonra değiştirilemez.
 
 **İngilizce**
 
-> Yemilo is your diary for meals, water and weight, with 144 Turkish dishes and 152 American and world dishes in household measures: a bowl, two slices, a spoon.
+> Yemilo is your diary for meals, water and weight, with 158 Turkish dishes and 152 American and world dishes in household measures: a bowl, two slices, a spoon.
 >
 > • Type, search, scan a barcode or take a photo; nothing is added until you confirm.
 > • Sample plates that fit your remaining energy, diet and allergens.

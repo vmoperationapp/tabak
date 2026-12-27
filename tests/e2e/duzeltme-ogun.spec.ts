@@ -196,21 +196,21 @@ test('alerjen uyarısı favoride, porsiyonda, yemek değiştirmede ve hızlı ek
   await put(page, [milkProfile, { store: 'favorites', row: { foodId: 'ayran', createdAt: 1 } }]);
   await page.reload();
   await openAddMeal(page);
-  await expect(page.locator('.dish-row').getByRole('button', { name: /Ayran/ })).toContainText('İçerir: Süt');
+  await expect(page.locator('.dish-row').getByRole('button', { name: /Ayran/ })).toContainText('İçerir ya da içerebilir: Süt');
 
   await page.getByLabel('Yemek ara').fill('cacık');
   await page.locator('#food-results').getByRole('button', { name: 'Cacık' }).first().click();
-  await expect(page.getByRole('dialog')).toContainText('İçerir: Süt');
+  await expect(page.getByRole('dialog')).toContainText('İçerir ya da içerebilir: Süt');
   await page.getByRole('dialog').getByRole('button', { name: 'Öğüne ekle' }).click();
 
-  await expect(page.locator('.addons').getByRole('button', { name: /Ayran/ })).toContainText('İçerir: Süt');
+  await expect(page.locator('.addons').getByRole('button', { name: /Ayran/ })).toContainText('İçerir ya da içerebilir: Süt');
   await expect(page.locator('.addons').getByRole('button', { name: /Zeytinyağı/ })).not.toContainText('İçerir');
 
   await items(page).getByRole('button', { name: /: düzenle$/ }).click();
   await page.getByRole('button', { name: 'Yemeği değiştir' }).click();
   const swap = page.getByRole('dialog', { name: 'Bu hangi yemek?' });
   await swap.getByLabel('Doğru yemeği arayın').fill('yoğurt');
-  await expect(swap.getByRole('button', { name: /^Yoğurt/ }).first()).toContainText('İçerir: Süt');
+  await expect(swap.getByRole('button', { name: /^Yoğurt/ }).first()).toContainText('İçerir ya da içerebilir: Süt');
 
   // Adı değişen yemek "süt içermez" sayılmaz, bilgisi olmadığı yazar
   await swap.getByLabel('Ya da adını yazın').fill('Anne kompostosu');

@@ -61,10 +61,15 @@ export function AiDownload({ className = 'btn-secondary' }: { className?: string
   );
 }
 
-/** Yapay zekâ kapalıyken onu tek dokunuşla indirten kart. Kullanıcı dokunmadan hiçbir dosya inmez. */
-export function AiCard({ place, onReady }: { place: 'welcome' | 'today' | 'photo'; onReady?: () => void }) {
+/** Kart gösterilsin mi; ayarlar okunana kadar boş (undefined). Kart sonradan belirip düğmeleri kaydırmasın diye ekran bunu bekler. */
+export function useAiOffer(): { off: boolean; closed: boolean } | undefined {
   const enabled = useSetting('visionEnabled', false);
   const closed = useSetting('aiCardClosed', false);
+  return enabled === undefined || closed === undefined ? undefined : { off: !enabled, closed };
+}
+
+/** Yapay zekâ kapalıyken onu tek dokunuşla indirten kart. Kullanıcı dokunmadan hiçbir dosya inmez. */
+export function AiCard({ place, offer, onReady }: { place: 'welcome' | 'today' | 'photo'; offer: ReturnType<typeof useAiOffer>; onReady?: () => void }) {
   const { kind } = useVisionSetup();
 
   // İndirme başka ekranda başlamış olabilir: bu kart ekrandayken bitmesi yeter
@@ -76,7 +81,7 @@ export function AiCard({ place, onReady }: { place: 'welcome' | 'today' | 'photo
     last.current = kind;
   });
 
-  if (enabled !== false || closed === undefined || (place === 'today' && closed)) return null;
+  if (!offer?.off || (place === 'today' && offer.closed)) return null;
   return (
     <section className={`ai-card ai-${place}`} aria-label={t('Yapay zekâ')}>
       <p className="ai-text">
