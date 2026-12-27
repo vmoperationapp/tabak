@@ -12,6 +12,8 @@ const NEW = 'https://ziftbase.com/yemilo/';
 const SLOW = { timeout: 25_000 };
 /** Sınanan derleme: yayın klasörü sınanıyorsa o, yoksa Playwright'ın az önce derlediği */
 const BUILD = process.env.YEMILO_URL ? 'dist-site/yemilo' : 'dist';
+/** Canlı site sınanıyorsa iki adres de gerçekten ağdan açılır; yalnız uydurma site ve dışarı istekler yakalanır */
+const LIVE = !!process.env.YEMILO_URL?.startsWith('https://');
 const PHOTO = readFileSync('public/yemek/kuru-fasulye.webp').toString('base64');
 
 async function serve(context: BrowserContext) {
@@ -21,6 +23,7 @@ async function serve(context: BrowserContext) {
     const file = join(BUILD, decodeURIComponent(url.pathname).replace(/^\/(tabak|yemilo)\//, '/').replace(/\/$/, '/index.html'));
     if (url.host === 'baska.example') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>x</title>' });
     if (!['vmoperationapp.github.io', 'ziftbase.com'].includes(url.host)) outside.push(url.href);
+    else if (LIVE) return route.continue();
     else if (existsSync(file) && statSync(file).isFile()) return route.fulfill({ path: file });
     return route.fulfill({ status: 404, body: '' });
   });

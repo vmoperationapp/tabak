@@ -74,14 +74,21 @@ Ad, adres ve taşımanın ayrıntısı: [docs/yemilo-gecisi.md](docs/yemilo-geci
 |---|---|---|---|---|
 | Ad, logo, favicon, PWA bildirimi, ekran başlıkları | ✅ Tamam | Kendi çizimimiz (`public/favicon.svg`); simgeler `@vite-pwa/assets-generator` (MIT) | Bütün ekranlar iki temada yeniden görüntülendi, erişilebilirlik denetimi 0 bulgu | "Yemilo" adının marka kaydı araştırılmadı |
 | SEO ve paylaşım kartı | ✅ Tamam | schema.org; kartta yalnız CC0 ve kamu malı Commons fotoğrafları | Başlık, açıklama, canonical, Open Graph, JSON-LD, site haritası; eski adres `noindex` | `robots.txt` alan adının kökünde durur, ana sayfa projesine ait olduğu için eklenmedi |
-| ziftbase.com/yemilo yapılandırması | 🟡 Yayın onayı bekliyor | cloudflare/workers-sdk (wrangler, MIT/Apache-2.0) | Cloudflare öykünücüsünde adresler, 404, başlıklar, alt klasörde çevrimdışı açılış geçti | Yayın Cloudflare girişine bağlı |
-| Zift Base ana sayfasına ve öteki projelere dokunmama | ✅ Tamam | — | Yapılandırma yalnız `/yemilo` yollarını üstleniyor; ayrı Worker | — |
-| Kayıtların yeni adrese taşınması | ✅ Tamam | Repo yok, kendi kodumuz | `move.test.ts` (4), `move.spec.ts` (4, iki tarayıcı): 99 öğün, 135 su, 20 kilo ve fotoğraf birebir geldi; eskisi değişmedi | Gerçek telefonda denenmedi. iPhone ana ekranında dosyayla taşınır |
-| Eski adresin açık kalması | ✅ Tamam | — | Eski adres derlemesi ayrı denetlendi: adı "Tabak", taşıma şeridi var, yönlendirme yok | Herkes taşıyana kadar açık |
+| ziftbase.com/yemilo yapılandırması ve yayın | ✅ Tamam | cloudflare/workers-sdk (wrangler, MIT/Apache-2.0) | 2026-12-27'de yayınlandı. Canlı adreste Chromium 69, WebKit 67 test geçti; birer test yavaş inen dosya yüzünden kaldı, tek başına yeniden koşunca geçti | Gerçek telefonda denenmedi |
+| Zift Base ana sayfasına ve öteki projelere dokunmama | ✅ Tamam | — | Yayından önce ve sonra alınan kopyalar birebir aynı: ziftbase.com, www, zunocheck.com, mockplacer.com, son-kale.pages.dev | — |
+| Kayıtların yeni adrese taşınması | ✅ Tamam | Repo yok, kendi kodumuz | `move.test.ts` (4), `move.spec.ts` (4, iki tarayıcı): 99 öğün, 135 su, 20 kilo ve fotoğraf birebir geldi; eskisi değişmedi. Yayından sonra aynı deneme gerçek iki site arasında, iki tarayıcı motorunda da geçti (örnek kayıtlarla) | Gerçek telefonda denenmedi. iPhone ana ekranında dosyayla taşınır |
+| Eski adresin açık kalması | ✅ Tamam | — | Eski adres derlemesi ayrı denetlendi: adı "Tabak", taşıma şeridi var, yönlendirme yok; canlıda da görüldü | Herkes taşıyana kadar açık |
 | Mağaza hazırlığı | 🟡 Kısmi | — | Uygulama kimliği `com.ziftbase.yemilo`; metinler [docs/magaza.md](docs/magaza.md), uzunlukları testle denetleniyor | Mağaza hesabı, imza, gerçek telefon görüntüleri |
 
 Bulunup düzeltilenler: kullanılmayan 14 MB'lık WASM dosyası her yayına giriyordu, çıkarıldı. iPhone motorunda taşıma, kayıtları tek tek okuduğu için 7 saniyeyi aşıyordu; tablo bir
 seferde okunuyor. Uzun süreli önbellek başlığı 404 yanıtlarına da uygulanıyordu, kaldırıldı. iPhone ana ekranında tek dokunuşla taşıma kayıtları görünmez bir alana yazardı; orada yalnız dosya yolu var.
+
+Canlıda çıkan ve düzeltilenler: Cloudflare sayfaya kendi ziyaretçi analizi betiğini ekliyordu, yalnız Yemilo sayfalarında engellendi. `http://` ile açılan sayfa
+`https://` adresine geçmiyordu, kayıtlar ikiye bölünebilirdi; artık geçiyor. İkisini `tests/e2e/live.spec.ts` her yayından sonra denetler.
+
+Açık kalan gözlem: canlı testlerde büyük dosyalar ara sıra yavaş indi (4,6 MB'lık etiket dosyaları genelde 0,5 sn, bir kez 52 sn) ve karşılama fotoğrafları 15 ziyaretin
+birinde boş göründü. Nedeni kanıtlanamadı; hepsi yoğun test sırasında oldu. Tam kurulum yeni adreste 11-19 sn, eski adreste 22-38 sn (üçer ölçüm). Etiket okuyucu ilk
+inişte "%0" gösterip bekliyor, indirdiğini söylemiyor.
 
 ## Önceki istek (2026-12-27): 1.7.0, arayüzün yeniden tasarımı
 

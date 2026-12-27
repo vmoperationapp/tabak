@@ -29,6 +29,9 @@ gizlilik sözüyle çeliştiği için yalnız Yemilo sayfalarında `Cache-Contro
 testte yakalandı, `tests/e2e/live.spec.ts` her yayından sonra denetler. Cloudflare'in ağ hatası bildirimi (NEL başlığı) alan adının ortak ayarıdır ve kapatılmadı;
 Gizlilik ekranında yazar.
 
+**http:** alan adının "her zaman https" ayarı kapalı ve öteki projeleri de etkileyeceği için açılmadı. `index.html` başındaki küçük betik yalnız Yemilo'yu
+`https://` adresine çevirir.
+
 ## Kayıtların taşınması
 
 Kayıtlar tarayıcıda, adrese bağlı durur; yeni adres onları göremez. İki yol var, ikisi de `#/tasi` ekranında:
@@ -85,6 +88,12 @@ Testleri o adrese ya da canlıya karşı koşmak için:
 
 ```powershell
 $env:YEMILO_URL = 'https://ziftbase.com/yemilo/'; npx playwright test
+```
+
+Yayın bitince bu bilgisayardaki Cloudflare girişini kapat (sonraki yayında yeniden giriş istenir):
+
+```powershell
+npx wrangler@4.177.0 logout
 ```
 
 ## Geri alma
