@@ -96,16 +96,20 @@ export function sendRecords(on: (s: SendState) => void, version: string): () => 
     if (gone) end({ step: 'closed' });
     gone = win.closed;
   }, 700);
+  // Yeni sayfa saniyede bir "hazir" der; büyük yedek her seferinde yeniden gönderilmesin. Sayfa yenilenirse 10 sn sonra bir daha verilir.
+  let sentAt = -Infinity;
   function hear(e: MessageEvent) {
     if (e.origin !== NEW_ORIGIN || e.source !== win || e.data?.tag !== TAG) return;
     clearTimeout(silent);
-    if (e.data.type === 'hazir') {
+    if (e.data.type === 'hazir' && performance.now() - sentAt > 10_000) {
+      sentAt = Infinity;
       on({ step: 'sending' });
       packed.then(
         (p) => {
           if (over) return;
           if (p.errors) return end({ step: 'error', errors: p.errors });
           win!.postMessage({ tag: TAG, type: 'veri', json: p.json, extra: p.extra }, NEW_ORIGIN);
+          sentAt = performance.now();
         },
         () => end({ step: 'error', errors: [] }),
       );

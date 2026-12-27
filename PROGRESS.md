@@ -1,6 +1,6 @@
 # İlerleme
 
-Son güncelleme: 2026-12-27, sürüm **1.7.0** (tasarım).
+Son güncelleme: 2026-12-27, sürüm **1.8.0** (Yemilo adı, yeni adres, kayıt taşıma).
 
 **P0–P3'ün 55 görevi ve 11 ek doğrulama tek listede: [docs/kontrol-listesi.md](docs/kontrol-listesi.md).** Her satırda durum, yararlanılan repo, kod dosyaları,
 test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test turu ve düzeltilen hatalar durur.
@@ -66,7 +66,24 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | iOS ve Android derlemesi, gerçek cihaz testi | 🟡 Kısmi | `ionic-team/capacitor` (MIT) | İkisi de GitHub'da derleniyor; Android öykünücüsünde 11/11 deneme, iPhone simülatöründe temel akış geçti (`docs/native.md`) | Gerçek telefon testi; mağaza için Apple ve Google hesapları |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
 
-## Son istek (2026-12-27): 1.7.0, arayüzün yeniden tasarımı
+## Son istek (2026-12-27): 1.8.0, Yemilo
+
+Ad, adres ve taşımanın ayrıntısı: [docs/yemilo-gecisi.md](docs/yemilo-gecisi.md).
+
+| Görev | Durum | Yararlanılan kaynak | Gerçek test sonucu | Kalan eksik |
+|---|---|---|---|---|
+| Ad, logo, favicon, PWA bildirimi, ekran başlıkları | ✅ Tamam | Kendi çizimimiz (`public/favicon.svg`); simgeler `@vite-pwa/assets-generator` (MIT) | Bütün ekranlar iki temada yeniden görüntülendi, erişilebilirlik denetimi 0 bulgu | "Yemilo" adının marka kaydı araştırılmadı |
+| SEO ve paylaşım kartı | ✅ Tamam | schema.org; kartta yalnız CC0 ve kamu malı Commons fotoğrafları | Başlık, açıklama, canonical, Open Graph, JSON-LD, site haritası; eski adres `noindex` | `robots.txt` alan adının kökünde durur, ana sayfa projesine ait olduğu için eklenmedi |
+| ziftbase.com/yemilo yapılandırması | 🟡 Yayın onayı bekliyor | cloudflare/workers-sdk (wrangler, MIT/Apache-2.0) | Cloudflare öykünücüsünde adresler, 404, başlıklar, alt klasörde çevrimdışı açılış geçti | Yayın Cloudflare girişine bağlı |
+| Zift Base ana sayfasına ve öteki projelere dokunmama | ✅ Tamam | — | Yapılandırma yalnız `/yemilo` yollarını üstleniyor; ayrı Worker | — |
+| Kayıtların yeni adrese taşınması | ✅ Tamam | Repo yok, kendi kodumuz | `move.test.ts` (4), `move.spec.ts` (4, iki tarayıcı): 99 öğün, 135 su, 20 kilo ve fotoğraf birebir geldi; eskisi değişmedi | Gerçek telefonda denenmedi. iPhone ana ekranında dosyayla taşınır |
+| Eski adresin açık kalması | ✅ Tamam | — | Eski adres derlemesi ayrı denetlendi: adı "Tabak", taşıma şeridi var, yönlendirme yok | Herkes taşıyana kadar açık |
+| Mağaza hazırlığı | 🟡 Kısmi | — | Uygulama kimliği `com.ziftbase.yemilo`; metinler [docs/magaza.md](docs/magaza.md), uzunlukları testle denetleniyor | Mağaza hesabı, imza, gerçek telefon görüntüleri |
+
+Bulunup düzeltilenler: kullanılmayan 14 MB'lık WASM dosyası her yayına giriyordu, çıkarıldı. iPhone motorunda taşıma, kayıtları tek tek okuduğu için 7 saniyeyi aşıyordu; tablo bir
+seferde okunuyor. Uzun süreli önbellek başlığı 404 yanıtlarına da uygulanıyordu, kaldırıldı. iPhone ana ekranında tek dokunuşla taşıma kayıtları görünmez bir alana yazardı; orada yalnız dosya yolu var.
+
+## Önceki istek (2026-12-27): 1.7.0, arayüzün yeniden tasarımı
 
 Önce/sonra görüntüleri, tasarım sistemi ve ekran ekran değişenler: [docs/tasarim.md](docs/tasarim.md).
 

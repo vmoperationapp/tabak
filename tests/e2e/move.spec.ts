@@ -10,13 +10,15 @@ const OLD = 'https://vmoperationapp.github.io/tabak/';
 const NEW = 'https://ziftbase.com/yemilo/';
 // Windows'taki WebKit derlemesi satır başına ~15 ms yazar; yüzlerce kayıt bu yüzden birkaç saniye sürer
 const SLOW = { timeout: 25_000 };
+/** Sınanan derleme: yayın klasörü sınanıyorsa o, yoksa Playwright'ın az önce derlediği */
+const BUILD = process.env.YEMILO_URL ? 'dist-site/yemilo' : 'dist';
 const PHOTO = readFileSync('public/yemek/kuru-fasulye.webp').toString('base64');
 
 async function serve(context: BrowserContext) {
   const outside: string[] = [];
   await context.route(/^https?:\/\/(?!localhost)/, (route) => {
     const url = new URL(route.request().url());
-    const file = join('dist', decodeURIComponent(url.pathname).replace(/^\/(tabak|yemilo)\//, '/').replace(/\/$/, '/index.html'));
+    const file = join(BUILD, decodeURIComponent(url.pathname).replace(/^\/(tabak|yemilo)\//, '/').replace(/\/$/, '/index.html'));
     if (url.host === 'baska.example') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>x</title>' });
     if (!['vmoperationapp.github.io', 'ziftbase.com'].includes(url.host)) outside.push(url.href);
     else if (existsSync(file) && statSync(file).isFile()) return route.fulfill({ path: file });

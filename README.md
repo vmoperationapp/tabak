@@ -1,6 +1,6 @@
-# Tabak
+# Yemilo
 
-Aile ve arkadaşlar için Türkçe beslenme, su ve kilo günlüğü. Telefondan tek bağlantıyla açılır, ana
+Bir [Zift Base](https://ziftbase.com) ürünü; 1.8.0'a kadar adı Tabak'tı. Türkçe ve İngilizce beslenme, su ve kilo günlüğü: **https://ziftbase.com/yemilo/** Telefondan tek bağlantıyla açılır, ana
 ekrana eklenir, ilk yüklemeden sonra çevrimdışı çalışır. Sunucu, hesap ve ücretli servis yoktur:
 herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedDB) tutulur.
 
@@ -91,35 +91,21 @@ Görsel model ölçümü isteğe bağlıdır; depoda olmayan yerel değerlendirm
 $env:VISION_E2E = '1'; npx playwright test vision
 ```
 
-## GitHub Pages'te ücretsiz yayınlama
+## Yayınlama
 
-1. GitHub'da yeni bir depo oluşturun (ör. `tabak`). Ücretsiz hesapta Pages için depo **public** olmalıdır.
-   Depoda yalnızca uygulama kodu ve sentetik test verisi vardır; kişisel kayıtlar hiçbir zaman depoya girmez.
-2. Bu klasörü depoya gönderin (iş akışı `main` dalını yayınlar):
+Uygulama **https://ziftbase.com/yemilo/** adresinde, Cloudflare'in ücretsiz planında durağan dosya olarak durur:
 
-   ```powershell
-   git add -A; git commit -m "Tabak ilk sürüm"; git branch -M main
-   ```
+```powershell
+npm run deploy:site
+```
 
-   ```powershell
-   git remote add origin https://github.com/<kullanici-adi>/tabak.git
-   ```
-
-   ```powershell
-   git push -u origin main
-   ```
-
-3. Depoda **Settings → Pages → Build and deployment → Source** alanını **GitHub Actions** yapın.
-4. `.github/workflows/deploy.yml` her `main` gönderiminde birim testlerini çalıştırır, derler ve yayınlar.
-   **Actions** sekmesinde iş bittiğinde adres `https://<kullanici-adi>.github.io/tabak/` olur.
-   Bu bağlantıyı aile ve arkadaşlarınızla paylaşın.
-
-Taban yolu depo adından otomatik belirlenir (`<kullanici-adi>.github.io` adlı depoda kök `/` kullanılır).
-Özel alan adı gerekmez. Yeni sürüm yayınlandığında uygulama içinde “Güncelle” şeridi çıkar.
+Eski adres https://vmoperationapp.github.io/tabak/ kayıtlar taşınana kadar açık kalır; `main` dalına her gönderimde `.github/workflows/deploy.yml` onu da
+günceller. İlk giriş, geri alma, kayıtların nasıl taşındığı ve Zift Base'in öteki sayfalarından nasıl ayrı durduğu: [docs/yemilo-gecisi.md](docs/yemilo-gecisi.md).
+Depoda yalnız uygulama kodu ve sentetik test verisi vardır; kişisel kayıtlar hiçbir zaman depoya girmez. Yeni sürümde uygulama içinde “Güncelle” şeridi çıkar.
 
 ## Telefona kurulum (ana ekrana ekleme)
 
-**iPhone (Safari):** bağlantıyı Safari'de açın → alttaki **Paylaş** düğmesi → **Ana Ekrana Ekle** → **Ekle**.
+**iPhone (Safari):** https://ziftbase.com/yemilo/ adresini Safari'de açın → alttaki **Paylaş** düğmesi → **Ana Ekrana Ekle** → **Ekle**.
 Uygulamayı ana ekrandaki simgeden açın. Safari, ana ekrana eklenmemiş sitelerin verilerini uzun süre
 kullanılmadığında silebilir; ana ekrana eklemek ve düzenli yedek almak bu riski azaltır. Kamera ilk
 kullanımda izin ister.
@@ -132,7 +118,7 @@ Her iki durumda da ilk açılıştan sonra uygulama internetsiz çalışır.
 ## iOS ve Android uygulaması (deneme)
 
 Aynı kod Capacitor ile yerel uygulama olarak da paketlenebilir. Projeler `android/` ve `ios/` altında. Android deneme APK'sı ve iOS
-simülatör sürümü GitHub Actions'ta derlenip öykünücüde deneniyor; gerçek telefonda denenmedi, mağazaya gönderilmedi. Ayrıntı ve kalan işler: [docs/native.md](docs/native.md).
+simülatör sürümü GitHub Actions'ta derlenip öykünücüde deneniyor; gerçek telefonda denenmedi, mağazaya gönderilmedi. Ayrıntı ve kalan işler: [docs/native.md](docs/native.md); mağaza metinleri: [docs/magaza.md](docs/magaza.md).
 
 ```powershell
 npm run build:native
@@ -150,6 +136,7 @@ npm run build:native
 - **Geri yükleme:** dosya önce tamamen doğrulanır ve içeriği gösterilir; onaylamadan hiçbir şey
   değişmez. Bozuk veya başka bir dosya mevcut kayıtlara dokunmaz. Tam yedek geri yüklenince bu
   cihazdaki kayıtların yerini alır.
+- **Eski Tabak adresinden taşıma:** eski uygulamadaki “Taşı” şeridine dokunun; kayıtlar yeni adrese eklenir ve tek tek doğrulanır, eskisi silinmez.
 - **Başka telefona taşıma:** eski telefonda yedek alın → dosyayı yeni telefona aktarın → yeni telefonda
   uygulamayı açıp yedeği geri yükleyin.
 - **Tüm verileri sil:** onay için “SİL” yazmak gerekir; geri alınamaz.
@@ -178,6 +165,7 @@ public/yemek/          örnek yemek fotoğrafları (scripts/yemek-foto.mjs)
 public/models/         görsel model (97 MB, 5 parça), yemek etiketlerinin vektörleri (docs/kendi-model.md) ve tabağı ayıran ağ (docs/tabak-analizi.md)
 dev/ai-lab/            yapay zekâ test modu, yalnız `npm run dev` (docs/ai-test-modu.md)
 android/, ios/         Capacitor projeleri (docs/native.md)
+site/, wrangler.jsonc   ziftbase.com/yemilo yayını (docs/yemilo-gecisi.md)
 scripts/               ORT kopyalama, lisans listesi, besin verisi üretimi, görsel model ve değerlendirme betikleri
 tests/unit, tests/e2e  Vitest ve Playwright testleri
 PROGRESS.md            özet, kabul kriterleri, son test turu, düzeltilen hatalar

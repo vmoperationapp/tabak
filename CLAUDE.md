@@ -1,7 +1,7 @@
-# Tabak: proje notları (Claude için)
+# Yemilo: proje notları (Claude için)
 
-Türkçe, cihazda çalışan beslenme, su ve kilo takip PWA'sı. Kullanıcılar: geliştirici, ailesi ve
-arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtlarını görür.
+Yemilo (eski adı Tabak), Zift Base'in ayrı bir ürünü: cihazda çalışan, Türkçe ve İngilizce beslenme, su ve kilo takip PWA'sı. Kullanıcılar: geliştirici, ailesi ve
+arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresini açar; her cihaz kendi kayıtlarını görür.
 Çalıştırma ve yayınlama adımları README.md'de; her görevin durumu, kaynağı ve test sonucu docs/kontrol-listesi.md, test turu ve hatalar PROGRESS.md içinde.
 
 ## Kesin kurallar
@@ -29,12 +29,20 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - `scripts/multimodal-bench.mjs calistir` gerçek para harcar: kullanıcı onayı, onun anahtarı ve `--tavan` olmadan çalıştırma
   (`docs/multimodal-karsilastirma.md`).
 
+## Ad ve adres (1.8.0, `docs/yemilo-gecisi.md`)
+
+- Yeni adres Cloudflare'de durağan dosya (`wrangler.jsonc`, `site/`, `npm run deploy:site`), yalnız `/yemilo` yolu. Zift Base'in ana sayfasına (`ziftbase` Pages) ve aynı Cloudflare
+  hesabındaki öteki projelere DOKUNMA. Eski adres (GitHub Pages, `/tabak/`) kayıtlar taşınana kadar açık kalır: `main`e gönderim onu günceller; kapatma, yönlendirme koyma.
+- Kayıtlar adrese bağlıdır. Taşıma `src/lib/move.ts`, `src/lib/site.ts`, `#/tasi` (`src/screens/Move.tsx`): eskisi silinmez, birleştirilir, her satır yeniden okunup karşılaştırılır.
+- İçeride `tabak` kalan adlar (veritabanı, `tabak-*` anahtar ve önbellekler, `tabak-yedek` biçimi, .ics kimlikleri, depo adı) bilerek duruyor; DEĞİŞTİRME, kayıtlar ve eski yedekler açılmaz.
+- Logo `public/favicon.svg`; aynı çizim `src/components/Brand.tsx` içinde. Simgeler `npx pwa-assets-generator`, paylaşım kartı `scripts/paylas-gorseli.mjs`. Mağaza metinleri `docs/magaza.md`.
+
 ## Teknik kararlar
 
 - Vite 8 + React 19 + TypeScript 7, vite-plugin-pwa (generateSW, `registerType: 'prompt'`).
-- Hash yönlendirme (`src/lib/router.ts`): GitHub Pages'te sunucu yönlendirmesi gerekmez.
+- Hash yönlendirme (`src/lib/router.ts`): alt klasörde sunucu yönlendirmesi gerekmez.
   Rotalar: `#/`, `#/gun/YYYY-AA-GG`, `#/ekle?tarih&ogun&oneri&olcek&yemek&plan&planid`, `#/ogun/<id>`, `#/gecmis`,
-  `#/rapor?tur=hafta|ay&gun`, `#/plan?bas`, `#/alisveris`, `#/tarif[/yeni|/<id>[/duzenle]]`, `#/kilo`,
+  `#/tasi`, `#/rapor?tur=hafta|ay&gun`, `#/plan?bas`, `#/alisveris`, `#/tarif[/yeni|/<id>[/duzenle]]`, `#/kilo`,
   `#/ayarlar[/profil|su|tercihler|yemekler|yedek|hatirlatici|gorsel|gizlilik|hatalar|hakkinda]`.
 - Veri: Dexie (IndexedDB) `src/lib/db.ts`, şema sürüm 3. Tablolar: profile, meals, foods (özel, barkodlu ve
   kişisel tarifler), photos, water, dayNotes, weights, settings, favorites, plans, shopping, errors (yedeğe girmez).
@@ -162,7 +170,7 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   ölçüm betiklerinde (worker'da OffscreenCanvas istiyor, WebKit'te çalışmadı).
 - ONNX Runtime WASM (tek iş parçacıklı, düz sürüm) `scripts/copy-ort.mjs` ile `public/ort/<sürüm>/`
   altına kopyalanır (gitignore), CDN kullanılmaz. Vite'ın eklediği asyncify WASM derlemeden atılır.
-- Model önbelleği `tabak-gorsel-siglip2` (`MODEL_CACHE`); eski `tabak-transformers` yenisi inince silinir (`OLD_CACHES`). Aynı github.io kökündeki
+- Model önbelleği `tabak-gorsel-siglip2` (`MODEL_CACHE`); eski `tabak-transformers` yenisi inince silinir (`OLD_CACHES`). Aynı kökteki (github.io, ziftbase.com)
   başka uygulamalarla karışmasın diye silme yalnız `tabak-*` önbelleklerine dokunur. Eski kullanıcıya habersiz yeni model indirilmez, sorulur.
 - Eşik: ilk öneri `MIN_BEST = 0.07` altındaysa "tanınamadı" (sahte sonuç yok), sonrakiler `MIN_SCORE = 0.04`. Yalnız eğitim fotoğraflarıyla seçildi
   (`head-train.py cv-esik`). Önerilen yemek ancak kullanıcı dokununca eklenir.
@@ -172,6 +180,8 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 - `npm test`: Vitest birim testleri (`tests/unit`, fake-indexeddb, TZ=Europe/Istanbul). Ayrıntılı sonuç `.vitest/json/output.json`, her çalıştırmada yenilenir.
 - `tests/e2e/gorunum.spec.ts`: bütün ekranlar iki temada 360 px'te taşma, fotoğraf ve axe WCAG 2.2 AA denetimi; Windows'ta ayrıca `tests/e2e/gorunum/` görüntüleriyle karşılaştırma. Tasarım
   bilerek değiştiyse `npx playwright test gorunum --update-snapshots`. Örnek kayıtlar `scripts/ornek-veri.mjs`; bütün ekranların görüntüsü `scripts/ekranlar.mjs`.
+- Tarayıcı testleri canlıdaki gibi `/yemilo/` altında koşar; adresler `./` ile açılır. `YEMILO_URL` verilirse derlemeden o adrese karşı koşar (`localhost` yaz, `127.0.0.1` değil).
+- Git Bash `BASE_PATH=/x/` değerini Windows yoluna çevirir; elle denerken `MSYS2_ENV_CONV_EXCL=BASE_PATH` ekle.
 - Açık bir `vite preview` varsa Playwright kendi sunucusunu başlatamaz; önce kapat.
 - `npm run test:e2e`: Playwright, Pixel 7 (Chromium) + iPhone 13 (WebKit), üretim derlemesine
   karşı (`npm run build && npm run preview`, port 4173, sunucu her seferinde yeniden kurulur).

@@ -138,7 +138,7 @@ function MoveOut() {
           <div role="status">{busy && <p className="muted">{SEND_TEXT[state.step as 'opening']}</p>}</div>
           {state?.step === 'blocked' && <Problem title={t('Tarayıcı yeni sayfayı açtırmadı. Aşağıdaki gibi dosyayla taşıyın.')} />}
           {state?.step === 'silent' && <Problem title={t('Yeni sayfadan ses gelmedi. Açılmadıysa aşağıdaki gibi dosyayla taşıyın.')} />}
-          {state?.step === 'closed' && <Problem title={t('Yemilo sayfası taşıma bitmeden kapandı. Buradaki kayıtlarınız duruyor; yeniden deneyin.')} />}
+          {state?.step === 'closed' && <Problem title={t('Yemilo sayfası taşıma bitmeden kapandı. Buradaki kayıtlarınız duruyor; yeniden deneyin ya da dosyayla taşıyın.')} />}
           {state?.step === 'error' && <Problem title={t('Taşıma tamamlanamadı. Buradaki kayıtlarınız değişmedi.')} errors={state.errors} />}
         </>
       )}

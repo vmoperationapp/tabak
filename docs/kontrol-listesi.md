@@ -1,6 +1,6 @@
 # Ana geliştirme kontrol listesi
 
-Denetim tarihi: 2026-12-26, sürüm 1.6.0; tasarım satırları (P0.20, E.11) 2026-12-27, sürüm 1.7.0. Durumlar koda, testlere ve ölçümlere bakılarak verildi. Önceki sürüme (1.5.0) göre değişenler listenin sonunda.
+Denetim tarihi: 2026-12-26, sürüm 1.6.0; tasarım satırları (P0.20, E.11) 2026-12-27, sürüm 1.7.0. 1.8.0'da ad ve adres değişti (Yemilo, ziftbase.com/yemilo); görev durumları aynı, ayrıntı PROGRESS.md'de. Durumlar koda, testlere ve ölçümlere bakılarak verildi. Önceki sürüme (1.5.0) göre değişenler listenin sonunda.
 
 Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, dosya aktarımı ve PWA kısayolu asıl görevin yerine geçmez.
 

@@ -1,0 +1,93 @@
+# Yemilo'ya geçiş: ad, adres ve kayıtlar
+
+1.8.0'da Tabak'ın adı **Yemilo**, adresi **https://ziftbase.com/yemilo/** oldu. Yemilo, Zift Base çatısı altında ayrı bir üründür. Uygulama
+baştan yazılmadı; aynı kod iki adreste çalışır.
+
+| | Yeni | Eski |
+|---|---|---|
+| Adres | https://ziftbase.com/yemilo/ | https://vmoperationapp.github.io/tabak/ |
+| Barındırma | Cloudflare, `yemilo` adlı Worker, yalnız durağan dosya | GitHub Pages, `main` dalı |
+| Yayın | `npm run deploy:site` | `main` dalına gönderince (`deploy.yml`) |
+| Ana ekran adı | Yemilo | Tabak (ikisi yan yana dururken karışmasın diye) |
+| Arama motorları | Listelenir | `noindex`; canonical yeni adresi gösterir |
+
+## Zift Base'in öteki sayfaları
+
+`ziftbase.com` ana sayfası ayrı bir Cloudflare projesidir (`ziftbase`, Pages). `wrangler.jsonc` yalnız iki yolu üstlenir: `ziftbase.com/yemilo` ve
+`ziftbase.com/yemilo/*`. Geri kalan her adres eskisi gibi Pages projesine gider. `www.ziftbase.com/yemilo` küçük bir Worker ile (`site/www/`)
+`www`'suz adrese yönlenir; yoksa kayıtlar iki adrese bölünürdü.
+
+Maliyet: durağan dosya istekleri Cloudflare'in ücretsiz planında bedavadır. Yönlendirme Worker'ı hesabın günlük 100.000 ücretsiz isteğini
+öteki Worker'larla paylaşır; yalnız `www` ile yazan ziyaretçide çalışır.
+
+**Bilinmesi gereken:** tarayıcı kayıtları yola değil alan adına bağlar. İleride `ziftbase.com` altına konan başka bir uygulama aynı kayıt alanını
+paylaşır. Yemilo'nun adları (`tabak` veritabanı, `tabak-*` önbellekler) kendine özeldir ve yalnız onlara dokunur. `ziftbase.com` köküne bir gün service
+worker konursa kapsamı `/yemilo/` yolunu yönetmemeli; Yemilo'nunki daha dar olduğu için önceliklidir.
+
+## Kayıtların taşınması
+
+Kayıtlar tarayıcıda, adrese bağlı durur; yeni adres onları göremez. İki yol var, ikisi de `#/tasi` ekranında:
+
+1. **Tek dokunuşla.** Eski adresteki "Taşı" düğmesi yeni adresi yeni bir sayfada açar; iki sayfa aynı tarayıcıda `postMessage` ile konuşur. Kayıt
+   internete çıkmaz.
+2. **Dosyayla.** Eski uygulamada "Dosyayı kaydet", yenisinde ilk ekrandaki "Tabak'taki kayıtlarımı getir". Sayfa açılamazsa ve iPhone ana ekranında
+   bu yol kullanılır: iPhone, ana ekrandaki her uygulamaya ayrı kayıt alanı verir.
+
+Güvenceler (`src/lib/move.ts`):
+
+- Eski adresteki hiçbir kayıt silinmez veya değişmez. Kendiliğinden yönlendirme de yoktur.
+- İki sayfa yalnız birbirinin adresinden ve penceresinden gelen iletiyi dinler. Gelen veri yedekle aynı doğrulamadan geçer.
+- Önce ne geldiği gösterilir; onaylanmadan yazılmaz.
+- Yeni adresteki kayıtlar silinmez, gelenler eklenir. Aynı kayıt iki yerde varsa son düzenlenen kalır. Hepsi tek işlemdir: hata olursa hiçbiri yazılmaz.
+- Yazıldıktan sonra her satır ve her fotoğrafın her baytı veritabanından yeniden okunup karşılaştırılır. Ancak hepsi tutarsa "taşındı" denir.
+- Taşımadan sonra eski adrese kayıt girilirse sayısı gösterilir; yeniden taşınınca yalnız onlar eklenir.
+
+Taşınmayanlar: indirilmiş görsel model (yeni adreste bir kez daha iner, kullanıcıya söylenir) ve hata günlüğü.
+
+Test: `tests/unit/move.test.ts` (4), `tests/e2e/move.spec.ts`. Tarayıcı testi iki gerçek adresi derlenmiş dosyalarla açar: 99 öğün, 135 su, 20 kilo,
+fotoğraf, plan ve tarifler birebir gelir; onaysız kapanan sayfa, bozuk dosya ve yabancı bir site kaydı değiştirmez.
+
+## Kodda eski kalan adlar
+
+`tabak` veritabanı, `tabak-*` önbellek ve ayar anahtarları, `tabak-yedek` dosya biçimi, takvim etkinliklerinin kimlikleri ve GitHub deposunun adı
+**bilerek** değişmedi. Değişirlerse eski adresteki kayıtlar, eski yedekler ve eski bağlantı çalışmaz. Kullanıcı bunları görmez.
+
+## Yayınlama
+
+İlk kez, Cloudflare'e giriş (tarayıcıda onay ister):
+
+```powershell
+npx wrangler@4.177.0 login
+```
+
+Derle ve yayınla:
+
+```powershell
+npm run deploy:site
+```
+
+Önce yerelde, Cloudflare'in öykünücüsünde denemek için:
+
+```powershell
+npm run build:site
+```
+
+```powershell
+npx wrangler@4.177.0 dev --port 8799
+```
+
+Testleri o adrese ya da canlıya karşı koşmak için:
+
+```powershell
+$env:YEMILO_URL = 'https://ziftbase.com/yemilo/'; npx playwright test
+```
+
+## Geri alma
+
+- Yeni sürüm bozuksa: `npx wrangler@4.177.0 rollback` bir önceki sürüme döner.
+- Yeni adres tümüyle kapatılacaksa Cloudflare'de `yemilo` Worker'ının iki yolu silinir; ana sayfa etkilenmez. Eski adres zaten açıktır.
+
+## Eski adres ne zaman kapanır?
+
+Şimdilik kapanmaz. Herkesin telefonunda taşımanın bittiği tek tek görülmeden kapatılmaz; analiz olmadığı için bunu uygulama söyleyemez, kişilere sormak
+gerekir. Eski şerit "Kayıtlarınız Yemilo'ya taşındı" diyorsa o telefon tamamdır.

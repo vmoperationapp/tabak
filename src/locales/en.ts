@@ -1058,7 +1058,7 @@ export const EN: Record<string, string> = {
   'Kayıtlarımı Yemilo’ya taşı': 'Move my entries to Yemilo',
   'Tarayıcı yeni sayfayı açtırmadı. Aşağıdaki gibi dosyayla taşıyın.': 'The browser did not allow the new page. Move with a file as shown below.',
   'Yeni sayfadan ses gelmedi. Açılmadıysa aşağıdaki gibi dosyayla taşıyın.': 'The new page has not answered. If it did not open, move with a file as shown below.',
-  'Yemilo sayfası taşıma bitmeden kapandı. Buradaki kayıtlarınız duruyor; yeniden deneyin.': 'The Yemilo page closed before the move finished. Your entries here are safe; try again.',
+  'Yemilo sayfası taşıma bitmeden kapandı. Buradaki kayıtlarınız duruyor; yeniden deneyin ya da dosyayla taşıyın.': 'The Yemilo page closed before the move finished. Your entries here are safe; try again or move with a file.',
   'Taşıma tamamlanamadı. Buradaki kayıtlarınız değişmedi.': 'The move could not be completed. Your entries here did not change.',
   'Ana ekrana ekleyecekseniz: dosyayla': 'If you will add it to the Home Screen: with a file',
   'Olmazsa: dosyayla taşı': 'If that does not work: move with a file',

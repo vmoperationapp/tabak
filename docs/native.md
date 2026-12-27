@@ -81,7 +81,7 @@ altında çıkar ve telefona elle kurulabilir; deneme imzası taşır, güncelle
 | Hatırlatıcı | Gerçek bildirim (`@capacitor/local-notifications`, MIT); web'de takvim dosyası |
 | Kilo alma | Health Connect veya Apple Sağlık'tan (`@capgo/capacitor-health`, MPL-2.0), yalnız kilo ve yalnız okuma; web'de dosyadan |
 | Ana ekrana ekleme yardımı | Gizli |
-| Gizlilik ekranı | GitHub Pages ve model indirme satırları gizli |
+| Gizlilik ekranı | Barındırma ve model indirme satırları gizli |
 
 Koddaki ayrım tek sabittir: `__NATIVE__` (`vite build --mode native`). Web derlemesinde false olduğu için bu kod web paketine girmez.
 
@@ -105,7 +105,7 @@ Koddaki ayrım tek sabittir: `__NATIVE__` (`vite build --mode native`). Web derl
 | Mağaza imzası ve AAB/IPA | 🔵 hesap ve imza anahtarı gerekiyor |
 | Gerçek ana ekran widget'ı | ❌ Kotlin (Glance) ve Swift (WidgetKit) ile ayrıca yazılır |
 | Söyleyerek ekleme | ❌ web görünümünde yok; denenen cihaz içi modeller yetersiz ([konusma.md](konusma.md)). Klavyenin mikrofonu çalışır |
-| Web sürümündeki kayıtları taşıma | Yedek dosyasıyla; otomatik geçiş yok |
+| Web sürümündeki kayıtları taşıma | Yedek dosyasıyla (ilk ekranda "Tabak'taki kayıtlarımı getir"); otomatik geçiş yok |
 
 Sağlık eklentisi için bakılan öteki projeler: [mley/capacitor-health](https://github.com/mley/capacitor-health) (MIT),
 [Flomentum-Solutions/capacitor-health-extended](https://github.com/Flomentum-Solutions/capacitor-health-extended) (MIT). Seçilen: [Cap-go/capacitor-health](https://github.com/Cap-go/capacitor-health).
@@ -115,4 +115,5 @@ Sağlık eklentisi için bakılan öteki projeler: [mley/capacitor-health](https
 - Bir Android telefonda deneme APK'sını kurup yukarıdaki yedi maddeye bakmak.
 - Android'i aileye mağazasız vermek: Google'ın ücretsiz [sınırlı dağıtım hesabı](https://developer.android.com/developer-verification/guides/limited-distribution) (50 cihaza kadar).
 - iPhone'da denemek: Apple Developer üyeliği, yılda 99 $. Mağaza: Google için bir kez 25 $.
-- `appId` şu an `io.github.vmoperationapp.tabak`. Mağazaya ilk yüklemeden sonra **değiştirilemez**; istediğin başka bir ad varsa önce söyle.
+- `appId` 1.8.0'dan beri `com.ziftbase.yemilo`. Mağazaya ilk yüklemeden sonra **değiştirilemez**. Eski kimlikli deneme APK'sı kuruluysa ayrı bir uygulama olarak kalır; kayıtları
+  yedek dosyasıyla alınır. Mağaza metinleri: [magaza.md](magaza.md).
