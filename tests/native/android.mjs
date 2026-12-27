@@ -238,7 +238,7 @@ await step('Health Connect’ten kilo: izin ekranı açılıyor, izin yoksa veri
   const app = await opens('izin ekranı', /healthconnect|health\.connect|permission/i);
   await wait(1500);
   await back();
-  await page.getByText(/izin verilmedi|bulunamadı|yeni ölçüm/).waitFor();
+  await page.getByText('Sağlık uygulamasına ulaşılamadı. İzni telefonun ayarlarından açın.').waitFor();
   // İzin verilince sorgu çalışmalı; öykünücüde kayıt olmadığı için boş dönmesi beklenir
   sh('pm', 'grant', PKG, 'android.permission.health.READ_WEIGHT');
   await open();
