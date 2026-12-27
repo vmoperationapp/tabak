@@ -54,7 +54,10 @@ function memory() {
 }
 /** Askıda kalan adım bütün denemeyi durdurmasın */
 const limit = (p, ms, what) => Promise.race([p, wait(ms).then(() => { throw new Error(`${what}: ${ms / 1000} sn içinde bitmedi`); })]);
-async function step(name, fn, ms = 180_000) {
+/** Sayfayı çizen süreç kaç kez kapandı (WebView kendi günlüğüne yazar) */
+const gone = () => execFileSync('adb', ['logcat', '-d', '-s', 'chromium:E'], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('Renderer process').length - 1;
+let known = 0;
+async function step(name, fn, ms = 180_000, expected = 0) {
   const t = Date.now();
   let r;
   try {
@@ -62,6 +65,10 @@ async function step(name, fn, ms = 180_000) {
   } catch (e) {
     r = { ad: name, sonuc: 'KALDI', bilgi: String(e?.message ?? e).split('\n').slice(0, 6).join(' | ') };
   }
+  // Adım geçmiş görünse de süreç habersiz kapandıysa başarısızdır (1.6.0'da böyle iki kapanma gözden kaçmıştı)
+  const n = gone() - known;
+  known += n;
+  if (n !== expected) r = { ...r, sonuc: 'KALDI', bilgi: `sayfa süreci ${n} kez kapandı (beklenen ${expected}); ${r.bilgi ?? ''}` };
   r.sn = +((Date.now() - t) / 1000).toFixed(1);
   r.bellek = memory();
   results.push(r);
@@ -71,6 +78,8 @@ async function step(name, fn, ms = 180_000) {
   } catch {
     /* görüntü alınamadı; adımın sonucu değişmez */
   }
+  // Bir kapanma sonraki adımları da düşürmesin; adım yine başarısız sayılır
+  if (n && !expected) await open().catch((e) => console.log('yeniden açılamadı:', e.message));
 }
 function shot(name) {
   writeFileSync(join(out, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26, timeout: 30_000 }));
@@ -232,6 +241,20 @@ await step('Yedek dosyası paylaşım menüsüne veriliyor', async () => {
   await back();
   return app;
 });
+await step('Sayfa süreci kapanırsa uygulama kendini toparlıyor, kayıt duruyor', async () => {
+  await go('#/');
+  const pid = sh('pidof', PKG).trim();
+  const old = page;
+  const context = page.context();
+  const cdp = await context.newCDPSession(page);
+  cdp.send('Page.crash').catch(() => undefined); // bilerek çökert; yanıt gelmez
+  page = await until('yeni sayfa', () => context.pages().find((p) => p !== old && !p.isClosed()), 40_000);
+  page.setDefaultTimeout(30_000);
+  await page.locator('a.list-row:not(.suggestion)', { hasText: 'Mercimek çorbası' }).waitFor();
+  if (sh('pidof', PKG).trim() !== pid) throw new Error('uygulama kapanıp yeniden açıldı');
+  if (!top().includes(PKG)) throw new Error('uygulama önde değil');
+  return 'aynı uygulama süreci, kayıt ekranda';
+}, 120_000, 1);
 await step('Çökme yok', async () => {
   const log = execFileSync('adb', ['logcat', '-d', '-s', 'AndroidRuntime:E', 'chromium:E', 'Capacitor/Console:E'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   writeFileSync(join(out, 'logcat.txt'), log);
