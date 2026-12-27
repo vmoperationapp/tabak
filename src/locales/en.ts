@@ -1,5 +1,7 @@
 /** Türkçe kaynak metin → İngilizce karşılığı. Eksik veya fazla anahtarı tests/unit/i18n.test.ts yakalar. */
 export const EN: Record<string, string> = {
+  'Kaydedilemedi: telefonda yer kalmadı.': 'Not saved: your phone is out of space.',
+  'Kaydedilemedi. Yeniden deneyin.': 'Not saved. Please try again.',
   'Kilo ölçümleriniz telefonunuzun sağlık uygulamasından okunur. Yalnız kilo istenir, hiçbir şey yazılmaz.': 'Your weight readings are read from your phone\'s health app. Only weight is requested; nothing is written.',
   'Sağlık uygulamasından al': 'Get from health app',
   'Ya da dosyadan alın:': 'Or import from a file:',

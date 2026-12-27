@@ -14,13 +14,50 @@ export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, '') || '/';
   const [p, q = ''] = raw.split('?');
   const path = p.startsWith('/') ? p : `/${p}`;
-  return { path, segments: path.split('/').filter(Boolean).map(decodeURIComponent), query: new URLSearchParams(q) };
+  return { path, segments: path.split('/').filter(Boolean).map(decode), query: new URLSearchParams(q) };
+}
+
+/** Bozuk bağlantı (ör. yarım kalmış %E0) bütün uygulamayı düşürmesin; ekran bulunamadı sayfası açılır */
+function decode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+/** Ekranda kaydedilmemiş iş varken geri tuşu, kenardan kaydırma ya da bir bağlantı ekranı kapatmasın (hooks/useLeaveGuard.tsx) */
+type Guard = (leave: () => void) => void;
+let guard: Guard | null = null;
+/** Uygulamanın kendi yönlendirmesi (ör. kaydettikten sonra) sorulmaz */
+let pass = false;
+
+export function setLeaveGuard(g: Guard): () => void {
+  guard = g;
+  return () => {
+    if (guard === g) guard = null;
+  };
 }
 
 export function useRoute(): Route {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
-    const on = () => setHash(window.location.hash);
+    let shown = window.location.hash;
+    const on = () => {
+      const next = window.location.hash;
+      if (guard && !pass && next !== shown) {
+        // Adres değişti ama ekran duruyor: eski adres geri yazılır. Gidilecek yer artık bir önceki kayıttır, onaylanırsa oraya dönülür.
+        window.history.pushState(null, '', shown || '#/');
+        guard(() => {
+          pass = true;
+          window.history.back();
+        });
+        return;
+      }
+      pass = false;
+      shown = next;
+      setHash(next);
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
@@ -29,11 +66,15 @@ export function useRoute(): Route {
 
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
   const hash = to.startsWith('#') ? to : `#${to}`;
+  const before = window.location.hash;
+  pass = true;
   if (opts.replace) {
     window.history.replaceState(null, '', hash);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   } else {
     window.location.hash = hash;
+    // Adres aynıysa olay gelmez; izin sonraki geri tuşuna kalmasın
+    if (window.location.hash === before) pass = false;
   }
 }
 
