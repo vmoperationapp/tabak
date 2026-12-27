@@ -21,7 +21,7 @@ export function PrivacyScreen() {
       <section className="prose">
         <h2>{t('Cihazdan dışarı ne gider?')}</h2>
         <ul>
-          {!__NATIVE__ && <li><strong>{t('Uygulamayı açarken:')}</strong>{' '}{onOldSite ? t('dosyalar GitHub Pages’ten gelir. GitHub, her web barındırıcısı gibi IP adresinizi görür; kayıtlarınızı görmez.') : t('dosyalar ziftbase.com adresinden, Cloudflare’in sunucularından gelir. Cloudflare, her web barındırıcısı gibi IP adresinizi görür; kayıtlarınızı görmez.')}</li>}
+          {!__NATIVE__ && <li><strong>{t('Uygulamayı açarken:')}</strong>{' '}{onOldSite ? t('dosyalar GitHub Pages’ten gelir. GitHub, her web barındırıcısı gibi IP adresinizi görür; kayıtlarınızı görmez.') : t('dosyalar ziftbase.com adresinden, Cloudflare’in sunucularından gelir. Cloudflare, her web barındırıcısı gibi IP adresinizi görür; kayıtlarınızı görmez. Sayfa açılamazsa tarayıcınız bu hatayı Cloudflare’e bildirebilir.')}</li>}
           {!__NATIVE__ && <li><strong>{t('Kayıtlarınızı eski adresten taşırsanız:')}</strong>{' '}{t('kayıtlar aynı tarayıcıda bir sayfadan ötekine verilir, internete gönderilmez.')}</li>}
           <li><strong>{t('Barkod aradığınızda:')}</strong>{' '}{t('yalnız barkod numarası Open Food Facts’e gider.')}</li>
           {!__NATIVE__ && <li><strong>{t('Fotoğraftan öneriyi açarsanız:')}</strong>{' '}{t('model dosyası da uygulamayla aynı yerden, bir kez indirilir. Fotoğrafınız gönderilmez, cihazınızda incelenir.')}</li>}

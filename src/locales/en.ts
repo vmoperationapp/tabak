@@ -1097,7 +1097,7 @@ export const EN: Record<string, string> = {
   'Uygulamanın yeni adresi: ziftbase.com/yemilo': 'The app’s new address: ziftbase.com/yemilo',
   'Uygulamayı eski adıyla kullandıysanız': 'If you used the app under its old name',
   'Yemilo bir Zift Base ürünüdür:': 'Yemilo is a Zift Base product:',
-  'dosyalar ziftbase.com adresinden, Cloudflare’in sunucularından gelir. Cloudflare, her web barındırıcısı gibi IP adresinizi görür; kayıtlarınızı görmez.': 'files come from ziftbase.com, from Cloudflare’s servers. Like any web host, Cloudflare sees your IP address; it does not see your entries.',
+  'dosyalar ziftbase.com adresinden, Cloudflare’in sunucularından gelir. Cloudflare, her web barındırıcısı gibi IP adresinizi görür; kayıtlarınızı görmez. Sayfa açılamazsa tarayıcınız bu hatayı Cloudflare’e bildirebilir.': 'files come from ziftbase.com, from Cloudflare’s servers. Like any web host, Cloudflare sees your IP address; it does not see your entries. If the page cannot be opened, your browser may report that error to Cloudflare.',
   'Kayıtlarınızı eski adresten taşırsanız:': 'If you move your entries from the old address:',
   'kayıtlar aynı tarayıcıda bir sayfadan ötekine verilir, internete gönderilmez.': 'they are handed from one page to the other in the same browser, not sent over the internet.',
 };

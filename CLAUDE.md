@@ -35,6 +35,8 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   hesabındaki öteki projelere DOKUNMA. Eski adres (GitHub Pages, `/tabak/`) kayıtlar taşınana kadar açık kalır: `main`e gönderim onu günceller; kapatma, yönlendirme koyma.
 - Kayıtlar adrese bağlıdır. Taşıma `src/lib/move.ts`, `src/lib/site.ts`, `#/tasi` (`src/screens/Move.tsx`): eskisi silinmez, birleştirilir, her satır yeniden okunup karşılaştırılır.
 - İçeride `tabak` kalan adlar (veritabanı, `tabak-*` anahtar ve önbellekler, `tabak-yedek` biçimi, .ics kimlikleri, depo adı) bilerek duruyor; DEĞİŞTİRME, kayıtlar ve eski yedekler açılmaz.
+- Cloudflare `ziftbase.com` sayfalarına kendi analiz betiğini ekliyor; `site/_headers` içindeki `no-transform` bunu Yemilo'da engeller, KALDIRMA. Her yayından sonra canlı test:
+  `YEMILO_URL=https://ziftbase.com/yemilo/ npx playwright test` (`live.spec.ts` bunu denetler).
 - Logo `public/favicon.svg`; aynı çizim `src/components/Brand.tsx` içinde. Simgeler `npx pwa-assets-generator`, paylaşım kartı `scripts/paylas-gorseli.mjs`. Mağaza metinleri `docs/magaza.md`.
 
 ## Teknik kararlar

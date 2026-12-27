@@ -32,6 +32,8 @@ test('ilk yüklemeden sonra çevrimdışı yeniden açılır ve kayıt eklenir',
 
 test('çevrimdışı hazır bildirimi "Geri al" düğmesini ekrandan silmez', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Service worker testi yalnız Chromium’da');
+  // "Geri al" 10 sn durur; canlıda 194 dosyanın inmesi 16-40 sn sürüyor (ölçüldü), iki bildirim hiç karşılaşmaz
+  test.skip(!!process.env.YEMILO_URL?.startsWith('https://'), 'bildirim sırası yerel derlemede sınanır');
   let release = () => {};
   const held = new Promise<void>((r) => (release = r));
   await context.route('**/sw.js', async (route) => {

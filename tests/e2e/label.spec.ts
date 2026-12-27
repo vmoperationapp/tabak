@@ -41,11 +41,11 @@ async function openCustomFood(page: import('@playwright/test').Page) {
 
 const pick = (buffer: Buffer) => ({ name: 'etiket.png', mimeType: 'image/png', buffer });
 
-test('besin etiketi okunur, forma yazılır ve kullanıcı onayıyla kaydedilir', async ({ page }) => {
+test('besin etiketi okunur, forma yazılır ve kullanıcı onayıyla kaydedilir', async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const outside: string[] = [];
   page.on('request', (r) => {
-    if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) outside.push(r.url());
+    if (!r.url().startsWith(baseURL!) && !/^(data:|blob:)/.test(r.url())) outside.push(r.url());
   });
   const dialog = await openCustomFood(page);
   const label = await drawLabel(page, [

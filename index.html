@@ -2,6 +2,10 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // http ve https tarayıcı için iki ayrı adrestir, kayıtlar ikiye bölünürdü. Alan adının ortak ayarına dokunmadan burada çevrilir.
+      if (location.protocol === 'http:' && location.hostname === 'ziftbase.com') location.replace('https:' + location.href.slice(5));
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Yemilo: Beslenme ve Kilo Takibi</title>
     <meta name="description" content="Yemilo, öğün, su ve kilo günlüğünüz. Türk mutfağından 144 yemek, barkod, tarif ve haftalık plan. Ücretsiz, hesap istemez, kayıtlarınız cihazınızda kalır." />

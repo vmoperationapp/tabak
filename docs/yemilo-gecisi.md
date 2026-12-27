@@ -24,6 +24,11 @@ Maliyet: durağan dosya istekleri Cloudflare'in ücretsiz planında bedavadır. 
 paylaşır. Yemilo'nun adları (`tabak` veritabanı, `tabak-*` önbellekler) kendine özeldir ve yalnız onlara dokunur. `ziftbase.com` köküne bir gün service
 worker konursa kapsamı `/yemilo/` yolunu yönetmemeli; Yemilo'nunki daha dar olduğu için önceliklidir.
 
+**Analiz betiği:** Cloudflare bu alan adındaki sayfalara kendi ziyaretçi analizi betiğini (`static.cloudflareinsights.com`) kendiliğinden ekliyor. Yemilo'nun
+gizlilik sözüyle çeliştiği için yalnız Yemilo sayfalarında `Cache-Control: no-transform` ile engellendi (`site/_headers`); Zift Base'in ayarı değişmedi. İlk canlı
+testte yakalandı, `tests/e2e/live.spec.ts` her yayından sonra denetler. Cloudflare'in ağ hatası bildirimi (NEL başlığı) alan adının ortak ayarıdır ve kapatılmadı;
+Gizlilik ekranında yazar.
+
 ## Kayıtların taşınması
 
 Kayıtlar tarayıcıda, adrese bağlı durur; yeni adres onları göremez. İki yol var, ikisi de `#/tasi` ekranında:

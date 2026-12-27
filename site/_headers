@@ -1,6 +1,21 @@
 # Uzun süreli önbellek bilerek yok: Cloudflare bu başlıkları 404 yanıtına da koyar, yayın anında eksik görünen dosya tarayıcıda bir yıl
 # eksik kalırdı. İlk açılıştan sonra dosyalar zaten service worker'dan gelir.
+# "no-transform": Cloudflare bu alan adındaki sayfalara kendi ziyaretçi analizi betiğini ekliyor; bu, sayfaya dokunmasını engeller. Öteki Zift
+# Base sayfalarının ayarı değişmez. Sıkıştırılması gereken klasörlerde kaldırılır. Denetim: tests/e2e/live.spec.ts
 /yemilo/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/yemilo/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/yemilo/ort/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/yemilo/models/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/yemilo/ocr/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

@@ -21,7 +21,7 @@ async function check(page: Page, name: string, theme: string, compare: boolean) 
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   // Liste veritabanından sonra çizilebilir: fotoğrafların hepsi inene kadar beklenir, inmeyen olursa aşağıda adıyla yazılır
   await page
-    .waitForFunction(() => [...document.images].every((i) => ((i.loading = 'eager'), i.complete && i.naturalWidth > 0)), undefined, { timeout: 7000 })
+    .waitForFunction(() => [...document.images].every((i) => ((i.loading = 'eager'), i.complete && i.naturalWidth > 0)), undefined, { timeout: process.env.YEMILO_URL ? 25_000 : 7000 })
     .catch(() => {});
   const found = await page.evaluate(async () => {
     const axe = (window as unknown as { axe: { run: (c: Document, o: object) => Promise<{ violations: { id: string; nodes: { target: string[]; failureSummary: string }[] }[] }> } }).axe;
