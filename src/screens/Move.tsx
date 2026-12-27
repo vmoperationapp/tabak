@@ -1,20 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { lang, setLang, t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { ALLERGEN_LABELS } from '../data/catalog';
 import { db } from '../lib/db';
-import { backupFileName, createBackup, parseBackup } from '../lib/backup';
+import { backupFileName, packBackup, parseBackup } from '../lib/backup';
 import { readEncrypted } from '../lib/crypt';
 import { saveFile } from '../lib/download';
-import { fmtDateLong } from '../lib/format';
-import { mergeBackup, receiveRecords, sendRecords, type Counts, type Incoming, type Merged, type SendState } from '../lib/move';
+import { logError } from '../lib/errorLog';
+import { DIET_LABELS, dietOf } from '../lib/foodFit';
+import { fmt0, fmtDateLong, fmtKcal, fmtMl } from '../lib/format';
+import { mergeBackup, openRecords, previewMerge, receiveRecords, sendRecords, type Counts, type Incoming, type Merged, type Preview, type SendState, type Side } from '../lib/move';
+import { computeTargets } from '../lib/nutrition';
 import { href } from '../lib/router';
-import { OLD_SITE, onOldSite, setMoved, SITE } from '../lib/site';
+import { IOS, OLD_SITE, onOldSite, setMoved, SITE } from '../lib/site';
 import { isStandalone, requestPersistence } from '../lib/storage';
 import { getThemeChoice, setThemeChoice } from '../lib/theme';
+import type { Profile } from '../lib/types';
+import { storageFull } from '../hooks/useSave';
 import { BackHead } from '../components/BackHead';
+import { FieldError } from '../components/Fields';
 import { IconAlert, IconCheck, IconDownload, IconInfo, IconUpload } from '../components/Icons';
-
-const IOS = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+import { UnlockForm, type LockedFile } from '../components/UnlockForm';
 
 /**
  * iPhone ana ekrandaki her uygulamaya ayrı kayıt alanı verir. Oradan açılan yeni sayfa da ayrı bir pencerededir; kayıtlar ona taşınsa
@@ -35,23 +41,27 @@ function CountList({ c }: { c: Counts }) {
     c.weights > 0 && t('{0} kilo ölçümü', c.weights),
     c.dayNotes > 0 && t('{0} gün notu', c.dayNotes),
     c.foods > 0 && t('{0} özel yemek veya tarif', c.foods),
+    c.favorites > 0 && t('{0} favori', c.favorites),
     c.plans > 0 && t('{0} planlanmış öğün', c.plans),
     c.shopping > 0 && t('{0} alışveriş kalemi', c.shopping),
   ].filter((x): x is string => !!x);
+  if (!lines.length) return null;
   return (
-    <ul className="move-list">
-      {lines.map((x) => (
-        <li key={x}>
-          <IconCheck /> {x}
-        </li>
-      ))}
-    </ul>
+    <div className="panel" style={{ marginTop: 14 }}>
+      <ul className="move-list">
+        {lines.map((x) => (
+          <li key={x}>
+            <IconCheck /> {x}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 function Problem({ title, errors }: { title: string; errors?: string[] }) {
   return (
-    <div className="note warn" role="alert">
+    <div className="note warn" role="alert" style={{ marginTop: 14 }}>
       <IconAlert />
       <div className="prose">
         <p>
@@ -71,8 +81,8 @@ function Problem({ title, errors }: { title: string; errors?: string[] }) {
 
 const SEND_TEXT: Record<'opening' | 'sending' | 'confirm', string> = {
   opening: t('Yemilo açılıyor…'),
-  sending: t('Kayıtlar yeni sayfaya veriliyor…'),
-  confirm: t('Kayıtlar Yemilo’ya ulaştı. Açılan sayfada onaylayın.'),
+  sending: t('Kayıtlar aktarılıyor…'),
+  confirm: t('Açılan sayfada onaylayın.'),
 };
 
 /** Eski adresteki yarı: kayıtları yeni adrese verir */
@@ -85,12 +95,13 @@ function MoveOut() {
     weights: await db.weights.count(),
     dayNotes: await db.dayNotes.count(),
     foods: await db.foods.count(),
+    favorites: await db.favorites.count(),
     plans: await db.plans.count(),
     shopping: await db.shopping.count(),
   }));
   const [state, setState] = useState<SendState | null>(null);
   const [saved, setSaved] = useState(false);
-  const [fileErrors, setFileErrors] = useState<string[] | null>(null);
+  const [failed, setFailed] = useState<{ errors: string[]; photosTooBig?: boolean } | null>(null);
   const stop = useRef<() => void>(undefined);
   useEffect(() => () => stop.current?.(), []);
 
@@ -101,17 +112,17 @@ function MoveOut() {
       setState(s);
     }, __APP_VERSION__);
   };
-  const saveCopy = async () => {
-    setFileErrors(null);
+  const saveCopy = async (photos: boolean) => {
+    setFailed(null);
     try {
-      const b = await createBackup({ personal: true, photos: true, appVersion: __APP_VERSION__ });
-      const json = JSON.stringify(b);
-      const check = parseBackup(json);
-      if (!check.ok) return setFileErrors(check.errors);
-      await saveFile(new File([json], backupFileName(b), { type: 'application/json' }), { share: IOS, title: t('Yemilo yedeği') });
+      const r = await packBackup({ personal: true, photos, appVersion: __APP_VERSION__ });
+      if (!r.ok) return setFailed(r);
+      await saveFile(new File([r.json], backupFileName(r.backup), { type: 'application/json' }), { share: IOS, title: t('Yemilo yedeği') });
       setSaved(true);
     } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') setFileErrors([t('Yedek oluşturulamadı. Tekrar deneyin.')]);
+      if ((e as Error)?.name === 'AbortError') return;
+      void logError(e);
+      setFailed({ errors: [t('Yeniden deneyin.')] });
     }
   };
 
@@ -121,25 +132,24 @@ function MoveOut() {
   const byWindow = (
     <section className="section" aria-labelledby="mv-win" key="win">
       <h2 id="mv-win">{IOS ? t('Safari’de kullanacaksanız: tek dokunuşla') : t('Tek dokunuşla taşı')}</h2>
-      <p className="muted">{t('Yemilo yeni bir sayfada açılır ve kayıtlarınızı buradan alır. Hiçbir şey internete gönderilmez.')}</p>
       {state?.step === 'done' ? (
         <>
-          <p className="note info" role="status">
+          <p className="note info" role="status" style={{ marginTop: 12 }}>
             <IconCheck />
-            <span>{t('Taşındı. Yemilo bütün kayıtları tek tek karşılaştırıp doğruladı. Buradaki kopya duruyor.')}</span>
+            <span>{t('Taşındı. Buradaki kopya duruyor.')}</span>
           </p>
           <a className="btn btn-primary btn-big btn-block" href={SITE}>{t('Yemilo’yu aç')}</a>
         </>
       ) : (
         <>
-          <button type="button" className={`btn ${IOS ? 'btn-secondary' : 'btn-primary'} btn-big btn-block`} onClick={send} disabled={busy}>
+          <button type="button" className={`btn ${IOS ? 'btn-secondary' : 'btn-primary'} btn-big btn-block`} style={{ marginTop: 12 }} onClick={send} disabled={busy}>
             {busy ? t('Taşınıyor…') : t('Kayıtlarımı Yemilo’ya taşı')}
           </button>
-          <div role="status">{busy && <p className="muted">{SEND_TEXT[state.step as 'opening']}</p>}</div>
-          {state?.step === 'blocked' && <Problem title={t('Tarayıcı yeni sayfayı açtırmadı. Aşağıdaki gibi dosyayla taşıyın.')} />}
-          {state?.step === 'silent' && <Problem title={t('Yeni sayfadan ses gelmedi. Açılmadıysa aşağıdaki gibi dosyayla taşıyın.')} />}
-          {state?.step === 'closed' && <Problem title={t('Yemilo sayfası taşıma bitmeden kapandı. Buradaki kayıtlarınız duruyor; yeniden deneyin ya da dosyayla taşıyın.')} />}
-          {state?.step === 'error' && <Problem title={t('Taşıma tamamlanamadı. Buradaki kayıtlarınız değişmedi.')} errors={state.errors} />}
+          <div role="status">{busy && <p className="muted" style={{ marginTop: 10 }}>{SEND_TEXT[state.step]}</p>}</div>
+          {state?.step === 'blocked' && <Problem title={t('Yeni sayfa açılamadı. Aşağıdaki gibi dosyayla taşıyın.')} />}
+          {state?.step === 'silent' && <Problem title={t('Yeni sayfa yanıt vermedi. Açılmadıysa dosyayla taşıyın.')} />}
+          {state?.step === 'closed' && <Problem title={t('Yeni sayfa kapandı, taşıma bitmedi. Yeniden deneyin.')} />}
+          {state?.step === 'error' && <Problem title={t('Taşıma bitmedi. Buradaki kayıtlar değişmedi.')} errors={state.errors} />}
         </>
       )}
     </section>
@@ -147,24 +157,32 @@ function MoveOut() {
   const byFile = (
     <section className="section" aria-labelledby="mv-file" key="file">
       <h2 id="mv-file">{IOS_HOME ? t('Dosyayla taşı') : IOS ? t('Ana ekrana ekleyecekseniz: dosyayla') : t('Olmazsa: dosyayla taşı')}</h2>
-      {IOS && <p className="muted">{t('iPhone, ana ekrandaki uygulamanın kayıtlarını Safari’dekinden ayrı tutar. Bu yol ikisinde de çalışır.')}</p>}
       <ol className="move-steps">
         <li>
-          <p>{t('Kayıtlarınızı dosya olarak kaydedin. Dosya sağlık bilgisi içerir; taşıdıktan sonra silebilirsiniz.')}</p>
-          <button type="button" className={`btn ${IOS ? 'btn-primary' : 'btn-secondary'} btn-block`} onClick={saveCopy}>
+          <p>{t('Dosyayı kaydedin. Sağlık bilgisi içerir; taşıyınca silin.')}</p>
+          <button type="button" className={`btn ${IOS ? 'btn-primary' : 'btn-secondary'} btn-block`} onClick={() => saveCopy(true)}>
             <IconDownload /> {saved ? t('Dosyayı yeniden kaydet') : t('Dosyayı kaydet')}
           </button>
-          {fileErrors && <Problem title={t('Yedek oluşturulmadı, çünkü geri yüklenemezdi.')} errors={fileErrors} />}
+          {failed && <Problem title={t('Dosya hazırlanamadı.')} errors={failed.errors} />}
+          {failed?.photosTooBig && (
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => saveCopy(false)}>{t('Fotoğrafsız kaydet')}</button>
+          )}
         </li>
-        <li>
-          <p>
-            {t('Yeni adresi açın:')} <a href={SITE}>ziftbase.com/yemilo</a>
-            {IOS && ` ${t('Safari’de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokunun ve Yemilo’yu ana ekrandan açın.')}`}
-          </p>
-        </li>
-        <li>
-          <p>{t('İlk ekranda “Tabak’taki kayıtlarımı getir”e dokunup dosyayı seçin.')}</p>
-        </li>
+        {IOS ? (
+          <>
+            {/* Ana ekrandaki uygulamadan açılan bağlantı Safari'de açılmaz; oradan ana ekrana eklenemez */}
+            <li>{t('Safari’yi açıp ziftbase.com/yemilo adresine gidin.')}</li>
+            <li>{t('Paylaş düğmesine (görünmüyorsa ⋯ içinde), sonra “Ana Ekrana Ekle”ye dokunun.')}</li>
+            <li>{t('Yemilo’yu ana ekrandan açın. “Tabak’taki kayıtlarımı getir”e dokunup dosyayı seçin.')}</li>
+          </>
+        ) : (
+          <>
+            <li>
+              {t('Yeni adresi açın:')} <a href={SITE}>ziftbase.com/yemilo</a>
+            </li>
+            <li>{t('“Tabak’taki kayıtlarımı getir”e dokunup dosyayı seçin.')}</li>
+          </>
+        )}
       </ol>
     </section>
   );
@@ -172,91 +190,186 @@ function MoveOut() {
   return (
     <>
       <BackHead to="/" toLabel={t('Bugün')} title={t('Yemilo’ya taşı')} />
-      <p>{t('Uygulamanın yeni adı Yemilo, yeni adresi ziftbase.com/yemilo. Tarayıcı kayıtları adrese bağlı tuttuğu için bir kez taşımanız gerekir. Buradaki kayıtlar silinmez.')}</p>
-      <div className="panel" style={{ marginTop: 14 }}>
-        <CountList c={counts} />
-      </div>
+      <p>{t('Yeni adres: ziftbase.com/yemilo. Buradaki kayıtlar silinmez.')}</p>
+      <CountList c={counts} />
       {IOS_HOME ? byFile : IOS ? [byFile, byWindow] : [byWindow, byFile]}
     </>
   );
 }
 
+/** Kişinin iki profili ayırt edip seçebilmesi için: alerjen, hedef ve su her zaman, ötekiler yalnız farklıysa */
+function profileLines(p: Profile, other: Profile): string[] {
+  const target = (x: Profile) => computeTargets(x).targets?.kcal;
+  const water = (x: Profile) => {
+    const ml = fmtMl(x.water.goalMl);
+    return x.water.source === 'self' ? t('Su: {0}', ml) : x.water.doctorKind === 'max' ? t('Su: en fazla {0} (hekim)', ml) : t('Su: en az {0} (hekim)', ml);
+  };
+  const diet = (x: Profile) => [dietOf(x) ? DIET_LABELS[dietOf(x)!][0] : t('Her şeyi yerim'), x.noPork ? t('Domuz eti yok') : ''].filter(Boolean).join(', ');
+  const health = (x: Profile) =>
+    [x.eligibility.pregnantOrBreastfeeding && t('Hamilelik ya da emzirme'), x.eligibility.eatingDisorderHistory && t('Yeme bozukluğu öyküsü'), x.eligibility.medicalDiet && t('Özel tıbbi beslenme')].filter(Boolean).join(', ') || t('Sağlık durumu bildirilmemiş');
+  const body = (x: Profile) => t('{0} yaş, {1} cm', x.age, fmt0(x.heightCm));
+  const kcal = target(p);
+  return [
+    p.name && p.name !== other.name ? p.name : '',
+    p.allergens.length ? t('Alerjenler: {0}', p.allergens.map((a) => ALLERGEN_LABELS[a]).join(', ')) : t('Alerjen yok'),
+    kcal ? t('Hedef: {0}', fmtKcal(kcal)) : t('Kalori hedefi yok'),
+    water(p),
+    ...[diet, health, body].map((line) => (line(p) === line(other) ? '' : line(p))),
+  ].filter(Boolean);
+}
+
+function ProfileChoice({ clash, value, onChange, error }: { clash: { old: Profile; mine: Profile }; value?: Side; onChange: (s: Side) => void; error?: string }) {
+  const { old, mine } = clash;
+  return (
+    <fieldset>
+      <legend>{t('Hangi profil kalsın?')}</legend>
+      <div className="choices">
+        {([['old', t('Eski profil'), profileLines(old, mine)], ['mine', t('Buradaki profil'), profileLines(mine, old)]] as const).map(([side, title, lines]) => (
+          <label className="choice" key={side}>
+            <input type="radio" name="keep-profile" checked={value === side} onChange={() => onChange(side)} aria-describedby={error ? 'keep-profile-err' : undefined} />
+            <span className="text">
+              <strong>{title}</strong>
+              {lines.map((l) => (
+                <span key={l}>{l}</span>
+              ))}
+            </span>
+          </label>
+        ))}
+      </div>
+      <FieldError id="keep-profile-err">{error}</FieldError>
+    </fieldset>
+  );
+}
+
 /** Yeni adresteki yarı: eski sayfadan ya da dosyadan gelen kayıtları ekler */
 function MoveIn() {
-  const opened = !__NATIVE__ && !!window.opener;
-  const [incoming, setIncoming] = useState<Incoming | null>(null);
-  const [errors, setErrors] = useState<string[] | null>(null);
+  // Eski sayfa kapanınca `opener` boşalır; ekran o an "dosya seç" haline dönmesin diye başta bir kez bakılır
+  const [opened] = useState(() => !__NATIVE__ && !!window.opener);
+  const [incoming, setIncoming] = useState<{ records: Incoming; preview: Preview } | null>(null);
+  const [waiting, setWaiting] = useState<{ photos?: [number, number]; quiet?: 'silent' | 'closed' }>({});
+  const [locked, setLocked] = useState<LockedFile | null>(null);
+  const [keep, setKeep] = useState<Side>();
+  const [keepError, setKeepError] = useState<string>();
+  const [problem, setProblem] = useState<{ title: string; errors?: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<Merged | null>(null);
+  const [result, setResult] = useState<(Merged & { photosLeft: number }) | null>(null);
   const reply = useRef<(ok: boolean) => void>(undefined);
-  const has = useLiveQuery(async () => (await db.meals.count()) + (await db.water.count()) + (await db.weights.count()) + (await db.profile.count()) > 0, []);
+
+  const unread = (errors?: string[]) => setProblem({ title: t('Kayıtlar alınamadı. Buradakiler değişmedi.'), errors });
+  const open = async (records: Incoming) => {
+    try {
+      const preview = await previewMerge(records.backup, { photos: records.photos });
+      setKeep(undefined);
+      setKeepError(undefined);
+      setIncoming({ records, preview });
+    } catch (e) {
+      void logError(e);
+      unread([t('Yeniden deneyin.')]);
+    }
+  };
 
   useEffect(() => {
     if (!opened) return;
-    const link = receiveRecords((r) => ('errors' in r ? setErrors(r.errors) : setIncoming(r)));
+    const link = receiveRecords((r) => {
+      if ('errors' in r) return unread(r.errors);
+      if ('records' in r) return void open(r.records);
+      setWaiting(r);
+    });
     reply.current = link.reply;
     return link.stop;
   }, [opened]);
 
+  const read = async (text: string) => {
+    setLocked(null);
+    try {
+      const r = parseBackup(text);
+      if (!r.ok) return unread(r.errors);
+      reply.current = undefined;
+      await open(openRecords(r.backup, r.summary));
+    } catch (e) {
+      void logError(e);
+      unread([t('Dosya okunamadı.')]);
+    }
+  };
   const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    setErrors(null);
+    setProblem(null);
+    setLocked(null);
     try {
       const text = await file.text();
-      if (readEncrypted(text)) return setErrors([t('Bu dosya parolalı. Ayarlar > Yedekleme ekranından parolasıyla açın.')]);
-      const r = parseBackup(text);
-      if (!r.ok) return setErrors(r.errors);
-      reply.current = undefined;
-      setIncoming({ backup: r.backup, summary: r.summary, extra: {} });
-    } catch {
-      setErrors([t('Dosya okunamadı.')]);
+      const data = readEncrypted(text);
+      if (data) setLocked({ data, name: file.name });
+      else await read(text);
+    } catch (x) {
+      void logError(x);
+      unread([t('Dosya okunamadı.')]);
     }
   };
 
-  const take = async () => {
+  const take = async (opts: { photos?: boolean; revive?: boolean } = {}) => {
     if (!incoming) return;
+    const { records, preview } = incoming;
+    if (preview.clash && !keep) {
+      setKeepError(t('Kalacak profili seçin.'));
+      document.querySelector<HTMLElement>('input[name="keep-profile"]')?.focus();
+      return;
+    }
+    const { photos = true, revive } = opts;
     setBusy(true);
-    setErrors(null);
+    setProblem(null);
     try {
-      const r = await mergeBackup(incoming.backup, incoming.extra);
-      if (r.wrong) throw new Error(`${r.wrong}`);
-      const { theme } = incoming.extra;
+      const r = await mergeBackup(records.backup, records.extra, { photos: photos ? records.photos : [], profile: keep, revive });
+      if (r.wrong) {
+        reply.current?.(false);
+        void logError(new Error(`merge mismatch: ${r.wrong}`));
+        return setProblem({ title: t('Bazı kayıtlar yazılamadı. Yeniden deneyin.') });
+      }
+      const { theme } = records.extra;
       if (theme && getThemeChoice() === 'system') setThemeChoice(theme);
       void requestPersistence();
       reply.current?.(true);
-      setResult(r);
-    } catch {
+      setResult({ ...r, photosLeft: photos ? 0 : records.photos.length });
+    } catch (e) {
+      void logError(e);
       reply.current?.(false);
-      setErrors([t('Kayıtlar yazılamadı ya da doğrulanamadı. Eski adresteki kayıtlarınız duruyor; yeniden deneyin.')]);
+      setProblem({ title: t('Kayıtlar eklenemedi. Buradakiler değişmedi.'), errors: [storageFull(e) ? t('Telefonda yer kalmadı.') : t('Yeniden deneyin.')] });
     } finally {
       setBusy(false);
     }
   };
 
   if (result && incoming) {
-    const { extra } = incoming;
+    const { extra } = incoming.records;
     return (
       <>
         <BackHead to="/" toLabel={t('Bugün')} title={t('Kayıtlarınız burada')} />
         <p className="note info" role="status">
           <IconCheck />
           <span>
-            {result.added > 0 ? t('{0} kayıt eklendi ve tek tek doğrulandı.', result.added) : t('Bütün kayıtlar zaten buradaydı; doğrulandı.')}
-            {result.added > 0 && result.kept > 0 && ` ${t('{0} kayıt zaten buradaydı.', result.kept)}`}
+            {result.added > 0 ? t('{0} kayıt eklendi.', result.added) : t('Kayıtların hepsi zaten buradaydı.')}
+            {incoming.preview.clash && keep === 'mine' && ` ${t('Buradaki profil kaldı.')}`}
           </span>
         </p>
-        <div className="panel" style={{ marginTop: 14 }}>
-          <CountList c={incoming.summary.counts} />
-        </div>
-        <p style={{ marginTop: 14 }}>{IOS && !IOS_HOME ? t('Bundan sonra Safari’de bu adresi kullanın. Eski uygulamadaki kopya durur.') : t('Bundan sonra bu adresi kullanın ve ana ekrana ekleyin. Eski uygulamadaki kopya durur.')}</p>
-        {(extra.vision || extra.reminders) && (
-          <ul className="prose">
-            {extra.vision && <li>{t('Fotoğraftan öneriyi kullanıyordunuz. Model yeni adrese bir kez daha indirilir; Ayarlar’dan açın.')}</li>}
-            {extra.reminders && <li>{t('Hatırlatıcı saatleriniz geldi. Takviminizdeki etkinlikler çalışmayı sürdürür.')}</li>}
-          </ul>
+        <CountList c={result.written} />
+        {result.removed > 0 && (
+          <div className="note" style={{ marginTop: 14 }}>
+            <IconInfo />
+            <div>
+              <p>{t('Burada sildiğiniz {0} kayıt getirilmedi.', result.removed)}</p>
+              <button type="button" className="btn btn-secondary" style={{ marginTop: 10 }} onClick={() => take({ revive: true })} disabled={busy}>{t('Onları da getir')}</button>
+            </div>
+          </div>
         )}
+        {problem && <Problem {...problem} />}
+        {result.photosLeft > 0 && <p style={{ marginTop: 14 }}>{t('{0} fotoğraf getirilmedi.', result.photosLeft)}</p>}
+        <p style={{ marginTop: 14 }}>
+          {t('Bundan sonra Yemilo’yu buradan kullanın.')}
+          {/* iPhone'da ana ekrandaki uygulama bu kayıtları göremezdi */}
+          {!isStandalone() && !IOS && ` ${t('Ana ekrana ekleyebilirsiniz.')}`}
+        </p>
+        {extra.vision && <p style={{ marginTop: 8 }}>{t('Yapay zekâyı Ayarlar’dan yeniden açın.')}</p>}
         <a className="btn btn-primary btn-big btn-block" style={{ marginTop: 18 }} href={href('/')} onClick={() => extra.lang && extra.lang !== lang && setTimeout(() => setLang(extra.lang!), 0)}>
           {t('Bugün ekranına git')}
         </a>
@@ -264,49 +377,69 @@ function MoveIn() {
     );
   }
 
+  const summary = incoming?.records.summary;
   return (
     <>
       <BackHead to="/" toLabel={t('Bugün')} title={t('Tabak’taki kayıtlarımı getir')} />
       {IOS && !IOS_HOME && !__NATIVE__ && (
         <p className="note" style={{ marginBottom: 14 }}>
           <IconInfo />
-          <span>{t('iPhone, ana ekrandaki uygulamanın kayıtlarını Safari’den ayrı tutar. Ana ekrandan kullanacaksanız önce Yemilo’yu oraya ekleyin, kayıtlarınızı orada getirin.')}</span>
+          <span>{t('Ana ekrandan kullanacaksanız önce Yemilo’yu oraya ekleyin, kayıtları orada getirin. Paylaş düğmesi görünmüyorsa ⋯ içindedir.')}</span>
         </p>
       )}
-      {errors && <Problem title={t('Kayıtlar alınamadı. Buradaki kayıtlarınız değişmedi.')} errors={errors} />}
-      {incoming ? (
+      {summary && incoming ? (
         <>
           <p>{t('Eski adresten gelen kayıtlar:')}</p>
-          <div className="panel" style={{ marginTop: 14 }}>
-            <CountList c={incoming.summary.counts} />
-            {incoming.summary.firstDate && <p className="small muted" style={{ marginTop: 10 }}>{t('Tarih aralığı: {0} – {1}', fmtDateLong(incoming.summary.firstDate, true), fmtDateLong(incoming.summary.lastDate!, true))}</p>}
-          </div>
-          {has && (
+          <CountList c={summary.counts} />
+          {summary.firstDate && <p className="small muted" style={{ marginTop: 10 }}>{t('Tarih aralığı: {0} – {1}', fmtDateLong(summary.firstDate, true), fmtDateLong(summary.lastDate!, true))}</p>}
+          {incoming.preview.clash && (
+            <ProfileChoice
+              clash={incoming.preview.clash}
+              value={keep}
+              error={keepError}
+              onChange={(s) => {
+                setKeep(s);
+                setKeepError(undefined);
+              }}
+            />
+          )}
+          {incoming.preview.differs > 0 && (
             <p className="note" style={{ marginTop: 14 }}>
               <IconInfo />
-              <span>{t('Buradaki kayıtlarınız silinmez. Aynı kayıt iki yerde de varsa son düzenlenen kalır.')}</span>
+              <span>{t('{0} kayıt iki yerde farklı; son düzenlenen kalır.', incoming.preview.differs)}</span>
             </p>
           )}
-          <button type="button" className="btn btn-primary btn-big btn-block" style={{ marginTop: 18 }} onClick={take} disabled={busy}>
+          {problem && <Problem {...problem} />}
+          <button type="button" className="btn btn-primary btn-big btn-block" style={{ marginTop: 18 }} onClick={() => take()} disabled={busy}>
             {busy ? t('Ekleniyor…') : t('Kayıtları Yemilo’ya ekle')}
           </button>
+          {problem && incoming.records.photos.length > 0 && (
+            <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 10 }} onClick={() => take({ photos: false })} disabled={busy}>{t('Fotoğrafsız ekle')}</button>
+          )}
         </>
       ) : (
         <>
-          {opened && !errors ? (
-            <p role="status" aria-busy="true">{t('Eski sayfadan kayıtlarınız bekleniyor…')}</p>
-          ) : (
+          {problem && <Problem {...problem} />}
+          {!opened ? (
             <p>
-              {t('Tabak’ı kullandığınız telefonda eski adresi açıp “Taşı”ya dokunun:')} <a href={OLD_SITE}>{OLD_SITE.replace(/^https:\/\/|\/$/g, '')}</a>
+              {t('Eski adresi açıp “Taşı”ya dokunun:')} <a href={OLD_SITE}>{OLD_SITE.replace(/^https:\/\/|\/$/g, '')}</a>
             </p>
+          ) : waiting.quiet ? (
+            <Problem title={waiting.quiet === 'closed' ? t('Eski sayfa kapandı. Yeniden “Taşı”ya dokunun ya da dosya seçin.') : t('Eski sayfa yanıt vermedi. Orada yeniden deneyin ya da dosya seçin.')} />
+          ) : (
+            !problem && (
+              <p role="status" aria-busy="true">
+                {waiting.photos ? t('Fotoğraflar geliyor: {0} / {1}', fmt0(waiting.photos[0]), fmt0(waiting.photos[1])) : t('Eski sayfadan kayıtlarınız bekleniyor…')}
+              </p>
+            )
           )}
           <section className="section" aria-labelledby="mv-in">
             <h2 id="mv-in">{t('Kaydettiğiniz dosya varsa')}</h2>
-            <p className="muted">{t('Eski uygulamadan aldığınız yedek dosyasını seçin. Önce içeriği gösterilir, onaylamadan hiçbir şey eklenmez.')}</p>
             <label className="btn btn-secondary file-btn btn-block" style={{ marginTop: 12 }}>
               <IconUpload /> {t('Dosya seç')}
               <input type="file" name="move-file" accept=".json,application/json" onChange={pick} aria-label={t('Dosya seç')} />
             </label>
+            {locked && <UnlockForm key={locked.name} file={locked} onOpen={(text) => void read(text)} />}
           </section>
         </>
       )}

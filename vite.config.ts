@@ -117,6 +117,8 @@ export default defineConfig(({ mode }) => ({
             options: {
               cacheName: 'tabak-gorsel-model',
               expiration: { maxEntries: 10 },
+              // Dosyayı worker da yazar (keepOffline); istek başlıkları farklı diye çevrimdışıyken bulunamaz sayılmasın
+              matchOptions: { ignoreVary: true },
               cacheableResponse: { statuses: [200] },
             },
           },
@@ -131,7 +133,7 @@ export default defineConfig(({ mode }) => ({
             // worker; sınır dört olduğu için önceki sürümün dosyaları silinir
             urlPattern: ({ url }) => url.origin === self.location.origin && (url.pathname.includes('/ocr/') || url.pathname.includes('/ocr.worker-')),
             handler: 'CacheFirst',
-            options: { cacheName: 'tabak-etiket-okuma', expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [200] } },
+            options: { cacheName: 'tabak-etiket-okuma', expiration: { maxEntries: 4 }, matchOptions: { ignoreVary: true }, cacheableResponse: { statuses: [200] } },
           },
           {
             // Modeli ve ayırma dosyasını worker saklar (src/lib/visionDownload.ts). Etiket gömmeleri küçük; çevrimdışı çalışır, çevrimiçiyken arka planda yenilenir

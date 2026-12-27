@@ -28,9 +28,9 @@ async function drawLabel(page: import('@playwright/test').Page, rows: [string, s
 
 async function openCustomFood(page: import('@playwright/test').Page) {
   await createProfile(page, person);
-  // Deneysel özellik varsayılan kapalıdır
+  // Etiket okuma varsayılan kapalıdır
   await page.goto('./#/ayarlar/gorsel');
-  const box = page.getByRole('checkbox', { name: /Özel yemek formunda göster/ });
+  const box = page.getByRole('checkbox', { name: /Besin etiketini oku/ });
   await box.click();
   await expect(box).toBeChecked();
   await page.goto('./#/ekle');

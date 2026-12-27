@@ -202,7 +202,7 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
               <h2>{t('Lif, vitamin ve mineraller')}</h2>
               <IconChevronRight className="chev" />
             </summary>
-            <MicroTable data={report.micros} profile={profile} caption={t('Günlük ortalama lif, vitamin ve mineral')} />
+            <MicroTable data={report.micros} profile={profile} caption={t('Lif, vitamin ve mineraller')} />
             <p className="muted small" style={{ marginTop: 10 }}>{t('Referans, sağlıklı yetişkin içindir (EFSA). Yaklaşık bir özettir; eksiklik teşhisi değildir.')}</p>
           </details>
 

@@ -118,8 +118,8 @@ test.describe('porsiyon', () => {
     await expect(add).toBeInViewport({ ratio: 1 });
     await add.click();
     await expect(items(page)).toContainText('Pirinç pilavı');
-    // Eklenen satır kalktı: odak sıradaki yemeğin aranacağı kutudadır
-    await expect(page.getByLabel('Yemek ara')).toBeFocused();
+    // Eklenen satır kalktı: odak kaybolmaz ama telefonda klavyeyi de açmaz
+    await expect(page.getByRole('heading', { name: 'Bu öğünde' })).toBeFocused();
   });
 
   test('geçersiz ya da sınır dışı miktar söylenir, kendiliğinden düzeltilmez', async ({ page }) => {
@@ -191,6 +191,8 @@ test.describe('porsiyon', () => {
 
 test('alerjen uyarısı favoride, porsiyonda, yemek değiştirmede ve hızlı eklerde yazar', async ({ page }) => {
   await page.goto('./');
+  // Veritabanını uygulama kurar; ondan önce açılırsa boş sürüm oluşur
+  await expect(page.getByRole('button', { name: 'Profilsiz başla' })).toBeVisible();
   await put(page, [milkProfile, { store: 'favorites', row: { foodId: 'ayran', createdAt: 1 } }]);
   await page.reload();
   await openAddMeal(page);
@@ -235,6 +237,21 @@ test('fotoğraf, yapay zekâ kapalıyken: kart, hemen altında arama, yalnız fo
   await expect(page.locator('.savebar').getByRole('button', { name: 'Öğünü kaydet' })).toBeVisible();
   await expect(page.locator('.ai-card')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Başka ne vardı?' })).toBeVisible();
+});
+
+test('fotoğraf ekranında yapay zekâ inince aynı fotoğraf hemen incelenir', async ({ page }) => {
+  // Sahte worker: indirme biter, tek öneri gelir (tests/e2e/photo-flow.spec.ts ile aynı düzen; ikinci ad geliştirme sunucusu içindir)
+  const body = `onmessage = (e) => {
+    if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => Promise.all(['model.json', 'tabak-ayir-1.onnx'].map((f) => c.put('/sahte/' + f, new Response('{}'))))).then(() => postMessage({ type: 'ready', ms: 1 }));
+    if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [{ id: 'kuru-fasulye', score: 0.09 }] });
+  };`;
+  await page.route(/vision\.worker[-.][^/]*$/, (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  await startWithoutProfile(page);
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
+  await page.locator('.ai-card').getByRole('button', { name: /^İndir/ }).click();
+  await expect(page.getByRole('button', { name: /^Kuru fasulye/ })).toBeVisible();
+  await expect(page.locator('.ai-card')).toBeHidden();
+  await expect(items(page)).toBeHidden(); // dokunmadan eklenmez
 });
 
 test.describe('gece yarısı', () => {

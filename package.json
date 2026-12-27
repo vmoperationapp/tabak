@@ -12,7 +12,7 @@
     "preview": "vite preview --port 4173 --strictPort",
     "build:native": "node scripts/copy-ort.mjs && node scripts/build-licenses.mjs && tsc -b && vite build --mode native && node scripts/check-bundle.mjs dist-native && node scripts/native-assets.mjs && cap sync",
     "build:site": "node scripts/build-site.mjs",
-    "deploy:site": "npm run build:site && npx --yes wrangler@4.177.0 deploy && npx --yes wrangler@4.177.0 deploy -c site/www/wrangler.jsonc",
+    "deploy:site": "node scripts/yayin-oncesi.mjs && npm run build:site && npx --yes wrangler@4.177.0 deploy && npx --yes wrangler@4.177.0 deploy -c site/www/wrangler.jsonc && node scripts/yayin-oncesi.mjs canli",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -144,6 +144,20 @@ export const FOOD_NAMES_EN: Record<string, string> = {
   'antep-fistigi': 'Pistachios, shelled',
   aycekirdegi: 'Sunflower seeds, shelled',
   'kabak-cekirdegi': 'Pumpkin seeds, shelled',
+  kefir: 'Kefir',
+  'maden-suyu': 'Mineral water',
+  limonata: 'Lemonade',
+  bira: 'Beer',
+  'kirmizi-sarap': 'Red wine',
+  havuc: 'Carrot, raw',
+  karnabahar: 'Cauliflower, boiled',
+  bamya: 'Okra, cooked with oil',
+  'misir-gevregi': 'Corn flakes, plain',
+  'kuru-uzum': 'Raisins',
+  hurma: 'Dates',
+  biskuvi: 'Biscuit, plain',
+  'dana-cigeri': 'Beef liver, cooked',
+  'kuzu-pirzola': 'Lamb chop',
 };
 
 export const FOOD_NOTES_EN: Record<string, string> = {
@@ -181,6 +195,7 @@ export const MEASURES_EN: Record<string, string> = {
   porsiyon: 'portion',
   'porsiyon (2 yumurta)': 'portion (2 eggs)',
   'porsiyon (6 adet)': 'portion (6 pieces)',
+  'porsiyon (3 adet)': 'portion (3 pieces)',
   yarım: 'half',
   çeyrek: 'quarter',
   kase: 'bowl',
@@ -193,6 +208,9 @@ export const MEASURES_EN: Record<string, string> = {
   'ince belli bardak': 'tea glass',
   'kutu (300 ml)': 'carton (300 ml)',
   'kutu (330 ml)': 'can (330 ml)',
+  'şişe (200 ml)': 'bottle (200 ml)',
+  'şişe (500 ml)': 'bottle (500 ml)',
+  kadeh: 'glass (150 ml)',
   'orta boy': 'medium',
   'orta boy (soyulmuş)': 'medium, peeled',
 };

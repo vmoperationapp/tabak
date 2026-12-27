@@ -22,7 +22,7 @@ export function ErrorLogScreen() {
 
   return (
     <>
-      <p className="muted">{t('Uygulamada bir sorun çıkarsa ayrıntısı yalnız bu cihaza yazılır; hiçbir yere gönderilmez. İsterseniz kopyalayıp geliştiriciye kendiniz iletebilirsiniz; göndermeden önce metne göz atın.')}</p>
+      <p className="muted">{t('Hata kayıtları yalnız bu cihazda durur. İsterseniz kopyalayıp geliştiriciye iletebilirsiniz.')}</p>
       {rows.length === 0 ? (
         <div className="empty" style={{ marginTop: 14 }}>
           <strong>{t('Hata kaydı yok.')}</strong>

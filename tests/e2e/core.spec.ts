@@ -165,7 +165,7 @@ test.describe('uygunluk', () => {
     await expect(page.getByText('18 yaşından küçükler için otomatik hedef ve kalori açığı hesaplanmaz.')).toBeVisible();
     await page.getByRole('button', { name: 'Devam' }).click();
     await expect(page.getByRole('radio', { name: 'Kilo vermek' })).toBeDisabled();
-    await expect(page.getByText(/otomatik enerji hedefi ve kalori açığı hesaplanmaz/)).toBeVisible();
+    await expect(page.getByText('18 yaşından küçükler için otomatik hedef ve kalori açığı hesaplanmaz.')).toBeVisible();
     await page.getByRole('button', { name: 'Profili kaydet' }).click();
 
     await expect(page.getByText('Bugün alınan')).toBeVisible();
@@ -190,12 +190,12 @@ test.describe('uygunluk', () => {
     await page.getByText('Hamileyim ya da emziriyorum').click();
     await expect(page.getByRole('radio', { name: 'Kilo vermek' })).toBeDisabled();
     await expect(page.getByRole('radio', { name: 'Kilomu korumak' })).toBeChecked();
-    await expect(page.getByText('Hamilelik veya emzirme döneminde otomatik enerji hedefi')).toBeVisible();
+    await expect(page.getByText('Hamilelik veya emzirme döneminde otomatik hedef ve kalori açığı hesaplanmaz.')).toBeVisible();
   });
 });
 
 test('profilsiz başlayınca Bugün ekranı en üstten açılır', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 560 }); // düğme ekranın altında kalır, kişi kaydırarak ulaşır
+  await page.setViewportSize({ width: 390, height: 440 }); // yan tutulan ya da çok kısa ekran: kişi kaydırarak ulaşır
   await page.goto('./');
   const start = page.getByRole('button', { name: 'Profilsiz başla' });
   await start.scrollIntoViewIfNeeded();

@@ -47,7 +47,7 @@ test('İngilizce cihazda ana akış ve tüm ekranlar İngilizcedir', async ({ pa
   await expect(page.locator('a.suggestion').first()).toBeVisible();
   await expectEnglish(page, 'bugün');
 
-  for (const r of ['gecmis', 'rapor', 'rapor?tur=ay', 'plan', 'alisveris', 'tarif', 'tarif/karniyarik', 'tarif/yeni', 'ekle?plan=1', 'kilo', 'ayarlar', 'ayarlar/hatirlatici', 'ayarlar/hatalar', 'ayarlar/su', 'ayarlar/tercihler', 'ayarlar/yemekler', 'ayarlar/yedek', 'ayarlar/gorsel', 'ayarlar/hakkinda', 'ayarlar/gizlilik', 'tasi', 'yok']) {
+  for (const r of ['gecmis', 'rapor', 'rapor?tur=ay', 'plan', 'alisveris', 'tarif', 'tarif/karniyarik', 'tarif/yeni', 'ekle?plan=1', 'kilo', 'ayarlar', 'ayarlar/hatirlatici', 'ayarlar/hatalar', 'ayarlar/su', 'ayarlar/tercihler', 'ayarlar/yemekler', 'ayarlar/yedek', 'ayarlar/gorsel', 'ayarlar/hakkinda', 'ayarlar/gizlilik', 'ayarlar/bilgi', 'ayarlar/yapay-zeka', 'ayarlar/kaynaklar', 'tasi', 'yok']) {
     await page.goto(`./#/${r}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText('Loading…')).toHaveCount(0);

@@ -252,7 +252,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
 
       {!installed && !onOldSite && <InstallHelp hasMeals={meals > 0} />}
 
-      <ul className="list section">
+      <ul className="list" style={{ marginTop: 28 }}>
         <Row Icon={IconInfo} to={INFO} title={t('Bilgi ve yasal')} />
       </ul>
     </>

@@ -26,6 +26,7 @@ let seq = 0;
 
 /** Worker'ı kapatır; bekleyen işler hatayla biter, sonraki istek temiz bir worker'la başlar. */
 function drop(message: string): void {
+  if (worker) worker.onmessage = null;
   worker?.terminate();
   worker = null;
   readyPromise = null;

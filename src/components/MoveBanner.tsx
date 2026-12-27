@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../lib/db';
+import { db, PERSONAL_TABLES } from '../lib/db';
 import { t } from '../lib/i18n';
 import { href } from '../lib/router';
 import { movedAt, SITE } from '../lib/site';
@@ -8,7 +8,8 @@ import { movedAt, SITE } from '../lib/site';
 export function MoveBanner() {
   const at = movedAt();
   const state = useLiveQuery(async () => {
-    const some = (await Promise.all([db.profile.count(), db.meals.count(), db.water.count(), db.weights.count(), db.foods.count()])).some((n) => n > 0);
+    // Birinde kayıt varsa taşınacak bir şey vardır; yalnız plan ya da not yazan da haberdar olsun
+    const some = (await Promise.all([...PERSONAL_TABLES, 'foods' as const].map((name) => db.table(name).count()))).some((n) => n > 0);
     const later = at ? await import('../lib/move').then((m) => m.changedSince(at)) : 0;
     return { some, later };
   }, [at]);
@@ -20,10 +21,10 @@ export function MoveBanner() {
         {!state.some
           ? t('Tabak artık Yemilo. Yeni adresi: ziftbase.com/yemilo')
           : !at
-            ? t('Tabak artık Yemilo. Kayıtlarınızı yeni adresine taşıyın; buradakiler silinmez.')
+            ? t('Tabak artık Yemilo. Kayıtlarınızı yeni adrese taşıyın.')
             : state.later > 0
-              ? t('Taşıdıktan sonra burada {0} kayıt eklendi veya değişti. Onları da taşıyın.', state.later)
-              : t('Kayıtlarınız Yemilo’ya taşındı. Bundan sonra yeni adresi kullanın.')}
+              ? t('Taşıdıktan sonra burada {0} kayıt değişti. Onları da taşıyın.', state.later)
+              : t('Kayıtlarınız taşındı. Artık yeni adresi kullanın.')}
       </span>
       {move ? (
         <a className="btn btn-secondary" href={href('/tasi')}>{t('Taşı')}</a>

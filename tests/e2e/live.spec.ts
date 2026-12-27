@@ -6,6 +6,10 @@ test.skip(!LIVE.startsWith('https://'), 'yalnız canlı adreste');
 
 test('barındırıcı sayfaya betik eklemez, uygulama yalnız kendi klasöründen dosya alır', async ({ page, baseURL }) => {
   const outside: string[] = [];
+  const blocked: string[] = [];
+  page.on('console', (m) => {
+    if (/Content Security Policy|Content-Security-Policy/i.test(m.text())) blocked.push(m.text());
+  });
   page.on('request', (r) => {
     if (!r.url().startsWith(baseURL!) && /^https?:/.test(r.url())) outside.push(r.url());
   });
@@ -20,6 +24,14 @@ test('barındırıcı sayfaya betik eklemez, uygulama yalnız kendi klasöründe
   await page.reload();
   await page.waitForTimeout(1500);
   expect(outside).toEqual([]);
+  expect(blocked).toEqual([]);
+});
+
+test('güvenlik başlıkları canlıda da gelir', async ({ request }) => {
+  const h = (await request.get('./')).headers();
+  expect(h['content-security-policy']).toMatch(/script-src 'self' 'wasm-unsafe-eval' 'sha256-[^;]+; .*frame-ancestors 'none'/);
+  expect(h['x-frame-options']).toBe('DENY');
+  expect(h['cache-control']).toContain('no-transform');
 });
 
 test('http ve www ile açılınca tek adrese gelinir', async ({ page, baseURL }) => {

@@ -256,7 +256,7 @@ test('hatırlatıcı takvim dosyası, kilo aktarma ve hata kaydı', async ({ pag
 
   await page.evaluate(() => { setTimeout(() => { throw new Error('sentetik hata'); }); });
   await expect.poll(() => idbCount(page, 'errors')).toBe(1);
-  await page.goto('./#/ayarlar');
+  await page.goto('./#/ayarlar/bilgi');
   await page.getByRole('link', { name: /Hata kayıtları/ }).click();
   await expect(page.locator('main')).toContainText('Error: sentetik hata');
   await page.getByRole('button', { name: 'Hata kayıtlarını sil' }).click();

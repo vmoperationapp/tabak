@@ -188,14 +188,14 @@ await step('Barkod ekranında kamera görüntüsü geliyor', async () => {
 });
 await step('Fotoğraf modeli paketten yükleniyor ve çalışıyor', async () => {
   await go('#/ayarlar/gorsel');
-  await page.getByRole('button', { name: /öneriyi aç|indir ve aç/ }).click();
-  await page.getByRole('button', { name: 'Kapat ve modeli sil' }).waitFor({ timeout: 180_000 });
+  await page.getByRole('button', { name: 'Aç', exact: true }).click();
+  await page.getByRole('button', { name: 'Yapay zekâyı kapat' }).waitFor({ timeout: 180_000 });
   // Sentetik görüntü: sonuç doğruluğu değil, modelin çalışması denenir
   const plate = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#caa57a"/><circle cx="400" cy="300" r="240" fill="#f4f4f2"/><circle cx="400" cy="300" r="150" fill="#c8561e"/></svg>')).jpeg().toBuffer();
   await go('#/ekle?ogun=ara');
   await page.locator('input[name="photo-gallery"]').setInputFiles({ name: 'deneme.jpg', mimeType: 'image/jpeg', buffer: plate });
   const t = Date.now();
-  const busy = page.getByText('Fotoğraf bu cihazda inceleniyor…');
+  const busy = page.getByText('Fotoğraf inceleniyor…');
   await busy.waitFor();
   await busy.waitFor({ state: 'detached', timeout: 180_000 });
   if (await page.getByText(/incelenemedi|yüklenemedi/).count()) throw new Error('inceleme hatası');

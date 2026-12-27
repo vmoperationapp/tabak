@@ -1,11 +1,14 @@
 import { t } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { installLocalSpeech, localSpeechStatus, localSpeechSupported, startDictation, type Dictation, type LocalSpeech } from '../lib/dictation';
+import { useProfile } from '../hooks/useData';
+import { logError } from '../lib/errorLog';
 import { fmtKcal } from '../lib/format';
 import { asGuess, describePortion, itemNutrients, makeItem } from '../lib/portions';
 import { parseMealText, type ParsedItem } from '../lib/textParse';
 import type { Food, MealItem } from '../lib/types';
 import { typicalPortion } from '../data/typical';
+import { FitNote } from './FitNote';
 import { IconInfo, IconMic, IconTrash } from './Icons';
 import { Sheet } from './Sheet';
 
@@ -19,6 +22,7 @@ export function TextAddSheet({ open, foods, recipe, onClose, onAdd }: { open: bo
 }
 
 function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean; onAdd: (items: MealItem[]) => void }) {
+  const profile = useProfile();
   const [text, setText] = useState('');
   const [rows, setRows] = useState<ParsedItem[] | null>(null);
   const [unknown, setUnknown] = useState<string[]>([]);
@@ -45,7 +49,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
     if (speech === null) {
       const status = await localSpeechStatus();
       setSpeech(status);
-      if (status === 'downloadable') setMessage(t('Sesin cihazda çözülebilmesi için tarayıcınız bir konuşma paketi indirmeli. Bir kez yapılır.'));
+      if (status === 'downloadable') setMessage(t('Önce konuşma paketi inmeli. Bir kez iner.'));
       if (status !== 'ready') return;
     }
     if (speech === 'downloadable') {
@@ -71,11 +75,14 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
           if (last) find(last);
         },
       });
-    } catch {
+    } catch (e) {
+      void logError(e);
       setListening(false);
       setMessage(t('Mikrofon açılamadı. Yazarak devam edebilirsiniz.'));
     }
   }
+
+  const onlyWater = !recipe && rows?.length === 0 && !unknown.length && /(^|\s)(su|water)(\s|$)/i.test(text);
 
   const replace = (i: number, food: Food) =>
     setRows((l) =>
@@ -110,10 +117,10 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
         />
       </div>
       {speech === 'none' ? (
-        <p className="hint" style={{ marginTop: 6 }}>{t('Söylemek için klavyenizdeki mikrofon tuşuna dokunun; telefonunuzun kendi dikte özelliği çalışır.')}</p>
+        <p className="hint" style={{ marginTop: 6 }}>{t('Söylemek için klavyedeki mikrofona dokunun.')}</p>
       ) : (
         <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 10 }} aria-pressed={listening} onClick={listen}>
-          <IconMic /> {listening ? t('Dinleniyor… Bitirmek için dokunun') : speech === 'downloadable' ? t('Konuşma paketini indir') : t('Söyle (ses cihazda çözülür)')}
+          <IconMic /> {listening ? t('Dinleniyor… Bitirmek için dokunun') : speech === 'downloadable' ? t('Konuşma paketini indir') : t('Söyle')}
         </button>
       )}
       {message && (
@@ -126,7 +133,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
       </button>
 
       <div aria-live="polite">
-        {rows && rows.length === 0 && <p style={{ marginTop: 14 }}>{recipe ? t('Bilinen bir malzeme bulunamadı. Daha kısa yazmayı ya da aramayı deneyin.') : t('Bilinen bir yemek bulunamadı. Yemek adını daha kısa yazmayı ya da aramayı deneyin.')}</p>}
+        {rows && rows.length === 0 && <p style={{ marginTop: 14 }}>{onlyWater ? t('Suyu Bugün ekranından ekleyin.') : recipe ? t('Malzeme bulunamadı. Daha kısa yazın ya da arayın.') : t('Yemek bulunamadı. Daha kısa yazın ya da arayın.')}</p>}
         {rows && rows.length > 0 && (
           <>
             <ul className="list" style={{ marginTop: 14 }} aria-label={t('Bulunan yemekler')}>
@@ -136,8 +143,9 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
                     <span className="title" style={{ display: 'block' }}>{r.food.name}</span>
                     <span className="sub">
                       {describePortion(r.item)}
-                      {r.assumed && t(', tipik porsiyon')}
+                      {r.assumed && !r.item.guess && t(', tipik porsiyon')}
                     </span>
+                    <FitNote food={r.food} profile={profile} />
                     {r.alternatives.length > 0 && (
                       <label className="alt-select">
                         <span className="visually-hidden">{t('{0} yerine başka yemek seç', r.food.name)}</span>
@@ -167,15 +175,15 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
             </ul>
             <p className="note" style={{ marginTop: 12 }}>
               <IconInfo />
-              <span>{recipe ? t('Eşleşmeler yazdıklarınızdan tahmin edildi; kontrol edin. Miktarları tarifte düzeltebilirsiniz.') : t('Eşleşmeler yazdıklarınızdan tahmin edildi; kontrol edin. Porsiyonları öğün ekranında düzeltebilirsiniz.')}</span>
+              <span>{t('Tahminidir, kontrol edin.')}</span>
             </p>
           </>
         )}
         {rows && unknown.length > 0 && <p className="note warn" style={{ marginTop: 10 }}><IconInfo /><span>{t('Anlaşılamayan: {0}', unknown.join('; '))}</span></p>}
       </div>
       {rows && rows.length > 0 && (
-        <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 14 }} onClick={() => onAdd(rows.map((r) => (r.assumed ? asGuess(r.item) : r.item)))}>
-          {recipe ? t('{0} malzemeyi ekle', rows.length) : t('{0} yemeği ekle', rows.length)}
+        <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 14 }} onClick={() => onAdd(rows.map((r) => (r.assumed ? asGuess(r.item, r.item.guess) : r.item)))}>
+          {rows.length === 1 ? (recipe ? t('1 malzemeyi ekle') : t('1 yemeği ekle')) : recipe ? t('{0} malzemeyi ekle', rows.length) : t('{0} yemeği ekle', rows.length)}
         </button>
       )}
     </form>

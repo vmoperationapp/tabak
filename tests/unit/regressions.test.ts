@@ -29,6 +29,9 @@ describe('yedek her zaman geri yüklenebilir', () => {
   it('paylaşılan yemek dosyası kullanıcının daha yeni düzeltmesini ezmez', async () => {
     await saveBarcodeFood(product);
     const shared = await createBackup({ personal: false, photos: false });
+    // Artık yalnız kişinin kendi yemekleri paylaşılır; 1.8.0 ile alınmış dosyada barkodlu ürün de bulunur
+    expect(shared.data.foods).toEqual([]);
+    shared.data.foods = [structuredClone((await db.foods.get('off-0036000291452'))!) as (typeof shared.data.foods)[number]];
     shared.data.foods[0].per100.kcal = 900;
     shared.data.foods[0].updatedAt = 1;
     await restoreBackup(shared);

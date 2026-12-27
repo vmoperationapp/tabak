@@ -3,6 +3,9 @@ import { addFood, openAddMeal, saveMeal, startWithoutProfile } from './helpers';
 
 // Kabuk: veritabanı bozulunca, fotoğraf inmeyince ve bildirim dururken ekran değişince uygulama kullanılabilir kalır.
 
+// Sahte yanıtlar sayfanın kendi isteklerini bekler; service worker ilk ziyarette devralıp araya girmesin (onun testi: offline.spec.ts)
+test.use({ serviceWorkers: 'block' });
+
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Ana bölümler' });
 
 async function cannotOpen(page: Page) {
@@ -65,6 +68,22 @@ test('kamera düğmesi fotoğrafı doğru güne ve sıradaki öğüne götürür
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles('public/yemek/kuru-fasulye.webp');
   await expect(page).toHaveURL(/#\/ekle\?tarih=2026-12-20&ogun=ara$/);
+});
+
+test('kamera düğmesi yarım tarifi sormadan silmez', async ({ page }) => {
+  await startWithoutProfile(page);
+  await page.goto('./#/tarif/yeni');
+  const name = page.locator('main input[type=text]').first();
+  await name.fill('Deneme çorbası');
+  const camera = page.getByLabel('Fotoğrafla öğün ekle');
+  await camera.setInputFiles('public/yemek/kuru-fasulye.webp');
+  const ask = page.getByRole('dialog', { name: 'Kaydetmeden çıkılsın mı?' });
+  await ask.getByRole('button', { name: 'Vazgeç' }).click();
+  await expect(name).toHaveValue('Deneme çorbası');
+  await camera.setInputFiles('public/yemek/kuru-fasulye.webp');
+  await ask.getByRole('button', { name: 'Kaydetmeden çık' }).click();
+  await expect(page).toHaveURL(/#\/ekle\?tarih=/);
+  await expect(page.locator('main img[src^="blob:"]').first()).toBeVisible();
 });
 
 test('"Geri al" bildirimi başka ekrana geçince kapanır, silince gelinen ekranda durur', async ({ page }) => {

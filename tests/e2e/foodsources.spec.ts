@@ -3,6 +3,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { addFood, heroNumber, idbCount, openAddMeal, saveMeal, startWithoutProfile } from './helpers';
 
+// Sahte Open Food Facts yanıtı sayfanın isteğine verilir; ilk ziyarette devralan service worker'dan geçen istek yakalanmaz
+test.use({ serviceWorkers: 'block' });
+
 // Open Food Facts yanıtları burada taklit edilir (sentetik ürün); testler ağa bağlı değildir.
 const BARCODE = '3017620422003';
 const FULL = {
@@ -61,7 +64,7 @@ test('barkod: eksik enerji 0 sayılmaz, kullanıcıdan istenir', async ({ page }
   await openAddMeal(page);
   await enterBarcode(page, BARCODE);
   const d = page.getByRole('dialog');
-  await expect(d).toContainText('bazı bilgileri veri tabanında eksik');
+  await expect(d).toContainText('Eksik değerleri paketin 100 g sütunundan yazın.');
   await d.getByRole('button', { name: 'Ürünü kaydet' }).click();
   await expect(d.getByText('Paketteki değeri girin.').first()).toBeVisible();
   expect(await idbCount(page, 'foods')).toBe(0);
@@ -77,7 +80,7 @@ test('barkod: bulunamayan ürün ve servis hatası elle girişe yönlendirir', a
   await startWithoutProfile(page);
   await openAddMeal(page);
   await enterBarcode(page, BARCODE);
-  await expect(page.getByRole('alert')).toContainText('Open Food Facts’te yok');
+  await expect(page.getByRole('alert')).toContainText('Ürün bulunamadı');
   await page.getByRole('alert').getByRole('button', { name: 'Özel yemek ekle' }).click();
   await expect(page.getByRole('dialog', { name: 'Özel yemek ekle' })).toBeVisible();
 });
@@ -198,7 +201,7 @@ test('USDA listesi: Türkçe kelimeyle cihazda aranır, eklenince saklanır; dı
   await results.getByRole('button', { name: /^Cashews, unsalted/ }).first().click();
   await page.getByRole('dialog').getByText('Gram', { exact: true }).click();
   await page.getByRole('dialog').getByLabel('Miktar').fill('30');
-  await expect(page.getByRole('dialog')).toContainText('USDA FoodData Central');
+  await expect(page.getByRole('dialog')).toContainText('Değerler tahminidir (USDA).');
   await page.getByRole('dialog').getByRole('button', { name: 'Öğüne ekle' }).click();
   await expect(page.locator('.selected-items')).toContainText('Cashews');
   await saveMeal(page);

@@ -201,6 +201,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
   const servings = library?.servings ?? own!.servings;
   const total = library?.yieldGrams ?? recipeTotalGrams(own!);
   const [n, setN] = useState(servings);
+  const [badN, setBadN] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const k = n / servings;
 
@@ -272,7 +273,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
 
       <section className="section" aria-labelledby="ing-h">
         <h2 id="ing-h" style={{ marginBottom: 12 }}>{t('Malzemeler')}</h2>
-        <Stepper label={t('Kaç porsiyon?')} value={n} onChange={setN} step={1} min={1} max={50} />
+        <Stepper label={t('Kaç porsiyon?')} value={n} onChange={setN} onInvalid={setBadN} step={1} min={1} max={50} />
         <ul className="list" style={{ marginTop: 10 }}>
           {library
             ? library.ingredients.map(([i, g]) => (
@@ -292,6 +293,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
           type="button"
           className="btn btn-secondary btn-block"
           style={{ marginTop: 12 }}
+          disabled={badN}
           onClick={async () => {
             const lines = shoppingFromItems([whole], foods);
             if (!(await save(() => addShopping(lines)))) return;

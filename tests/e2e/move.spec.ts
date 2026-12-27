@@ -1,69 +1,9 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { fill, sampleData } from '../../scripts/ornek-veri.mjs';
+import { expect, test } from '@playwright/test';
+import { dump, NEW, OLD, oldSite, serve, SLOW } from './move-helpers';
 
 // Kayıtların eski adresten (GitHub Pages) yenisine taşınması. İki gerçek adres de derlenen dosyalardan açılır; ağa çıkılmaz.
 // Tarayıcı iki adresi ayrı sayar: kayıtlar canlıdaki gibi ayrıdır. Kayıtlar sentetiktir.
 test.use({ serviceWorkers: 'block' });
-const OLD = 'https://vmoperationapp.github.io/tabak/';
-const NEW = 'https://ziftbase.com/yemilo/';
-// Windows'taki WebKit derlemesi satır başına ~15 ms yazar; yüzlerce kayıt bu yüzden birkaç saniye sürer
-const SLOW = { timeout: 25_000 };
-/** Sınanan derleme: yayın klasörü sınanıyorsa o, yoksa Playwright'ın az önce derlediği */
-const BUILD = process.env.YEMILO_URL ? 'dist-site/yemilo' : 'dist';
-/** Canlı site sınanıyorsa iki adres de gerçekten ağdan açılır; yalnız uydurma site ve dışarı istekler yakalanır */
-const LIVE = !!process.env.YEMILO_URL?.startsWith('https://');
-const PHOTO = readFileSync('public/yemek/kuru-fasulye.webp').toString('base64');
-
-async function serve(context: BrowserContext) {
-  const outside: string[] = [];
-  await context.route(/^https?:\/\/(?!localhost)/, (route) => {
-    const url = new URL(route.request().url());
-    const file = join(BUILD, decodeURIComponent(url.pathname).replace(/^\/(tabak|yemilo)\//, '/').replace(/\/$/, '/index.html'));
-    if (url.host === 'baska.example') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>x</title>' });
-    if (!['vmoperationapp.github.io', 'ziftbase.com'].includes(url.host)) outside.push(url.href);
-    else if (LIVE) return route.continue();
-    else if (existsSync(file) && statSync(file).isFile()) return route.fulfill({ path: file });
-    return route.fulfill({ status: 404, body: '' });
-  });
-  return outside;
-}
-
-/** Sekiz tablonun bütün satırları; fotoğraflar bayt bayt, alan sırası önemsiz */
-const dump = (page: Page) =>
-  page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((ok, no) => {
-      const r = indexedDB.open('tabak');
-      r.onsuccess = () => ok(r.result);
-      r.onerror = () => no(r.error);
-    });
-    const names = ['profile', 'meals', 'photos', 'water', 'dayNotes', 'weights', 'foods', 'favorites', 'plans', 'shopping'];
-    const tx = db.transaction(names);
-    const all: Record<string, string[]> = {};
-    for (const n of names) {
-      const rows = await new Promise<unknown[]>((ok) => {
-        const r = tx.objectStore(n).getAll();
-        r.onsuccess = () => ok(r.result);
-      });
-      all[n] = rows.map((row) => JSON.stringify(row, (_, v) => (v instanceof ArrayBuffer ? [...new Uint8Array(v)].join() : v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)));
-    }
-    db.close();
-    return all;
-  });
-
-async function oldSite(page: Page) {
-  await page.goto(OLD);
-  await expect(page.getByText('Tabak artık Yemilo. Yeni adresi')).toBeVisible();
-  const data = sampleData(true) as Record<string, unknown[]>;
-  data.dayNotes = [{ date: '2026-10-13', bloating: 'hafif', text: 'Akşam yürüyüşü yaptım.', updatedAt: 1 }];
-  data.shopping = [{ id: 's1', name: 'Mercimek', aisle: 'Kuru gıda', source: 'manual', done: true, createdAt: 1 }];
-  data.settings.push({ key: 'reminders', value: { meals: { ogle: '12:45' }, water: ['10:00'] } }, { key: 'visionEnabled', value: true });
-  await fill(page, data, PHOTO);
-  await page.evaluate(() => localStorage.setItem('tabak-tema', 'dark'));
-  await page.reload();
-  await expect(page.getByText('Kayıtlarınızı yeni adresine taşıyın')).toBeVisible();
-}
 
 test('eski adresten tek dokunuşla taşınır; her kayıt aynen gelir, eskisi durur', async ({ page, context }) => {
   const outside = await serve(context);
@@ -84,8 +24,8 @@ test('eski adresten tek dokunuşla taşınır; her kayıt aynen gelir, eskisi du
   await expect(page.getByText('Açılan sayfada onaylayın')).toBeVisible();
 
   await next.getByRole('button', { name: 'Kayıtları Yemilo’ya ekle' }).click();
-  await expect(next.getByText('kayıt eklendi ve tek tek doğrulandı')).toBeVisible(SLOW);
-  await expect(next.getByText('Model yeni adrese bir kez daha indirilir')).toBeVisible();
+  await expect(next.getByText(/^\d+ kayıt eklendi\.$/)).toBeVisible(SLOW);
+  await expect(next.getByText('Yapay zekâyı Ayarlar’dan yeniden açın')).toBeVisible();
   expect(await dump(next)).toEqual(before);
   expect(await next.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   await next.getByRole('link', { name: 'Bugün ekranına git' }).click();
@@ -94,21 +34,24 @@ test('eski adresten tek dokunuşla taşınır; her kayıt aynen gelir, eskisi du
   await expect(next.locator('input[value="12:45"]')).toBeVisible();
   await next.close();
 
-  await expect(page.getByText('Yemilo bütün kayıtları tek tek karşılaştırıp doğruladı')).toBeVisible(SLOW);
+  await expect(page.getByText('Taşındı. Buradaki kopya duruyor.')).toBeVisible(SLOW);
   expect(await dump(page)).toEqual(before);
   await page.goto(`${OLD}#/`);
-  await expect(page.getByText('Kayıtlarınız Yemilo’ya taşındı')).toBeVisible();
+  await expect(page.getByText('Kayıtlarınız taşındı')).toBeVisible();
 
   // Eski adreste sonradan eklenen kayıt haber verilir ve yeniden taşınınca yalnız o eklenir
   await page.getByRole('button', { name: /200 ml/ }).first().click();
-  await expect(page.getByText('Taşıdıktan sonra burada 1 kayıt eklendi')).toBeVisible();
+  await expect(page.getByText('Taşıdıktan sonra burada 1 kayıt değişti')).toBeVisible();
   await page.getByRole('link', { name: 'Taşı', exact: true }).click();
   const again = context.waitForEvent('page');
   await page.getByRole('button', { name: 'Kayıtlarımı Yemilo’ya taşı' }).click();
   const second = await again;
-  await expect(second.getByText('Buradaki kayıtlarınız silinmez')).toBeVisible();
+  await expect(second.getByText('Eski adresten gelen kayıtlar:')).toBeVisible();
+  // Aynı kayıtlar için soru ya da uyarı çıkmaz
+  await expect(second.getByText('Hangi profil kalsın?')).toHaveCount(0);
+  await expect(second.getByText('iki yerde farklı')).toHaveCount(0);
   await second.getByRole('button', { name: 'Kayıtları Yemilo’ya ekle' }).click();
-  await expect(second.getByText('1 kayıt eklendi ve tek tek doğrulandı')).toBeVisible(SLOW);
+  await expect(second.getByText('1 kayıt eklendi.', { exact: true })).toBeVisible(SLOW);
   expect((await dump(second)).water).toHaveLength(before.water.length + 1);
   expect(outside).toEqual([]);
 });
@@ -123,7 +66,7 @@ test('sayfa açılmazsa dosyayla taşınır', async ({ page, context }, info) =>
   const first = page.locator('main h2').first();
   await expect(first).toHaveText(info.project.name.startsWith('webkit') ? 'Ana ekrana ekleyecekseniz: dosyayla' : 'Tek dokunuşla taşı');
   await page.getByRole('button', { name: 'Kayıtlarımı Yemilo’ya taşı' }).click();
-  await expect(page.getByText('Tarayıcı yeni sayfayı açtırmadı')).toBeVisible();
+  await expect(page.getByText('Yeni sayfa açılamadı')).toBeVisible();
   const wait = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Dosyayı kaydet' }).click();
   const file = info.outputPath('yemilo.json');
@@ -132,10 +75,10 @@ test('sayfa açılmazsa dosyayla taşınır', async ({ page, context }, info) =>
   await page.goto(NEW);
   await page.getByRole('link', { name: 'Tabak’taki kayıtlarımı getir' }).click();
   await page.getByLabel('Dosya seç').setInputFiles({ name: 'bozuk.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"tabak-yedek"') });
-  await expect(page.getByRole('alert')).toContainText('Buradaki kayıtlarınız değişmedi');
+  await expect(page.getByRole('alert')).toContainText('Buradakiler değişmedi');
   await page.getByLabel('Dosya seç').setInputFiles(file);
   await page.getByRole('button', { name: 'Kayıtları Yemilo’ya ekle' }).click();
-  await expect(page.getByText('tek tek doğrulandı')).toBeVisible(SLOW);
+  await expect(page.getByText(/^\d+ kayıt eklendi\.$/)).toBeVisible(SLOW);
   expect(await dump(page)).toEqual(before);
 });
 
@@ -149,7 +92,8 @@ test('iPhone ana ekranından açılan eski uygulamada yalnız dosya yolu vardır
   await expect(page.getByRole('button', { name: 'Kayıtlarımı Yemilo’ya taşı' })).toHaveCount(0);
   // Kayıt oraya taşınsa bir daha görünmezdi
   await page.goto(`${NEW}#/tasi`);
-  await expect(page.getByText('kayıtlarınızı orada getirin')).toHaveCount(0);
+  await expect(page.getByLabel('Dosya seç')).toBeAttached();
+  await expect(page.getByText('kayıtları orada getirin')).toHaveCount(0);
 });
 
 test('onaylanmadan kapanan sayfa ve yabancı bir site hiçbir kaydı değiştirmez', async ({ page, context }) => {
@@ -162,7 +106,7 @@ test('onaylanmadan kapanan sayfa ve yabancı bir site hiçbir kaydı değiştirm
   const next = await opened;
   await expect(next.getByRole('button', { name: 'Kayıtları Yemilo’ya ekle' })).toBeVisible();
   await next.close();
-  await expect(page.getByText('taşıma bitmeden kapandı')).toBeVisible();
+  await expect(page.getByText('Yeni sayfa kapandı, taşıma bitmedi')).toBeVisible();
   expect(await dump(page)).toEqual(before);
 
   const json = JSON.stringify({ format: 'tabak-yedek', version: 4, exportedAt: 'x', contents: { personal: true, photos: false }, data: {} });

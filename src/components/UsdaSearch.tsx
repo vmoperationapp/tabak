@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { logError } from '../lib/errorLog';
 import { fnddsFood, loadFndds, searchFndds, type FnddsIndex } from '../lib/fndds';
 import { t } from '../lib/i18n';
 import type { Food } from '../lib/types';
@@ -15,7 +16,8 @@ export function UsdaSearch({ query, render, hide }: { query: string; render: (f:
     try {
       setIndex(await loadFndds());
       setState('idle');
-    } catch {
+    } catch (e) {
+      void logError(e);
       setState('error');
     }
   }
@@ -24,7 +26,7 @@ export function UsdaSearch({ query, render, hide }: { query: string; render: (f:
     return (
       <div style={{ marginTop: 10 }}>
         <button type="button" className="btn btn-secondary btn-block" onClick={() => void open()} disabled={state === 'loading'}>
-          <IconSearch />{' '}{state === 'loading' ? t('USDA listesi açılıyor…') : t('USDA listesinde de ara (5.129 yemek, adları İngilizce)')}
+          <IconSearch />{' '}{state === 'loading' ? t('USDA listesi açılıyor…') : t('USDA listesinde de ara (adları İngilizce)')}
         </button>
         {state === 'error' && <p className="hint" role="alert" style={{ marginTop: 6 }}>{t('Liste açılamadı. İnternete bağlanıp yeniden deneyin.')}</p>}
       </div>
@@ -40,7 +42,7 @@ export function UsdaSearch({ query, render, hide }: { query: string; render: (f:
           ))}
         </ul>
       ) : (
-        <p className="muted" style={{ marginTop: 6 }}>{t('USDA listesinde bulunamadı. Tek kelime ya da İngilizcesini deneyin (ör. lentil soup).')}</p>
+        <p className="muted" style={{ marginTop: 6 }}>{t('Bulunamadı. Tek kelime ya da İngilizcesini deneyin.')}</p>
       )}
     </section>
   );

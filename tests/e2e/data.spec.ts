@@ -61,8 +61,8 @@ test('bozuk veya yabancı yedek mevcut kayıtları bozmaz', async ({ page }) => 
   const input = page.getByLabel('Yedek dosyası seç');
 
   await input.setInputFiles({ name: 'yarim.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"tabak-yedek","version":1,"data":[') });
-  await expect(page.getByRole('alert')).toContainText('Mevcut kayıtlarınız değişmedi');
-  await expect(page.getByRole('alert')).toContainText('geçerli bir JSON değil');
+  await expect(page.getByRole('alert')).toContainText('Kayıtlarınız değişmedi');
+  await expect(page.getByRole('alert')).toContainText('Dosya bozuk ya da yarım kalmış');
 
   await input.setInputFiles({ name: 'baska.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ foo: 1 })) });
   await expect(page.getByRole('alert')).toContainText('Yemilo yedeği değil');
@@ -75,7 +75,9 @@ test('bozuk veya yabancı yedek mevcut kayıtları bozmaz', async ({ page }) => 
     data: { meals: [{ id: 'x', date: '2026-02-31', time: '25:00', type: 'ogle', items: [], createdAt: 1, updatedAt: 1 }] },
   };
   await input.setInputFiles({ name: 'hatali.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bad)) });
-  await expect(page.getByRole('alert')).toContainText('data.meals[0].date');
+  // Alan yolu değil, hangi kaydın neyi bozuk olduğu söylenir
+  await expect(page.getByRole('alert')).toContainText(/Öğün \(.+\): tarih geçersiz\./);
+  await expect(page.getByRole('alert')).not.toContainText('data.');
   await expect(page.getByRole('button', { name: 'Geri yükle' })).toHaveCount(0);
 
   expect(await idbCount(page, 'meals')).toBe(before);

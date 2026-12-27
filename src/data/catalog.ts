@@ -318,6 +318,21 @@ const BASE: Food[] = [
   f('antep-fistigi', 'Antep fıstığı içi', 'kuruyemis', [560, 20, 16.5, 45.5], [m('avuç', 30)], { allergens: ['sert_kabuklu'], aliases: ['fistik'] }),
   f('aycekirdegi', 'Ayçekirdeği içi', 'kuruyemis', [585, 21, 11.5, 51.5], [m('avuç', 30)], { aliases: ['cekirdek'] }),
   f('kabak-cekirdegi', 'Kabak çekirdeği içi', 'kuruyemis', [560, 30, 4.7, 49], [m('avuç', 30)], { aliases: ['cekirdek'] }),
+  // Değerler USDA FNDDS 2024-10-31 kayıtlarından, sırayla: 2705394, 2710539, 2710570, 2710616, 2710688, 2709660, 2709897, 2709947, 2708453, 2709212, 2709203, 2707968, 2706153, 2705906
+  f('kefir', 'Kefir', 'icecek', [52, 3.6, 7.5, 1], [m('su bardağı', 200)], { allergens: ['sut'] }),
+  f('maden-suyu', 'Maden suyu', 'icecek', [0, 0, 0, 0], [m('şişe (200 ml)', 200)], { aliases: ['soda', 'sparkling water'] }),
+  f('limonata', 'Limonata', 'icecek', [46, 0, 12.1, 0], [m('su bardağı', 200)]),
+  f('bira', 'Bira', 'icecek', [43, 0.5, 3.5, 0], [m('kutu (330 ml)', 330), m('şişe (500 ml)', 500)], { allergens: ['gluten'] }),
+  f('kirmizi-sarap', 'Kırmızı şarap', 'icecek', [85, 0.1, 2.6, 0], [m('kadeh', 150)], { aliases: ['sarap'] }),
+  f('havuc', 'Havuç (çiğ)', 'sebze', [44, 0.9, 6.8, 0.2], [m('orta boy', 60)]),
+  f('karnabahar', 'Karnabahar (haşlanmış)', 'sebze', [26, 2, 3.1, 0.3], [m('porsiyon', 150)]),
+  f('bamya', 'Bamya (yağla pişmiş)', 'sebze', [59, 2, 4.5, 2.9], [m('porsiyon', 150)]),
+  f('misir-gevregi', 'Mısır gevreği (sade)', 'tahil', [365, 6.4, 76, 1.6], [m('kase', 30)], { allergens: ['gluten'], aliases: ['corn flakes', 'cereal', 'kahvaltilik gevrek'] }),
+  f('kuru-uzum', 'Kuru üzüm', 'kuruyemis', [299, 3.3, 74.8, 0.3], [m('avuç', 30), m('yemek kaşığı', 10)], { aliases: ['kuru meyve'] }),
+  f('hurma', 'Hurma', 'kuruyemis', [282, 2.5, 67, 0.4], [m('adet', 8)], { aliases: ['kuru meyve'] }),
+  f('biskuvi', 'Bisküvi (sade)', 'tatli', [446, 6.9, 73, 13.8], [m('adet', 6)], { allergens: ['gluten', 'sut', 'yumurta', 'soya'] }),
+  f('dana-cigeri', 'Dana ciğeri (pişmiş)', 'et_balik', [174, 26.3, 5.1, 4.6], [m('dilim', 85)], { veg: false, aliases: ['ciger'] }),
+  f('kuzu-pirzola', 'Kuzu pirzola', 'et_balik', [264, 27.4, 0, 16.3], [m('adet', 40), m('porsiyon (3 adet)', 120)], { veg: false, aliases: ['pirzola'] }),
 ];
 
 export const CATALOG: Food[] = BASE.map((f) => localizeFood(f));

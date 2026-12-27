@@ -185,6 +185,18 @@
 .add-next {
   margin-top: 24px;
 }
+/* Kısa telefonda ana düğme kaydırmadan, kamera düğmesinin üstünde dursun */
+@media (max-height: 700px) {
+  .today-head {
+    margin-bottom: 8px;
+  }
+  .today-head h1 {
+    font-size: 2.35rem;
+  }
+  .add-next {
+    margin-top: 14px;
+  }
+}
 
 /* Yazılmış öğün geniş kart, henüz yazılmamış öğün küçük boş yer olarak durur */
 .meal-card {
@@ -497,6 +509,25 @@
   margin-top: 4px;
 }
 
+/* Bugün'de iki düğme tek satıra sığsın, kart küçük kalsın */
+.ai-today {
+  gap: 10px;
+  padding: 14px 16px;
+}
+.ai-today .btn {
+  min-height: 46px;
+  padding: 0 8px;
+  font-size: 0.9rem;
+}
+.ai-today .ai-load .btn,
+.ai-settings .ai-load .btn {
+  padding-right: 0;
+}
+.ai-settings {
+  display: grid;
+  gap: 16px;
+}
+
 /* Karşılamada ikincildir: kart değil tek satır, ana düğme "Profil oluştur" kalır */
 .ai-welcome {
   grid-template-columns: 1fr 9.2rem;
@@ -701,7 +732,8 @@ body:has(.welcome) .tabbar {
 }
 .search-field input {
   min-height: 60px;
-  padding: 0 10px 0 20px;
+  /* Temizleme çarpısı büyütecin üstüne binmesin */
+  padding: 0 48px 0 20px;
   border-radius: 999px;
 }
 .search-field .unit {
@@ -1712,7 +1744,7 @@ body:has(.welcome) .tabbar {
 /* Hatırlatıcı: öğün ve saati tek satırda */
 .reminder-row {
   display: grid;
-  grid-template-columns: 1fr 150px;
+  grid-template-columns: 1fr 144px;
   gap: 8px;
 }
 .reminder-row .choice {

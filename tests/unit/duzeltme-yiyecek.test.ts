@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CATALOG, CATALOG_BY_ID } from '../../src/data/catalog';
+import { INGREDIENT_FOODS } from '../../src/data/ingredientFoods';
 import { USDA_BY_ID, USDA_FOODS } from '../../src/data/usda';
 import { foodFit, type Prefs } from '../../src/lib/foodFit';
+import { localizeFood } from '../../src/lib/foodLang';
 import { parseOffProduct } from '../../src/lib/openfoodfacts';
 import { allergensKnown } from '../../src/lib/recipes';
+import { searchFoods } from '../../src/lib/search';
+import { parseMealText } from '../../src/lib/textParse';
 import type { AllergenId, Food } from '../../src/lib/types';
 
 const foods = new Map<string, Food>([...CATALOG_BY_ID, ...USDA_BY_ID]);
@@ -102,5 +106,59 @@ describe('100 g sınırı', () => {
   it('900 kcal üstü şüphelidir', () => {
     const n = (kcal: number) => parseOffProduct('1', { product: { product_name: 'X', nutriments: { 'energy-kcal_100g': kcal, proteins_100g: 0, carbohydrates_100g: 0, fat_100g: 100 } } })!;
     expect([n(900).suspect, n(910).suspect]).toEqual([false, true]);
+  });
+});
+
+describe('yazarak ekleme: miktar, ölçü ve anlaşılamayan', () => {
+  const tr = [...CATALOG, ...USDA_FOODS];
+  const en = tr.map((f) => localizeFood(f, 'en'));
+  const show = (text: string, list: Food[], lang: 'tr' | 'en') => {
+    const r = parseMealText(text, list, lang);
+    return [r.items.map((x) => `${x.food.id}:${x.item.grams}${x.assumed ? '*' : ''}`).join(' '), ...r.unknown].join(' ?? ');
+  };
+
+  // `*` miktarın tahmin olduğunu, `??` sonrası kullanıcıya "Anlaşılamayan" diye gösterileni belirtir
+  it.each([
+    // Denetimde yanlış çözülenler
+    ['yumurta 2 tane', 'yumurta-haslama:100'], ['tavuk 200 gram', 'tavuk-izgara:200'], ['süt 2 bardak', 'sut:400'], ['ekmek 3 dilim', 'beyaz-ekmek:90'], ['elma 2', 'elma:360'],
+    ['bol salata', 'coban-salatasi:300*'], ['az ekmek', 'beyaz-ekmek:15*'], ['pilavı az yedim', 'pirinc-pilavi:75*'], ['çok yedim pilav', 'pirinc-pilavi:225*'],
+    ['yarım ekmek döner', 'beyaz-ekmek:100* et-doner:120*'], ['yarım ekmek arası köfte', 'kofte-ekmek:280'], ['2-3 köfte', 'izgara-kofte:75'], ['3 4 zeytin', 'siyah-zeytin:14'],
+    ['şekerli çay', 'seker:3* cay:100*'], ['az şekerli çay', 'seker:1.5* cay:100*'], ['2 şekerli çay', 'seker:6 cay:100*'], ['sade kahve', 'turk-kahvesi:65*'], ['kıymalı ıspanak', 'ispanak-yemegi:200* ?? kıymalı'],
+    ['su içtim', ''], ['2 bardak su', ''], ['gözleme bir tane, ayran bir bardak', 'gozleme:200 ayran:200'],
+    // Yeni zor cümleler
+    ['yumurta 2 tane ekmek 3 dilim', 'yumurta-haslama:100 beyaz-ekmek:90'], ['pilav, 2 porsiyon', 'pirinc-pilavi:300'], ['2 yumurta peynir 3 dilim', 'yumurta-haslama:100 beyaz-peynir:75'],
+    ['yirmi beş zeytin', 'siyah-zeytin:100'], ['yüz elli gram tavuk', 'tavuk-izgara:150'], ['iki yüz gram yoğurt', 'yogurt:200'], ['1.500 g karpuz', 'karpuz:1500'], ['2½ dilim ekmek', 'beyaz-ekmek:75'],
+    ['1 bardak şekerli çay', 'seker:3* cay:100'], ['1 dilim peynirli ekmek', 'beyaz-peynir:30* beyaz-ekmek:30'], ['200 kcal baklava', 'baklava:80* ?? 200 kcal'], ['2 yumurta 3', 'yumurta-haslama:100 ?? 3'],
+    ['annem yumurta yedi', 'yumurta-haslama:50* ?? annem'], ['elma 2, 3 ceviz', 'elma:360 ceviz:15'], ['ekmek (2 dilim), muz: 1', 'beyaz-ekmek:60 muz:120'], ['bir bardak soğuk su ve simit', 'simit:110*'],
+    ['yarım porsiyon pilav az salata', 'pirinc-pilavi:75 coban-salatasi:100*'], ['3 zürafa', ' ?? 3 zürafa'], ['ince dilim ekmek', 'beyaz-ekmek:30'], ['1 maden suyu, 1 bira', 'maden-suyu:200 bira:330'], ['köfte 5 adet, su 2 bardak', 'izgara-kofte:150'], ['köfte, su, 2 bardak', 'izgara-kofte:180*'],
+  ])('%s', (text, expected) => expect(show(text, tr, 'tr')).toBe(expected));
+
+  it.each([
+    ['one and a half slices of bread', 'beyaz-ekmek:45'], ['half a bagel and coffee', 'us-bagel:52.5 turk-kahvesi:65*'], ['3 oz chicken', 'tavuk-izgara:85'], ['8 fl oz milk', 'sut:237'], ['rice, 2 cups', 'pirinc-pilavi:300*'],
+    ['a glass of water', ''], ['water', ''], ['eggs x2', 'yumurta-haslama:100'], ['a little rice', 'pirinc-pilavi:75*'], ['steak, 200 grams', 'us-biftek:200'], ['2 egs, slice chese', 'yumurta-haslama:100 beyaz-peynir:25'],
+    ['1 1/2 cups of milk', 'sut:300'], ['handful of almonds', 'us-badem:30*'], ['1/2 avocado', 'us-avokado:75*'], ['butter on toast', 'tereyagi:5* beyaz-ekmek:30*'], ['a couple of eggs', 'yumurta-haslama:100'], ['2 to 3 eggs', 'yumurta-haslama:125'],
+    ['a dozen olives', 'siyah-zeytin:48'], ['1 lb steak', 'us-biftek:454'], ['lots of salad', 'coban-salatasi:300*'], ['black coffee and 1 apple', 'turk-kahvesi:65* elma:180'], ['cold water, 1 banana', 'muz:120'], ['beer 2 cans', 'bira:660'],
+  ])('%s', (text, expected) => expect(show(text, en, 'en')).toBe(expected));
+
+  it('tarifte de miktar yemekten sonra yazılabilir, su atlanır', () => {
+    const pool = [...INGREDIENT_FOODS, ...tr];
+    expect(show('un 2 su bardağı\nyumurta 3 adet\nsüt 200 ml\n1 su bardağı su', pool, 'tr')).toBe('malz-un:212 malz-yumurta:150 malz-sut:200');
+    expect(show('göz kararı tuz, 3 bardak sıcak su', pool, 'tr')).toBe('malz-tuz:6*');
+  });
+});
+
+describe('arama: yaygın adlar ve yazım hatası', () => {
+  const list = [...CATALOG, ...USDA_FOODS];
+  it.each([
+    ['yumrta', 'yumurta-haslama'], ['egs', 'yumurta-haslama'], ['muzz', 'muz'], ['mlk', 'sut'], ['coke', 'kola'], ['soda', 'maden-suyu'], ['beer', 'bira'], ['bira', 'bira'], ['wine', 'kirmizi-sarap'], ['şarap', 'kirmizi-sarap'], ['toast', 'beyaz-ekmek'],
+    ['water', 'maden-suyu'], ['su', 'maden-suyu'], ['crisps', 'us-patates-cipsi'], ['courgette', 'mucver'], ['kefir', 'kefir'], ['havuç', 'havuc'], ['bisküvi', 'biskuvi'], ['hurma', 'hurma'], ['ciğer', 'dana-cigeri'], ['maden suyu', 'maden-suyu'],
+    ['limonata', 'limonata'], ['karnabahar', 'karnabahar'], ['bamya', 'bamya'], ['mısır gevreği', 'misir-gevregi'], ['cereal', 'misir-gevregi'], ['kuru üzüm', 'kuru-uzum'], ['pirzola', 'kuzu-pirzola'],
+  ])('%s → %s', (q, id) => expect(searchFoods(q, list, 25)[0]?.id).toBe(id));
+
+  it('su karpuz ya da sucuk getirmez; patlıcanın İngilizce adları aynı sonucu verir', () => {
+    expect(searchFoods('su', list).map((f) => f.id)).toEqual(expect.not.arrayContaining(['sucuk', 'sutlac']));
+    expect(searchFoods('water', list).map((f) => f.id)).not.toContain('karpuz');
+    expect(searchFoods('aubergine', list).length).toBeGreaterThan(0);
+    expect(searchFoods('aubergine', list)).toEqual(searchFoods('eggplant', list));
   });
 });

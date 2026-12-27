@@ -380,7 +380,7 @@ function issueText(raw: unknown, path: PropertyKey[]): string {
   const items = path.indexOf('items');
   const name = (o: unknown) => (typeof at(o, 'name') === 'string' ? (at(o, 'name') as string).trim().slice(0, 60) : '');
   const date = at(row, 'date');
-  const which = [typeof date === 'string' && isValidDateKey(date) ? fmtDateLong(date, true) : '', name(row), items > 0 ? name(at(path.slice(3, items + 1).reduce(at, row), path[items + 1])) : ''].filter(Boolean).join(', ') || `${index + 1}.`;
+  const which = [typeof date === 'string' && isValidDateKey(date) ? fmtDateLong(date, true) : '', name(row), items > 0 ? name(at(path.slice(3, items + 1).reduce(at, row), path[items + 1])) : ''].filter(Boolean).join(', ') || name(at(at(row, 'items'), 0)) || `${index + 1}.`;
   const label = `${kind} (${which})`;
   return field ? t('{0}: {1} geçersiz.', label, field) : t('{0}: kayıt bozuk.', label);
 }

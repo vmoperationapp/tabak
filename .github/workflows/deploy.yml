@@ -5,10 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Yayın izni yalnız `deploy` işinde: test ve derlemede çalışan paketler siteye yazamaz
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -17,6 +16,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -38,7 +40,7 @@ jobs:
           path: dist
 
   e2e:
-    # Mobil Chromium ve WebKit'te uçtan uca testler (yayını engellemez, rapor üretir)
+    # Mobil Chromium ve WebKit'te uçtan uca testler; geçmezse yayın yapılmaz
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -59,8 +61,11 @@ jobs:
           retention-days: 7
 
   deploy:
-    needs: build
+    needs: [build, e2e]
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

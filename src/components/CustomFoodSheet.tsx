@@ -159,7 +159,11 @@ function CustomFoodForm({ initial, initialName, barcode, onSaved }: { initial?: 
           });
           onSaved(food);
         });
-        if (!ok) setSaving(false);
+        if (!ok) {
+          setSaving(false);
+          // Ekranın altındaki bildirim bu sayfanın arkasında kalır
+          setErrors({ save: t('Kaydedilemedi. Yeniden deneyin.') });
+        }
         return;
       }
     }
@@ -273,6 +277,7 @@ function CustomFoodForm({ initial, initialName, barcode, onSaved }: { initial?: 
         <p className="hint" style={{ marginTop: 8 }}>{t('Seçmezseniz “alerjen bilgisi yok” yazar.')}</p>
       </details>
 
+      <FieldError id="cf-save-err">{errors.save}</FieldError>
       <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }} disabled={saving}>
         {saving ? t('Kaydediliyor…') : t('Yemeği kaydet')}
       </button>

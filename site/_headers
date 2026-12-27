@@ -2,7 +2,7 @@
 # eksik kalırdı. İlk açılıştan sonra dosyalar zaten service worker'dan gelir.
 # "no-transform": Cloudflare bu alan adındaki sayfalara kendi ziyaretçi analizi betiğini ekliyor; bu, sayfaya dokunmasını engeller. Öteki Zift
 # Base sayfalarının ayarı değişmez. Sıkıştırılması gereken klasörlerde kaldırılır. Denetim: tests/e2e/live.spec.ts
-# İçerik kuralı: sayfa yalnız kendi dosyalarını çalıştırır, dışarıya yalnız barkod isteği gider. 'satir-ici-betikler' yerine derlemede özetler
+# İçerik kuralı: sayfa yalnız kendi dosyalarını çalıştırır, dışarıya yalnız barkod isteği gider. Satır içi betiklerin özetleri derlemede
 # yazılır (scripts/site-headers.mjs). 'wasm-unsafe-eval' görsel yapay zekâ, etiket ve barkod okuyucu için; blob: fotoğraf önizlemesi içindir.
 /yemilo/*
   X-Content-Type-Options: nosniff

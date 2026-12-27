@@ -32,11 +32,11 @@ test('tema: cihaz ayarını izler, seçim yenilemede korunur', async ({ page }) 
   await expect.poll(theme).toBe('dark');
 
   await page.goto('./#/ayarlar');
-  await page.getByText('Açık', { exact: true }).click();
+  await page.getByText('Açık tema', { exact: true }).click();
   expect(await theme()).toBe('light');
   await page.reload();
   expect(await theme()).toBe('light');
-  await expect(page.getByRole('radio', { name: 'Açık' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Açık tema' })).toBeChecked();
   await page.getByText('Cihaz ayarı', { exact: true }).click();
   expect(await theme()).toBe('dark');
 });

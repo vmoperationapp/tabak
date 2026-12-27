@@ -1,6 +1,6 @@
 name: iOS ve Android derlemesi
 
-# Elle başlatılır veya native/** dallarında çalışır; mağazaya hiçbir şey göndermez, imza anahtarı istemez.
+# Yalnız elle başlatılır; mağazaya hiçbir şey göndermez, imza anahtarı istemez.
 # Android: deneme APK'sı (debug imzalı) ve öykünücüde gerçek kullanım denemesi (tests/native/android.mjs).
 # iOS: imzasız simülatör derlemesi ve simülatörde deneme (tests/native/ios.yaml, Maestro). Telefona kurmak Apple üyeliği ister.
 on:

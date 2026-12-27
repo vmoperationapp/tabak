@@ -15,11 +15,11 @@ const WORKER = `onmessage = (e) => {
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon düzeltilir', async ({ page }) => {
-  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
   await startWithoutProfile(page);
   await page.goto('./#/ayarlar/gorsel');
-  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
   await page.goto('./#/');
 
   // 1: fotoğraf
@@ -63,11 +63,11 @@ test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon dü
 });
 
 test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim korunur', async ({ page }) => {
-  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
   await startWithoutProfile(page);
   await page.goto('./#/ayarlar/gorsel');
-  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
   await page.goto('./#/');
   // 200×400 dikey fotoğraf: önizlemede kırpılan yerlere de dokunulabilmeli
   const tall = await page.evaluate(() => {
@@ -113,11 +113,11 @@ test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim kor
 test('tabakta ayrı ayrı görünen yiyecekler numarayla gösterilir; dokunmadan hiçbiri eklenmez', async ({ page }) => {
   // Bütün fotoğraf istenince iki ayrı yiyecek ve yerleri de gelir
   const body = WORKER.replaceAll("ms: 900, guesses: [\n", "ms: 900, parts: e.data.parts ? [{ id: 'cacik', x: 0.25, y: 0.5 }, { id: 'kuru-fasulye', x: 0.75, y: 0.5 }] : [], guesses: [\n");
-  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body }));
   await startWithoutProfile(page);
   await page.goto('./#/ayarlar/gorsel');
-  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
   await page.goto('./#/');
   await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
 
@@ -135,17 +135,17 @@ test('tabakta ayrı ayrı görünen yiyecekler numarayla gösterilir; dokunmadan
 });
 
 test('model cihazda yoksa sormadan indirilmez; indirince aynı fotoğraf incelenir', async ({ page }) => {
-  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
   await startWithoutProfile(page);
   await page.goto('./#/ayarlar/gorsel');
-  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
   // Eski sürümde özelliği açmış kişi: ayar açık, yeni model yok
   await page.evaluate(() => caches.delete('tabak-gorsel-siglip2'));
   await page.goto('./');
   await page.reload();
   await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
-  const get = page.getByRole('button', { name: /^Modeli indir \(/ });
+  const get = page.getByRole('button', { name: /^İndir \(/ });
   await expect(get).toBeVisible();
   await expect(page.getByRole('group', { name: 'Olası yemekler' })).toHaveCount(0);
   await get.click();
@@ -153,7 +153,7 @@ test('model cihazda yoksa sormadan indirilmez; indirince aynı fotoğraf incelen
 });
 
 test('eski sürümden gelen kişiye yalnız eksik olan küçük dosya sorulur', async ({ page }) => {
-  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
   await startWithoutProfile(page);
   // Eski sürümden kalan durum: özellik açık, önbellekte ana model var ama ayırıcı yok. Sayfa yenilenmez: Playwright'ın WebKit'i service
   // worker kapalıyken önbelleği yenilemede boşaltıyor.
@@ -170,7 +170,7 @@ test('eski sürümden gelen kişiye yalnız eksik olan küçük dosya sorulur', 
     });
   });
   await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
-  const get = page.getByRole('button', { name: /^Modeli indir \(\d{1,2} MB\)/ });
+  const get = page.getByRole('button', { name: /^İndir \(yaklaşık \d{1,2} MB\)/ });
   await get.click();
   await expect(page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button')).toHaveCount(3);
 });
@@ -178,11 +178,11 @@ test('eski sürümden gelen kişiye yalnız eksik olan küçük dosya sorulur', 
 test('emin olunmayan yiyecekte ad iddia edilmez, numarasıyla sorulur', async ({ page }) => {
   const outline = 'M100 300L400 300L400 700L100 700Z';
   const body = WORKER.replaceAll("ms: 900, guesses: [\n", `ms: 900, parts: e.data.parts ? [{ id: 'pirinc-pilavi', x: 0.75, y: 0.5, outline: '${outline}' }, { id: 'cacik', choices: ['cacik', 'yogurt', 'ayran'], x: 0.25, y: 0.5, outline: '${outline}' }] : [], guesses: [\n`);
-  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body }));
   await startWithoutProfile(page);
   await page.goto('./#/ayarlar/gorsel');
-  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
   await page.goto('./#/');
   await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
   const ask = page.getByRole('group', { name: '2 numaralı yiyecek hangisi?' });
@@ -198,11 +198,11 @@ test('emin olunmayan yiyecekte ad iddia edilmez, numarasıyla sorulur', async ({
 
 test('fotoğrafta ayırt edilemeyen yemekler tek satırda, türü seçilerek eklenir', async ({ page }) => {
   const body = WORKER.replace("{ id: 'nohut', score: 0.07 }", "{ id: 'et-doner-durum', score: 0.07, twins: ['tavuk-doner-durum'] }");
-  await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body }));
   await startWithoutProfile(page);
   await page.goto('./#/ayarlar/gorsel');
-  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-  await expect(page.getByText('Özellik açık.')).toBeVisible();
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
   await page.goto('./#/');
   await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
   await expect(page.locator('.guess')).toHaveCount(3);

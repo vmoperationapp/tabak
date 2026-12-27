@@ -62,7 +62,6 @@ export function heightFromFields([a, b]: [string, string], u: Units = units): nu
 const dLong = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', weekday: 'long' });
 const dLongYear = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
 const dShort = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
-const dNumeric = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
 const dt = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
 
 const dMonth = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
@@ -84,7 +83,6 @@ export function fmtDateLong(key: string, withYear = false): string {
   return (withYear ? dLongYear : dLong).format(parseDateKey(key));
 }
 export const fmtDateShort = (key: string) => dShort.format(parseDateKey(key));
-export const fmtDateNumeric = (key: string) => dNumeric.format(parseDateKey(key));
 export const fmtDateTime = (ms: number) => dt.format(new Date(ms));
 
 /**

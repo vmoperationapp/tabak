@@ -146,11 +146,6 @@ export function describePortion(item: Pick<MealItem, 'measureLabel' | 'measureGr
   return label.endsWith(')') ? `${quantity} ${label.slice(0, -1)}, ${fmt1(item.grams)} g)` : `${quantity} ${label} (${fmt1(item.grams)} g)`;
 }
 
-/** Ölçü seçeneğinin açıklaması: "kase = 250 g" */
-export function describeMeasure(label: string, grams: number): string {
-  return `1 ${label} = ${fmt1(grams)} g`;
-}
-
 /** Gramla ayarlanan ölçüler; ötekiler (adet, dilim, kaşık, bardak) yarım yarım sayılır */
 const BY_GRAM = /^(gram|porsiyon|kase|tabak)$/;
 

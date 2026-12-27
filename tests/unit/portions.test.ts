@@ -46,9 +46,11 @@ describe('porsiyon dönüşümleri', () => {
   });
 
   it('katalogdaki her yemeğin enerjisi makrolarla tutarlıdır', () => {
+    // Alkolün gramı 7 kcal verir; 100 g'daki alkol USDA FNDDS'e göre
+    const alcohol: Record<string, number> = { bira: 3.9, 'kirmizi-sarap': 10.6 };
     for (const f of CATALOG) {
       const { kcal, protein, carb, fat } = f.per100;
-      const calc = protein * 4 + carb * 4 + fat * 9;
+      const calc = protein * 4 + carb * 4 + fat * 9 + (alcohol[f.id] ?? 0) * 7;
       // Lif ve yuvarlama için tolerans
       expect(Math.abs(calc - kcal), f.name).toBeLessThanOrEqual(Math.max(12, kcal * 0.12));
       expect(f.measures.length, f.name).toBeGreaterThan(0);

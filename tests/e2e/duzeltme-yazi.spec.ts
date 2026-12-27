@@ -20,6 +20,8 @@ async function withData(page: Page, change: (d: ReturnType<typeof sampleData>) =
   change(data);
   await fill(page, data);
   await page.reload();
+  // Uygulama açılmadan adres değişirse yeni ekrana geçilmeyebilir
+  await expect(page.getByRole('heading', { name: 'Bugün', level: 1 })).toBeVisible();
 }
 
 test('Ayarlar’ın son satırı "Bilgi ve yasal"; uzun bilgiler orada, eski adresler çalışır', async ({ page }) => {
@@ -43,7 +45,7 @@ test('Ayarlar’ın son satırı "Bilgi ve yasal"; uzun bilgiler orada, eski adr
     await page.getByRole('link', { name: 'Geri: Bilgi ve yasal' }).click();
     await expect(page.getByRole('heading', { name: 'Bilgi ve yasal', level: 1 })).toBeVisible();
   }
-  await expect(page.locator('main')).toContainText(/Yemilo \d+\.\d+/);
+  await expect(page.locator('main')).toContainText(/Yemilo sürüm \d+\.\d+/);
 
   for (const [old, h1] of [['gizlilik', 'Gizlilik'], ['hakkinda', 'Hedefler nasıl hesaplanır'], ['hatalar', 'Hata kayıtları']]) {
     await page.goto(`./#/ayarlar/${old}`);
@@ -97,12 +99,12 @@ test('az kayıtlı yeni kullanıcıya yedek hatırlatılmaz', async ({ page }) =
 });
 
 test('rapor bitmemiş günü ortalama diye göstermez, tek öğünlü günü söyler', async ({ page }) => {
-  await withData(page, (d) => void (d.meals = d.meals.filter((m) => m.date === '2026-10-14')));
+  await withData(page, (d) => void (d.meals = d.meals.filter((m) => (m as { date: string }).date === '2026-10-14')));
   await page.goto('./#/rapor');
   await expect(page.getByRole('heading', { name: 'Bugün şu ana kadar' })).toBeVisible();
-  await expect(page.locator('main')).not.toContainText('ortalaması');
+  await expect(page.locator('.lead')).not.toContainText('ortalama');
 
-  const one = { ...sampleData().meals[0], id: 'dun', date: '2026-10-13' };
+  const one = { ...(sampleData().meals[0] as object), id: 'dun', date: '2026-10-13' };
   await fill(page, { meals: [one] } as never);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Günlük ortalama' })).toBeVisible();

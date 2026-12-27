@@ -42,6 +42,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
 
   const [types, setTypes] = useState<MealType[]>(['kahvalti', 'ogle', 'aksam']);
   const [people, setPeople] = useState(1);
+  const [badPeople, setBadPeople] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   /** Bu ekranda gösterilmiş öneriler; "başka öneri" aynı ikisi arasında gidip gelmesin */
@@ -177,8 +178,8 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
       {upcoming.length > 0 && (
         <section className="section" aria-labelledby="shop-h">
           <h2 id="shop-h">{t('Alışveriş listesine aktar')}</h2>
-          <Stepper label={t('Kaç kişi için?')} value={people} onChange={(v) => setPeople(Math.max(1, Math.round(v)))} step={1} min={1} max={20} />
-          <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={toShopping}>
+          <Stepper label={t('Kaç kişi için?')} value={people} onChange={setPeople} onInvalid={setBadPeople} step={1} min={1} max={20} />
+          <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 12 }} disabled={badPeople} onClick={toShopping}>
             <IconBasket /> {t('Listeyi hazırla')}
           </button>
           <button type="button" className="btn btn-danger-quiet btn-block" style={{ marginTop: 10 }} onClick={() => setConfirmClear(true)}>

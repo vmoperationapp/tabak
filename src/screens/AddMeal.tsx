@@ -264,8 +264,8 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     if (!add([item])) return;
     setQ('');
     toast.show(t('{0} eklendi.', item.name));
-    // Dokunulan arama sonucu artık yok: odak sayfanın başına düşmesin, sıradaki yemek aransın
-    requestAnimationFrame(() => document.getElementById('food-search')?.focus({ preventScroll: true }));
+    // Dokunulan arama sonucu artık yok: odak sayfanın başına düşmesin. Dokunmatikte arama kutusuna gitmez, klavye açılıp kaydet düğmesini örterdi
+    requestAnimationFrame(() => document.getElementById(window.matchMedia('(pointer: fine)').matches ? 'food-search' : 'sel-h')?.focus({ preventScroll: true }));
   }
 
   function removeItem(uid: string) {
@@ -351,7 +351,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     const base = last ?? asGuess(makeItem(food, p.measure, p.quantity));
     const item: MealItem = { ...base, uid: newId(), name: food.name, per100: { ...food.per100 }, ...(food.micros ? { micros: food.micros } : {}) };
     if (!add([item])) return;
-    toast.show(t('{0} eklendi ({1}).', food.name, describePortion(item)), { actionLabel: t('Geri al'), onAction: () => setItems((l) => l.filter((x) => x.uid !== item.uid)) });
+    toast.show(t('{0} eklendi.', food.name), { actionLabel: t('Geri al'), onAction: () => setItems((l) => l.filter((x) => x.uid !== item.uid)) });
   }
 
   function addQuick(foodId: string, measureIndex: number, quantity: number) {
@@ -359,7 +359,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     if (!f) return;
     const item = makeItem(f, measureIndex, quantity);
     if (!add([item])) return;
-    toast.show(t('{0} eklendi ({1}).', f.name, describePortion(item)));
+    toast.show(t('{0} eklendi.', f.name));
   }
 
   // Bugün ekranındaki kamera düğmesiyle gelindiyse fotoğraf hazırdır
@@ -528,6 +528,11 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     </details>
   );
   const view = photo ? photoWindow(photo.width, photo.height, parts, picking) : null;
+  // Yapay zekâ kapalıyken fotoğrafta seçilecek bir şey yok: küçük ekranda indirme düğmesi ve arama aşağıda kalmasın
+  if (view && visionEnabled === false && view.height > 0.6) {
+    view.offset += (view.height - 0.6) / 2;
+    view.height = 0.6;
+  }
   const stage = photo && photoUrl && view && (
     <section className="stage" aria-labelledby="photo-h">
       <h2 id="photo-h" className="visually-hidden">{t('Fotoğraf')}</h2>
@@ -638,7 +643,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const itemsSection = items.length > 0 && (
     <section className="section selected-items" aria-labelledby="sel-h">
       <div className="section-head">
-        <h2 id="sel-h">{t('Bu öğünde')}</h2>
+        <h2 id="sel-h" tabIndex={-1}>{t('Bu öğünde')}</h2>
         <span className="meta">{t('{0} kalem', items.length)}</span>
       </div>
       <ul className="list items">{items.map(itemCard)}</ul>

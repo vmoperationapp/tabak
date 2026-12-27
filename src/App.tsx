@@ -1,7 +1,7 @@
 import { t } from './lib/i18n';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { href, navigate, useRoute } from './lib/router';
+import { askLeave, href, navigate, useRoute } from './lib/router';
 import { setPendingPhoto } from './lib/pendingPhoto';
 import { useOnline } from './hooks/useData';
 import { useToday } from './hooks/useToday';
@@ -247,10 +247,12 @@ function TabBar({ tab, day, today }: { tab: Tab; day: string; today: string }) {
                 const file = e.target.files?.[0];
                 e.target.value = '';
                 if (!file) return;
-                setPendingPhoto(file);
                 // Sekmeler çizilirken veritabanına sorulmaz: okunamazsa alt menü de kaybolurdu
                 const next = nextMealType(await mealsForDate(day).catch(() => []), day === today);
-                navigate(`/ekle?tarih=${day}&ogun=${next}`);
+                askLeave(() => {
+                  setPendingPhoto(file);
+                  navigate(`/ekle?tarih=${day}&ogun=${next}`);
+                });
               }}
             />
           </label>

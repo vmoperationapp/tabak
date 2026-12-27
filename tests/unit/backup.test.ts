@@ -152,7 +152,7 @@ describe('yedekleme ve geri yükleme', () => {
     if (!r.ok) expect(r.errors.length).toBeGreaterThan(0);
   });
 
-  it('geçersiz alanlar Türkçe yol bilgisiyle raporlanır ve mevcut veriler bozulmaz', async () => {
+  it('geçersiz alanlar kaydın adıyla Türkçe raporlanır ve mevcut veriler bozulmaz', async () => {
     await seed();
     const before = await counts();
     const b = await createBackup({ personal: true, photos: true });
@@ -162,8 +162,8 @@ describe('yedekleme ve geri yükleme', () => {
     const r = parseBackup(JSON.stringify(bad));
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.errors.join('\n')).toMatch(/data\.meals\[0\]\.date/);
-      expect(r.errors.join('\n')).toMatch(/data\.weights\[0\]\.kg/);
+      expect(r.errors.join('\n')).toMatch(/Öğün \(.*\): tarih geçersiz\./);
+      expect(r.errors.join('\n')).toMatch(/Kilo kaydı \(30 Kasım 2026.*\): kilo geçersiz\./);
     }
     expect(await counts()).toEqual(before);
   });

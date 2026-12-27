@@ -108,10 +108,12 @@ export function UnitPicker({ value, onChange }: { value: Units; onChange: (u: Un
   );
 }
 
+/** Artırıp azaltılan sayı. Sınır dışı yazılan sayı düzeltilmez, hata gösterilir; `onChange` yalnız geçerli sayıyla çağrılır. */
 export function Stepper({
   label,
   value,
   onChange,
+  onInvalid,
   step = 0.5,
   min = 0.25,
   max = 50,
@@ -119,13 +121,26 @@ export function Stepper({
   label: string;
   value: number;
   onChange: (v: number) => void;
+  /** Alanda geçersiz bir yazı kaldığında true; ekran eski sayıyla işlem yapmasın */
+  onInvalid?: (bad: boolean) => void;
   step?: number;
   min?: number;
   max?: number;
 }) {
   const id = useId();
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v * 100) / 100));
+  const whole = Number.isInteger(step);
   const [text, setText] = useState(() => fmt2(value));
+  const valid = (s: string) => {
+    const v = parseDecimal(s);
+    return v >= min && v <= max && (!whole || Number.isInteger(v));
+  };
+  const bad = !valid(text);
+  const move = (v: number) => {
+    setText(fmt2(v));
+    onInvalid?.(false);
+    onChange(v);
+  };
   useEffect(() => {
     setText((t) => (parseDecimal(t) === value ? t : fmt2(value)));
   }, [value]);
@@ -137,7 +152,7 @@ export function Stepper({
           type="button"
           className="btn btn-secondary"
           aria-label={t('{0}: azalt', label)}
-          onClick={() => onChange(clamp(value - step))}
+          onClick={() => move(clamp(value - step))}
           disabled={value <= min}
         >
           <IconMinus />
@@ -149,23 +164,29 @@ export function Stepper({
           inputMode="decimal"
           autoComplete="off"
           value={text}
+          aria-invalid={bad ? true : undefined}
+          aria-describedby={bad ? `${id}-err` : undefined}
           onChange={(e) => {
+            const ok = valid(e.target.value);
             setText(e.target.value);
-            const v = parseDecimal(e.target.value);
-            if (Number.isFinite(v) && v > 0) onChange(clamp(v));
+            onInvalid?.(!ok);
+            if (ok) onChange(clamp(parseDecimal(e.target.value)));
           }}
-          onBlur={() => setText(fmt2(value))}
+          onBlur={() => !bad && setText(fmt2(value))}
         />
         <button
           type="button"
           className="btn btn-secondary"
           aria-label={t('{0}: artır', label)}
-          onClick={() => onChange(clamp(value + step))}
+          onClick={() => move(clamp(value + step))}
           disabled={value >= max}
         >
           <IconPlus />
         </button>
       </div>
+      <FieldError id={`${id}-err`}>
+        {bad && (whole ? t('{0} ile {1} arasında bir tam sayı yazın.', fmt2(min), fmt2(max)) : t('{0} ile {1} arasında bir sayı yazın.', fmt2(min), fmt2(max)))}
+      </FieldError>
     </div>
   );
 }

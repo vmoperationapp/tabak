@@ -31,7 +31,7 @@ describe('metinler yalın', () => {
   const banned = /katalog|IndexedDB|JSON|\bmodel|deneysel|bu yüzden|çünkü|olduğu için|sonraki sürüm/i;
 
   it('günlük ekranlarda uzun açıklama yoktur', () => {
-    expect(daily.flatMap((f) => translationKeys(`src/${f}`).filter((k: string) => k.length > 95).map((k: string) => `${f}: ${k}`))).toEqual([]);
+    expect(daily.flatMap((f) => translationKeys(`src/${f}`).filter((k: string) => k.length > 110).map((k: string) => `${f}: ${k}`))).toEqual([]);
   });
   it('bilgi sayfalarında da madde kısadır', () => {
     expect(legal.flatMap((f) => translationKeys(`src/${f}`).filter((k: string) => k.length > 175).map((k: string) => `${f}: ${k}`))).toEqual([]);

@@ -32,11 +32,11 @@ describe('kayıtların yeni adrese eklenmesi', () => {
     const b = await old();
     const before = await dump();
     await deleteAllData();
-    expect(await mergeBackup(b, { hideUnfit: true })).toEqual({ added: 5, kept: 0, wrong: 0 });
+    expect(await mergeBackup(b, { hideUnfit: true })).toEqual({ added: 5, kept: 0, removed: 0, wrong: 0, written: expect.objectContaining({ profile: false, meals: 2, photos: 1, water: 1, weights: 1 }) });
     expect(await dump()).toBe(before);
     expect((await db.settings.get('hideUnfit'))?.value).toBe(true);
     expect((await db.settings.get('onboarded'))?.value).toBe(true);
-    expect(await mergeBackup(b)).toEqual({ added: 0, kept: 5, wrong: 0 });
+    expect(await mergeBackup(b)).toEqual({ added: 0, kept: 5, removed: 0, wrong: 0, written: expect.objectContaining({ meals: 0, photos: 0 }) });
     expect(await dump()).toBe(before);
   });
 
@@ -47,7 +47,7 @@ describe('kayıtların yeni adrese eklenmesi', () => {
     await db.weights.add({ date: '2026-12-20', kg: 60, createdAt: T - 9, updatedAt: T - 9 });
     await db.settings.put({ key: 'hideUnfit', value: false });
     const r = await mergeBackup(b, { hideUnfit: true });
-    expect(r).toEqual({ added: 4, kept: 1, wrong: 0 });
+    expect(r).toEqual({ added: 4, kept: 1, removed: 0, wrong: 0, written: expect.objectContaining({ meals: 1, photos: 1, water: 1, weights: 1 }) });
     expect((await db.meals.toArray()).map((m) => m.id).sort()).toEqual(['a', 'b', 'yalniz-yeni']);
     expect((await db.meals.get('b'))?.note).toBe('yeni not');
     expect((await db.weights.get('2026-12-20'))?.kg).toBe(68.4);

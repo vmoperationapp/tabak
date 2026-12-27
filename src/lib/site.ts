@@ -7,6 +7,9 @@ export const OLD_SITE = 'https://vmoperationapp.github.io/tabak/';
 
 export const onOldSite = !__NATIVE__ && typeof location !== 'undefined' && location.href.startsWith(OLD_SITE);
 
+/** iPhone ve iPad (yeni iPad kendini Mac diye tanıtır) */
+export const IOS = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+
 const MOVED_KEY = 'tabak-tasindi';
 
 /** Eski adreste: kayıtların yeni adreste doğrulandığı an; taşınmadıysa null */

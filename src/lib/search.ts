@@ -1,5 +1,6 @@
+import { lang } from './i18n';
 import type { Food } from './types';
-import { wordScore } from './words';
+import { editDistance, stem, wordScore } from './words';
 
 const FOLD: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', i: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
 
@@ -31,7 +32,23 @@ export const GENERIC: Record<string, string> = {
   corba: 'mercimek-corbasi', salata: 'coban-salatasi', doner: 'et-doner', fasulye: 'kuru-fasulye', borek: 'su-boregi', dolma: 'dolma-biber', tavuk: 'tavuk-izgara',
   nohut: 'nohut', tost: 'kasarli-tost', balik: 'levrek', pide: 'kiymali-pide', kahve: 'turk-kahvesi', sote: 'tavuk-sote', coke: 'kola', baklava: 'baklava', yogurt: 'yogurt', sut: 'sut', cay: 'cay',
   egg: 'yumurta-haslama', eggs: 'yumurta-haslama', bread: 'beyaz-ekmek', rice: 'pirinc-pilavi', cheese: 'beyaz-peynir', tea: 'cay', milk: 'sut', salad: 'coban-salatasi', chicken: 'tavuk-izgara',
+  muz: 'muz', kola: 'kola', cola: 'kola', bira: 'bira', beer: 'bira', sarap: 'kirmizi-sarap', wine: 'kirmizi-sarap', coffee: 'turk-kahvesi', toast: 'beyaz-ekmek',
+  // Türkçede soda maden suyudur, İngilizcede gazlı içecek
+  soda: lang === 'en' ? 'kola' : 'maden-suyu',
 };
+
+/** İngiltere'de kullanılan adlar; yemek adları Amerikan İngilizcesiyle yazılı */
+export const SYNONYMS: Record<string, string> = {
+  aubergine: 'eggplant', aubergines: 'eggplant', courgette: 'zucchini', courgettes: 'zucchini', crisps: 'chips', prawn: 'shrimp', prawns: 'shrimp', yoghurt: 'yogurt', porridge: 'oatmeal',
+};
+
+/** Genel ad: aynen, eki atılmış ya da (`typo`) tek harf hatasıyla: "egs" → eggs, "yumrta" → yumurta */
+export function genericKey(word: string, typo: boolean): string | undefined {
+  if (Object.hasOwn(GENERIC, word)) return word;
+  if (Object.hasOwn(GENERIC, stem(word))) return stem(word);
+  if (!typo || word.length < 3) return undefined;
+  return Object.keys(GENERIC).find((k) => k[0] === word[0] && k.length >= 3 && Math.max(k.length, word.length) >= 4 && editDistance(word, k, 1) <= 1);
+}
 
 const cache = new WeakMap<Food, Indexed>();
 
@@ -56,9 +73,11 @@ function tokenScore(ix: Indexed, token: string): number {
 }
 
 export function searchFoods(query: string, foods: Food[], limit = 30): Food[] {
-  const q = normalizeTr(query);
+  const tokens = normalizeTr(query).split(' ').map((w) => (Object.hasOwn(SYNONYMS, w) ? SYNONYMS[w] : w));
+  const q = tokens.join(' ');
   if (!q) return [];
-  const tokens = q.split(' ');
+  // Su yemek değildir: "water" karpuz, "su" sucuk getirmez; adında "su" geçen su böreği kalır
+  if (q === 'su' || q === 'water') return foods.filter((f) => f.id === 'maden-suyu' || index(f).words.includes(q)).sort((a, b) => Number(b.id === 'maden-suyu') - Number(a.id === 'maden-suyu'));
   // Tek ve genel sözcükte en yaygın hâli başa gelir; yazarken de ("yumur")
   const common = tokens.length === 1 && q.length >= 3 ? new Set(Object.keys(GENERIC).filter((k) => k.startsWith(q)).map((k) => GENERIC[k])) : new Set<string>();
   const scored: { food: Food; score: number }[] = [];
@@ -67,7 +86,8 @@ export function searchFoods(query: string, foods: Food[], limit = 30): Food[] {
     let total = 0;
     let ok = true;
     for (const t of tokens) {
-      const s = tokenScore(ix, t);
+      // "coke" ve "toast" gibi genel ad yemeğin adında geçmese de onu getirir
+      const s = tokenScore(ix, t) || (common.has(food.id) && Object.hasOwn(GENERIC, q) ? 4 : 0);
       if (s === 0) {
         ok = false;
         break;
@@ -93,6 +113,9 @@ export function searchFoods(query: string, foods: Food[], limit = 30): Food[] {
 function similarFoods(tokens: string[], foods: Food[], limit: number): Food[] {
   // "türk kahvesi" ile "turkkahvesi" aynı sayılır
   const joined = tokens.join('');
+  // Yanlış yazılan genel adda da en yaygın yemek başa gelir
+  const key = tokens.length === 1 ? genericKey(joined, true) : undefined;
+  const common = key && GENERIC[key];
   const scored: { food: Food; score: number }[] = [];
   for (const food of foods) {
     const ix = index(food);
@@ -113,6 +136,7 @@ function similarFoods(tokens: string[], foods: Food[], limit: number): Food[] {
       const score = Math.max(sum, whole);
       if (score) best = Math.max(best, score - Math.max(0, words.length - tokens.length) * 0.05 - (i ? 0.1 : 0));
     }
+    if (food.id === common) best = Math.max(best, tokens.length) + 0.5;
     if (best > 0) scored.push({ food, score: best + (food.source === 'usda' ? 0 : 0.05) });
   }
   const top = Math.max(0, ...scored.map((x) => x.score));

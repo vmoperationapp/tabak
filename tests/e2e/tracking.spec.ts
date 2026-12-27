@@ -105,7 +105,8 @@ test('su: hızlı ekleme, özel miktar, geri alma, hekim sınırı ve şişkinli
   const dialog = page.getByRole('dialog');
   await dialog.getByText('Hafif', { exact: true }).click();
   await dialog.getByLabel('Not').fill('Akşam ayak bileklerinde hafif şişlik');
-  await expect(dialog).toContainText('uygulama yorum veya öneri üretmez');
+  await expect(dialog).toContainText('Şişlik aniyse, belirginse ya da nefes darlığı varsa hekime başvurun.');
+  await expect(dialog).not.toContainText(/tuz.*azalt|takviye al|daha fazla su iç/i);
   await dialog.getByRole('button', { name: 'Notu kaydet' }).click();
   await expect(page.getByText('Şişkinlik: Hafif')).toBeVisible();
   await expect(page.locator('main')).not.toContainText(/tuz.*azalt|takviye al|daha fazla su iç/i);

@@ -27,8 +27,8 @@ async function enableVision(page: Page): Promise<number> {
   await startWithoutProfile(page);
   await page.goto('./#/ayarlar/gorsel');
   const t0 = Date.now();
-  await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-  await expect(page.getByText('Özellik açık.')).toBeVisible({ timeout: 300_000 });
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible({ timeout: 300_000 });
   return Date.now() - t0;
 }
 

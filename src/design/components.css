@@ -290,6 +290,10 @@
 .chip .sub {
   color: var(--ink-2);
   font-weight: 500;
+  font-size: 0.84rem;
+}
+.sheet-body form > .sub:first-child {
+  margin-bottom: 14px;
 }
 .chip[aria-pressed='true'] {
   border-color: var(--accent);
@@ -807,6 +811,7 @@ summary::-webkit-details-marker {
   justify-content: space-between;
   gap: 12px;
   min-height: 60px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -1062,6 +1067,7 @@ body:has(.savebar) .toast-region {
   font-weight: 400;
   font-size: 1.5rem;
   line-height: 1.15;
+  white-space: nowrap;
 }
 .savebar .totals span {
   display: block;

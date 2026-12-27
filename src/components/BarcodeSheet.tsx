@@ -249,7 +249,10 @@ function CompleteForm({ product, onFood }: { product: OffProduct; onFood: (f: Fo
       return;
     }
     setSaving(true);
-    if (!(await save(async () => onFood(await store(product, name.trim(), per100))))) setSaving(false);
+    if (await save(async () => onFood(await store(product, name.trim(), per100)))) return;
+    setSaving(false);
+    // Ekranın altındaki bildirim bu sayfanın arkasında kalır
+    setErrors({ total: t('Kaydedilemedi. Yeniden deneyin.') });
   }
 
   return (

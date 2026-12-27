@@ -83,8 +83,8 @@ async function run(theme, part) {
   if (part === 'foto') await step('11-foto', async () => {
     page.setDefaultTimeout(90000);
     await go('ayarlar/gorsel');
-    await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-    await page.getByText('Özellik açık.').waitFor();
+    await page.getByRole('button', { name: /^İndir \(/ }).click();
+    await page.getByRole('button', { name: 'Kapat ve sil' }).waitFor();
     await go('');
     await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles(opt('tabak'));
     await page.locator('.guesses[data-ms]').waitFor();

@@ -11,7 +11,7 @@ const ROUTES: [name: string, hash: string][] = [
   ['bugun', ''], ['ekle', 'ekle?ogun=aksam'], ['gecmis', 'gecmis'], ['rapor', 'rapor?tur=hafta'], ['rapor-ay', 'rapor?tur=ay'], ['plan', 'plan'], ['alisveris', 'alisveris'],
   ['tarifler', 'tarif'], ['tarif', 'tarif/karniyarik'], ['tarif-yeni', 'tarif/yeni'], ['kilo', 'kilo'], ['ayarlar', 'ayarlar'], ['profil', 'ayarlar/profil'], ['su', 'ayarlar/su'],
   ['tercihler', 'ayarlar/tercihler'], ['yemekler', 'ayarlar/yemekler'], ['yedek', 'ayarlar/yedek'], ['hatirlatici', 'ayarlar/hatirlatici'], ['gorsel', 'ayarlar/gorsel'],
-  ['gizlilik', 'ayarlar/gizlilik'], ['hakkinda', 'ayarlar/hakkinda'], ['tasi', 'tasi'],
+  ['gizlilik', 'ayarlar/gizlilik'], ['hakkinda', 'ayarlar/hakkinda'], ['bilgi', 'ayarlar/bilgi'], ['yapay-zeka', 'ayarlar/yapay-zeka'], ['kaynaklar', 'ayarlar/kaynaklar'], ['tasi', 'tasi'],
 ];
 /** Görüntüsü saklananlar: her düzen türünden biri */
 const KEPT = new Set(['karsilama', 'bugun', 'ekle', 'foto', 'gecmis', 'rapor', 'plan', 'tarifler', 'tarif', 'kilo', 'ayarlar', 'profil']);
@@ -68,13 +68,13 @@ for (const theme of ['light', 'dark'] as const) {
         if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [{ id: 'kuru-fasulye', score: 0.09 }, { id: 'nohut', score: 0.07 }],
           parts: [{ id: 'kuru-fasulye', x: 0.38, y: 0.42, outline: '${outline}' }, { id: 'cacik', choices: ['cacik', 'yogurt', 'ayran'], x: 0.75, y: 0.2 }] });
       };`;
-      await page.route('**/vision.worker-*.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
+      await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body }));
       await open(page);
       await fill(page, sampleData());
       await page.reload();
       await page.goto('./#/ayarlar/gorsel');
-      await page.getByRole('button', { name: /Modeli indir ve aç/ }).click();
-      await expect(page.getByText('Özellik açık.')).toBeVisible();
+      await page.getByRole('button', { name: /^İndir \(/ }).click();
+      await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
       await page.goto('./#/');
       await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles('public/yemek/b/kuru-fasulye.webp');
       await page.getByRole('group', { name: 'Tabakta ayrı ayrı görünenler' }).getByRole('button', { name: 'Kuru fasulye' }).click();
@@ -82,8 +82,9 @@ for (const theme of ['light', 'dark'] as const) {
       await page.waitForTimeout(300);
       await check(page, 'foto', theme, same());
 
-      await page.getByRole('button', { name: /: yemeği değiştir$/ }).click();
-      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('button', { name: /: düzenle$/ }).click();
+      await page.getByRole('button', { name: 'Yemeği değiştir' }).click();
+      await expect(page.getByRole('dialog', { name: 'Bu hangi yemek?' })).toBeVisible();
       await page.waitForTimeout(350);
       await check(page, 'degistir', theme, false);
       await page.keyboard.press('Escape');
