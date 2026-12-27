@@ -98,6 +98,10 @@ son-kale.pages.dev yayından önceki kopyalarıyla bire bir aynı.
 Canlıda yoğun koşuda WebKit'te iki test kaldı, tek başına tekrarda geçti (etiket dosyası 6/6, görünüm 8/8): 4 MB'lık okuyucu dosyası 7 saniyede inmedi, bir ekranda da fotoğraflar
 inmiş olduğu hâlde çizilmedi. İkincisinin nedeni kanıtlanamadı; olağan yükte 177 açılışın hiçbirinde görülmedi.
 
+**Telefon uygulaması (mağaza için, yayında değil):** iOS derlemesi ve simülatör denemesi geçti. Android denemesinde 12 adımın 6'sı kaldı: betik 1.9.0'ın "Kaydetmeden çıkılsın mı?" sorusunu
+tanımıyordu, uygulama doğru davrandı. Bakarken gerçek bir eksik bulundu: Android'de geri tuşunu karşılayan kod yoktu. `MainActivity.java` düzeltildi (açık pencereyi kapatır, önceki ekrana döner,
+ilk ekranda çıkar), denemeye geri tuşu adımı eklendi. Bilinen küçük durum: "Vazgeç"ten sonraki 0,1 saniye içinde yeniden çıkılırsa soru kendiliğinden kapanıyor; ekran ve kayıt duruyor.
+
 ## Önceki istek (2026-12-27): 1.8.0, Yemilo
 
 Ad, adres ve taşımanın ayrıntısı: [docs/yemilo-gecisi.md](docs/yemilo-gecisi.md).
