@@ -1,6 +1,7 @@
 import { db } from './db';
-import { dateKey, timeKey } from './dates';
+import { timeKey } from './dates';
 import { newId } from './ids';
+import { requestPersistence } from './storage';
 import type { DayNote, Food, Meal, MealItem, MealType, PlannedMeal, Profile, ShoppingItem, WaterEntry } from './types';
 
 // Basit veri erişim fonksiyonları. Toplamlar saklanmaz; her zaman öğün kalemlerinden
@@ -58,6 +59,8 @@ export async function mealsForDate(date: string): Promise<Meal[]> {
 export async function addWater(date: string, ml: number, now = new Date()): Promise<WaterEntry> {
   const entry: WaterEntry = { id: newId(), date, ml, time: timeKey(now), createdAt: now.getTime() };
   await db.water.add(entry);
+  // Yalnız su yazan kişinin kayıtları da tarayıcı yer açarken silinmesin
+  void requestPersistence();
   return entry;
 }
 
@@ -98,22 +101,23 @@ export async function deleteWeight(date: string): Promise<void> {
   });
 }
 
-async function syncProfileWeight() {
+/**
+ * Profildeki kiloyu son ölçüme eşitler. `updatedAt` yükselmez: tartılmak profili düzenlemek değildir; yükselirse taşımada
+ * eski profil daha yeni sayılıp alerjenleri ve hedefi ezer.
+ */
+export async function syncProfileWeight(): Promise<void> {
   const latest = await db.weights.orderBy('date').last();
-  const profile = await db.profile.get('me');
-  if (latest && profile && profile.weightKg !== latest.kg) {
-    await db.profile.put({ ...profile, weightKg: latest.kg, updatedAt: Date.now() });
-  }
+  if (latest) await db.profile.update('me', { weightKg: latest.kg });
 }
 
 export async function saveCustomFood(food: Omit<Food, 'source' | 'createdAt' | 'updatedAt'>): Promise<Food> {
   const now = Date.now();
   const existing = await db.foods.get(food.id);
-  // Barkodlu ürün düzenlenince kaynağı ve barkodu korunur
+  // Barkodlu ürün düzenlenince kaynağı ve barkodu korunur; bulunamayan ürüne kullanıcının okuttuğu barkod yazılır
   const f: Food = {
     ...food,
     source: existing?.source === 'off' ? 'off' : 'ozel',
-    barcode: existing?.barcode,
+    barcode: food.barcode ?? existing?.barcode,
     brand: existing?.brand,
     // Formda alerjen seçilmediyse bilinen alerjenler düzenlemede kaybolmasın
     allergens: food.allergens ?? existing?.allergens,
@@ -164,7 +168,8 @@ export async function deleteCustomFood(id: string): Promise<void> {
 
 export async function savePlan(input: Omit<PlannedMeal, 'id' | 'createdAt'>, id?: string): Promise<void> {
   const old = id ? await db.plans.get(id) : undefined;
-  await db.plans.put({ ...input, id: old?.id ?? newId(), createdAt: old?.createdAt ?? Date.now() });
+  const now = Date.now();
+  await db.plans.put({ ...input, id: old?.id ?? newId(), createdAt: old?.createdAt ?? now, updatedAt: now });
 }
 
 export async function addPlans(list: Omit<PlannedMeal, 'id' | 'createdAt'>[]): Promise<string[]> {
@@ -224,8 +229,4 @@ export async function addShopping(list: Pick<ShoppingItem, 'id' | 'name' | 'gram
       });
     }
   });
-}
-
-export function todayKey() {
-  return dateKey(new Date());
 }

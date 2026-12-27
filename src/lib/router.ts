@@ -39,6 +39,20 @@ export function setLeaveGuard(g: Guard): () => void {
   };
 }
 
+/** Ekranı kapatacak bir iş (ör. alt şeritteki kamera düğmesi): kaydedilmemiş değişiklik varsa önce sorulur */
+export function askLeave(go: () => void) {
+  if (guard) guard(go);
+  else go();
+}
+
+/** Bağlantıda adres değişmeden sorulur; vazgeçilince geçmişte fazladan kayıt kalmaz ve geri tuşu yine önceki ekrana gider */
+function askOnLink(e: MouseEvent) {
+  const to = (e.target as Element | null)?.closest?.('a[href^="#"]')?.getAttribute('href');
+  if (!guard || !to || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || to === window.location.hash) return;
+  e.preventDefault();
+  guard(() => navigate(to));
+}
+
 export function useRoute(): Route {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
@@ -59,7 +73,11 @@ export function useRoute(): Route {
       setHash(next);
     };
     window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    document.addEventListener('click', askOnLink);
+    return () => {
+      window.removeEventListener('hashchange', on);
+      document.removeEventListener('click', askOnLink);
+    };
   }, []);
   return parseHash(hash);
 }

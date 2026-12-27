@@ -2,6 +2,7 @@ import { t } from '../lib/i18n';
 import { useState } from 'react';
 import { setSetting } from '../lib/db';
 import { saveFile } from '../lib/download';
+import { logError } from '../lib/errorLog';
 import { buildIcs, DEFAULT_REMINDERS, reminderEvents, WATER_TIMES, type Reminders } from '../lib/ics';
 import { DEFAULT_TIME, MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '../lib/suggestions';
 import { useSetting } from '../hooks/useData';
@@ -24,7 +25,8 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
       await setSetting('reminders', r);
       await saveFile(new File([buildIcs(events, today)], 'yemilo-hatirlatici.ics', { type: 'text/calendar;charset=utf-8' }));
       toast.show(t('Takvim dosyası hazırlandı. Açıp takviminize ekleyin.'));
-    } catch {
+    } catch (e) {
+      void logError(e);
       toast.show(t('Takvim dosyası oluşturulamadı. Tekrar deneyin.'));
     }
   }
@@ -37,14 +39,15 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
       if (!ok) return toast.show(t('Bildirim izni kapalı. Telefon ayarlarından Yemilo için bildirimleri açın.'));
       await setSetting('reminders', r);
       toast.show(events.length ? t('{0} hatırlatıcı kuruldu.', events.length) : t('Hatırlatıcılar kapatıldı.'));
-    } catch {
+    } catch (e) {
+      void logError(e);
       toast.show(t('Hatırlatıcılar kurulamadı. Tekrar deneyin.'));
     }
   }
 
   return (
     <>
-      <p className="muted">{__NATIVE__ ? t('Seçtiğiniz saatlerde telefonunuz bildirim gösterir. Uygulama kapalıyken de çalışır.') : t('Seçtiğiniz saatler telefonunuzun takvimine her gün yinelenen, uyarılı etkinlik olarak eklenir. Uyarıyı uygulama değil takviminiz verir; bu yüzden uygulama kapalıyken de çalışır.')}</p>
+      <p className="muted">{__NATIVE__ ? t('Seçtiğiniz saatlerde telefonunuz bildirim gösterir.') : t('Seçtiğiniz saatler takviminize her gün yinelenen hatırlatma olarak eklenir.')}</p>
       <fieldset>
         <legend>{t('Öğün hatırlatıcıları')}</legend>
         <div className="choices">
@@ -88,7 +91,7 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
       )}
       {!__NATIVE__ && <p className="note" style={{ marginTop: 14 }}>
         <IconInfo />
-        <span>{t('iPhone’da dosyaya dokununca “Tümünü Ekle” çıkar. Android’de indirilen dosyayı takvim uygulamanızla açın. Saatleri değiştirirseniz takviminizdeki eski “Yemilo” veya “Tabak” etkinliklerini silip yeniden ekleyin; kaldırmak için de etkinliği takvimden silmeniz yeterli.')}</span>
+        <span>{t('Saati değiştirince ya da kapatınca takviminizdeki eski hatırlatmaları silin.')}</span>
       </p>}
     </>
   );

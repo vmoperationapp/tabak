@@ -5,6 +5,7 @@ import { itemName } from '../data/foodNames';
 import { db } from '../lib/db';
 import { isValidDateKey } from '../lib/dates';
 import { saveFile } from '../lib/download';
+import { logError } from '../lib/errorLog';
 import { mealsToCsv } from '../lib/csv';
 import { fmt0, fmtDateShort, fmtG, fmtKcal, fmtKg, fmtMl, fmtMonth, fmtPct } from '../lib/format';
 import { buildReport, monthPeriod, shiftPeriod, weekPeriod, type Period } from '../lib/report';
@@ -54,7 +55,8 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
     try {
       await saveFile(new File([mealsToCsv(data.meals)], name, { type: 'text/csv;charset=utf-8' }));
       toast.show(t('Tablo hazırlandı: {0}', name));
-    } catch {
+    } catch (e) {
+      void logError(e);
       toast.show(t('Tablo oluşturulamadı. Tekrar deneyin.'));
     }
   }
@@ -90,19 +92,18 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
       ) : report.countedDays === 0 ? (
         <div className="empty">
           <strong>{t('Bu dönemde öğün kaydı yok.')}</strong>
-          <span>{t('Öğün ekledikçe ortalamalar burada görünür.')}</span>
         </div>
       ) : (
         <>
           <section className="lead" aria-labelledby="avg-h">
-            <h2 id="avg-h">{t('Günlük ortalama')}</h2>
+            <h2 id="avg-h">{report.todayOnly ? t('Bugün şu ana kadar') : t('Günlük ortalama')}</h2>
             <p className="big num">
               <strong>{fmt0(report.avg.kcal)}</strong> {t('kcal')}
             </p>
             <p className="muted">
-              {t('Kaydı olan, bitmiş {0} günün ortalaması', report.countedDays)}
-              {target ? `; ${t('güncel hedef {0}', fmtKcal(target))}` : ''}
+              {[report.todayOnly ? '' : t('{0} günün ortalaması', report.countedDays), target ? t('Hedef {0}', fmtKcal(target)) : ''].filter(Boolean).join('. ')}
             </p>
+            {report.singleMealDays > 0 && <p className="muted small">{t('{0} günde yalnız bir öğün var; ortalama düşük çıkabilir.', report.singleMealDays)}</p>}
           </section>
           <div className="panel" style={{ marginTop: 18 }}>
             <DayBars days={report.days} target={target} />
@@ -202,7 +203,7 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
               <IconChevronRight className="chev" />
             </summary>
             <MicroTable data={report.micros} profile={profile} caption={t('Günlük ortalama lif, vitamin ve mineral')} />
-            <p className="muted small" style={{ marginTop: 10 }}>{t('Referanslar EFSA’nın sağlıklı yetişkin değerleridir. Yaklaşık bir özettir; eksiklik teşhisi koymaz, takviye önermez.')}</p>
+            <p className="muted small" style={{ marginTop: 10 }}>{t('Referans, sağlıklı yetişkin içindir (EFSA). Yaklaşık bir özettir; eksiklik teşhisi değildir.')}</p>
           </details>
 
           <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 22 }} onClick={exportCsv}>

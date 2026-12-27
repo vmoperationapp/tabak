@@ -32,11 +32,12 @@
   font-weight: 600;
 }
 
-/* Günün tabağı: ekranın tek büyük koyu öğesi */
+/* Günün tabağı: ekranın tek büyük koyu öğesi. Kısa ekranda küçülür ki ana düğme sekme çubuğunun altında kalmasın */
 .plate {
   position: relative;
-  width: min(100%, 336px);
+  width: min(100%, 336px, 38svh);
   margin: 0 auto;
+  container-type: inline-size;
 }
 .plate > svg {
   display: block;
@@ -75,7 +76,7 @@
 }
 .hero-number {
   font-family: var(--font-display);
-  font-size: var(--t-hero);
+  font-size: min(var(--t-hero), 21cqw);
   font-variant-numeric: lining-nums;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -235,6 +236,16 @@
 }
 .meal-card li + li {
   border-top: 1px solid var(--line);
+}
+.meal-card .sub strong {
+  color: var(--ink);
+  white-space: nowrap;
+}
+/* Dar ekranda üçüncü tabak yemek adına yer bırakmıyordu */
+@media (max-width: 430px) {
+  .meal-card .dish-stack .dish:nth-child(n + 3) {
+    display: none;
+  }
 }
 .clamp {
   display: -webkit-box;
@@ -438,6 +449,83 @@
   color: var(--accent);
 }
 
+/* ---------- Yapay zekâyı indirme kartı ---------- */
+
+.ai-card {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--tint-sage);
+}
+.ai-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.ai-text svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--accent);
+}
+.ai-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.ai-act > .btn {
+  flex: 1 1 auto;
+}
+.ai-act > .error-text {
+  flex: 1 0 100%;
+}
+/* İlerleme: çubuk üstte, sayı ve durdurma altında tek satır */
+.ai-load {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+}
+.ai-load .bar {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+/* Karşılamada ikincildir: kart değil tek satır, ana düğme "Profil oluştur" kalır */
+.ai-welcome {
+  grid-template-columns: 1fr 9.2rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.welcome .ai-text {
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.ai-welcome .btn {
+  min-height: 48px;
+  padding: 0 8px;
+  font-size: 0.88rem;
+}
+.ai-welcome .ai-load {
+  column-gap: 0;
+}
+.ai-welcome .ai-load p {
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.ai-welcome .ai-load .btn {
+  min-height: 44px;
+  padding: 0 0 0 8px;
+}
+
 /* ---------- Karşılama ---------- */
 
 /* İlk ekranda gidecek başka yer yok */
@@ -462,7 +550,7 @@ body:has(.welcome) .tabbar {
   position: relative;
   flex: 1;
   width: 100%;
-  min-height: 330px;
+  min-height: clamp(96px, 18svh, 330px);
 }
 .table span {
   position: absolute;
@@ -490,6 +578,17 @@ body:has(.welcome) .tabbar {
   max-width: 34ch;
   color: var(--ink-2);
   font-size: 1.05rem;
+}
+/* Kısa telefonda bütün düğmeler kaydırmadan görünsün */
+@media (max-height: 740px) {
+  .welcome-text {
+    gap: 12px;
+    padding-top: 18px;
+    padding-bottom: calc(10px + var(--safe-b));
+  }
+  .welcome h1 {
+    font-size: 2.25rem;
+  }
 }
 .welcome-more {
   display: flex;

@@ -14,7 +14,50 @@ export const fmtKcal = (n: number) => `${fmt0(n)} kcal`;
 export const fmtPct = (share: number) => (lang === 'en' ? `${fmt0(share * 100)}%` : `%${fmt0(share * 100)}`);
 export const fmtG = (n: number) => `${fmt0(n)} g`;
 export const fmtMl = (n: number) => `${fmt0(n)} ml`;
-export const fmtKg = (n: number) => `${fmt1(n)} kg`;
+
+/** Kilo ve boy birimi. Kayıt hep kg ve cm'dir; seçim yalnız İngilizcede vardır ve bu cihazda saklanır. */
+export type Units = 'metric' | 'us';
+const UNITS_KEY = 'tabak-birim';
+const KG_PER_LB = 0.45359237;
+const CM_PER_INCH = 2.54;
+
+function savedUnits(): Units {
+  if (lang !== 'en') return 'metric';
+  try {
+    return localStorage.getItem(UNITS_KEY) === 'us' ? 'us' : 'metric';
+  } catch {
+    return 'metric';
+  }
+}
+let units = savedUnits();
+export const getUnits = () => units;
+export function setUnits(next: Units): void {
+  units = next;
+  try {
+    localStorage.setItem(UNITS_KEY, next);
+  } catch {
+    // Saklanamazsa seçim uygulama kapanana kadar geçerlidir
+  }
+}
+
+export const weightUnit = (u: Units = units) => (u === 'us' ? 'lb' : 'kg');
+export const kgInUnit = (kg: number, u: Units = units) => (u === 'us' ? kg / KG_PER_LB : kg);
+/** Libre iki basamakla saklanır; bir basamak girilen 0,1 libreyi kaydırıyor */
+export const kgFromUnit = (v: number, u: Units = units) => (u === 'us' ? Math.round(v * KG_PER_LB * 100) / 100 : Math.round(v * 10) / 10);
+export const fmtKg = (kg: number, u: Units = units) => `${fmt1(kgInUnit(kg, u))} ${weightUnit(u)}`;
+
+/** Boy alanlarının metni: [cm, ''] ya da [ayak, inç] */
+export function heightFields(cm: number, u: Units = units): [string, string] {
+  if (u === 'metric') return [toInputNumber(cm), ''];
+  const inches = Math.round((cm / CM_PER_INCH) * 10) / 10;
+  const ft = Math.floor(inches / 12);
+  return [String(ft), toInputNumber(inches - ft * 12)];
+}
+export function heightFromFields([a, b]: [string, string], u: Units = units): number {
+  if (u === 'metric') return parseDecimal(a);
+  const inch = b.trim() === '' ? 0 : parseDecimal(b);
+  return inch >= 0 && inch < 12 ? Math.round((parseDecimal(a) * 12 + inch) * CM_PER_INCH * 10) / 10 : NaN;
+}
 
 const dLong = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', weekday: 'long' });
 const dLongYear = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });

@@ -68,10 +68,14 @@ export function recipeToFood(id: string, name: string, recipe: RecipeData, foods
   };
 }
 
-/** Buharlaşma ve su çekme sınırı: pişmiş ağırlık malzemelerin yarısından az, dört katından çok olamaz. */
+/**
+ * Buharlaşma ve su çekme sınırı: pişmiş ağırlık malzemelerin yarısından az, dört katından çok olamaz. Yağlı tarifte ağırlık bundan önce de
+ * olanaksızlaşır: 100 g yemekte 900 kcal'den ya da 100 g besinden çoğu bulunamaz.
+ */
 export function yieldLooksWrong(items: MealItem[], yieldGrams: number): boolean {
   const raw = items.reduce((s, i) => s + i.grams, 0);
-  return yieldGrams < raw * 0.4 || yieldGrams > raw * 4;
+  const n = sumNutrients(items.map(itemNutrients));
+  return yieldGrams < raw * 0.4 || yieldGrams > raw * 4 || n.kcal > yieldGrams * 9 || n.protein + n.carb + n.fat > yieldGrams * 1.005;
 }
 
 export interface RankInput {

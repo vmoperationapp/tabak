@@ -1,3 +1,4 @@
+import { fmtKcal } from './format';
 import { t } from './i18n';
 import type { Activity, Goal, Pace, Profile, Sex } from './types';
 
@@ -9,7 +10,8 @@ import type { Activity, Goal, Pace, Profile, Sex } from './types';
  *    (Mifflin MD ve ark., Am J Clin Nutr 1990;51:241–247).
  *  - Toplam enerji harcaması (TEH) = BMH × aktivite katsayısı (1,2–1,9).
  *  - Kilo verme: ~7700 kcal ≈ 1 kg vücut ağırlığı varsayımıyla haftalık hıza göre
- *    günlük açık; açık TEH'nin %25'ini aşmaz ve hedef alt sınırın altına inmez.
+ *    günlük açık; açık TEH'nin %25'ini aşmaz.
+ *  - Hiçbir otomatik hedef, koruma hedefi de, KCAL_FLOOR alt sınırının altına inmez.
  *  - Makrolar: protein g/kg (enerjinin %15–30'u ile sınırlı), yağ enerjinin %30'u,
  *    kalan karbonhidrat. Oranlar IOM 2005 kabul edilebilir makro besin dağılım
  *    aralıklarının (protein %10–35, yağ %20–35, karbonhidrat %45–65) içindedir.
@@ -75,6 +77,12 @@ export function bmrMifflin(p: { sex: Sex; weightKg: number; heightCm: number; ag
 export function bmi(weightKg: number, heightCm: number): number {
   const m = heightCm / 100;
   return weightKg / (m * m);
+}
+
+/** Birim karışıklığını (libre yerine kilogram gibi) yakalar; kaydı engellemez, yalnız "kontrol edin" dedirtir. Gerçek uç değerler çok seyrektir. */
+export function looksWrong(weightKg: number, heightCm: number): boolean {
+  const b = bmi(weightKg, heightCm);
+  return b < 12 || b > 45;
 }
 
 export type BlockReason = 'under18' | 'pregnancy' | 'eatingDisorder' | 'medicalDiet';
@@ -154,21 +162,12 @@ export function computeTargets(p: Profile): TargetResult {
       targets: { kcal: m.kcal, protein: m.protein ?? 0, carb: m.carb ?? 0, fat: m.fat ?? 0 },
       hasMacroTargets: hasMacros,
       blocked,
-      notes: [t('Hedefler elle girildi; uygulama bu değerleri değiştirmez.')],
+      // Hedef, risk bildirilmeden önce girilmiş olabilir
+      notes: blocked.length ? [t('Bu hedefi sağlık uzmanınızla doğrulayın.')] : [],
     };
   }
 
-  if (blocked.length > 0) {
-    return {
-      mode: 'none',
-      hasMacroTargets: false,
-      blocked,
-      notes: [
-        t('Bu durumda otomatik enerji hedefi ve kalori açığı hesaplanmaz.'),
-        t('Sağlık uzmanınızın verdiği hedefleri elle girebilir ya da yalnızca kayıt tutabilirsiniz.'),
-      ],
-    };
-  }
+  if (blocked.length > 0) return { mode: 'none', hasMacroTargets: false, blocked, notes: [] };
 
   const notes: string[] = [];
   const bmr = bmrMifflin(p);
@@ -182,27 +181,27 @@ export function computeTargets(p: Profile): TargetResult {
   let applied = 0;
   let kcal = tdee;
 
-  if (goal === 'lose' && b < 18.5) {
+  if (b < 18.5) {
+    notes.push(
+      goal === 'lose'
+        ? t('Vücut kitle indeksiniz 18,5’in altında; kilo verme hedefi üretilmedi. Bir sağlık uzmanına danışın.')
+        : t('Vücut kitle indeksiniz 18,5’in altında. Bir sağlık uzmanına danışın.'),
+    );
     goal = 'maintain';
-    notes.push(t('Vücut kitle indeksiniz 18,5’in altında olduğu için zayıflama hedefi üretilmedi; koruma hedefi gösteriliyor.'));
   }
 
   if (goal === 'lose') {
     requested = (p.pace * KCAL_PER_KG) / 7;
-    const cap = tdee * MAX_DEFICIT_SHARE;
-    let deficit = Math.min(requested, cap);
-    if (deficit < requested) notes.push(t('Açık, toplam harcamanızın %25’i ile sınırlandı.'));
-    if (tdee - deficit < floor) {
-      deficit = Math.max(0, tdee - floor);
-      notes.push(
-        deficit > 0
-          ? t('Günlük hedef {0} kcal alt sınırının altına indirilmedi; açık buna göre küçültüldü.', floor)
-          : t('Tahmini harcamanız {0} kcal alt sınırına yakın olduğu için açık uygulanmadı. Kilo vermek istiyorsanız bir sağlık uzmanına danışın.', floor),
-      );
-    }
-    applied = deficit;
-    kcal = tdee - deficit;
-  }
+    const share = tdee * MAX_DEFICIT_SHARE;
+    const room = Math.max(0, tdee - floor);
+    applied = Math.min(requested, share, room);
+    kcal = tdee - applied;
+    if (applied === 0) notes.push(t('Hedef, günlük {0} alt sınırında tutuldu. Kilo vermek için bir sağlık uzmanına danışın.', fmtKcal(floor)));
+    else if (applied === room && room < requested) notes.push(t('Hedef, günlük {0} alt sınırında tutuldu.', fmtKcal(floor)));
+    else if (applied < requested) notes.push(t('Kalori açığı, harcamanızın %25’iyle sınırlandı.'));
+  } else if (tdee < floor) notes.push(t('Hedef, günlük {0} alt sınırında tutuldu.', fmtKcal(floor)));
+  // Harcama alt sınırın altındaysa koruma hedefi de sınırda durur
+  kcal = Math.max(kcal, floor);
 
   const kcalRounded = round10(kcal);
   const split = macroSplit(kcalRounded, p.weightKg, goal);

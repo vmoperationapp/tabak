@@ -3,13 +3,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { db } from '../lib/db';
 import { addDays, isValidDateKey } from '../lib/dates';
-import { fmt1, fmtDateLong, fmtKg, parseDecimal, toInputNumber } from '../lib/format';
+import { fmt1, fmtDateLong, fmtKg, getUnits, kgFromUnit, kgInUnit, parseDecimal, toInputNumber, weightUnit } from '../lib/format';
 import { deleteWeight, saveWeight } from '../lib/repo';
 import { requestPersistence } from '../lib/storage';
 import { AVG_MIN_COUNT, averageSeries, filterRange, rollingAverage, weeklyChange } from '../lib/weight';
+import { useSave } from '../hooks/useSave';
 import { WeightImportSheet } from '../components/WeightImportSheet';
 import { WeightChart } from '../components/WeightChart';
-import { NumberField } from '../components/Fields';
+import { NumberField, UnitPicker } from '../components/Fields';
 import { IconEdit, IconInfo, IconTrash, IconUpload } from '../components/Icons';
 import { useToast } from '../components/Toast';
 import type { WeightEntry } from '../lib/types';
@@ -19,8 +20,13 @@ type Range = 30 | 90 | 'all';
 export function WeightScreen({ today }: { today: string }) {
   const entries = useLiveQuery(() => db.weights.orderBy('date').toArray(), []);
   const toast = useToast();
-  const [date, setDate] = useState(today);
+  const save = useSave();
+  const [units, setUnits] = useState(getUnits);
+  // Tarih elle seçilmediyse bugündür; ekran gece yarısını geçerse sabah tartısı dünün üzerine yazılmasın
+  const [picked, setPicked] = useState<string | null>(null);
+  const date = picked ?? today;
   const [kg, setKg] = useState('');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [range, setRange] = useState<Range>(30);
   const [importOpen, setImportOpen] = useState(false);
@@ -30,6 +36,8 @@ export function WeightScreen({ today }: { today: string }) {
   const latest = all[all.length - 1];
   const avgNow = useMemo(() => rollingAverage(all, today), [all, today]);
   const change = useMemo(() => weeklyChange(all, today), [all, today]);
+  // Ekrandaki basamağa yuvarlanır: 0,03 kg fark "0 kg arttı" diye yazılmasın
+  const diff = change ? Math.round(kgInUnit(change.diff) * 10) / 10 : 0;
 
   const inRange = useMemo(() => filterRange(all, today, range), [all, today, range]);
   const averages = useMemo(() => {
@@ -40,27 +48,33 @@ export function WeightScreen({ today }: { today: string }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const v = parseDecimal(kg);
+    const v = kgFromUnit(parseDecimal(kg));
     if (!isValidDateKey(date) || date > today) {
       setError(t('Bugün ya da geçmiş bir tarih seçin.'));
       return;
     }
     if (!Number.isFinite(v) || v < 20 || v > 400) {
-      setError(t('20 ile 400 kg arasında bir değer girin (ör. 72,4).'));
+      setError(t('{0} arasında bir kilo girin.', units === 'us' ? '45–880 lb' : '20–400 kg'));
       document.getElementById('weight-kg')?.focus();
       return;
     }
-    await saveWeight(date, Math.round(v * 10) / 10);
+    setBusy(true);
+    const ok = await save(() => saveWeight(date, v));
+    setBusy(false);
+    if (!ok) return;
     void requestPersistence();
-    toast.show(existing ? t('Kilo kaydı güncellendi.') : t('Kilo kaydedildi.'));
+    if (existing) {
+      const { kg: old } = existing;
+      toast.show(t('{0} yerine {1} yazıldı.', fmtKg(old), fmtKg(v)), { actionLabel: t('Geri al'), onAction: () => void save(() => saveWeight(date, old)) });
+    } else toast.show(t('Kilo kaydedildi.'));
     setKg('');
     setError(undefined);
-    setDate(today);
+    setPicked(null);
   }
 
   async function remove(e: WeightEntry) {
-    await deleteWeight(e.date);
-    toast.show(t('Kilo kaydı silindi.'), { actionLabel: t('Geri al'), onAction: () => void saveWeight(e.date, e.kg) });
+    if (!(await save(() => deleteWeight(e.date)))) return;
+    toast.show(t('Kilo kaydı silindi.'), { actionLabel: t('Geri al'), onAction: () => void save(() => saveWeight(e.date, e.kg)) });
   }
 
   return (
@@ -76,21 +90,21 @@ export function WeightScreen({ today }: { today: string }) {
             <div>
               <dt>{t('Son ölçüm')}</dt>
               <dd>
-                {fmt1(latest.kg)} <span className="unit">{t('kg')}</span>
+                {fmt1(kgInUnit(latest.kg))} <span className="unit">{weightUnit()}</span>
                 <small>{fmtDateLong(latest.date)}</small>
               </dd>
             </div>
             <div>
               <dt>{t('7 günlük ortalama')}</dt>
               <dd>
-                {avgNow ? fmt1(avgNow.avg) : '–'} {avgNow && <span className="unit">{t('kg')}</span>}
+                {avgNow ? fmt1(kgInUnit(avgNow.avg)) : '–'} {avgNow && <span className="unit">{weightUnit()}</span>}
                 <small>{avgNow ? t('{0} ölçüm', avgNow.count) : t('Son 7 günde en az {0} ölçüm gerekir', AVG_MIN_COUNT)}</small>
               </dd>
             </div>
           </dl>
           {change && (
             <p>{t('7 günlük ortalamanız bir hafta öncekine göre')}{' '}<strong className="num">
-                {change.diff === 0 ? t('değişmedi') : `${fmt1(Math.abs(change.diff))} kg ${change.diff < 0 ? t('azaldı') : t('arttı')}`}
+                {diff === 0 ? t('değişmedi') : `${fmt1(Math.abs(diff))} ${weightUnit()} ${diff < 0 ? t('azaldı') : t('arttı')}`}
               </strong>
               .
             </p>
@@ -100,29 +114,29 @@ export function WeightScreen({ today }: { today: string }) {
 
       <form className="panel" onSubmit={submit} noValidate>
         <div className="grid-2 kg-date">
-          <NumberField id="weight-kg" name="weight" label={t('Kilo')} unit="kg" value={kg} onChange={(v) => { setKg(v); setError(undefined); }} placeholder={t('ör. 72,4…')} error={error} />
+          <NumberField id="weight-kg" name="weight" label={t('Kilo')} unit={weightUnit()} value={kg} onChange={(v) => { setKg(v); setError(undefined); }} placeholder={t('ör. {0}…', toInputNumber(units === 'us' ? 159.6 : 72.4))} error={error} />
           <div className="field">
             <label htmlFor="weight-date">{t('Tarih')}</label>
-            <input id="weight-date" name="weight-date" type="date" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} />
+            <input id="weight-date" name="weight-date" type="date" value={date} max={today} onChange={(e) => e.target.value && setPicked(e.target.value)} />
           </div>
         </div>
         {existing && (
-          <p className="hint" style={{ marginTop: 8 }}>{t('Bu tarihte {0} kaydı var; kaydederseniz üzerine yazılır.', fmtKg(existing.kg))}</p>
+          <p className="hint" style={{ marginTop: 8 }}>{t('Bu gün için {0} kayıtlı. Kaydederseniz onun yerine geçer.', fmtKg(existing.kg))}</p>
         )}
-        <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 14 }}>{t('Kiloyu kaydet')}</button>
+        <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 14 }} disabled={busy}>{t('Kiloyu kaydet')}</button>
       </form>
 
       {entries === undefined ? null : all.length === 0 ? (
         <div className="empty" style={{ marginTop: 20 }}>
           <strong>{t('Henüz kilo kaydı yok.')}</strong>
-          <span>{t('Haftada birkaç kez, tercihen sabah aynı koşullarda tartılmak eğilimi daha net gösterir.')}</span>
+          <span>{t('Sabahları, haftada birkaç kez tartılmanız yeterli.')}</span>
         </div>
       ) : (
         <>
           <section style={{ marginTop: 18 }} aria-label={t('Tartı hakkında')}>
             <p className="note" style={{ marginTop: 10 }}>
               <IconInfo />
-              <span>{t('Tartı günden güne su, tuz, sindirim ve döngüsel nedenlerle 1–2 kg oynayabilir. Tek günlük değişim yağ kaybı ya da artışı anlamına gelmez; eğilimi ortalamadan izleyin.')}</span>
+              <span>{t('Tek günlük değişim yağ kaybı ya da artışı anlamına gelmez; ortalamayı izleyin.')}</span>
             </p>
           </section>
 
@@ -170,8 +184,8 @@ export function WeightScreen({ today }: { today: string }) {
                       className="icon-btn"
                       aria-label={t('{0} kaydını düzenle', fmtDateLong(e.date))}
                       onClick={() => {
-                        setDate(e.date);
-                        setKg(toInputNumber(e.kg));
+                        setPicked(e.date);
+                        setKg(toInputNumber(kgInUnit(e.kg)));
                         window.scrollTo({ top: 0 });
                         document.getElementById('weight-kg')?.focus();
                       }}
@@ -193,6 +207,13 @@ export function WeightScreen({ today }: { today: string }) {
           <IconUpload /> {t('Kilo kayıtlarını içe aktar')}
         </button>
       )}
+      <UnitPicker
+        value={units}
+        onChange={(u) => {
+          setUnits(u);
+          setKg('');
+        }}
+      />
       <WeightImportSheet open={importOpen} today={today} onClose={() => setImportOpen(false)} />
     </>
   );

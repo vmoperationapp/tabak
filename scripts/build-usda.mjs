@@ -24,13 +24,15 @@ const SANDWICH = ['1 sandwich, any size', 'adet', 'sandwich'];
 
 const SHELL = 'Kabuklu deniz ürünü içerir.';
 
+// Alerjenler temkinlidir: burger ekmeğinde susam ve süt, burger sosunda yumurta, sezar sosunda ançüez sık görüldüğü için kaynakta yazmasa da işaretlenir.
+
 // [FNDDS kodu, kimlik, Türkçe ad, İngilizce ad, kategori, ölçüler, { veg, a: alerjenler, al: aramada ek adlar }]
 // Ölçü: [kayıttaki portionDescription, Türkçe etiket, İngilizce etiket]. 'sr:<no>' SR Legacy kaydıdır; orada lif yoksa { fiber } verilir.
 const PICKS = [
   // Burger, sandviç, fast food
-  [27510155, 'us-cheeseburger', 'Çizburger', 'Cheeseburger', 'ana_yemek', [['1 cheeseburger', 'adet', 'burger']], { a: [G, S], al: ['burger', 'cheeseburger'] }],
-  [27510521, 'us-hamburger', 'Hamburger', 'Hamburger', 'ana_yemek', [['1 hamburger', 'adet', 'burger']], { a: [G], al: ['burger'] }],
-  [27540146, 'us-tavuk-burger', 'Kızarmış tavuk burger', 'Fried chicken sandwich', 'ana_yemek', [['1 regular sandwich', 'adet', 'sandwich']], { a: [G, Y], al: ['chicken burger', 'tavuk sandvic'] }],
+  [27510155, 'us-cheeseburger', 'Çizburger', 'Cheeseburger', 'ana_yemek', [['1 cheeseburger', 'adet', 'burger']], { a: [G, S, Y, 'susam'], al: ['burger', 'cheeseburger'] }],
+  [27510521, 'us-hamburger', 'Hamburger', 'Hamburger', 'ana_yemek', [['1 hamburger', 'adet', 'burger']], { a: [G, S, Y, 'susam'], al: ['burger'] }],
+  [27540146, 'us-tavuk-burger', 'Kızarmış tavuk burger', 'Fried chicken sandwich', 'ana_yemek', [['1 regular sandwich', 'adet', 'sandwich']], { a: [G, S, Y, 'susam'], al: ['chicken burger', 'tavuk sandvic'] }],
   [27540010, 'us-hindi-sandvic', 'Hindi sandviç', 'Turkey sandwich', 'ana_yemek', [['1 regular', 'adet', 'sandwich']], { a: [G], al: ['sandvic'] }],
   [27540123, 'us-club-sandvic', 'Kulüp sandviç', 'Club sandwich', 'ana_yemek', [SANDWICH], { a: [G, Y], al: ['club', 'sandvic'] }],
   [27550720, 'us-ton-sandvic', 'Ton balıklı sandviç', 'Tuna salad sandwich', 'ana_yemek', [['1 regular', 'adet', 'sandwich']], { a: [G, Y, 'balik'], al: ['tuna', 'sandvic'] }],
@@ -99,7 +101,7 @@ const PICKS = [
   [73403010, 'us-tatli-patates', 'Fırında tatlı patates', 'Baked sweet potato', 'sebze', [['1 medium', 'orta boy', 'medium']], { veg: 1, al: ['sweet potato'] }],
   [71603010, 'us-patates-salatasi', 'Mayonezli patates salatası', 'Potato salad with mayonnaise', 'salata_meze', [CUP], { veg: 1, a: [Y] }],
   [75141000, 'us-coleslaw', 'Lahana salatası (coleslaw)', 'Coleslaw', 'salata_meze', [CUP], { veg: 1, a: [Y], al: ['lahana'] }],
-  [72116150, 'us-sezar-salata', 'Sezar salata (sossuz)', 'Caesar salad, no dressing', 'salata_meze', [CUP], { a: [G, S], al: ['caesar'], note: 'Sos ayrıca eklenmelidir.' }],
+  [72116150, 'us-sezar-salata', 'Sezar salata (sossuz)', 'Caesar salad, no dressing', 'salata_meze', [CUP], { a: [G, S, 'balik'], al: ['caesar'], note: 'Sos ayrıca eklenmelidir.' }],
   [41201010, 'us-baked-beans', 'Tatlı soslu fırın fasulye', 'Baked beans', 'ana_yemek', [CUP], { al: ['baked beans'] }],
   [51182010, 'us-stuffing', 'Ekmek içi (stuffing)', 'Bread stuffing', 'tahil', [['1 cup, NFS', 'cup (240 ml)', 'cup']], { a: [G], al: ['stuffing'] }],
   [52201000, 'us-misir-ekmegi', 'Amerikan mısır ekmeği', 'Cornbread', 'tahil', [['1 piece', 'dilim', 'piece']], { veg: 1, a: [G, S, Y], al: ['cornbread'] }],

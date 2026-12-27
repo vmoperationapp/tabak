@@ -1,6 +1,4 @@
 import { t } from './i18n';
-import { db } from './db';
-import { newId } from './ids';
 import type { Photo } from './types';
 
 export const MAX_EDGE = 1024;
@@ -21,7 +19,7 @@ function loadImage(file: Blob): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new PhotoError(t('Bu görsel açılamadı. JPEG veya PNG biçiminde bir fotoğraf deneyin.')));
+      reject(new PhotoError(t('Fotoğraf açılamadı. Başka bir fotoğraf deneyin.')));
     };
     img.src = url;
   });
@@ -48,13 +46,6 @@ export async function resizePhoto(file: Blob): Promise<{ blob: Blob; width: numb
   if (!ctx) throw new PhotoError(t('Fotoğraf işlenemedi.'));
   ctx.drawImage(img, 0, 0, width, height);
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', JPEG_QUALITY));
-  if (!blob) throw new PhotoError(t('Fotoğraf sıkıştırılamadı.'));
+  if (!blob) throw new PhotoError(t('Fotoğraf işlenemedi.'));
   return { blob, width, height };
-}
-
-export async function storePhoto(file: Blob): Promise<Photo> {
-  const { blob, width, height } = await resizePhoto(file);
-  const photo: Photo = { id: newId(), data: await blob.arrayBuffer(), mime: 'image/jpeg', width, height, createdAt: Date.now() };
-  await db.photos.add(photo);
-  return photo;
 }

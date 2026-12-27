@@ -1,24 +1,28 @@
 import { lang, t } from '../lib/i18n';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { INGREDIENT_FOOD_BY_ID, INGREDIENT_FOODS } from '../data/ingredientFoods';
 import { RECIPE_BY_FOOD } from '../data/recipes';
 import { fmt0, fmtG, fmtKcal, parseDecimal, toInputNumber } from '../lib/format';
 import { newId } from '../lib/ids';
-import { describePortion, itemNutrients, makeItem } from '../lib/portions';
+import { describePortion, foodFromItem, itemNutrients, makeItem } from '../lib/portions';
 import { recipeToFood, recipeTotalGrams, yieldLooksWrong } from '../lib/recipes';
 import { saveCustomFood } from '../lib/repo';
 import { navigate } from '../lib/router';
 import { searchFoods } from '../lib/search';
 import type { Food, MealItem } from '../lib/types';
-import { useAllFoods } from '../hooks/useData';
+import { useAllFoods, useProfile } from '../hooks/useData';
+import { useLeaveGuard } from '../hooks/useLeaveGuard';
+import { useSave } from '../hooks/useSave';
 import { BackHead } from '../components/BackHead';
-import { FieldError, NumberField, Stepper } from '../components/Fields';
-import { foodFromItem, PortionSheet } from '../components/PortionSheet';
+import { FieldError, NumberField } from '../components/Fields';
+import { FitNote } from '../components/FitNote';
+import { PortionSheet, QuantityField } from '../components/PortionSheet';
 import { useToast } from '../components/Toast';
 import { IconChevronRight, IconText, IconTrash } from '../components/Icons';
 import { TextAddSheet } from '../components/TextAddSheet';
 
 const MAX_ITEMS = 60;
+const MAX_SERVINGS = 50;
 
 /** Hazır tarif düzenlenirse kopyası oluşturulur; kişisel tarif yerinde güncellenir. */
 function startFrom(source: Food | undefined) {
@@ -42,37 +46,35 @@ function startFrom(source: Food | undefined) {
 
 export function RecipeForm({ source }: { source?: Food }) {
   const all = useAllFoods();
+  const profile = useProfile();
   const toast = useToast();
+  const write = useSave();
   const own = source?.recipe ? source : undefined;
   const [init] = useState(() => startFrom(source));
   const [name, setName] = useState(init.name);
-  const [servings, setServings] = useState(init.servings);
+  const [servingsText, setServingsText] = useState(toInputNumber(init.servings));
   const [items, setItems] = useState(init.items);
   const [yieldText, setYieldText] = useState(init.yieldText);
   const [steps, setSteps] = useState(init.steps);
   const [q, setQ] = useState('');
   const [listOpen, setListOpen] = useState(false);
   const [portion, setPortion] = useState<{ food: Food; initial?: MealItem } | null>(null);
-  const [errors, setErrors] = useState<{ name?: string; items?: string; yield?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; servings?: string; items?: string; yield?: string }>({});
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const { sheet: leaveSheet } = useLeaveGuard(dirty, t('Bu tarifte yaptığınız değişiklikler kaybolacak.'));
 
   // Önce çiğ malzemeler; tarifin kendisi malzeme olamaz
   const pool = useMemo(() => [...INGREDIENT_FOODS, ...all.list.filter((f) => f.id !== own?.id)], [all.list, own?.id]);
   const byId = useMemo(() => new Map(pool.map((f) => [f.id, f])), [pool]);
   const results = useMemo(() => searchFoods(q, pool, 12), [q, pool]);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', h);
-    return () => window.removeEventListener('beforeunload', h);
-  }, [dirty]);
-
   const raw = items.reduce((s, i) => s + i.grams, 0);
   const y = parseDecimal(yieldText);
   const yieldGrams = Number.isFinite(y) && y > 0 ? y : undefined;
-  const preview = items.length ? recipeToFood('x', 'x', { servings, items, yieldGrams }, byId) : null;
+  const count = parseDecimal(servingsText);
+  const servings = count >= 1 && count <= MAX_SERVINGS ? count : 0;
+  const preview = items.length && servings ? recipeToFood('x', 'x', { servings, items, yieldGrams }, byId) : null;
   const perServing = preview ? itemNutrients(makeItem(preview as Food, 0, 1)) : null;
 
   function touch() {
@@ -84,25 +86,30 @@ export function RecipeForm({ source }: { source?: Food }) {
     e.preventDefault();
     const err: typeof errors = {};
     if (!name.trim()) err.name = t('Tarifin adını yazın.');
+    if (!servings) err.servings = t('1 ile {0} arasında bir sayı yazın.', MAX_SERVINGS);
     if (!items.length) err.items = t('En az bir malzeme ekleyin.');
     if (yieldText.trim() && !yieldGrams) err.yield = t('Geçerli bir sayı girin.');
-    else if (yieldGrams && items.length && yieldLooksWrong(items, yieldGrams)) err.yield = t('Malzemeler toplam {0} g; pişmiş ağırlık buna göre çok uzak görünüyor.', fmt0(raw));
+    else if (yieldGrams && items.length && yieldLooksWrong(items, yieldGrams)) err.yield = t('Malzemeler {0} g. Bu ağırlığı kontrol edin.', fmt0(raw));
     if (Object.keys(err).length) {
       setErrors(err);
       requestAnimationFrame(() => document.querySelector<HTMLElement>('main [aria-invalid="true"]')?.focus());
       return;
     }
     setSaving(true);
-    try {
-      const food = recipeToFood(own?.id ?? `ozel-${newId()}`, name.trim(), { servings, items, yieldGrams, steps: steps.trim() || undefined }, byId);
-      await saveCustomFood(food);
-      setDirty(false);
-      toast.show(t('{0} kaydedildi.', food.name));
-      navigate(`/tarif/${food.id}`, { replace: true });
-    } catch {
-      toast.show(t('Tarif kaydedilemedi. Tekrar deneyin.'));
-      setSaving(false);
-    }
+    const food = recipeToFood(own?.id ?? `ozel-${newId()}`, name.trim(), { servings, items, yieldGrams, steps: steps.trim() || undefined }, byId);
+    const ok = await write(() => saveCustomFood(food));
+    setSaving(false);
+    if (!ok) return;
+    setDirty(false);
+    toast.show(t('{0} kaydedildi.', food.name));
+    navigate(`/tarif/${food.id}`, { replace: true });
+  }
+
+  const tooMany = () => setErrors({ items: t('Bir tarife en çok {0} malzeme eklenebilir.', MAX_ITEMS) });
+  function addItems(list: MealItem[]) {
+    setItems((l) => [...l, ...list].slice(0, MAX_ITEMS));
+    touch();
+    if (items.length + list.length > MAX_ITEMS) tooMany();
   }
 
   return (
@@ -128,16 +135,16 @@ export function RecipeForm({ source }: { source?: Food }) {
         <FieldError id="r-name-err">{errors.name}</FieldError>
       </div>
       <div style={{ marginTop: 16 }}>
-        <Stepper
+        <QuantityField
           label={t('Kaç porsiyon çıkar?')}
-          value={servings}
+          value={servingsText}
           onChange={(v) => {
-            setServings(v);
+            setServingsText(v);
             touch();
           }}
           step={1}
           min={1}
-          max={50}
+          error={errors.servings}
         />
       </div>
 
@@ -183,16 +190,17 @@ export function RecipeForm({ source }: { source?: Food }) {
           <ul className="list search-results" aria-label={t('Arama sonuçları')}>
             {results.map((f) => (
               <li key={f.id}>
-                <button type="button" className="list-row" onClick={() => setPortion({ food: f })} disabled={items.length >= MAX_ITEMS}>
+                <button type="button" className="list-row" onClick={() => (items.length < MAX_ITEMS ? setPortion({ food: f }) : tooMany())}>
                   <span className="grow">
                     <span className="title" style={{ display: 'block' }}>{f.name}</span>
                     <span className="sub">{t('100 g: {0}', fmtKcal(f.per100.kcal))}</span>
+                    <FitNote food={f} profile={profile} />
                   </span>
                   <IconChevronRight className="chev" />
                 </button>
               </li>
             ))}
-            {results.length === 0 && <li className="list-row muted">{t('Bulunamadı. Öğün eklerken özel yemek olarak ekleyip burada kullanabilirsiniz.')}</li>}
+            {results.length === 0 && <li className="list-row muted">{t('Bulunamadı. Önce öğün ekranında özel yemek olarak ekleyin.')}</li>}
           </ul>
         )}
       </section>
@@ -208,7 +216,7 @@ export function RecipeForm({ source }: { source?: Food }) {
             touch();
           }}
           error={errors.yield}
-          hint={items.length ? t('Boş bırakırsanız malzemelerin toplamı olan {0} g kullanılır. Su eklenen ya da suyunu çeken yemeklerde tartmak daha doğru sonuç verir.', fmt0(raw)) : t('Yemek piştikten sonra tartabildiyseniz yazın.')}
+          hint={items.length ? t('Boş bırakırsanız {0} g sayılır.', fmt0(raw)) : undefined}
         />
         <div className="field" style={{ marginTop: 16 }}>
           <label htmlFor="r-steps">{t('Yapılışı (isteğe bağlı)')}</label>
@@ -245,10 +253,12 @@ export function RecipeForm({ source }: { source?: Food }) {
         initial={portion?.initial}
         submitLabel={portion?.initial ? undefined : t('Tarife ekle')}
         onSubmit={(item) => {
-          setItems((l) => (l.some((x) => x.uid === item.uid) ? l.map((x) => (x.uid === item.uid ? item : x)) : [...l, item]));
+          if (portion?.initial) {
+            setItems((l) => l.map((x) => (x.uid === item.uid ? item : x)));
+            touch();
+          } else addItems([item]);
           setPortion(null);
           setQ('');
-          touch();
         }}
         onClose={() => setPortion(null)}
       />
@@ -259,11 +269,11 @@ export function RecipeForm({ source }: { source?: Food }) {
         onClose={() => setListOpen(false)}
         onAdd={(list) => {
           // Tarifte "az, orta, bol" yoktur: miktarı yazılmamış malzeme sıradan kalem olur, listede düzeltilir
-          setItems((l) => [...l, ...list.map(({ guess: _, ...i }) => i)].slice(0, MAX_ITEMS));
+          addItems(list.map(({ guess: _, ...i }) => i));
           setListOpen(false);
-          touch();
         }}
       />
+      {leaveSheet}
     </>
   );
 }

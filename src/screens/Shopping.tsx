@@ -11,6 +11,7 @@ import { normalizeTr } from '../lib/search';
 import type { ShoppingItem } from '../lib/types';
 import { href } from '../lib/router';
 import { useProfile } from '../hooks/useData';
+import { useSave } from '../hooks/useSave';
 import { BackHead } from '../components/BackHead';
 import { useToast } from '../components/Toast';
 import { IconCalendar, IconPlus, IconTrash, IconUpload } from '../components/Icons';
@@ -28,6 +29,8 @@ export function ShoppingScreen() {
   const profile = useProfile();
   const list = useLiveQuery(() => db.shopping.toArray(), []);
   const [text, setText] = useState('');
+  const save = useSave();
+  const [busy, setBusy] = useState(false);
 
   if (list === undefined) return <p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>;
 
@@ -42,15 +45,17 @@ export function ShoppingScreen() {
 
   async function add() {
     const names = text.split(/[,\n]/).map((s) => s.trim().slice(0, 100)).filter(Boolean);
-    if (!names.length) return;
+    if (!names.length || busy) return;
     const now = Date.now();
-    await db.shopping.bulkPut(names.map((n, i) => ({ id: newId(), name: n, aisle: 'diger', source: 'manual' as const, done: false, createdAt: now + i })));
-    setText('');
+    setBusy(true);
+    const ok = await save(() => db.shopping.bulkPut(names.map((n, i) => ({ id: newId(), name: n, aisle: 'diger', source: 'manual' as const, done: false, createdAt: now + i }))));
+    setBusy(false);
+    if (ok) setText('');
   }
 
   async function removeWhere(rows: ShoppingItem[], message: string) {
-    await db.shopping.bulkDelete(rows.map((r) => r.id));
-    toast.show(message, { actionLabel: t('Geri al'), onAction: () => void db.shopping.bulkPut(rows) });
+    if (!(await save(() => db.shopping.bulkDelete(rows.map((r) => r.id))))) return;
+    toast.show(message, { actionLabel: t('Geri al'), onAction: () => void save(() => db.shopping.bulkPut(rows)) });
   }
 
   async function share() {
@@ -84,7 +89,7 @@ export function ShoppingScreen() {
           <label htmlFor="shop-input">{t('Listeye ekle')}</label>
           <input id="shop-input" name="shopping" type="text" autoComplete="off" value={text} placeholder={t('ör. peçete, süt…')} onChange={(e) => setText(e.target.value)} />
         </div>
-        <button type="submit" className="btn btn-secondary">
+        <button type="submit" className="btn btn-secondary" disabled={busy}>
           <IconPlus /> {t('Ekle')}
         </button>
       </form>
@@ -92,7 +97,7 @@ export function ShoppingScreen() {
       {list.length === 0 ? (
         <div className="empty" style={{ marginTop: 18 }}>
           <strong>{t('Listeniz boş.')}</strong>
-          <span>{t('Haftalık planınızdaki yemeklerin malzemelerini tek dokunuşla buraya aktarabilirsiniz.')}</span>
+          <span>{t('Malzemeleri haftalık plandan aktarabilirsiniz.')}</span>
           <a className="btn btn-primary" href={href('/plan')}>
             <IconCalendar /> {t('Haftalık plana git')}
           </a>
@@ -107,7 +112,10 @@ export function ShoppingScreen() {
                 {g.items.map((s) => (
                   <li key={s.id} className="list-row check-row">
                     <label className="grow">
-                      <input type="checkbox" checked={s.done} onChange={(e) => void db.shopping.update(s.id, { done: e.target.checked })} />
+                      <input type="checkbox" checked={s.done} onChange={(e) => {
+                        const done = e.target.checked;
+                        void save(() => db.shopping.update(s.id, { done }));
+                      }} />
                       <span>
                         <span className={s.done ? 'title done' : 'title'}>{name(s)}</span>
                         {s.grams ? <span className="sub num" style={{ display: 'block' }}>{shoppingAmount(s)}</span> : null}

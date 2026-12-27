@@ -159,6 +159,7 @@ export const FOOD_NOTES_EN: Record<string, string> = {
   makarna: 'Add sauce and oil separately.',
   iskender: '1 portion ≈ 350 g including bread, yogurt, tomato sauce and butter.',
   'coban-salatasi': 'Assumes 1 tablespoon of olive oil per portion.',
+  'midye-dolma': 'Contains shellfish.',
   'us-clam-chowder': 'Contains shellfish.',
   'us-egg-roll': 'Contains shellfish.',
   'us-sezar-salata': 'Add the dressing separately.',

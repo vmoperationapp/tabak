@@ -1,6 +1,6 @@
 import { t } from '../lib/i18n';
 import { daysBetween } from '../lib/dates';
-import { fmt1, fmtDateShort } from '../lib/format';
+import { fmt1, fmtDateShort, fmtKg, kgInUnit } from '../lib/format';
 import type { AvgPoint } from '../lib/weight';
 import type { WeightEntry } from '../lib/types';
 
@@ -20,8 +20,8 @@ function niceTicks(min: number, max: number, count = 4): number[] {
 }
 
 export function WeightChart({
-  entries,
-  averages,
+  entries: kgEntries,
+  averages: kgAverages,
   from,
   to,
 }: {
@@ -30,6 +30,9 @@ export function WeightChart({
   from: string;
   to: string;
 }) {
+  // Eksen seçili birimde yuvarlak sayılara oturur
+  const entries = kgEntries.map((e) => ({ date: e.date, kg: kgInUnit(e.kg) }));
+  const averages = kgAverages.map((a) => ({ date: a.date, avg: kgInUnit(a.avg) }));
   const values = [...entries.map((e) => e.kg), ...averages.map((a) => a.avg)];
   const lo = Math.floor((Math.min(...values) - 0.5) * 2) / 2;
   const hi = Math.ceil((Math.max(...values) + 0.5) * 2) / 2;
@@ -39,9 +42,9 @@ export function WeightChart({
   const ticks = niceTicks(lo, hi);
   const path = averages.map((a, i) => `${i ? 'L' : 'M'}${x(a.date).toFixed(1)},${y(a.avg).toFixed(1)}`).join(' ');
 
-  const last = entries[entries.length - 1];
-  const lastAvg = averages[averages.length - 1];
-  const label = t('Kilo grafiği, {0} ile {1} arası. {2} ölçüm{3}{4}.', fmtDateShort(from), fmtDateShort(to), entries.length, last ? t(', son ölçüm {0} kg', fmt1(last.kg)) : '', lastAvg ? t(', son 7 günlük ortalama {0} kg', fmt1(lastAvg.avg)) : '');
+  const last = kgEntries[kgEntries.length - 1];
+  const lastAvg = kgAverages[kgAverages.length - 1];
+  const label = t('Kilo grafiği, {0} ile {1} arası. {2} ölçüm{3}{4}.', fmtDateShort(from), fmtDateShort(to), entries.length, last ? t(', son ölçüm {0}', fmtKg(last.kg)) : '', lastAvg ? t(', son 7 günlük ortalama {0}', fmtKg(lastAvg.avg)) : '');
 
   return (
     <figure style={{ margin: 0 }}>

@@ -18,45 +18,56 @@ type Listener = (m: { type: string; [k: string]: unknown }) => void;
 let worker: Worker | null = null;
 let readyPromise: Promise<number> | null = null;
 let loaded = false;
+let progress: Progress | null = null;
+/** İndirmeyi izleyenler: birden çok ekran aynı indirmeyi gösterebilir */
+const watchers = new Set<(p: Progress) => void>();
 const listeners = new Set<Listener>();
 let seq = 0;
+
+/** Worker'ı kapatır; bekleyen işler hatayla biter, sonraki istek temiz bir worker'la başlar. */
+function drop(message: string): void {
+  worker?.terminate();
+  worker = null;
+  readyPromise = null;
+  loaded = false;
+  progress = null;
+  watchers.clear();
+  const waiting = [...listeners];
+  listeners.clear();
+  waiting.forEach((l) => l({ type: 'error', message }));
+}
 
 function getWorker(): Worker {
   if (!worker) {
     worker = new Worker(new URL('../workers/vision.worker.ts', import.meta.url), { type: 'module', name: 'tabak-gorsel' });
     worker.onmessage = (e) => listeners.forEach((l) => l(e.data));
     // Worker dosyası yüklenemezse bekleyen işler askıda kalmasın
-    worker.onerror = () => {
-      worker = null;
-      listeners.forEach((l) => l({ type: 'error', message: 'worker' }));
-    };
+    worker.onerror = () => drop('worker');
   }
   return worker;
 }
 
-/** Modeli yükler (ilk seferde indirir). Dosya bazında ilerleme bildirir; hazır olunca süreyi (ms) verir. */
+/** Modeli yükler (ilk seferde indirir); hazır olunca süreyi (ms) verir. Süren indirmeye sonradan katılan da ilerlemeyi görür. */
 export function prepareVision(onProgress?: (p: Progress) => void): Promise<number> {
-  if (readyPromise) return readyPromise;
-  const files = new Map<string, Progress>();
-  readyPromise = new Promise<number>((resolve, reject) => {
+  if (onProgress && !loaded) {
+    watchers.add(onProgress);
+    if (progress) onProgress(progress);
+  }
+  readyPromise ??= new Promise<number>((resolve, reject) => {
     const l: Listener = (m) => {
       if (m.type === 'progress') {
-        files.set(String(m.file), { loaded: Number(m.loaded), total: Number(m.total) });
-        let loaded = 0;
-        let total = 0;
-        files.forEach((p) => {
-          loaded += p.loaded;
-          total += p.total;
-        });
-        onProgress?.({ loaded, total });
+        const now = { loaded: Number(m.loaded), total: Number(m.total) };
+        progress = now;
+        watchers.forEach((w) => w(now));
       } else if (m.type === 'ready') {
         listeners.delete(l);
+        watchers.clear();
         loaded = true;
         resolve(Number(m.ms));
       } else if (m.type === 'error') {
-        listeners.delete(l);
-        readyPromise = null;
         reject(new Error(String(m.message)));
+        // Yarım kalan öteki istekler sürmesin; ONNX Runtime da başarısız başlangıçtan sonra aynı worker'da toparlanamıyor
+        if (listeners.delete(l)) drop(String(m.message));
       }
     };
     listeners.add(l);
@@ -64,6 +75,9 @@ export function prepareVision(onProgress?: (p: Progress) => void): Promise<numbe
   });
   return readyPromise;
 }
+
+/** Süren indirmeyi keser. Biten parçalar önbellekte kalır, sonraki indirme oradan sürer. */
+export const stopVision = (): void => drop('durduruldu');
 
 /** İnceleme başlamadan önce inecek MB; 0 ise hemen başlar. (Önbellek kapalıysa bile bu oturumda yüklenen model kullanılır.) */
 export const visionMissing = async () => (loaded ? 0 : missingVisionMb());
@@ -117,11 +131,7 @@ export async function classifyPhoto(blob: Blob, spot?: Spot): Promise<{ guesses:
 
 /** Modeli ve önbelleğe alınmış dosyaları siler. Etiket okuma açıksa ortak model çalıştırıcı (/ort/) kalır. */
 export async function removeVisionModel(keepRuntime = false): Promise<void> {
-  worker?.terminate();
-  worker = null;
-  readyPromise = null;
-  loaded = false;
-  listeners.clear();
+  drop('silindi');
   if ('caches' in window) {
     for (const name of await caches.keys()) {
       // Yalnız bu uygulamanın önbellekleri (aynı kökteki başka uygulamalara dokunma)

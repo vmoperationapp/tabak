@@ -71,7 +71,7 @@ export function DayBars({ days, target }: { days: ReportDay[]; target?: number }
             <span className="sw-bar" aria-hidden="true" /> {t('Alınan enerji')}
           </span>
           <span>
-            <span className="sw-dash" aria-hidden="true" /> {t('Güncel hedef {0}', fmtKcal(target))}
+            <span className="sw-dash" aria-hidden="true" /> {t('Hedef')}
           </span>
         </figcaption>
       ) : null}

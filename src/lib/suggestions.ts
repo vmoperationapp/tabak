@@ -35,6 +35,8 @@ const BUDGET_LIMITS: Record<MealType, [number, number]> = {
   ara: [100, 300],
 };
 const SCALES = [0.5, 0.75, 1, 1.25, 1.5];
+/** Planda yüksek hedefler için; yoksa 2.200 kcal üstünde gün hep eksik kalıyor */
+const PLAN_SCALES = [...SCALES, 1.75, 2];
 /** Kalan enerji bunun altındaysa yalnız hafif seçenekler gösterilir. */
 export const LOW_REMAINING_KCAL = 150;
 
@@ -44,6 +46,8 @@ export interface SuggestionInput extends Prefs {
   targets?: Targets;
   hasMacroTargets?: boolean;
   consumed: Nutrients;
+  /** Bugün kaydedilmiş öğün türleri; verilmezse saati gelen ana öğün yenmemiş sayılır */
+  eaten?: MealType[];
   pantry: string[];
   foods: Map<string, Food>;
 }
@@ -112,7 +116,7 @@ export function suggestionPool(type: MealType, input: Prefs & Pick<SuggestionInp
 /** Şablonu enerji payına en yakın ölçekte kurar. Pay yoksa tipik porsiyon. `miss` göreli sapmadır. */
 export function buildFit(entry: PoolEntry, budget: number | undefined, type: MealType): { items: MealItem[]; miss: number } {
   if (budget === undefined) return { items: build(entry.template, entry.foods, 1).items, miss: 0 };
-  return (type === 'ara' ? SCALES.filter((s) => s <= 1) : SCALES)
+  return (type === 'ara' ? SCALES.filter((s) => s <= 1) : PLAN_SCALES)
     .map((s) => build(entry.template, entry.foods, s))
     .map((b) => ({ items: b.items, miss: Math.abs(b.nutrients.kcal - budget) / budget }))
     .sort((a, b) => a.miss - b.miss)[0];
@@ -134,14 +138,16 @@ export function suggestMeals(input: SuggestionInput, count = 3): SuggestionResul
   const remaining = hasTarget ? input.targets!.kcal - input.consumed.kcal : undefined;
   const light = remaining !== undefined && remaining < LOW_REMAINING_KCAL;
   const mode: SuggestionResult['mode'] = !hasTarget ? 'no-target' : light ? 'light' : 'fit';
-  const mealType: MealType = light ? 'ara' : mealTypeNow;
+  // Hedef dolduysa da saati gelen ve yenmemiş ana öğün atıştırmalıkla geçiştirilmez; o öğünün hafif seçenekleri gelir
+  const mealType: MealType = light && (mealTypeNow === 'ara' || input.eaten?.includes(mealTypeNow)) ? 'ara' : mealTypeNow;
+  const lightMeal = light && mealType !== 'ara';
 
   let budget: number | undefined;
   if (mode === 'fit') {
     const [lo, hi] = BUDGET_LIMITS[mealType];
     budget = Math.min(hi, Math.max(lo, remaining! * SHARE[mealType]));
   } else if (mode === 'light') {
-    budget = 150;
+    budget = lightMeal ? BUDGET_LIMITS[mealType][0] : 150;
   }
 
   const pool = TEMPLATES.map((tpl) => ({ tpl, fs: templateFoods(tpl, input.foods) })).filter(
@@ -149,7 +155,7 @@ export function suggestMeals(input: SuggestionInput, count = 3): SuggestionResul
   );
 
   let candidates = pool.filter((x) => x.tpl.mealTypes.includes(mealType));
-  if (candidates.length < count && !light) candidates = pool;
+  if (candidates.length < count && (!light || lightMeal)) candidates = pool;
 
   const remainingProtein =
     hasTarget && input.hasMacroTargets !== false ? Math.max(0, input.targets!.protein - input.consumed.protein) : 0;
@@ -173,7 +179,7 @@ export function suggestMeals(input: SuggestionInput, count = 3): SuggestionResul
         const ratio = Math.min(1, best.nutrients.protein / Math.max(1, wanted));
         best.score += 0.3 * (1 - ratio);
       }
-      if (mode === 'light') best.score = best.nutrients.kcal / 1000;
+      if (light && !lightMeal) best.score = best.nutrients.kcal / 1000;
     }
     best.score -= 0.4 * Math.min(2, matches.length);
     return { template: tpl, items: best.items, nutrients: best.nutrients, scale: best.scale, pantryMatches: matches, score: best.score };
@@ -199,7 +205,7 @@ export function suggestMeals(input: SuggestionInput, count = 3): SuggestionResul
     suggestions: picked,
     emptyReason:
       picked.length === 0
-        ? t('Seçtiğiniz tercih ve alerjenlerle eşleşen hazır öneri bulunamadı. Katalogdan dilediğiniz yemeği ekleyebilirsiniz.')
+        ? t('Tercihlerinize uyan öneri yok.')
         : undefined,
   };
 }

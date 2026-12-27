@@ -20,13 +20,14 @@ const toBase64 = (file: Blob) =>
   });
 
 const FOLDER = 'disa-aktarim';
+const clearExports = () => Filesystem.rmdir({ path: FOLDER, directory: Directory.Cache, recursive: true }).catch(() => undefined);
 
 /**
  * Uygulama içindeki web görünümü dosya indiremez: dosya geçici klasöre yazılıp paylaşım menüsüne verilir. Alıcı uygulama dosyayı
  * menü kapandıktan sonra da okuyabildiği için hemen silinmez; bir sonraki dışa aktarmada klasör boşaltılır.
  */
 export async function shareFile(file: File, title?: string): Promise<void> {
-  await Filesystem.rmdir({ path: FOLDER, directory: Directory.Cache, recursive: true }).catch(() => undefined);
+  await clearExports();
   const { uri } = await Filesystem.writeFile({ path: `${FOLDER}/${file.name}`, data: await toBase64(file), directory: Directory.Cache, recursive: true });
   try {
     await Share.share({ title: title ?? file.name, files: [uri] });
@@ -64,6 +65,12 @@ export async function scheduleReminders(events: ReminderEvent[], channelName: st
     }),
   });
   return true;
+}
+
+/** "Tüm verileri sil": son dışa aktarılan yedek dosyası geçici klasörde, kurulu bildirimler telefonda kalmasın */
+export async function clearTraces(): Promise<void> {
+  await clearExports();
+  await scheduleReminders([], '');
 }
 
 /**

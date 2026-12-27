@@ -1,7 +1,7 @@
-import { t } from '../lib/i18n';
+import { lang, t } from '../lib/i18n';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { IconAlert, IconMinus, IconPlus } from './Icons';
-import { fmt2, parseDecimal } from '../lib/format';
+import { fmt2, parseDecimal, setUnits, type Units } from '../lib/format';
 
 export function FieldError({ id, children }: { id: string; children?: ReactNode }) {
   if (!children) return null;
@@ -75,6 +75,36 @@ export function NumberField({
       </div>
       <FieldError id={errId}>{error}</FieldError>
     </div>
+  );
+}
+
+/** Kilo ve boy birimi. Yalnız İngilizcede sorulur; Türkçede herkes kg ve cm kullanır. */
+export function UnitPicker({ value, onChange }: { value: Units; onChange: (u: Units) => void }) {
+  if (lang !== 'en') return null;
+  const options: [Units, string][] = [
+    ['metric', t('kg ve cm')],
+    ['us', t('lb ve ft')],
+  ];
+  return (
+    <fieldset>
+      <legend>{t('Birimler')}</legend>
+      <div className="segmented">
+        {options.map(([u, label]) => (
+          <label key={u}>
+            <input
+              type="radio"
+              name="units"
+              checked={value === u}
+              onChange={() => {
+                setUnits(u);
+                onChange(u);
+              }}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

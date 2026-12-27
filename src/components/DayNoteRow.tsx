@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { db } from '../lib/db';
 import { saveDayNote } from '../lib/repo';
 import type { BloatingLevel } from '../lib/types';
+import { useSave } from '../hooks/useSave';
 import { Sheet } from './Sheet';
 import { IconChevronRight, IconEdit, IconInfo } from './Icons';
 import { useToast } from './Toast';
@@ -26,6 +27,7 @@ export function DayNoteRow({ date }: { date: string }) {
   const [level, setLevel] = useState<BloatingLevel>('yok');
   const [text, setText] = useState('');
   const toast = useToast();
+  const save = useSave();
 
   function start() {
     setLevel(note?.bloating ?? 'yok');
@@ -33,8 +35,8 @@ export function DayNoteRow({ date }: { date: string }) {
     setOpen(true);
   }
 
-  async function save() {
-    await saveDayNote({ date, bloating: level, text });
+  async function submit() {
+    if (!(await save(() => saveDayNote({ date, bloating: level, text })))) return;
     setOpen(false);
     toast.show(t('Not kaydedildi.'));
   }
@@ -55,11 +57,11 @@ export function DayNoteRow({ date }: { date: string }) {
         title={t('Şişkinlik notu')}
         onClose={() => setOpen(false)}
         footer={
-          <button type="button" className="btn btn-primary" onClick={save}>{t('Notu kaydet')}</button>
+          <button type="button" className="btn btn-primary" onClick={submit}>{t('Notu kaydet')}</button>
         }
       >
         <fieldset style={{ marginTop: 0 }}>
-          <legend>{t('Bugün şişkinlik hissettiniz mi?')}</legend>
+          <legend>{t('Şişkinlik hissettiniz mi?')}</legend>
           <div className="segmented">
             {LEVELS.map((l) => (
               <label key={l.id}>
@@ -83,7 +85,7 @@ export function DayNoteRow({ date }: { date: string }) {
         </div>
         <p className="note" style={{ marginTop: 14 }}>
           <IconInfo />
-          <span>{t('Bu not yalnızca kendi takibiniz içindir; uygulama yorum veya öneri üretmez. Ani, belirgin ya da nefes darlığıyla birlikte olan şişlikte bir sağlık profesyoneline başvurun.')}</span>
+          <span>{t('Şişlik aniyse, belirginse ya da nefes darlığı varsa hekime başvurun.')}</span>
         </p>
       </Sheet>
     </>

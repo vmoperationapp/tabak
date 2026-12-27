@@ -39,7 +39,7 @@ export function MicroTable({ data, profile, caption }: { data: Record<MicroKey, 
         })}
       </tbody>
     </table>
-    {partial && <p className="muted small" style={{ marginTop: 10 }}>{t('Veri: enerjinizin yüzde kaçında bu değer biliniyor. Bilinmeyen yemek toplama girmez.')}</p>}
+    {partial && <p className="muted small" style={{ marginTop: 10 }}>{t('Veri: bu değeri bilinen yemeklerin payı')}</p>}
     </>
   );
 }

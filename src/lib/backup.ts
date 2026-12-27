@@ -2,6 +2,8 @@ import { t } from './i18n';
 import { z } from 'zod';
 import { db, PERSONAL_TABLES } from './db';
 import { dateKey, isValidDateKey, isValidTimeKey } from './dates';
+import { logError } from './errorLog';
+import { fmtDateLong } from './format';
 import { MICRO_KEYS, type DayNote, type Favorite, type Food, type Meal, type Photo, type PlannedMeal, type Profile, type ShoppingItem, type WaterEntry, type WeightEntry } from './types';
 
 /**
@@ -18,77 +20,79 @@ export const BACKUP_FORMAT = 'tabak-yedek';
 export const BACKUP_VERSION = 4;
 export const MAX_BACKUP_BYTES = 150 * 1024 * 1024;
 
-const dateStr = z.string().refine(isValidDateKey, t('geçersiz tarih'));
-const timeStr = z.string().refine(isValidTimeKey, t('geçersiz saat'));
+/** Yeni adreste: taşımayla gelen satırların özeti (`move.ts`). Yedek yüklenince geçersizleşir. */
+export const MOVED_IN = 'movedIn';
+
+// Sınırlar yalnız bozuk dosyayı yakalar. Formların kabul ettiği tek bir kayıt bile dışarıda kalırsa yedek ve taşıma tümden
+// kapanır: suyunu çok çeken tarifte 100 g değerleri 1.000 kcal'yi, artı düğmesiyle büyütülen miktar 10.000 g'ı geçebilir.
+const dateStr = z.string().refine(isValidDateKey);
+const timeStr = z.string().refine(isValidTimeKey);
 const num = (min: number, max: number) => z.number().finite().min(min).max(max);
+const amount = num(0, 1e9);
+const text = z.string().max(100_000);
+const title = z.string().min(1).max(20_000);
+const id = z.string().min(1).max(1000);
 const ts = z.number().int().nonnegative();
 
-const nutrients = z.object({
-  kcal: num(0, 1000),
-  protein: num(0, 101),
-  carb: num(0, 101),
-  fat: num(0, 101),
-});
+const nutrients = z.object({ kcal: amount, protein: amount, carb: amount, fat: amount });
 
 const allergen = z.enum(['gluten', 'sut', 'yumurta', 'sert_kabuklu', 'yer_fistigi', 'susam', 'balik', 'soya']);
 const mealType = z.enum(['kahvalti', 'ogle', 'aksam', 'ara']);
 
-/** 100 g'daki en yüksek değer mg cinsinden sodyumdur (sofra tuzu ≈ 39.000) */
-const micros = z.partialRecord(z.enum(MICRO_KEYS), num(0, 200000));
+const micros = z.partialRecord(z.enum(MICRO_KEYS), amount);
 
 const mealItem = z.object({
-  uid: z.string().min(1).max(100),
-  foodId: z.string().min(1).max(100),
-  name: z.string().min(1).max(2000),
+  uid: id,
+  foodId: id,
+  name: title,
   per100: nutrients,
-  measureLabel: z.string().min(1).max(60),
-  measureGrams: num(0.01, 5000),
-  // Gram ölçüsünde miktar = gram; formlar 5000 g'a izin verir
-  quantity: num(0, 10000),
-  grams: num(0, 10000),
+  measureLabel: title,
+  measureGrams: amount,
+  quantity: amount,
+  grams: amount,
   micros: micros.optional(),
   guess: z.enum(['typical', 'small', 'medium', 'large']).optional(),
 });
 
 const meal = z.object({
-  id: z.string().min(1).max(100),
+  id,
   date: dateStr,
   time: timeStr,
   type: mealType,
-  items: z.array(mealItem).max(100),
-  photoId: z.string().min(1).max(100).optional(),
-  note: z.string().max(20000).optional(),
+  items: z.array(mealItem).max(10_000),
+  photoId: id.optional(),
+  note: text.optional(),
   createdAt: ts,
   updatedAt: ts,
 });
 
 const food = z.object({
-  id: z.string().min(1).max(100),
-  name: z.string().min(1).max(2000),
+  id,
+  name: title,
   category: z.enum([
     'kahvalti', 'corba', 'ana_yemek', 'sebze', 'tahil', 'et_balik', 'hamur_isi',
     'salata_meze', 'tatli', 'meyve', 'kuruyemis', 'icecek', 'yag_sos',
   ]),
   per100: nutrients,
-  measures: z.array(z.object({ label: z.string().min(1).max(60), labelEn: z.string().max(60).optional(), grams: num(0.01, 5000) })).max(20),
-  aliases: z.array(z.string().max(60)).max(30).optional(),
+  measures: z.array(z.object({ label: title, labelEn: text.optional(), grams: amount })).max(1000),
+  aliases: z.array(text).max(1000).optional(),
   allergens: z.array(allergen).optional(),
   vegetarian: z.boolean(),
   diet: z.enum(['et', 'deniz', 'vejetaryen', 'vegan']).optional(),
   pork: z.boolean().optional(),
   addon: z.boolean().optional(),
-  note: z.string().max(500).optional(),
-  nameEn: z.string().max(200).optional(),
+  note: text.optional(),
+  nameEn: text.optional(),
   source: z.enum(['ozel', 'off', 'usda']),
-  barcode: z.string().regex(/^\d{8,14}$/, t('geçersiz barkod')).optional(),
-  brand: z.string().max(80).optional(),
+  barcode: z.string().regex(/^\d{8,14}$/).optional(),
+  brand: text.optional(),
   micros: micros.optional(),
   recipe: z
     .object({
-      servings: num(0.5, 100),
-      yieldGrams: num(1, 50000).optional(),
-      items: z.array(mealItem).min(1).max(60),
-      steps: z.string().max(5000).optional(),
+      servings: amount,
+      yieldGrams: amount.optional(),
+      items: z.array(mealItem).max(10_000),
+      steps: text.optional(),
     })
     .optional(),
   allergensPartial: z.boolean().optional(),
@@ -96,45 +100,46 @@ const food = z.object({
   updatedAt: ts.optional(),
 });
 
-const water = z.object({ id: z.string().min(1).max(100), date: dateStr, time: timeStr, ml: num(0, 10000), createdAt: ts });
+const water = z.object({ id, date: dateStr, time: timeStr, ml: amount, createdAt: ts });
 
 const dayNote = z.object({
   date: dateStr,
   bloating: z.enum(['yok', 'hafif', 'orta', 'belirgin']).optional(),
-  text: z.string().max(2000).optional(),
+  text: text.optional(),
   updatedAt: ts,
 });
 
-const favorite = z.object({ foodId: z.string().min(1).max(100), createdAt: ts });
+const favorite = z.object({ foodId: id, createdAt: ts });
 
 const plan = z.object({
-  id: z.string().min(1).max(100),
+  id,
   date: dateStr,
   type: mealType,
-  items: z.array(mealItem).min(1).max(100),
-  templateId: z.string().max(100).optional(),
+  items: z.array(mealItem).max(10_000),
+  templateId: text.optional(),
   createdAt: ts,
+  updatedAt: ts.optional(),
 });
 
 const shoppingItem = z.object({
-  id: z.string().min(1).max(200),
-  name: z.string().min(1).max(2000),
-  grams: num(0, 1_000_000).optional(),
-  aisle: z.string().max(40),
+  id,
+  name: title,
+  grams: amount.optional(),
+  aisle: text,
   source: z.enum(['plan', 'manual']),
   done: z.boolean(),
   createdAt: ts,
 });
 
-const weight = z.object({ date: dateStr, kg: num(20, 400), createdAt: ts, updatedAt: ts });
+const weight = z.object({ date: dateStr, kg: num(1, 1000), createdAt: ts, updatedAt: ts });
 
 const profile = z.object({
   id: z.literal('me'),
-  name: z.string().max(80).optional(),
+  name: text.optional(),
   age: num(1, 120),
   sex: z.enum(['female', 'male', 'unspecified']),
-  heightCm: num(50, 260),
-  weightKg: num(20, 400),
+  heightCm: num(30, 300),
+  weightKg: num(1, 1000),
   activity: z.enum(['sedentary', 'light', 'moderate', 'active', 'very_active']),
   goal: z.enum(['maintain', 'lose']),
   pace: z.union([z.literal(0.25), z.literal(0.5)]),
@@ -146,14 +151,14 @@ const profile = z.object({
   targetsMode: z.enum(['auto', 'manual']),
   manual: z
     .object({
-      kcal: num(0, 10000),
-      protein: num(0, 1000).optional(),
-      carb: num(0, 2000).optional(),
-      fat: num(0, 1000).optional(),
+      kcal: amount,
+      protein: amount.optional(),
+      carb: amount.optional(),
+      fat: amount.optional(),
     })
     .optional(),
   water: z.object({
-    goalMl: num(0, 10000),
+    goalMl: amount,
     source: z.enum(['self', 'doctor']),
     doctorKind: z.enum(['min', 'max']).optional(),
   }),
@@ -161,18 +166,21 @@ const profile = z.object({
   diet: z.enum(['balik', 'vejetaryen', 'vegan']).optional(),
   noPork: z.boolean().optional(),
   allergens: z.array(allergen),
-  pantry: z.array(z.string().max(60)).max(100),
+  pantry: z.array(text).max(10_000),
   createdAt: ts,
   updatedAt: ts,
 });
 
-const photo = z.object({
-  id: z.string().min(1).max(100),
+/** Fotoğrafın baytları dışındaki alanları; taşımada fotoğraflar JSON'a çevrilmeden gelir */
+export const photoInfo = z.object({
+  id,
   mime: z.enum(['image/jpeg', 'image/png', 'image/webp']),
   width: z.number().int().min(1).max(10000),
   height: z.number().int().min(1).max(10000),
   createdAt: ts,
-  dataUrl: z.string().regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/, t('geçersiz fotoğraf verisi')).max(20_000_000),
+});
+const photo = photoInfo.extend({
+  dataUrl: z.string().regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/).max(20_000_000),
 });
 
 export const backupSchema = z.object({
@@ -201,7 +209,7 @@ export interface BackupSummary {
   exportedAt: string;
   personal: boolean;
   photos: boolean;
-  counts: { meals: number; water: number; weights: number; dayNotes: number; foods: number; plans: number; shopping: number; photos: number; profile: boolean };
+  counts: { meals: number; water: number; weights: number; dayNotes: number; foods: number; favorites: number; plans: number; shopping: number; photos: number; profile: boolean };
   firstDate?: string;
   lastDate?: string;
 }
@@ -218,6 +226,7 @@ export function summarize(b: Backup): BackupSummary {
       weights: b.data.weights.length,
       dayNotes: b.data.dayNotes.length,
       foods: b.data.foods.length,
+      favorites: b.data.favorites.length,
       plans: b.data.plans.length,
       shopping: b.data.shopping.length,
       photos: b.data.photos.length,
@@ -253,11 +262,14 @@ export interface ExportOptions {
   photos: boolean;
   appVersion?: string;
   now?: Date;
+  /** Fotoğraflar ayrıca gönderilecek: baytları yedeğe girmez ama öğündeki bağlantıları kalır */
+  keepPhotoIds?: boolean;
 }
 
 export async function createBackup(opts: ExportOptions): Promise<Backup> {
   const includePhotos = opts.personal && opts.photos;
-  const foods = await db.foods.toArray();
+  // Barkodla ve USDA'dan eklenenler kişinin ne yediğini gösterir; paylaşılacak dosyaya yalnız kendi yazdıkları girer
+  const foods = opts.personal ? await db.foods.toArray() : await db.foods.filter((f) => f.source === 'ozel').toArray();
   const data: Backup['data'] = { meals: [], water: [], dayNotes: [], weights: [], foods: foods as Backup['data']['foods'], favorites: [], plans: [], shopping: [], photos: [] };
 
   if (opts.personal) {
@@ -281,9 +293,10 @@ export async function createBackup(opts: ExportOptions): Promise<Backup> {
           dataUrl: bytesToDataUrl(p.data, p.mime),
         })),
       );
-    } else {
-      data.meals = data.meals.map(({ photoId: _drop, ...rest }) => rest);
     }
+    // Fotoğrafı olmayan bağlantı yedeği geçersiz yapardı
+    const ids = new Set<string>(includePhotos || opts.keepPhotoIds ? ((await db.photos.toCollection().primaryKeys()) as string[]) : []);
+    data.meals = data.meals.map(({ photoId, ...rest }) => (photoId && ids.has(photoId) ? { ...rest, photoId } : rest));
   }
 
   return {
@@ -294,6 +307,22 @@ export async function createBackup(opts: ExportOptions): Promise<Backup> {
     contents: { personal: opts.personal, photos: includePhotos },
     data,
   };
+}
+
+export type Packed = { ok: true; backup: Backup; json: string } | { ok: false; errors: string[]; photosTooBig?: boolean };
+
+/** Yedeği dosyaya hazırlar. Geri yüklenemeyecek bir yedek kimseye verilmez: aynı doğrulamadan burada geçer. */
+export async function packBackup(opts: ExportOptions): Promise<Packed> {
+  if (opts.personal && opts.photos) {
+    let bytes = 0;
+    await db.photos.each((p) => void (bytes += p.data.byteLength));
+    // Base64 dörtte üç oranında büyür. Önceden bakılır: birkaç yüz MB'lık metin telefonda sekmeyi kapatır
+    if ((bytes * 4) / 3 > MAX_BACKUP_BYTES * 0.95) return { ok: false, errors: [t('Fotoğraflar tek dosyaya sığmıyor.')], photosTooBig: true };
+  }
+  const backup = await createBackup(opts);
+  const json = JSON.stringify(backup);
+  const check = parseBackup(json);
+  return check.ok ? { ok: true, backup, json } : { ok: false, errors: check.errors };
 }
 
 export function backupFileName(b: Pick<Backup, 'contents' | 'exportedAt'>): string {
@@ -307,8 +336,53 @@ export function backupFileName(b: Pick<Backup, 'contents' | 'exportedAt'>): stri
 
 export type ParseResult = { ok: true; backup: Backup; summary: BackupSummary } | { ok: false; errors: string[] };
 
-function pathText(path: PropertyKey[]): string {
-  return path.map((p) => (typeof p === 'number' ? `[${p}]` : `.${String(p)}`)).join('').replace(/^\./, '');
+const KINDS: Record<string, string> = {
+  meals: t('Öğün'),
+  water: t('Su kaydı'),
+  weights: t('Kilo kaydı'),
+  dayNotes: t('Gün notu'),
+  foods: t('Yemek'),
+  favorites: t('Favori'),
+  plans: t('Planlanan öğün'),
+  shopping: t('Alışveriş kalemi'),
+  photos: t('Fotoğraf'),
+};
+const FIELDS: Record<string, string> = {
+  date: t('tarih'),
+  time: t('saat'),
+  name: t('ad'),
+  kg: t('kilo'),
+  weightKg: t('kilo'),
+  heightCm: t('boy'),
+  age: t('yaş'),
+  kcal: t('enerji'),
+  protein: t('protein'),
+  carb: t('karbonhidrat'),
+  fat: t('yağ'),
+  ml: t('miktar'),
+  goalMl: t('su hedefi'),
+  quantity: t('miktar'),
+  grams: t('miktar'),
+  measureGrams: t('miktar'),
+  yieldGrams: t('pişmiş ağırlık'),
+  barcode: t('barkod'),
+};
+
+/** "Öğün (29 Kasım 2026, Simit): enerji geçersiz." Kişi kaydı bulup düzeltebilsin diye alan yolu değil adı yazılır. */
+function issueText(raw: unknown, path: PropertyKey[]): string {
+  const [, table, index] = path;
+  const field = FIELDS[String([...path].reverse().find((p) => typeof p === 'string'))];
+  if (table === 'profile') return field ? t('{0}: {1} geçersiz.', t('Profil'), field) : t('{0}: kayıt bozuk.', t('Profil'));
+  const kind = KINDS[String(table)];
+  if (!kind || typeof index !== 'number') return t('Dosya eksik ya da bozuk.');
+  const at = (o: unknown, k: PropertyKey): unknown => (o as Record<PropertyKey, unknown> | undefined)?.[k];
+  const row = at(at(at(raw, 'data'), table!), index);
+  const items = path.indexOf('items');
+  const name = (o: unknown) => (typeof at(o, 'name') === 'string' ? (at(o, 'name') as string).trim().slice(0, 60) : '');
+  const date = at(row, 'date');
+  const which = [typeof date === 'string' && isValidDateKey(date) ? fmtDateLong(date, true) : '', name(row), items > 0 ? name(at(path.slice(3, items + 1).reduce(at, row), path[items + 1])) : ''].filter(Boolean).join(', ') || `${index + 1}.`;
+  const label = `${kind} (${which})`;
+  return field ? t('{0}: {1} geçersiz.', label, field) : t('{0}: kayıt bozuk.', label);
 }
 
 export function parseBackup(text: string): ParseResult {
@@ -317,30 +391,27 @@ export function parseBackup(text: string): ParseResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, errors: [t('Dosya geçerli bir JSON değil; bozulmuş veya yarım kalmış olabilir.')] };
+    return { ok: false, errors: [t('Dosya bozuk ya da yarım kalmış.')] };
   }
   if (!raw || typeof raw !== 'object' || (raw as { format?: unknown }).format !== BACKUP_FORMAT) {
     return { ok: false, errors: [t('Bu dosya bir Yemilo yedeği değil.')] };
   }
   const version = (raw as { version?: unknown }).version;
-  if (typeof version !== 'number' || version > BACKUP_VERSION) {
-    return {
-      ok: false,
-      errors: [t('Yedek sürümü ({0}) bu uygulama sürümüyle açılamıyor. Uygulamayı güncelleyip tekrar deneyin.', String(version))],
-    };
-  }
+  if (typeof version !== 'number') return { ok: false, errors: [t('Dosya eksik ya da bozuk.')] };
+  if (version > BACKUP_VERSION) return { ok: false, errors: [t('Bu yedek daha yeni bir sürümle alınmış. Önce uygulamayı güncelleyin.')] };
   const parsed = backupSchema.safeParse(raw);
   if (!parsed.success) {
-    const errors = parsed.error.issues.slice(0, 6).map((i) => `${pathText(i.path) || 'dosya'}: ${i.message}`);
-    if (parsed.error.issues.length > 6) errors.push(t('… ve {0} sorun daha', parsed.error.issues.length - 6));
-    return { ok: false, errors };
+    // Alan yolu kişiye değil, Hata kayıtları'na yazılır
+    void logError(new Error(`Yedek: ${parsed.error.issues.slice(0, 3).map((i) => `${i.path.join('.')} ${i.code}`).join('; ')}`));
+    const all = [...new Set(parsed.error.issues.map((i) => issueText(raw, i.path)))];
+    return { ok: false, errors: all.length > 5 ? [...all.slice(0, 5), t('… ve {0} sorun daha', all.length - 5)] : all };
   }
   const b = parsed.data;
   const errors: string[] = [];
 
   if (!b.contents.personal) {
     const personalCount = b.data.meals.length + b.data.water.length + b.data.weights.length + b.data.dayNotes.length + b.data.photos.length + b.data.favorites.length + b.data.plans.length + b.data.shopping.length;
-    if (personalCount > 0 || b.data.profile) errors.push(t('Yalnızca özel yemek içerdiği belirtilen yedekte kişisel kayıt var.'));
+    if (personalCount > 0 || b.data.profile) errors.push(t('Dosya eksik ya da bozuk.'));
   }
   const photoIds = new Set(b.data.photos.map((p) => p.id));
   if (b.contents.photos) {
@@ -350,7 +421,7 @@ export function parseBackup(text: string): ParseResult {
   const dupMeals = new Set<string>();
   for (const m of b.data.meals) {
     if (dupMeals.has(m.id)) {
-      errors.push(t('Aynı kimlikli birden fazla öğün var ({0}).', m.id));
+      errors.push(t('{0} tarihli öğün iki kez yazılmış.', fmtDateLong(m.date, true)));
       break;
     }
     dupMeals.add(m.id);
@@ -358,7 +429,7 @@ export function parseBackup(text: string): ParseResult {
   const dupWeights = new Set<string>();
   for (const w of b.data.weights) {
     if (dupWeights.has(w.date)) {
-      errors.push(t('Aynı tarihli birden fazla kilo kaydı var ({0}).', w.date));
+      errors.push(t('{0} için iki kilo kaydı var.', fmtDateLong(w.date, true)));
       break;
     }
     dupWeights.add(w.date);
@@ -388,8 +459,10 @@ export async function restoreBackup(b: Backup): Promise<void> {
     return;
   }
 
-  await db.transaction('rw', [...PERSONAL_TABLES.map((t) => db.table(t)), db.foods], async () => {
+  await db.transaction('rw', [...PERSONAL_TABLES.map((t) => db.table(t)), db.foods, db.settings], async () => {
     for (const t of PERSONAL_TABLES) await db.table(t).clear();
+    // Yedekte olmayan satır "burada silinmiş" sayılmasın; sonra yapılan taşıma onu geri getirebilsin
+    await db.settings.delete(MOVED_IN);
     await db.foods.clear();
     if (b.data.profile) await db.profile.add(b.data.profile as Profile);
     await db.meals.bulkAdd(meals);
@@ -409,4 +482,6 @@ export async function deleteAllData(): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) await t.clear();
   });
+  // Kayıtlar silindi; dosya ya da bildirim temizlenemezse bu, "silinemedi" diye gösterilmez
+  if (__NATIVE__) await import('./native').then((m) => m.clearTraces()).catch(logError);
 }

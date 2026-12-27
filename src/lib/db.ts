@@ -48,7 +48,6 @@ export class TabakDB extends Dexie {
 export const db = new TabakDB();
 
 export const PERSONAL_TABLES = ['profile', 'meals', 'photos', 'water', 'dayNotes', 'weights', 'favorites', 'plans', 'shopping'] as const;
-export const ALL_TABLES = [...PERSONAL_TABLES, 'foods', 'settings', 'errors'] as const;
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {
   const row = await db.settings.get(key);

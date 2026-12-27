@@ -10,7 +10,7 @@ import { EN } from '../../src/locales/en';
 import { FOOD_NOTES_EN, MEASURES_EN } from '../../src/locales/foods-en';
 
 const list = (dir: string, re: RegExp) => readdirSync(dir).filter((f) => re.test(f)).map((f) => `${dir}/${f}`);
-const ui = ['src', 'src/screens', 'src/components'].flatMap((d) => list(d, /\.tsx$/));
+const ui = ['src', 'src/screens', 'src/components', 'src/hooks'].flatMap((d) => list(d, /\.tsx$/));
 const all = [...ui, ...list('src/lib', /\.ts$/), ...list('src/hooks', /\.ts$/), 'src/data/catalog.ts', 'src/data/ingredientFoods.ts'];
 const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;
 

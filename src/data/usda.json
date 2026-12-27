@@ -26,7 +26,9 @@
    ],
    "allergens": [
     "gluten",
-    "sut"
+    "sut",
+    "yumurta",
+    "susam"
    ],
    "vegetarian": false,
    "diet": "et",
@@ -54,7 +56,10 @@
     "burger"
    ],
    "allergens": [
-    "gluten"
+    "gluten",
+    "sut",
+    "yumurta",
+    "susam"
    ],
    "vegetarian": false,
    "diet": "et",
@@ -84,7 +89,9 @@
    ],
    "allergens": [
     "gluten",
-    "yumurta"
+    "sut",
+    "yumurta",
+    "susam"
    ],
    "vegetarian": false,
    "diet": "et",
@@ -1778,7 +1785,8 @@
    ],
    "allergens": [
     "gluten",
-    "sut"
+    "sut",
+    "balik"
    ],
    "vegetarian": false,
    "diet": "deniz",

@@ -59,7 +59,6 @@ export function HistoryScreen({ today }: { today: string }) {
       ) : days.length === 0 ? (
         <div className="empty">
           <strong>{t('Henüz kayıt yok.')}</strong>
-          <span>{t('Öğün, su veya kilo ekledikçe günleriniz burada listelenir.')}</span>
           <a className="btn btn-primary" href={href('/ekle')}>{t('Öğün ekle')}</a>
         </div>
       ) : (

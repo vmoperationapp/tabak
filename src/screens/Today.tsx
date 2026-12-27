@@ -15,6 +15,7 @@ import { DIET_SHORT, dietOf } from '../lib/foodFit';
 import { useAllFoods, useObjectUrl, usePhoto, useProfile, useSetting, useTargets } from '../hooks/useData';
 import { useEatPlan } from '../hooks/useEatPlan';
 import { nextMealType } from '../hooks/useNextMeal';
+import { AiCard } from '../components/AiCard';
 import { Brand } from '../components/Brand';
 import { MealMark, Plate } from '../components/Plate';
 import { DishStack, LargePhoto } from '../components/Dish';
@@ -89,6 +90,8 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
         </a>
       </p>
 
+      {isToday && <AiCard place="today" />}
+
       <MealsSection meals={meals ?? []} date={date} />
 
       <WaterPanel date={date} profile={profile} />
@@ -150,7 +153,7 @@ function Welcome() {
       <div className="welcome-text">
         <Brand />
         <h1 id="welcome-h">{t('Bugün ne yediniz?')}</h1>
-        <p>{t('Öğün, su ve kilo defteriniz. Kayıtlar bu cihazda kalır, hesap gerekmez.')}</p>
+        <p>{t('Öğün, su ve kilo defteriniz.')}</p>
         <div className="stack">
           <a className="btn btn-primary btn-big" href={href('/ayarlar/profil?ilk=1')}>{t('Profil oluştur')}</a>
           <button
@@ -159,6 +162,7 @@ function Welcome() {
             onClick={() => void setSetting('onboarded', true)}
           >{t('Profilsiz başla')}</button>
         </div>
+        <AiCard place="welcome" />
         <div className="welcome-more">
           <button type="button" className="btn btn-quiet" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}>
             {lang === 'en' ? 'Türkçe kullan' : 'Use in English'}
@@ -252,7 +256,7 @@ function Hero({
       {over && (
         <p className="note" style={{ marginTop: 14 }}>
           <IconInfo />
-          <span>{t('Tek bir gün uzun vadeli gidişatı belirlemez. Öğün atlamanız ya da telafi etmeniz gerekmez.')}</span>
+          <span>{t('Tek gün belirleyici değildir. Öğün atlamanız ya da telafi etmeniz gerekmez.')}</span>
         </p>
       )}
       <Macros consumed={consumed} targets={targets?.hasMacroTargets ? target : undefined} />
@@ -354,10 +358,10 @@ function MealRow({ meal, single }: { meal: Meal; single: boolean }) {
         <span className="dish-name clamp">{names}</span>
         <span className="sub num">
           {meal.time}, {sub}
+          {!single && <>, <strong>{fmtKcal(n.kcal)}</strong></>}
           {meal.items.some((i) => i.guess) && t(', miktar tahmini')}
         </span>
       </span>
-      {!single && <span className="end">{fmtKcal(n.kcal)}</span>}
       <IconChevronRight className="chev" />
     </a>
   );

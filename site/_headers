@@ -2,10 +2,13 @@
 # eksik kalırdı. İlk açılıştan sonra dosyalar zaten service worker'dan gelir.
 # "no-transform": Cloudflare bu alan adındaki sayfalara kendi ziyaretçi analizi betiğini ekliyor; bu, sayfaya dokunmasını engeller. Öteki Zift
 # Base sayfalarının ayarı değişmez. Sıkıştırılması gereken klasörlerde kaldırılır. Denetim: tests/e2e/live.spec.ts
+# İçerik kuralı: sayfa yalnız kendi dosyalarını çalıştırır, dışarıya yalnız barkod isteği gider. 'satir-ici-betikler' yerine derlemede özetler
+# yazılır (scripts/site-headers.mjs). 'wasm-unsafe-eval' görsel yapay zekâ, etiket ve barkod okuyucu için; blob: fotoğraf önizlemesi içindir.
 /yemilo/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'satir-ici-betikler'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://world.openfoodfacts.org; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /yemilo/assets/*
   ! Cache-Control

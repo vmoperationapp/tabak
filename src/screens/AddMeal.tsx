@@ -7,7 +7,7 @@ import { fits, foodFit, hasPrefs } from '../lib/foodFit';
 import { daysBetween, isValidDateKey, isValidTimeKey, timeKey } from '../lib/dates';
 import { fmt0, fmtDateLong, fmtG, fmtKcal } from '../lib/format';
 import { photoWindow } from '../lib/photoWindow';
-import { asGuess, describePortion, itemNutrients, kcalRange, makeItem, mealNutrients, nudge, replaceFood, resizeGuess } from '../lib/portions';
+import { asGuess, describePortion, foodFromItem, guessBase, itemNutrients, kcalRange, makeItem, MAX_MEAL_ITEMS, mealNutrients, nudge, renamedFood, replaceFood, resizeGuess } from '../lib/portions';
 import { searchFoods } from '../lib/search';
 import { buildTemplateItems, DEFAULT_TIME, MEAL_TYPE_LABELS, MEAL_TYPE_ORDER, mealTypeForTime } from '../lib/suggestions';
 import { newId } from '../lib/ids';
@@ -16,13 +16,17 @@ import { requestPersistence } from '../lib/storage';
 import { navigate } from '../lib/router';
 import { takePendingPhoto } from '../lib/pendingPhoto';
 import { tapSquare, type Spot } from '../lib/visionCrop';
-import { ALLERGEN_LABELS, QUICK_ADDONS } from '../data/catalog';
+import { QUICK_ADDONS } from '../data/catalog';
 import { itemName } from '../data/foodNames';
 import { typicalPortion } from '../data/typical';
 import type { Food, Meal, MealItem, MealType, Photo, PortionGuess, Profile } from '../lib/types';
 import { useAllFoods, useFavorites, useObjectUrl, useProfile, useSetting } from '../hooks/useData';
+import { useLeaveGuard } from '../hooks/useLeaveGuard';
+import { useSave } from '../hooks/useSave';
 import { useToast } from '../components/Toast';
-import { PortionSheet, foodFromItem } from '../components/PortionSheet';
+import { AiCard } from '../components/AiCard';
+import { FitNote } from '../components/FitNote';
+import { PortionSheet } from '../components/PortionSheet';
 import { CustomFoodSheet } from '../components/CustomFoodSheet';
 import { BarcodeSheet } from '../components/BarcodeSheet';
 import { ConfirmSheet } from '../components/Sheet';
@@ -57,6 +61,7 @@ const SIZE_LABELS = { small: t('Az'), medium: t('Orta'), large: t('Bol') };
 export function AddMealScreen({ today, query, mealId }: { today: string; query: URLSearchParams; mealId?: string }) {
   const foods = useAllFoods();
   const toast = useToast();
+  const write = useSave();
   const editing = !!mealId;
   /** plan=1: öğün günlüğe değil haftalık plana yazılır; planid varsa o kayıt düzenlenir */
   const planMode = !editing && query.get('plan') === '1';
@@ -84,7 +89,8 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [dirty, setDirty] = useState(false);
   const [q, setQ] = useState('');
   const [portion, setPortion] = useState<{ food: Food; initial?: MealItem } | null>(null);
-  const [customOpen, setCustomOpen] = useState(false);
+  /** Elle girilen yemek; barkodu bulunamadıysa numarası da yemeğe yazılır */
+  const [custom, setCustom] = useState<{ name: string; barcode?: string } | null>(null);
   const [textOpen, setTextOpen] = useState(false);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
   /** Fotoğrafta dokunarak tanıma: açık mı, nereye dokunuldu */
@@ -93,15 +99,30 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [found, setFound] = useState<{ blob: Blob; parts: Part[]; ids: string[] }>();
   /** Yemeği düzeltilen kalem */
   const [swapping, setSwapping] = useState<MealItem | null>(null);
-  /** Miktarı tahminle başlayan kalemler: gramla oynansa da "Az, Orta, Bol" kalır */
-  const [sized, setSized] = useState<ReadonlySet<string>>(new Set());
+  /** Miktarı tahminle başlayan kalemlerin tipik porsiyonu: gramla oynansa da "Az, Orta, Bol" kalır ve buna göre hesaplanır */
+  const [sized, setSized] = useState<ReadonlyMap<string, ReturnType<typeof guessBase>>>(new Map());
   const favorites = useFavorites();
-  const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [formError, setFormError] = useState<string>();
   const [photoBusy, setPhotoBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const prefilled = useRef(false);
+  const { sheet: leaveSheet, ask } = useLeaveGuard(dirty, t('Bu öğünde yaptığınız değişiklikler kaybolacak.'));
+
+  // Boş ekran gece açık kalırsa sabah eklenen öğün düne yazılmasın. Başlanmış öğün ve elle seçilen tarih değişmez.
+  const empty = items.length === 0 && !photo && !note;
+  const setFor = useRef(editing || planMode || date !== today ? null : today);
+  const own = useRef({ type: false, time: false });
+  const started = useRef(false);
+  useEffect(() => {
+    if (!setFor.current || (started.current && !empty)) return;
+    started.current = !empty;
+    if (setFor.current === today) return;
+    const now = new Date();
+    setDate(today);
+    if (!own.current.type) setType(mealTypeForTime(now));
+    if (!own.current.time) setTime(timeKey(now));
+  }, [today, empty]);
 
   // Düzenleme: mevcut öğünü yükle
   useEffect(() => {
@@ -175,17 +196,6 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     }
   }, [editing, query, foods.byId]);
 
-  // Kaydedilmemiş değişiklik varken sayfa kapanırsa uyar
-  useEffect(() => {
-    if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', h);
-    return () => window.removeEventListener('beforeunload', h);
-  }, [dirty]);
-
   /** Her yemeğin en son yenen miktarı (yeniden eskiye) ve birden çok yemekli farklı öğünler */
   const past = useLiveQuery(async () => {
     const meals = (await db.meals.toArray()).filter((m) => m.items.length);
@@ -225,34 +235,37 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     return date === today ? '/' : `/gun/${date}`;
   }
 
-  function leave() {
-    if (dirty) setConfirmLeave(true);
-    else navigate(original ? (original.date === today ? '/' : `/gun/${original.date}`) : backTarget());
-  }
+  const leave = () => ask(() => navigate(original ? (original.date === today ? '/' : `/gun/${original.date}`) : backTarget()));
 
   function openFood(food: Food) {
     setPortion({ food });
   }
 
-  function upsertItem(item: MealItem) {
-    if (portion) void keepUsdaFood(portion.food);
-    setItems((list) => {
-      const i = list.findIndex((x) => x.uid === item.uid);
-      if (i >= 0) {
-        const next = [...list];
-        next[i] = item;
-        return next;
-      }
-      return [...list, item];
-    });
+  /** Yemekleri öğüne ekler; öğün dolduysa eklemez ve nedenini yazar */
+  function add(list: MealItem[]): boolean {
+    if (items.length + list.length > MAX_MEAL_ITEMS) {
+      setFormError(t('Bir öğüne en çok {0} yemek eklenebilir.', MAX_MEAL_ITEMS));
+      return false;
+    }
+    setItems((l) => [...l, ...list]);
     setDirty(true);
     setFormError(undefined);
-    const wasEdit = !!portion?.initial;
+    return true;
+  }
+
+  function upsertItem(item: MealItem) {
+    if (portion) void keepUsdaFood(portion.food);
     setPortion(null);
-    if (!wasEdit) {
-      setQ('');
-      toast.show(t('{0} eklendi.', item.name));
+    if (portion?.initial) {
+      setItems((l) => l.map((x) => (x.uid === item.uid ? item : x)));
+      setDirty(true);
+      return;
     }
+    if (!add([item])) return;
+    setQ('');
+    toast.show(t('{0} eklendi.', item.name));
+    // Dokunulan arama sonucu artık yok: odak sayfanın başına düşmesin, sıradaki yemek aransın
+    requestAnimationFrame(() => document.getElementById('food-search')?.focus({ preventScroll: true }));
   }
 
   function removeItem(uid: string) {
@@ -282,7 +295,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       toast.show(t('{0} çıkarıldı.', food.name), { actionLabel: t('Geri al'), onAction: () => setItems(before) });
     } else {
       const p = typicalPortion(food);
-      setItems((l) => [...l, asGuess(makeItem(food, p.measure, p.quantity))]);
+      if (!add([asGuess(makeItem(food, p.measure, p.quantity))])) return;
     }
     setDirty(true);
     setFormError(undefined);
@@ -290,13 +303,13 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
   /** Tabaktaki miktarı tek dokunuşla düzeltir */
   function resize(uid: string, guess: PortionGuess) {
-    setItems((l) => l.map((i) => (i.uid === uid ? resizeGuess(i, guess) : i)));
+    setItems((l) => l.map((i) => (i.uid === uid ? resizeGuess(i, guess, sized.get(uid)) : i)));
     setDirty(true);
   }
 
   /** Eksi ve artı: porsiyonu bir adım değiştirir */
   function step(item: MealItem, dir: 1 | -1) {
-    if (item.guess) setSized((s) => new Set(s).add(item.uid));
+    if (item.guess) setSized((s) => new Map(s).set(item.uid, guessBase(item)));
     setItems((l) => l.map((i) => (i.uid === item.uid ? nudge(i, dir) : i)));
     setDirty(true);
   }
@@ -305,6 +318,8 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     const uid = swapping?.uid;
     void keepUsdaFood(food);
     setItems((l) => l.map((i) => (i.uid === uid ? replaceFood(i, food, typicalPortion(food)) : i)));
+    // Eski yemeğin tipik porsiyonu yenisine uymaz
+    setSized((s) => new Map([...s].filter(([id]) => id !== uid)));
     setSwapping(null);
     setDirty(true);
     toast.show(t('Yemek değişti: {0}.', food.name));
@@ -313,9 +328,9 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   /** Adı elle yazılan yemek: aynı değerlerle kullanıcının kendi yemeği olur */
   async function renameFood(name: string) {
     if (!swapping) return;
-    const { nameEn: _n, aliases: _a, barcode: _b, brand: _br, recipe: _r, ...base } = foods.byId.get(swapping.foodId) ?? foodFromItem(swapping);
-    const saved = await saveCustomFood({ ...base, id: newId(), name });
-    setItems((l) => l.map((i) => (i.uid === swapping.uid ? { ...i, foodId: saved.id, name } : i)));
+    const food = renamedFood(foods.byId.get(swapping.foodId) ?? foodFromItem(swapping), name, newId());
+    if (!(await write(() => saveCustomFood(food)))) return;
+    setItems((l) => l.map((i) => (i.uid === swapping.uid ? { ...i, foodId: food.id, name } : i)));
     setSwapping(null);
     setDirty(true);
     toast.show(t('Yemek değişti: {0}.', name));
@@ -325,9 +340,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   function addPastMeal(meal: Meal) {
     const list = meal.items.map((i) => ({ ...i, uid: newId() }));
     const ids = new Set(list.map((i) => i.uid));
-    setItems((l) => [...l, ...list]);
-    setDirty(true);
-    setFormError(undefined);
+    if (!add(list)) return;
     toast.show(t('{0} yemek eklendi.', list.length), { actionLabel: t('Geri al'), onAction: () => setItems((l) => l.filter((i) => !ids.has(i.uid))) });
   }
 
@@ -337,9 +350,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     const p = typicalPortion(food);
     const base = last ?? asGuess(makeItem(food, p.measure, p.quantity));
     const item: MealItem = { ...base, uid: newId(), name: food.name, per100: { ...food.per100 }, ...(food.micros ? { micros: food.micros } : {}) };
-    setItems((l) => [...l, item]);
-    setDirty(true);
-    setFormError(undefined);
+    if (!add([item])) return;
     toast.show(t('{0} eklendi ({1}).', food.name, describePortion(item)), { actionLabel: t('Geri al'), onAction: () => setItems((l) => l.filter((x) => x.uid !== item.uid)) });
   }
 
@@ -347,9 +358,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     const f = foods.byId.get(foodId);
     if (!f) return;
     const item = makeItem(f, measureIndex, quantity);
-    setItems((l) => [...l, item]);
-    setDirty(true);
-    setFormError(undefined);
+    if (!add([item])) return;
     toast.show(t('{0} eklendi ({1}).', f.name, describePortion(item)));
   }
 
@@ -393,14 +402,16 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   }
 
   function addParsed(list: MealItem[]) {
-    setItems((l) => [...l, ...list]);
     setTextOpen(false);
-    setDirty(true);
-    setFormError(undefined);
-    toast.show(t('{0} yemek eklendi.', list.length));
+    if (add(list)) toast.show(t('{0} yemek eklendi.', list.length));
   }
 
   async function save() {
+    // "Geri al" sınırı aşmış olabilir
+    if (items.length > MAX_MEAL_ITEMS) {
+      setFormError(t('Bir öğüne en çok {0} yemek eklenebilir.', MAX_MEAL_ITEMS));
+      return;
+    }
     if (planMode) {
       if (!items.length) {
         setFormError(t('Plana yazmak için en az bir yemek seçin.'));
@@ -408,16 +419,12 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         return;
       }
       setSaving(true);
-      try {
-        await savePlan({ date, type, items }, planId ?? undefined);
-        setDirty(false);
-        toast.show(t('Plana eklendi.'));
-        navigate(date >= today && daysBetween(today, date) >= 7 ? `/plan?bas=${date}` : '/plan', { replace: true });
-      } catch {
-        toast.show(t('Plan kaydedilemedi. Tekrar deneyin.'));
-      } finally {
-        setSaving(false);
-      }
+      const ok = await write(() => savePlan({ date, type, items }, planId ?? undefined));
+      setSaving(false);
+      if (!ok) return;
+      setDirty(false);
+      toast.show(t('Plana eklendi.'));
+      navigate(date >= today && daysBetween(today, date) >= 7 ? `/plan?bas=${date}` : '/plan', { replace: true });
       return;
     }
     if (items.length === 0 && !photo) {
@@ -430,7 +437,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       return;
     }
     setSaving(true);
-    try {
+    const ok = await write(async () => {
       let photoId: string | undefined;
       if (photo?.kind === 'existing') photoId = photo.id;
       if (photo?.kind === 'new') {
@@ -441,30 +448,34 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       const input = { date, time, type, items, photoId, note: note.trim() || undefined };
       if (mealId) await updateMeal(mealId, input);
       else await addMeal(input);
-      void requestPersistence();
-      setDirty(false);
-      toast.show(mealId ? t('Öğün güncellendi.') : t('Öğün kaydedildi.'));
-      navigate(backTarget(), { replace: true });
-    } catch {
-      toast.show(t('Öğün kaydedilemedi. Cihaz depolaması dolu olabilir; tekrar deneyin.'));
-    } finally {
-      setSaving(false);
-    }
+    });
+    setSaving(false);
+    if (!ok) return;
+    void requestPersistence();
+    setDirty(false);
+    toast.show(mealId ? t('Öğün güncellendi.') : t('Öğün kaydedildi.'));
+    navigate(backTarget(), { replace: true });
   }
 
   async function doDelete() {
     if (!mealId) return;
-    const photoRow = original?.photoId ? await db.photos.get(original.photoId) : undefined;
-    const old = await deleteMeal(mealId);
+    let photoRow: Photo | undefined;
+    let old: Meal | undefined;
+    const ok = await write(async () => {
+      photoRow = original?.photoId ? await db.photos.get(original.photoId) : undefined;
+      old = await deleteMeal(mealId);
+    });
     setConfirmDelete(false);
+    if (!ok) return;
     setDirty(false);
     navigate(backTarget(), { replace: true });
     toast.show(t('Öğün silindi.'), {
       actionLabel: t('Geri al'),
-      onAction: async () => {
-        if (photoRow) await db.photos.put(photoRow);
-        if (old) await db.meals.put(old);
-      },
+      onAction: () =>
+        void write(async () => {
+          if (photoRow) await db.photos.put(photoRow);
+          if (old) await db.meals.put(old);
+        }),
     });
   }
 
@@ -496,7 +507,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         <div className="segmented">
           {MEAL_TYPE_ORDER.map((t) => (
             <label key={t}>
-              <input type="radio" name="meal-type" value={t} checked={type === t} onChange={() => change(setType)(t)} />
+              <input type="radio" name="meal-type" value={t} checked={type === t} onChange={() => { own.current.type = true; change(setType)(t); }} />
               {MEAL_TYPE_LABELS[t]}
             </label>
           ))}
@@ -505,12 +516,12 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       <div className="grid-2" style={{ marginTop: 14 }}>
         <div className="field">
           <label htmlFor="meal-date">{t('Tarih')}</label>
-          <input id="meal-date" name="date" type="date" value={date} max="2100-12-31" onChange={(e) => e.target.value && change(setDate)(e.target.value)} />
+          <input id="meal-date" name="date" type="date" value={date} max="2100-12-31" onChange={(e) => { if (!e.target.value) return; setFor.current = null; change(setDate)(e.target.value); }} />
         </div>
         {!planMode && (
           <div className="field">
             <label htmlFor="meal-time">{t('Saat')}</label>
-            <input id="meal-time" name="time" type="time" value={time} onChange={(e) => e.target.value && change(setTime)(e.target.value)} />
+            <input id="meal-time" name="time" type="time" value={time} onChange={(e) => { if (!e.target.value) return; own.current.time = true; change(setTime)(e.target.value); }} />
           </div>
         )}
       </div>
@@ -581,11 +592,12 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     const name = itemName(it);
     const kcal = itemNutrients(it).kcal;
     const at = parts.findIndex((p) => isPart(p, it.foodId));
+    const edit = () => setPortion({ food: foods.byId.get(it.foodId) ?? foodFromItem(it), initial: it });
     return (
       <li key={it.uid} className="item">
         <div className="item-top">
           <Pic mark={at >= 0 ? at + 1 : undefined}>{at >= 0 ? cut(parts[at]) : <Dish id={it.foodId} name={name} d={52} />}</Pic>
-          <button type="button" className="item-name" aria-label={t('{0}: yemeği değiştir', name)} onClick={() => setSwapping(it)}>
+          <button type="button" className="item-name" aria-label={t('{0}: düzenle', name)} onClick={edit}>
             <span className="dish-name">{name}</span>
             <IconEdit />
           </button>
@@ -600,7 +612,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
           <button
             type="button"
             className="item-portion num"
-            onClick={() => setPortion({ food: foods.byId.get(it.foodId) ?? foodFromItem(it), initial: it })}
+            onClick={edit}
             aria-label={t('{0}, {1}, {2} kilokalori. Porsiyonu düzenle', name, describePortion(it), fmt0(kcal))}
           >
             <strong>{it.guess ? t('yaklaşık {0}', describePortion(it)) : describePortion(it)}</strong>
@@ -638,24 +650,23 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
           return (
             <button key={a.foodId} type="button" className="chip" onClick={() => addQuick(a.foodId, a.measureIndex, a.quantity)}>
               <IconPlus />
-              {f.name.replace(/ \(.*\)$/, '')}
+              <span>
+                {f.name.replace(/ \(.*\)$/, '')}
+                <FitNote food={f} profile={profile} />
+              </span>
             </button>
           );
         })}
       </div>
 
-      {(photo || range) && (
+      {range && (
         <div className="estimate">
           <h3>{t('Tahmini değer')}</h3>
           <p className="estimate-kcal num">
-            <strong>{range ? `${fmt0(range[0])}–${fmt0(range[1])}` : fmt0(totals.kcal)}</strong> {t('kcal')}
+            <strong>{`${fmt0(range[0])}–${fmt0(range[1])}`}</strong> {t('kcal')}
           </p>
           <p className="num">{t('Protein {0}, karbonhidrat {1}, yağ {2}', fmtG(totals.protein), fmtG(totals.carb), fmtG(totals.fat))}</p>
-          <p className="hint">
-            {range
-              ? t('Fotoğraftan gram ölçülemez; miktar tipik porsiyondur. Az, Orta, Bol ya da artı ve eksiyle düzelttikçe aralık daralır.')
-              : t('Miktarları siz girdiniz. Değerler tarife ve yağ miktarına göre yine de değişebilir.')}
-          </p>
+          <p className="hint">{t('Miktarlar tahminidir. Az, Orta ya da Bol’a dokunarak düzeltin.')}</p>
         </div>
       )}
     </section>
@@ -695,19 +706,15 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       )}
 
       {whenSection}
-      {photoBusy && <p className="muted" role="status">{t('Fotoğraf küçültülüyor…')}</p>}
+      {photoBusy && <p className="muted" role="status">{t('Fotoğraf hazırlanıyor…')}</p>}
       {vision}
-      {photo && !visionEnabled && items.length === 0 && (
-        <p className="note" style={{ marginTop: 12 }}>
-          <IconSearch />
-          <span>{t('Kalori, fotoğraftaki yemeği aşağıdan seçince hesaplanır.')}</span>
-        </p>
-      )}
+      {/* İnince ayar açılır, `vision` aynı fotoğrafı hemen inceler */}
+      {photo && items.length === 0 && <AiCard place="photo" />}
       {photo && itemsSection}
 
       {/* Yemek arama */}
       <section className={photo ? 'section' : 'food-section'} aria-labelledby="food-h">
-        <h2 id="food-h" className={photo ? 'after-photo' : 'visually-hidden'}>{photo ? t('Başka ne vardı?') : t('Yemekler')}</h2>
+        <h2 id="food-h" className={photo ? 'after-photo' : 'visually-hidden'}>{!photo ? t('Yemekler') : items.length > 0 || visionEnabled ? t('Başka ne vardı?') : t('Tabakta ne var?')}</h2>
         <div className="field search-field">
           <label htmlFor="food-search" className="visually-hidden">{t('Yemek ara')}</label>
           <div className="input-unit">
@@ -742,12 +749,9 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
                   ))}
                 </ul>
               ) : (
-                <div className="empty" style={{ marginTop: 12 }}>
-                  <strong>{t('“{0}” katalogda yok.', q.trim())}</strong>
-                  <span>{t('Değerlerini biliyorsanız kendi yemeğiniz olarak ekleyin; bir dahaki sefere aramada çıkar.')}</span>
-                  <button type="button" className="btn btn-secondary" onClick={() => setCustomOpen(true)}>
-                    <IconPlus />{' '}{t('Özel yemek ekle')}</button>
-                </div>
+                <p style={{ marginTop: 12 }}>
+                  <strong>{t('“{0}” listede yok.', q.trim())}</strong>
+                </p>
               )}
             </div>
             <UsdaSearch query={q} render={(f) => <FoodRow food={f} profile={profile} onPick={openFood} />} hide={(f) => foods.byId.has(f.id) || (hideUnfit && !fits(foodFit(f, profile)))} />
@@ -760,12 +764,10 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
                 </span>
               </label>
             )}
-            {results.length > 0 && (
-              <p style={{ marginTop: 10 }}>
-                <button type="button" className="btn btn-quiet" onClick={() => setCustomOpen(true)}>
-                  <IconPlus />{' '}{t('Aradığınız yok mu? Özel yemek ekleyin')}</button>
-              </p>
-            )}
+            <p style={{ marginTop: 10 }}>
+              <button type="button" className="btn btn-quiet" onClick={() => setCustom({ name: q.trim() })}>
+                <IconPlus />{' '}{t('Özel yemek ekle')}</button>
+            </p>
           </>
         ) : (
           <div className="ways">
@@ -778,7 +780,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
               <IconText />
               <span>{t('Yaz, söyle')}</span>
             </button>
-            <button type="button" className="way" onClick={() => setCustomOpen(true)}>
+            <button type="button" className="way" onClick={() => setCustom({ name: '' })}>
               <IconEdit />
               <span>{t('Elle gir')}</span>
             </button>
@@ -794,29 +796,32 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
             <div className="shoot on-forest">
               <LargePhoto id="kuru-fasulye" className="shoot-dish" />
               <h2>{t('Tabağınızı gösterin')}</h2>
-              <p>{visionEnabled ? t('Yemek adlarını önerir, siz onaylarsınız.') : t('Fotoğraf öğünle birlikte bu cihazda saklanır.')}</p>
               <div className="shoot-btns">{pickers('btn')}</div>
             </div>
           )}
-          <Favorites ids={favorites} foods={foods.byId} onPick={addAgain} />
+          <Favorites ids={favorites} foods={foods.byId} profile={profile} onPick={addAgain} />
           {pastMeals.length > 0 && items.length === 0 && (
             <section className="section" aria-labelledby="past-h">
               <h2 id="past-h">{t('Önceki öğünler')}</h2>
-              <p className="hint">{t('Dokununca bütün yemekleri aynı miktarla ekler.')}</p>
               <ul className="past-row">
-                {pastMeals.map((m) => (
+                {pastMeals.map((m) => {
+                  // Profil sonradan değişmiş olabilir: içindeki ilk uymayan yemek yazılır
+                  const unfit = m.items.map((i) => foods.byId.get(i.foodId)).find((f) => f && !fits(foodFit(f, profile)));
+                  return (
                   <li key={m.id}>
                     <button type="button" onClick={() => addPastMeal(m)}>
                       <DishStack items={m.items} d={60} />
                       <span className="title">{m.items.map((i) => itemName(i).replace(/ \(.*\)$/, '')).join(', ')}</span>
                       <span className="sub num">{MEAL_TYPE_LABELS[m.type]}, {fmtKcal(mealNutrients(m).kcal)}</span>
+                      {unfit && <FitNote food={unfit} profile={profile} />}
                     </button>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </section>
           )}
-          <Recents ids={recentFoods.filter((id) => !favorites.includes(id))} foods={foods.byId} last={lastItems} onPick={addAgain} />
+          <Recents ids={recentFoods.filter((id) => !favorites.includes(id))} foods={foods.byId} profile={profile} last={lastItems} onPick={addAgain} />
         </div>
       )}
 
@@ -845,11 +850,11 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
               {range ? (
                 <span className="range">{t('tahmini, {0}–{1} arası olabilir', fmt0(range[0]), fmt0(range[1]))}</span>
               ) : (
-                <span>{t('P {0}, K {1}, Y {2}', fmtG(totals.protein), fmtG(totals.carb), fmtG(totals.fat))}</span>
+                items.length > 0 && <span>{t('P {0}, K {1}, Y {2}', fmtG(totals.protein), fmtG(totals.carb), fmtG(totals.fat))}</span>
               )}
             </div>
-            <button type="button" className={`btn btn-big ${items.length || photo ? 'btn-primary' : 'btn-secondary'}`} onClick={save} disabled={saving || photoBusy}>
-              {saving ? t('Kaydediliyor…') : editing ? t('Öğünü güncelle') : planMode ? t('Plana kaydet') : t('Öğünü kaydet')}
+            <button type="button" className={`btn btn-big ${items.length ? 'btn-primary' : 'btn-secondary'}`} onClick={save} disabled={saving || photoBusy}>
+              {saving ? t('Kaydediliyor…') : editing ? t('Öğünü güncelle') : planMode ? t('Plana kaydet') : photo && !items.length ? t('Yalnız fotoğrafı kaydet') : t('Öğünü kaydet')}
             </button>
           </div>
           {formError && (
@@ -862,17 +867,30 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
       <TextAddSheet open={textOpen} foods={foods.list} onClose={() => setTextOpen(false)} onAdd={addParsed} />
 
-      <PortionSheet food={portion?.food ?? null} initial={portion?.initial} onSubmit={upsertItem} onClose={() => setPortion(null)} />
+      <PortionSheet
+        food={portion?.food ?? null}
+        initial={portion?.initial}
+        onSubmit={upsertItem}
+        onSwap={
+          portion?.initial &&
+          (() => {
+            setSwapping(portion.initial!);
+            setPortion(null);
+          })
+        }
+        onClose={() => setPortion(null)}
+      />
 
       <SwapSheet item={swapping} alternatives={swapping ? alternatives(swapping) : []} pool={pool} onSwap={swapFood} onRename={(name) => void renameFood(name)} onClose={() => setSwapping(null)} />
 
       <CustomFoodSheet
-        open={customOpen}
-        initialName={q.trim()}
-        onClose={() => setCustomOpen(false)}
+        open={!!custom}
+        initialName={custom?.name}
+        barcode={custom?.barcode}
+        onClose={() => setCustom(null)}
         onSaved={(f) => {
-          setCustomOpen(false);
-          toast.show(t('{0} kendi yemekleriniz arasına eklendi.', f.name));
+          setCustom(null);
+          toast.show(t('{0} kaydedildi.', f.name));
           setPortion({ food: f });
         }}
       />
@@ -884,26 +902,13 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
           setBarcodeOpen(false);
           setPortion({ food: f });
         }}
-        onCustom={() => {
+        onCustom={(name, barcode) => {
           setBarcodeOpen(false);
-          setCustomOpen(true);
+          setCustom({ name, barcode });
         }}
       />
 
-      <ConfirmSheet
-        open={confirmLeave}
-        title={t('Kaydetmeden çıkılsın mı?')}
-        confirmLabel={t('Kaydetmeden çık')}
-        danger
-        onClose={() => setConfirmLeave(false)}
-        onConfirm={() => {
-          setDirty(false);
-          setConfirmLeave(false);
-          navigate(original ? (original.date === today ? '/' : `/gun/${original.date}`) : backTarget());
-        }}
-      >
-        <p>{t('Bu öğünde yaptığınız değişiklikler kaybolacak.')}</p>
-      </ConfirmSheet>
+      {leaveSheet}
 
       <ConfirmSheet
         open={confirmDelete}
@@ -913,14 +918,14 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         onClose={() => setConfirmDelete(false)}
         onConfirm={doDelete}
       >
-        <p>{t('Bu öğün ve fotoğrafı silinir; günün toplamları yeniden hesaplanır. Hemen ardından “Geri al” ile geri getirebilirsiniz.')}</p>
+        <p>{t('Fotoğrafı da silinir. Hemen ardından geri alabilirsiniz.')}</p>
       </ConfirmSheet>
     </>
   );
 }
 
 /** Favoriler: yana kayan tabaklar; dokununca en son yenen miktarla eklenir */
-function Favorites({ ids, foods, onPick }: { ids: string[]; foods: Map<string, Food>; onPick: (f: Food) => void }) {
+function Favorites({ ids, foods, profile, onPick }: { ids: string[]; foods: Map<string, Food>; profile: Profile | null | undefined; onPick: (f: Food) => void }) {
   const list = ids.map((id) => foods.get(id)).filter((f) => f !== undefined);
   if (list.length === 0) return null;
   return (
@@ -932,6 +937,7 @@ function Favorites({ ids, foods, onPick }: { ids: string[]; foods: Map<string, F
             <button type="button" onClick={() => onPick(f)}>
               <Dish id={f.id} name={f.name} d={76} />
               <span>{f.name.replace(/ \(.*\)$/, '')}</span>
+              <FitNote food={f} profile={profile} />
             </button>
           </li>
         ))}
@@ -941,7 +947,7 @@ function Favorites({ ids, foods, onPick }: { ids: string[]; foods: Map<string, F
 }
 
 /** Son yenenler: satırda eklenecek miktar yazar, tek dokunuşla eklenir */
-function Recents({ ids, foods, last, onPick }: { ids: string[]; foods: Map<string, Food>; last?: Map<string, MealItem>; onPick: (f: Food) => void }) {
+function Recents({ ids, foods, profile, last, onPick }: { ids: string[]; foods: Map<string, Food>; profile: Profile | null | undefined; last?: Map<string, MealItem>; onPick: (f: Food) => void }) {
   const list = ids.map((id) => foods.get(id)).filter((f) => f !== undefined);
   if (list.length === 0) return null;
   return (
@@ -957,6 +963,7 @@ function Recents({ ids, foods, last, onPick }: { ids: string[]; foods: Map<strin
                 <span className="grow">
                   <span className="dish-name">{f.name}</span>
                   {it && <span className="sub num">{describePortion(it)}, {fmtKcal(itemNutrients({ ...it, per100: f.per100 }).kcal)}</span>}
+                  <FitNote food={f} profile={profile} />
                 </span>
                 <span className="tick" aria-hidden="true">
                   <IconPlus />
@@ -978,7 +985,6 @@ function SpotFrame({ photo, spot }: { photo: { width: number; height: number }; 
 }
 
 function FoodRow({ food, profile, onPick }: { food: Food; profile: Profile | null | undefined; onPick: (f: Food) => void }) {
-  const fit = foodFit(food, profile);
   const m = food.measures[0];
   const kcal = m ? itemNutrients(makeItem(food, 0, 1)).kcal : food.per100.kcal;
   return (
@@ -994,12 +1000,7 @@ function FoodRow({ food, profile, onPick }: { food: Food; profile: Profile | nul
           {m ? `1 ${m.label} (${fmt0(m.grams)} g)` : '100 g'}
           {food.source === 'usda' ? ', USDA' : food.source === 'off' ? ', Open Food Facts' : ''}
         </span>
-        {!fits(fit) && (
-          <span className="sub warn-text" style={{ display: 'block' }}>
-            {fit.conflicts.length > 0 ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
-          </span>
-        )}
-        {fit.unknown && <span className="sub" style={{ display: 'block' }}>{fit.unknown}</span>}
+        <FitNote food={food} profile={profile} />
       </span>
       <span className="end">{fmtKcal(kcal)}</span>
       <IconChevronRight className="chev" />

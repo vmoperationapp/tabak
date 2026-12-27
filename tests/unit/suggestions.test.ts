@@ -69,7 +69,7 @@ describe('öğün önerileri', () => {
   });
 
   it('hedef aşıldığında yalnız hafif seçenek sunar, telafi veya öğün atlama önermez', () => {
-    const r = suggestMeals(base({ consumed: { kcal: 2300, protein: 100, carb: 250, fat: 90 } }));
+    const r = suggestMeals(base({ consumed: { kcal: 2300, protein: 100, carb: 250, fat: 90 }, eaten: ['ogle'] }));
     expect(r.mode).toBe('light');
     expect(r.mealType).toBe('ara');
     for (const s of r.suggestions) expect(s.nutrients.kcal).toBeLessThan(350);

@@ -6,7 +6,7 @@ import { averageSeries } from './weight';
 
 /**
  * Haftalık ve aylık raporlar. Ortalamalar yalnız öğün kaydı olan günlerden alınır; kayıt girilmeyen gün
- * ortalamayı düşürmez. Bugün henüz bitmediği için ortalamaya katılmaz.
+ * ortalamayı düşürmez. Bugün henüz bitmediği için ortalamaya katılmaz; başka gün yoksa tek başına ve öyle adlandırılarak gösterilir.
  * (Yöntem openCalory `analytics.ts` ile aynı ilkeyi izler, MIT; kod burada yeniden yazıldı.)
  */
 export interface Period {
@@ -51,6 +51,10 @@ export interface Report {
   days: ReportDay[];
   /** Ortalamaya giren gün sayısı */
   countedDays: number;
+  /** Bitmiş gün yok: değerler ortalama değil, bugünün şu ana kadarki toplamıdır */
+  todayOnly: boolean;
+  /** Ortalamaya giren ama yalnız bir öğünü yazılmış gün sayısı: ortalama düşük çıkabilir */
+  singleMealDays: number;
   avg: Nutrients;
   /** Enerjinin makrolara dağılımı, toplamı 1 */
   macroShare: { protein: number; carb: number; fat: number } | null;
@@ -90,6 +94,7 @@ export function buildReport({ period, today, meals, water, weights }: ReportInpu
   const complete = days.filter((d) => d.logged && d.date !== today);
   const counted = complete.length ? complete : days.filter((d) => d.logged);
   const dates = new Set(counted.map((d) => d.date));
+  const singleMeal = complete.filter((d) => new Set(byDate.get(d.date)!.filter((m) => m.items.length > 0).map((m) => m.type)).size === 1);
   const total = counted.reduce((s, d) => addNutrients(s, d.n), ZERO);
   const per = Math.max(1, counted.length);
   const avg: Nutrients = { kcal: total.kcal / per, protein: total.protein / per, carb: total.carb / per, fat: total.fat / per };
@@ -119,6 +124,8 @@ export function buildReport({ period, today, meals, water, weights }: ReportInpu
   return {
     days,
     countedDays: counted.length,
+    todayOnly: counted.length > 0 && complete.length === 0,
+    singleMealDays: singleMeal.length,
     avg,
     macroShare,
     byMeal: (['kahvalti', 'ogle', 'aksam', 'ara'] as const)

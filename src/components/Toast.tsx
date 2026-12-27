@@ -1,14 +1,16 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface ToastItem {
   id: number;
   message: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Gösterildiği ekranın adresi */
+  at: string;
 }
 
 interface ToastApi {
-  show: (message: string, opts?: { actionLabel?: string; onAction?: () => void; duration?: number; /** Ekrandaki bildirimin (ör. "Geri al") yerini almaz, bitmesini bekler */ wait?: boolean }) => void;
+  show: (message: string, opts?: { actionLabel?: string; onAction?: () => void; duration?: number }) => void;
 }
 
 const Ctx = createContext<ToastApi>({ show: () => {} });
@@ -18,19 +20,20 @@ export const useToast = () => useContext(Ctx);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const seq = useRef(0);
-  const busy = useRef(false);
-  busy.current = items.length > 0;
 
   const dismiss = useCallback((id: number) => setItems((l) => l.filter((t) => t.id !== id)), []);
 
+  // "Geri al" yalnız işlemin yapıldığı ekranda anlamlıdır. Ötekiler ("Öğün kaydedildi.") gelinen ekranda okunur.
+  useEffect(() => {
+    const left = () => setItems((l) => l.filter((t) => !t.onAction || t.at === window.location.hash));
+    window.addEventListener('hashchange', left);
+    return () => window.removeEventListener('hashchange', left);
+  }, []);
+
   const show = useCallback<ToastApi['show']>(
-    function show(message, opts = {}) {
-      if (opts.wait && busy.current) {
-        setTimeout(() => show(message, opts), 1500);
-        return;
-      }
+    (message, opts = {}) => {
       const id = ++seq.current;
-      setItems(() => [{ id, message, actionLabel: opts.actionLabel, onAction: opts.onAction }]);
+      setItems(() => [{ id, message, actionLabel: opts.actionLabel, onAction: opts.onAction, at: window.location.hash }]);
       setTimeout(() => dismiss(id), opts.duration ?? (opts.onAction ? 10_000 : 3200));
     },
     [dismiss],
@@ -52,6 +55,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 onClick={() => {
                   t.onAction?.();
                   dismiss(t.id);
+                  // Düğme kaybolunca odak sayfanın başına düşmesin
+                  document.getElementById('main')?.focus({ preventScroll: true });
                 }}
               >
                 {t.actionLabel}

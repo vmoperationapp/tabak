@@ -1,10 +1,12 @@
 /// <reference types="vitest/config" />
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 import { aiLab } from './dev/ai-lab/plugin.ts';
+import { contentPolicy } from './scripts/site-headers.mjs';
 
 // Uygulama ziftbase.com/yemilo/ altında yayınlanır (scripts/build-site.mjs). Eski adres GitHub Pages'te /tabak/ altındadır
 // (deploy.yml, BASE_PATH) ve kayıtlar taşınana kadar açık kalır. Yerelde kök (/) kullanılır.
@@ -28,6 +30,18 @@ const dropUnusedOrtWasm = (): Plugin => ({
   },
 });
 
+/** Önizleme (ve uçtan uca testler) canlıdaki içerik kuralıyla açılır: engellenen bir şey yayından önce testte görünür */
+const livePolicy = (): Plugin => ({
+  name: 'yemilo-icerik-kurali',
+  configurePreviewServer(server) {
+    const policy = contentPolicy(readFileSync('site/_headers', 'utf8'), readFileSync(resolve(server.config.root, server.config.build.outDir, 'index.html'), 'utf8'));
+    server.middlewares.use((_req, res, next) => {
+      res.setHeader('Content-Security-Policy', policy);
+      next();
+    });
+  },
+});
+
 // `vite build --mode native`: Capacitor'la sarılan iOS/Android uygulaması için derleme (docs/native.md)
 export default defineConfig(({ mode }) => ({
   base,
@@ -39,6 +53,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     hideOldSite(),
+    livePolicy(),
     // Yapay zekâ test ekranının yerel ucu; yalnız `npm run dev` (docs/ai-test-modu.md)
     aiLab(),
     VitePWA({
@@ -52,7 +67,7 @@ export default defineConfig(({ mode }) => ({
         // İkisi aynı telefonda dururken karışmasın diye eski adresin simgesi eski adını korur
         name: oldSite ? 'Tabak (yeni adı Yemilo)' : 'Yemilo: Beslenme ve Kilo Takibi',
         short_name: oldSite ? 'Tabak' : 'Yemilo',
-        description: 'Öğün, su ve kilo günlüğünüz. Kayıtlar yalnızca kendi cihazınızda kalır.',
+        description: 'Öğün, su ve kilo günlüğünüz.',
         lang: 'tr',
         dir: 'ltr',
         start_url: base,
@@ -83,6 +98,8 @@ export default defineConfig(({ mode }) => ({
         globIgnores: ['**/yemek/b/**', 'paylas.jpg', '404.html', '**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js', '**/ocr.worker-*.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // İlk ziyarette de sayfayı devralır; yoksa çevrimdışı çalışma ikinci açılışa kalır
+        clientsClaim: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {

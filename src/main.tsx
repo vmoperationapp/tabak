@@ -13,7 +13,11 @@ initTheme();
 watchErrors();
 document.documentElement.lang = lang;
 document.title = t('Yemilo: Beslenme ve Kilo Takibi');
-await settleLang(async () => (await Promise.all(db.tables.map((x) => x.count()))).some((n) => n > 0));
+// Veritabanı yanıt vermezse açılış beklemez; dil o zaman yazılmaz, sonraki açılışta sorulur
+await Promise.race([
+  settleLang(async () => (await Promise.all(db.tables.map((x) => x.count()))).some((n) => n > 0)),
+  new Promise((r) => setTimeout(r, 4000)),
+]);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

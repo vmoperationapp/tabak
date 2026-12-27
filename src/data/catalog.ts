@@ -9,7 +9,7 @@ import type { AllergenId, Food, FoodCategory, Measure } from '../lib/types';
  * genel besin bileşim tablolarından (USDA FoodData Central, TürKomp gibi) derlenmiş,
  * yuvarlanmış tahminlerdir; laboratuvar ölçümü değildir. TürKomp değerleri kopyalanmadı. Ev tarifleri yağ ve porsiyona
  * göre %20–30 farklı olabilir. Alerjen işaretleri temkinlidir: tarifte sık görülen alerjen de yazılır
- * (ör. pilavda şehriye için gluten).  Ölçü gramajları yaygın ev ölçüsü varsayımlarıdır.
+ * (ör. pilavda şehriye için gluten, lokumda fıstık). Ölçü gramajları yaygın ev ölçüsü varsayımlarıdır.
  */
 
 type Opts = {
@@ -187,7 +187,7 @@ const BASE: Food[] = [
   }),
   f('adana', 'Adana kebap (yalnız et)', 'et_balik', [280, 17, 2, 23], [m('porsiyon', 180)], { aliases: ['kebap', 'kebab'], veg: false }),
   f('tavuk-doner', 'Tavuk döner (yalnız et)', 'et_balik', [190, 20, 3, 11], [m('porsiyon', 120)], { aliases: ['doner'], allergens: ['sut'], veg: false }),
-  f('et-doner', 'Et döner (yalnız et)', 'et_balik', [250, 18, 3, 19], [m('porsiyon', 120)], { aliases: ['doner'], veg: false }),
+  f('et-doner', 'Et döner (yalnız et)', 'et_balik', [250, 18, 3, 19], [m('porsiyon', 120)], { aliases: ['doner'], allergens: ['sut'], veg: false }),
   f('iskender', 'İskender', 'et_balik', [200, 11, 12, 12], [m('porsiyon', 350)], {
     aliases: ['doner', 'kebap'],
     allergens: ['gluten', 'sut'],
@@ -201,7 +201,7 @@ const BASE: Food[] = [
   f('lahmacun', 'Lahmacun', 'hamur_isi', [230, 10, 30, 8], [m('adet', 160)], { aliases: ['kiyma'], allergens: ['gluten'], veg: false }),
   f('kiymali-pide', 'Kıymalı pide', 'hamur_isi', [260, 12, 32, 9], [m('adet', 280), m('dilim', 60)], {
     aliases: ['pide'],
-    allergens: ['gluten'],
+    allergens: ['gluten', 'sut'],
     veg: false,
   }),
   f('manti', 'Mantı (yoğurtlu, soslu)', 'hamur_isi', [180, 8, 22, 7], [m('porsiyon', 250)], {
@@ -256,7 +256,7 @@ const BASE: Food[] = [
   // Değerleri USDA malzemelerinden varsayılan tarifle hesaplananlar: karışımlar scripts/build-micros.mjs içindeki MIXES
   f('sucuk', 'Sucuk', 'kahvalti', [395, 21, 0.6, 33.5], [m('dilim', 8), m('porsiyon', 50)], { veg: false }),
   f('pastirma', 'Pastırma', 'kahvalti', [210, 32.5, 0.9, 7.5], [m('dilim', 8)], { veg: false }),
-  f('sucuklu-yumurta', 'Sucuklu yumurta', 'kahvalti', [220, 15, 0.7, 17], [m('porsiyon', 160)], { veg: false, allergens: ['yumurta'], aliases: ['yumurta'] }),
+  f('sucuklu-yumurta', 'Sucuklu yumurta', 'kahvalti', [220, 15, 0.7, 17], [m('porsiyon', 160)], { veg: false, allergens: ['yumurta', 'sut'], aliases: ['yumurta'] }),
   f('kasarli-tost', 'Kaşarlı tost', 'kahvalti', [290, 12.5, 31, 12], [m('adet', 130)], { allergens: ['gluten', 'sut'], aliases: ['tost', 'peynirli tost'] }),
   f('kuymak', 'Kuymak (mıhlama)', 'kahvalti', [215, 7.1, 8.2, 17.5], [m('porsiyon', 200)], { allergens: ['sut'], aliases: ['mihlama', 'muhlama'] }),
   f('acma', 'Sade açma', 'hamur_isi', [350, 6.9, 45, 15], [m('adet', 90)], { allergens: ['gluten', 'sut', 'yumurta'] }),
@@ -283,16 +283,16 @@ const BASE: Food[] = [
   f('icli-kofte', 'İçli köfte (kızarmış)', 'et_balik', [265, 8.8, 22, 15], [m('adet', 80)], { veg: false, allergens: ['gluten', 'sert_kabuklu', 'yumurta'] }),
   f('kuzu-sis', 'Kuzu şiş', 'et_balik', [210, 26, 0, 11], [m('porsiyon', 150)], { veg: false, aliases: ['kebap', 'cop sis'] }),
   f('tavuk-kanat', 'Izgara tavuk kanat', 'et_balik', [255, 24, 0, 17], [m('adet', 35)], { veg: false, aliases: ['tavuk'] }),
-  f('tavuklu-pilav', 'Tavuklu pilav (nohutlu)', 'ana_yemek', [150, 6.4, 21.5, 3.6], [m('porsiyon', 300)], { veg: false, allergens: ['sut'], aliases: ['pilav', 'nohutlu pilav'] }),
-  f('tavuk-doner-durum', 'Tavuk döner dürüm', 'ana_yemek', [210, 11, 19.5, 8.9], [m('adet', 250)], { veg: false, allergens: ['gluten', 'yumurta'], aliases: ['durum', 'doner'] }),
-  f('et-doner-durum', 'Et döner dürüm', 'ana_yemek', [200, 11.5, 20, 7.2], [m('adet', 250)], { veg: false, allergens: ['gluten'], aliases: ['durum', 'doner'] }),
+  f('tavuklu-pilav', 'Tavuklu pilav (nohutlu)', 'ana_yemek', [150, 6.4, 21.5, 3.6], [m('porsiyon', 300)], { veg: false, allergens: ['sut', 'gluten'], aliases: ['pilav', 'nohutlu pilav'] }),
+  f('tavuk-doner-durum', 'Tavuk döner dürüm', 'ana_yemek', [210, 11, 19.5, 8.9], [m('adet', 250)], { veg: false, allergens: ['gluten', 'yumurta', 'sut'], aliases: ['durum', 'doner'] }),
+  f('et-doner-durum', 'Et döner dürüm', 'ana_yemek', [200, 11.5, 20, 7.2], [m('adet', 250)], { veg: false, allergens: ['gluten', 'sut'], aliases: ['durum', 'doner'] }),
   f('kofte-ekmek', 'Köfte ekmek', 'ana_yemek', [210, 9.8, 24, 7.6], [m('adet', 280)], { veg: false, allergens: ['gluten', 'yumurta'], aliases: ['ekmek arasi'] }),
   f('balik-ekmek', 'Balık ekmek', 'ana_yemek', [200, 9.9, 24, 6.1], [m('adet', 280)], { veg: false, allergens: ['gluten', 'balik'], aliases: ['uskumru'] }),
-  f('midye-dolma', 'Midye dolma', 'salata_meze', [170, 4.8, 20, 7.7], [m('adet', 20)], { veg: false }),
+  f('midye-dolma', 'Midye dolma', 'salata_meze', [170, 4.8, 20, 7.7], [m('adet', 20)], { veg: false, allergens: ['sert_kabuklu'], note: 'Kabuklu deniz ürünü içerir.' }),
   f('etli-sarma', 'Etli yaprak sarma', 'ana_yemek', [125, 5.2, 9.3, 6.5], [m('adet', 20), m('porsiyon', 200)], { veg: false, aliases: ['dolma'] }),
-  f('kumpir', 'Kumpir (karışık)', 'ana_yemek', [165, 4.4, 13.5, 10], [m('adet', 450)], { veg: false, allergens: ['sut', 'yumurta'], aliases: ['patates'] }),
-  f('cig-kofte', 'Çiğ köfte (etsiz)', 'salata_meze', [190, 5.5, 28, 5.1], [m('adet', 20), m('porsiyon', 200)], { allergens: ['gluten'] }),
-  f('cig-kofte-durum', 'Çiğ köfte dürüm', 'ana_yemek', [195, 5.6, 33, 3.6], [m('adet', 220)], { allergens: ['gluten'], aliases: ['durum'] }),
+  f('kumpir', 'Kumpir (karışık)', 'ana_yemek', [165, 4.4, 13.5, 10], [m('adet', 450)], { veg: false, allergens: ['sut', 'yumurta', 'gluten'], aliases: ['patates'] }),
+  f('cig-kofte', 'Çiğ köfte (etsiz)', 'salata_meze', [190, 5.5, 28, 5.1], [m('adet', 20), m('porsiyon', 200)], { allergens: ['gluten', 'sert_kabuklu'] }),
+  f('cig-kofte-durum', 'Çiğ köfte dürüm', 'ana_yemek', [195, 5.6, 33, 3.6], [m('adet', 220)], { allergens: ['gluten', 'sert_kabuklu'], aliases: ['durum'] }),
   f('haydari', 'Haydari', 'salata_meze', [130, 5.9, 6.7, 9.2], [m('yemek kaşığı', 25)], { allergens: ['sut'], aliases: ['meze'] }),
   f('acili-ezme', 'Acılı ezme', 'salata_meze', [69, 1.2, 4, 5.2], [m('yemek kaşığı', 20)], { aliases: ['meze'] }),
   f('saksuka', 'Şakşuka', 'salata_meze', [110, 1.1, 4.5, 9.2], [m('porsiyon', 120)], { aliases: ['meze', 'patlican'] }),
@@ -303,8 +303,8 @@ const BASE: Food[] = [
   f('kadayif', 'Cevizli kadayıf', 'tatli', [355, 4.2, 52.5, 14], [m('dilim', 100)], { allergens: ['gluten', 'sut', 'sert_kabuklu'] }),
   f('irmik-helvasi', 'İrmik helvası', 'tatli', [295, 4.5, 43, 11.5], [m('porsiyon', 120)], { allergens: ['gluten', 'sut', 'sert_kabuklu'] }),
   f('tahin-helvasi', 'Tahin helvası', 'tatli', [495, 9.2, 51.5, 29], [m('dilim', 40)], { allergens: ['susam'] }),
-  f('lokum', 'Lokum', 'tatli', [345, 0, 88, 0], [m('adet', 12)], { aliases: ['lokum'] }),
-  f('muhallebi', 'Muhallebi', 'tatli', [125, 2.8, 22.5, 2.9], [m('kase', 180)], { allergens: ['sut'], aliases: ['kazandibi'] }),
+  f('lokum', 'Lokum', 'tatli', [345, 0, 88, 0], [m('adet', 12)], { allergens: ['sert_kabuklu'], aliases: ['lokum'] }),
+  f('muhallebi', 'Muhallebi', 'tatli', [125, 2.8, 22.5, 2.9], [m('kase', 180)], { allergens: ['sut', 'gluten'], aliases: ['kazandibi'] }),
   f('asure', 'Aşure', 'tatli', [155, 3.1, 31, 2], [m('kase', 200)], { allergens: ['gluten', 'sert_kabuklu'] }),
   f('karpuz', 'Karpuz', 'meyve', [30, 0.6, 7.2, 0.2], [m('dilim', 200)]),
   f('kavun', 'Kavun', 'meyve', [34, 0.8, 7.3, 0.2], [m('dilim', 160)]),

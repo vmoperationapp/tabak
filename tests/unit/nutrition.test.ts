@@ -70,7 +70,9 @@ describe('hedefler', () => {
   it('harcama zaten alt sınırın altındaysa açık uygulanmaz', () => {
     const r = computeTargets({ ...base, goal: 'lose', weightKg: 52, heightCm: 152, age: 70, activity: 'sedentary' });
     expect(r.details!.appliedDeficit).toBe(0);
-    expect(r.targets!.kcal).toBe(Math.round(r.details!.tdee / 10) * 10);
+    // Harcama 1.150 kcal; hedef yine de alt sınırda durur
+    expect(r.details!.tdee).toBeLessThan(KCAL_FLOOR.female);
+    expect(r.targets!.kcal).toBe(KCAL_FLOOR.female);
     expect(r.notes.join(' ')).toMatch(/uzmanına danışın/);
   });
 

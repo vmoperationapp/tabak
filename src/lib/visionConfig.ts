@@ -1,5 +1,5 @@
 /**
- * Fotoğraftan öneri (deneysel) için model ayarları.
+ * Fotoğraftan öneri için model ayarları.
  *
  * Model: Google SigLIP 2 base patch16-224 (Apache-2.0), 8 bit (scripts/ml/model-export.py). Uygulamayla aynı adresten, kullanıcı
  * isterse bir kez indirilir. Yöntem: fotoğraf özeti yemek etiketleriyle karşılaştırılır. Etiketler yemek tanımlarının metin
@@ -12,11 +12,18 @@ export const VISION_MODEL = {
   dir: 'siglip2-1',
   /** Tabaktaki yiyecekleri ayıran ek model (scripts/ml/ayir/disa_aktar.py); değişirse adındaki numarayı artır */
   splitter: 'tabak-ayir-1.onnx',
-  splitterMb: 20,
-  /** Yaklaşık indirme (indirme uyarısı için): model, ayırma dosyası ve çalıştırıcı */
-  approxDownloadMb: 121,
+  splitterBytes: 19_821_766,
+  /** Modelin parçaları (model.json ile aynı, tests/unit/duzeltme-giris.test.ts): inmeden önce kalan boyutu yazabilmek için */
+  partBytes: [20_000_000, 20_000_000, 20_000_000, 20_000_000, 17_479_574],
   license: 'Apache-2.0',
 } as const;
+
+/** Model çalıştırıcı (public/ort): ağdan sıkıştırılmış iner, akıştan açılmış boyutuyla okunur. Etiket okuma da bunu kullanır. */
+export const RUNTIME = { download: 3_700_000, unpacked: 14_300_000 } as const;
+/** Hiçbir dosyası yokken inecek yaklaşık MB */
+export const VISION_MB = Math.round((VISION_MODEL.partBytes.reduce((a: number, b) => a + b, 0) + VISION_MODEL.splitterBytes + RUNTIME.download) / 1e6);
+/** Etiket okumanın iki modeli (public/ocr/ppocr-1) */
+export const OCR_BYTES = 4_602_085;
 
 /** Yemek etiketleri. Yalnız kendi modeliyle anlamlıdır: model değişirse adı da değişir, yoksa önbellekteki eski etiketler yeni modelle çalışır. */
 export const LABELS_FILE = 'tabak-labels-2.json';
@@ -35,3 +42,7 @@ export const TOP_K = 4;
  */
 export const MODEL_CACHE = 'tabak-gorsel-siglip2';
 export const OLD_CACHES: string[] = ['tabak-transformers'];
+/** Service worker'ın çalıştırıcı, etiket ve okuma dosyaları için kullandığı adlar (vite.config.ts) */
+export const RUNTIME_CACHE = 'tabak-gorsel-model';
+export const LABELS_CACHE = 'tabak-gorsel-etiket';
+export const OCR_CACHE = 'tabak-etiket-okuma';

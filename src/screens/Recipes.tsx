@@ -16,10 +16,12 @@ import { href, navigate } from '../lib/router';
 import { normalizeTr } from '../lib/search';
 import type { Food, Profile } from '../lib/types';
 import { useAllFoods, useCustomFoods, useProfile, useTargets } from '../hooks/useData';
+import { useSave } from '../hooks/useSave';
 import { BackHead } from '../components/BackHead';
 import { Dish, hasLargePhoto, LargePhoto } from '../components/Dish';
 import CREDITS from '../data/foodPhotoCredits.json';
 import { Stepper } from '../components/Fields';
+import { FitNote } from '../components/FitNote';
 import { MicroTable } from '../components/MicroTable';
 import { ConfirmSheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
@@ -99,7 +101,7 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
       <BackHead to="/" toLabel={t('Bugün')} title={t('Tarifler')} />
       <div className="field search-new">
         <label htmlFor="recipe-search" className="visually-hidden">{t('Tarif ara')}</label>
-        <input id="recipe-search" name="recipe-search" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Tarif ara: çorba, köfte…')} />
+        <input id="recipe-search" name="recipe-search" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Tarif ara')} />
         <a className="btn btn-secondary" href={href('/tarif/yeni')}>
           <IconPlus /> {t('Yeni tarif')}
         </a>
@@ -110,7 +112,7 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
           <h2 id="mine-h" style={{ marginBottom: 10 }}>{t('Tariflerim')}</h2>
           <ul className="list">
             {mine.filter(match).map((f) => (
-              <RecipeRow key={f.id} food={f} />
+              <RecipeRow key={f.id} food={f} profile={profile} />
             ))}
           </ul>
         </section>
@@ -158,18 +160,8 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
 const recipeFacts = (food: Food, library: Recipe | undefined) =>
   [library ? t('{0} dk', library.minutes) : '', fmtKcal((food.per100.kcal * servingGrams(food, library)) / 100)].filter(Boolean).join(', ');
 
-function Unfit({ food, profile }: { food: Food; profile?: Profile | null }) {
-  const fit = profile ? foodFit(food, profile) : null;
-  if (!fit || fits(fit)) return null;
-  return (
-    <span className="sub warn-text" style={{ display: 'block' }}>
-      {fit.conflicts.length ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
-    </span>
-  );
-}
-
 /** Kişisel tarif: fotoğrafı yoktur, satır olarak durur */
-function RecipeRow({ food }: { food: Food }) {
+function RecipeRow({ food, profile }: { food: Food; profile: Profile | null }) {
   return (
     <li>
       <a className="list-row" href={href(`/tarif/${food.id}`)}>
@@ -179,6 +171,7 @@ function RecipeRow({ food }: { food: Food }) {
           <span className="sub num">
             {t('{0} kişilik', fmt1(food.recipe?.servings ?? 1))}, {recipeFacts(food, undefined)}
           </span>
+          <FitNote food={food} profile={profile} />
         </span>
         <IconChevronRight className="chev" />
       </a>
@@ -194,7 +187,7 @@ function RecipeCard({ food, library, pantry = [], profile }: { food: Food; libra
         <span className="name">{food.name}</span>
         <span className="sub num">{recipeFacts(food, library)}</span>
         {pantry.length > 0 && <span className="sub">{t('Evde var: {0}', pantry.join(', '))}</span>}
-        <Unfit food={food} profile={profile} />
+        <FitNote food={food} profile={profile} />
       </a>
     </li>
   );
@@ -203,6 +196,7 @@ function RecipeCard({ food, library, pantry = [], profile }: { food: Food; libra
 function RecipeDetail({ food, library, foods, today }: { food: Food; library?: Recipe; foods: Map<string, Food>; today: string }) {
   const profile = useProfile();
   const toast = useToast();
+  const save = useSave();
   const own = food.recipe;
   const servings = library?.servings ?? own!.servings;
   const total = library?.yieldGrams ?? recipeTotalGrams(own!);
@@ -249,7 +243,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
 
       <dl className="nutri-facts" aria-label={t('1 porsiyonun değerleri')}>
         <div>
-          <dt>{t('Enerji')}</dt>
+          <dt>{t('kcal')}</dt>
           <dd>{fmt0(nutrients.kcal)}</dd>
         </div>
         <div>
@@ -265,7 +259,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
           <dd>{fmtG(nutrients.fat)}</dd>
         </div>
       </dl>
-      <p className="muted small" style={{ marginTop: 6 }}>{t('1 porsiyon için yaklaşık; enerji kcal cinsinden. Kullandığınız yağa ve malzemeye göre değişir.')}</p>
+      <p className="muted small" style={{ marginTop: 6 }}>{t('1 porsiyon için yaklaşık değerler')}</p>
 
       <div className="stack" style={{ marginTop: 14 }}>
         <a className="btn btn-primary btn-block" href={href(`/ekle?tarih=${today}&yemek=${encodeURIComponent(food.id)}`)}>
@@ -300,7 +294,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
           style={{ marginTop: 12 }}
           onClick={async () => {
             const lines = shoppingFromItems([whole], foods);
-            await addShopping(lines);
+            if (!(await save(() => addShopping(lines)))) return;
             toast.show(t('{0} malzeme alışveriş listesine eklendi.', lines.length), { actionLabel: t('Listeyi aç'), onAction: () => navigate('/alisveris') });
           }}
         >
@@ -335,7 +329,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
         )}
       </div>
 
-      {credit && <p className="muted small" style={{ marginTop: 22 }}>{t('Örnek fotoğraf: {0}, {1} (Wikimedia Commons). Kırpıldı ve renkleri düzeltildi.', credit[2], credit[1])}</p>}
+      {credit && <p className="muted small" style={{ marginTop: 22 }}>{t('Fotoğraf: {0}, {1}, Wikimedia Commons (kırpıldı, renkleri düzeltildi)', credit[2], credit[1])}</p>}
 
       <ConfirmSheet
         open={confirmDelete}
@@ -345,12 +339,12 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
         onClose={() => setConfirmDelete(false)}
         onConfirm={async () => {
           setConfirmDelete(false);
-          await deleteCustomFood(food.id);
+          if (!(await save(() => deleteCustomFood(food.id)))) return;
           toast.show(t('{0} silindi.', food.name));
           navigate('/tarif', { replace: true });
         }}
       >
-        <p>{t('Bu tarifle daha önce kaydettiğiniz öğünler değişmez.')}</p>
+        <p>{t('Bu tarifle kaydettiğiniz öğünler değişmez.')}</p>
       </ConfirmSheet>
     </>
   );

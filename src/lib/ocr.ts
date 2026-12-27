@@ -16,11 +16,25 @@ export class OcrCancelled extends Error {
   }
 }
 
-type OutMsg = { id: number; progress?: number; text?: string; error?: string };
+/** Okuma dosyaları inemedi ya da açılamadı; fotoğrafla ilgisi yok */
+export class OcrFilesMissing extends Error {
+  constructor(message?: string) {
+    super(message);
+    this.name = 'OcrFilesMissing';
+  }
+}
+
+/** `total` yalnız inecek dosyaların toplamı (bayt) */
+export interface OcrDownload {
+  loaded: number;
+  total: number;
+}
+
+type OutMsg = { id: number; progress?: number; download?: OcrDownload; text?: string; error?: string; missing?: boolean };
 
 let worker: Worker | null = null;
 let seq = 0;
-const waiting = new Map<number, { resolve: (text: string) => void; reject: (e: Error) => void; onProgress?: (ratio: number) => void }>();
+const waiting = new Map<number, { resolve: (text: string) => void; reject: (e: Error) => void; onProgress?: (ratio: number) => void; onDownload?: (d: OcrDownload) => void }>();
 
 function stop(reason: Error): void {
   worker?.terminate();
@@ -39,9 +53,10 @@ function getWorker(): Worker {
     const w = waiting.get(data.id);
     if (!w) return;
     if (data.progress !== undefined) return w.onProgress?.(data.progress);
+    if (data.download) return w.onDownload?.(data.download);
+    if (data.text === undefined) return stop(data.missing ? new OcrFilesMissing(data.error) : new Error(data.error));
     waiting.delete(data.id);
-    if (data.text !== undefined) w.resolve(data.text);
-    else w.reject(new Error(data.error));
+    w.resolve(data.text);
   };
   // Worker dosyası inemezse veya bellek yetmezse bekleyen tarama askıda kalmasın
   worker.onerror = () => stop(new Error('ocr-worker'));
@@ -72,12 +87,12 @@ async function pixelsOf(image: Blob): Promise<{ pixels: ArrayBuffer; width: numb
 }
 
 /** Fotoğraftaki etiketi metne çevirir; okumalar '\f' ile ayrılır (parseLabel birbiriyle karşılaştırır). */
-export async function recognizeLabel(image: Blob, onProgress?: (ratio: number) => void, signal?: AbortSignal): Promise<string> {
+export async function recognizeLabel(image: Blob, onProgress?: (ratio: number) => void, signal?: AbortSignal, onDownload?: (d: OcrDownload) => void): Promise<string> {
   const { pixels, width, height } = await pixelsOf(image);
   if (signal?.aborted) throw new OcrCancelled();
   const id = ++seq;
   return new Promise((resolve, reject) => {
-    waiting.set(id, { resolve, reject, onProgress });
+    waiting.set(id, { resolve, reject, onProgress, onDownload });
     getWorker().postMessage({ base: new URL(import.meta.env.BASE_URL, location.href).href, id, pixels, width, height }, [pixels]);
   });
 }
@@ -86,12 +101,12 @@ export async function recognizeLabel(image: Blob, onProgress?: (ratio: number) =
  * Uygulamanın çağırdığı tek işlev: fotoğraf → 100 g değerleri. `signal` iptal edilirse OcrCancelled ile reddedilir.
  * `reads` aynı etiketin önceki fotoğraflarından okunanlardır; yenisi eklenir ve hepsi birbiriyle karşılaştırılır (docs/etiket-okuma.md).
  */
-export async function scanLabel(image: Blob, options: { reads?: string[]; onProgress?: (ratio: number) => void; signal?: AbortSignal } = {}): Promise<LabelResult> {
-  const { reads = [], onProgress, signal } = options;
+export async function scanLabel(image: Blob, options: { reads?: string[]; onProgress?: (ratio: number) => void; onDownload?: (d: OcrDownload) => void; signal?: AbortSignal } = {}): Promise<LabelResult> {
+  const { reads = [], onProgress, onDownload, signal } = options;
   if (signal?.aborted) throw new OcrCancelled();
   signal?.addEventListener('abort', cancelRecognition, { once: true });
   try {
-    reads.push(await recognizeLabel(image, onProgress, signal));
+    reads.push(await recognizeLabel(image, onProgress, signal, onDownload));
     return parseLabel(reads.join('\f'));
   } finally {
     signal?.removeEventListener('abort', cancelRecognition);

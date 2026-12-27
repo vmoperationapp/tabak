@@ -4,12 +4,14 @@ import type { Food, MealItem } from '../lib/types';
 import { itemName } from '../data/foodNames';
 import { fmtKcal } from '../lib/format';
 import { searchFoods } from '../lib/search';
+import { useProfile } from '../hooks/useData';
 import { Dish } from './Dish';
 import { FieldError } from './Fields';
+import { FitNote } from './FitNote';
 import { IconSearch } from './Icons';
 import { Sheet } from './Sheet';
 
-/** Kalemin yemeğini düzeltme: olası öteki yemekler, katalogda arama ya da adı elle yazma */
+/** Kalemin yemeğini düzeltme: olası öteki yemekler, listede arama ya da adı elle yazma */
 export function SwapSheet({
   item,
   alternatives,
@@ -34,6 +36,7 @@ export function SwapSheet({
 }
 
 function SwapForm({ item, alternatives, pool, onSwap, onRename }: { item: MealItem; alternatives: Food[]; pool: Food[]; onSwap: (food: Food) => void; onRename: (name: string) => void }) {
+  const profile = useProfile();
   const [q, setQ] = useState('');
   const [name, setName] = useState(itemName(item));
   const [error, setError] = useState<string>();
@@ -45,7 +48,10 @@ function SwapForm({ item, alternatives, pool, onSwap, onRename }: { item: MealIt
         <div className="chips" role="group" aria-label={t('Olası öteki yemekler')} style={{ marginBottom: 18 }}>
           {alternatives.map((f) => (
             <button key={f.id} type="button" className="chip" onClick={() => onSwap(f)}>
-              {f.name}
+              <span>
+                {f.name}
+                <FitNote food={f} profile={profile} />
+              </span>
             </button>
           ))}
         </div>
@@ -65,7 +71,10 @@ function SwapForm({ item, alternatives, pool, onSwap, onRename }: { item: MealIt
             <li key={f.id}>
               <button type="button" className="list-row" onClick={() => onSwap(f)}>
                 <Dish id={f.id} name={f.name} d={44} />
-                <span className="grow title">{f.name}</span>
+                <span className="grow">
+                  <span className="title">{f.name}</span>
+                  <FitNote food={f} profile={profile} />
+                </span>
                 <span className="sub num">{t('100 g: {0}', fmtKcal(f.per100.kcal))}</span>
               </button>
             </li>
@@ -83,7 +92,7 @@ function SwapForm({ item, alternatives, pool, onSwap, onRename }: { item: MealIt
       >
         <div className="inline-form">
           <div className="field">
-            <label htmlFor="swap-name">{t('Ya da adını kendiniz yazın')}</label>
+            <label htmlFor="swap-name">{t('Ya da adını yazın')}</label>
             <input
               id="swap-name"
               name="swap-name"
@@ -102,7 +111,7 @@ function SwapForm({ item, alternatives, pool, onSwap, onRename }: { item: MealIt
           <button type="submit" className="btn btn-secondary" disabled={name.trim() === itemName(item)}>{t('Adı kaydet')}</button>
         </div>
         <FieldError id="swap-err">{error}</FieldError>
-        <p className="hint" id="swap-hint" style={{ marginTop: 8 }}>{t('Kalori ve besin değerleri aynı kalır; yemek kendi yemekleriniz arasına da eklenir.')}</p>
+        <p className="hint" id="swap-hint" style={{ marginTop: 8 }}>{t('Kalori aynı kalır; alerjen bilgisi taşınmaz.')}</p>
       </form>
     </>
   );

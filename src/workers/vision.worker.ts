@@ -2,8 +2,8 @@
 // Fotoğraftan öneri için görsel modeli ana iş parçacığını kilitlemeden çalıştırır.
 // Fotoğraf bu worker'dan dışarı gönderilmez; yalnız yemek kimlikleri ve skorlar döner.
 import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
-import { INPUT_SIZE, LABELS_FILE, MIN_BEST, MIN_SCORE, TOP_K, VISION_MODEL } from '../lib/visionConfig';
-import { loadModel, loadSplitter } from '../lib/visionDownload';
+import { INPUT_SIZE, LABELS_CACHE, LABELS_FILE, MIN_BEST, MIN_SCORE, RUNTIME, RUNTIME_CACHE, TOP_K, VISION_MODEL } from '../lib/visionConfig';
+import { keepOffline, loadModel, loadRuntime, loadSplitter, missingVision, readBytes } from '../lib/visionDownload';
 import { decodeLabels, rankLabels, type LabelVector } from '../lib/visionScore';
 import { pickParts, type Part } from '../lib/visionParts';
 import { resizeBicubicRGB, toSiglipCHW } from '../lib/resize';
@@ -19,12 +19,6 @@ let splitter: InferenceSession | null = null;
 const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 const session = (bytes: Uint8Array) => InferenceSession.create(bytes, { executionProviders: ['wasm'] });
 
-async function get(url: string): Promise<Response> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Dosya yüklenemedi: ${url}`);
-  return res;
-}
-
 function init(base: string) {
   if (ready) return ready;
   ready = (async () => {
@@ -33,12 +27,32 @@ function init(base: string) {
     const ort = `${base}ort/${__ORT_VERSION__}/`;
     env.wasm.wasmPaths = { mjs: `${ort}ort-wasm-simd-threaded.mjs`, wasm: `${ort}ort-wasm-simd-threaded.wasm` };
     if (!self.crossOriginIsolated) env.wasm.numThreads = 1;
-    labels = decodeLabels(await (await get(`${base}models/${LABELS_FILE}`)).json());
-    model = await session(await loadModel(`${base}models/${VISION_MODEL.dir}/`, (loaded, total) => post({ type: 'progress', file: 'model', loaded, total })));
-    splitter = await loadSplitter(`${base}models/${VISION_MODEL.splitter}`)
+    const left = await missingVision();
+    const total = left.model + left.splitter + left.runtime;
+    /** Yalnız gerçekten inecek dosyalar sayılır; hepsi cihazdaysa ilerleme bildirilmez */
+    const report = (file: keyof typeof left, rest: number) => {
+      left[file] = Math.min(left[file], rest);
+      if (total) post({ type: 'progress', loaded: total - left.model - left.splitter - left.runtime, total });
+    };
+    report('model', left.model);
+    const labelsUrl = `${base}models/${LABELS_FILE}`;
+    const [labelBytes, runtime, modelBytes] = await Promise.all([
+      readBytes(labelsUrl),
+      loadRuntime(ort, (n) => report('runtime', RUNTIME.download - n)),
+      loadModel(`${base}models/${VISION_MODEL.dir}/`, (loaded, bytes) => report('model', bytes - loaded)),
+    ]);
+    labels = decodeLabels(JSON.parse(new TextDecoder().decode(labelBytes)));
+    env.wasm.wasmBinary = runtime;
+    model = await session(modelBytes);
+    splitter = await loadSplitter(`${base}models/${VISION_MODEL.splitter}`, (n) => report('splitter', VISION_MODEL.splitterBytes - n))
       .then(session)
       .catch(() => null);
+    // İki oturum da kuruldu; dosyanın kopyası bellekte kalmasın
+    env.wasm.wasmBinary = undefined;
     post({ type: 'ready', ms: Math.round(performance.now() - t0) });
+    void keepOffline(RUNTIME_CACHE, [`${ort}ort-wasm-simd-threaded.mjs`, `${ort}ort-wasm-simd-threaded.wasm`, self.location.href])
+      .then(() => keepOffline(LABELS_CACHE, [labelsUrl]))
+      .catch(() => undefined);
   })();
   ready.catch((e) => {
     ready = null;

@@ -6,7 +6,7 @@ import type { AllergenId, FoodDiet, MicroKey, Micros, Nutrients } from './types'
  * Veri lisansı: Open Database License (ODbL); kaynak arayüzde gösterilir.
  */
 const API = 'https://world.openfoodfacts.org/api/v2/product';
-const FIELDS = 'code,product_name,product_name_tr,product_name_en,brands,serving_quantity,nutriments,allergens_tags,ingredients_analysis_tags,ingredients_tags';
+const FIELDS = 'code,product_name,product_name_tr,product_name_en,brands,serving_quantity,nutriments,allergens_tags,traces_tags,ingredients_analysis_tags,ingredients_tags';
 const TIMEOUT_MS = 10_000;
 
 export interface OffProduct {
@@ -17,8 +17,10 @@ export interface OffProduct {
   per100: { [K in keyof Nutrients]?: number };
   micros?: Micros;
   servingGrams?: number;
-  /** Kaynakta alerjen bilgisi yoksa undefined: "yok" değil "bilinmiyor" */
+  /** "Eser miktarda" yazanlar da içindedir. Kaynakta alerjen bilgisi yoksa undefined: "yok" değil "bilinmiyor" */
   allergens?: AllergenId[];
+  /** Tanınmayan bir alerjen yazılmış ya da yalnız eser miktarlar biliniyor: liste eksiktir */
+  allergensPartial?: boolean;
   vegetarian: boolean;
   diet?: FoodDiet;
   pork?: boolean;
@@ -64,6 +66,13 @@ const ALLERGEN_TAGS: Record<string, AllergenId> = {
   'en:soybeans': 'soya',
 };
 
+function allergensFrom(contains: string[], traces: string[]): Pick<OffProduct, 'allergens' | 'allergensPartial'> {
+  const all = [...contains, ...traces].filter((x) => x !== 'en:none');
+  const known = [...new Set(all.map((x) => ALLERGEN_TAGS[x]).filter((a): a is AllergenId => !!a))];
+  const partial = all.some((x) => !ALLERGEN_TAGS[x]) || (known.length > 0 && !contains.length);
+  return { allergens: known.length ? known : undefined, ...(partial ? { allergensPartial: true } : {}) };
+}
+
 function numberIn(v: unknown, min: number, max: number): number | undefined {
   const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
   return typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 10) / 10 : undefined;
@@ -102,23 +111,29 @@ const tags = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is st
 
 function isSuspect({ kcal, protein, carb, fat }: OffProduct['per100']): boolean {
   if (kcal === undefined || protein === undefined || carb === undefined || fat === undefined) return false;
-  if (protein + carb + fat > 101) return true;
+  if (protein + carb + fat > 101 || kcal > 900) return true;
   // Lif, alkol ve tatlandırıcı için geniş pay
   const calc = protein * 4 + carb * 4 + fat * 9;
   return kcal > calc * 1.5 + 50 || kcal < calc * 0.6 - 20;
 }
 
-const PORK_TAG = /(^|[:-])(pork|bacon|ham|lard|prosciutto|chorizo|speck|pancetta)(-|$)/;
-const SEA_TAG = /(^|[:-])(fish|salmon|tuna|anchov(y|ies)|cod|shrimps?|prawns?|crab|squid|mussels?|seafood)(-|$)/;
+const PORK_TAG = /(^|[:-])(pork|pig|bacon|ham|gammon|lard|lardons?|prosciutto|jamon|chorizo|speck|pancetta|guanciale|nduja|coppa|pepperoni|mortadella|bratwurst|domuz|porc|schwein[a-z]*|cerdo|maiale)(-|$)/;
+const SEA_TAG = /(^|[:-])(fish|salmon|tuna|anchov(y|ies)|cod|sardines?|mackerel|herring|trout|surimi|shrimps?|prawns?|crabs?|lobsters?|squid|octopus|mussels?|clams?|oysters?|crustaceans?|molluscs?|seafood)(-|$)/;
 const MEAT_TAG = /(^|[:-])(meat|beef|veal|chicken|turkey|lamb|mutton|poultry|goose|duck)(-|$)/;
+/** Salam ve sosis her etten yapılır: etlidir, domuz olup olmadığı ayrıca yazmalıdır */
+const SAUSAGE_TAG = /(^|[:-])(salamis?|sausages?|frankfurters?|hot-dogs?|salam|sosis)(-|$)/;
+/** Hayvansal da olabilen maddeler; E471 gibi yağ türevleri domuz yağından da yapılır */
+const UNCLEAR_TAG = /gelatine?|animal-fat|meat$|(^|[:-])e(441|47\d|48[12])[a-z]?(-|$)|mono-and-diglycerides/;
 
-/** Malzeme listesi yoksa ya da jelatin gibi kaynağı belirsiz madde varsa "yok" denmez, bilinmiyor kalır. */
+/** Malzeme listesi yoksa ya da jelatin, E471, salam gibi kaynağı belirsiz madde varsa "yok" denmez, bilinmiyor kalır. */
 function dietFrom(analysis: string[], ingredients: string[]): Pick<OffProduct, 'diet' | 'pork'> {
   const pork = ingredients.some((x) => PORK_TAG.test(x));
-  const meat = pork || ingredients.some((x) => MEAT_TAG.test(x));
+  const plant = analysis.includes('en:vegan') || analysis.includes('en:vegetarian');
+  const sausage = !plant && ingredients.some((x) => SAUSAGE_TAG.test(x));
+  const meat = pork || sausage || ingredients.some((x) => MEAT_TAG.test(x));
   const diet = meat ? 'et' : analysis.includes('en:vegan') ? 'vegan' : analysis.includes('en:vegetarian') ? 'vejetaryen' : analysis.includes('en:non-vegetarian') && ingredients.some((x) => SEA_TAG.test(x)) ? 'deniz' : undefined;
-  const clear = ingredients.length > 0 && !ingredients.some((x) => /gelatin|animal-fat|meat$/.test(x));
-  return { ...(diet ? { diet } : {}), ...(pork ? { pork } : clear || (diet && diet !== 'et') ? { pork: false } : {}) };
+  const clear = ingredients.length > 0 && !sausage && !ingredients.some((x) => UNCLEAR_TAG.test(x));
+  return { ...(diet ? { diet } : {}), ...(pork ? { pork } : clear || diet === 'vegan' || diet === 'vejetaryen' ? { pork: false } : {}) };
 }
 
 /** API yanıtını doğrulayıp sadeleştirir. Topluluk verisi olduğu için hiçbir alana güvenilmez. */
@@ -135,7 +150,6 @@ export function parseOffProduct(barcode: string, json: unknown): OffProduct | nu
     fat: numberIn(n.fat_100g, 0, 100),
   };
   const name = text(p.product_name_tr) || text(p.product_name) || text(p.product_name_en);
-  const allergens = [...new Set(tags(p.allergens_tags).map((t) => ALLERGEN_TAGS[t]).filter((a): a is AllergenId => !!a))];
 
   return {
     barcode,
@@ -144,7 +158,7 @@ export function parseOffProduct(barcode: string, json: unknown): OffProduct | nu
     per100,
     micros: microsFrom(n),
     servingGrams: numberIn(p.serving_quantity, 1, 2000),
-    allergens: allergens.length ? allergens : undefined,
+    ...allergensFrom(tags(p.allergens_tags), tags(p.traces_tags)),
     suspect: isSuspect(per100),
     // Bilinmiyorsa vejetaryen sayılmaz
     vegetarian: tags(p.ingredients_analysis_tags).includes('en:vegetarian'),

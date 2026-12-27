@@ -6,6 +6,7 @@ import { addWater, deleteWater } from '../lib/repo';
 import { fmt0, fmtMl, parseDecimal } from '../lib/format';
 import { DEFAULT_WATER_ML } from '../lib/nutrition';
 import type { Profile } from '../lib/types';
+import { useSave } from '../hooks/useSave';
 import { href } from '../lib/router';
 import { useToast } from './Toast';
 import { Sheet } from './Sheet';
@@ -39,6 +40,8 @@ function Glasses({ total, goal }: { total: number; goal: number }) {
 export function WaterPanel({ date, profile }: { date: string; profile: Profile | null | undefined }) {
   const entries = useLiveQuery(() => db.water.where('date').equals(date).sortBy('createdAt'), [date]) ?? [];
   const toast = useToast();
+  const save = useSave();
+  const [busy, setBusy] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
   const [custom, setCustom] = useState('');
   const [error, setError] = useState<string>();
@@ -49,21 +52,27 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
   const isDoctor = settings?.source === 'doctor';
   const isLimit = isDoctor && settings?.doctorKind === 'max';
 
-  async function add(ml: number) {
-    const e = await addWater(date, ml);
-    toast.show(t('{0} su eklendi.', fmtMl(ml)), {
-      actionLabel: t('Geri al'),
-      onAction: () => void deleteWater(e.id),
+  async function add(ml: number): Promise<boolean> {
+    let id = '';
+    const ok = await save(async () => {
+      id = (await addWater(date, ml)).id;
     });
+    if (ok) toast.show(t('{0} su eklendi.', fmtMl(ml)), { actionLabel: t('Geri al'), onAction: () => void save(() => deleteWater(id)) });
+    return ok;
   }
 
   async function submitCustom() {
+    if (busy) return;
     const v = parseDecimal(custom);
-    if (!(Math.round(v) >= 1 && v <= 5000)) {
-      setError(t('1 ile 5.000 ml arasında bir miktar girin.'));
+    if (!(v >= 10 && v <= 5000)) {
+      // "2" ya da "1,5" yazan litreyi kastediyordur; 2 ml diye kaydedilmesin
+      setError(v < 10 ? t('Miktarı mililitre yazın; 1 litre 1.000 ml’dir.') : t('10 ile 5.000 ml arasında bir miktar girin.'));
       return;
     }
-    await add(Math.round(v));
+    setBusy(true);
+    const ok = await add(Math.round(v));
+    setBusy(false);
+    if (!ok) return;
     setCustomOpen(false);
     setCustom('');
     setError(undefined);
@@ -114,8 +123,7 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
                       className="icon-btn"
                       aria-label={t('{0} saatindeki {1} ml su kaydını sil', e.time, fmt0(e.ml))}
                       onClick={async () => {
-                        await deleteWater(e.id);
-                        toast.show(t('Su kaydı silindi.'), { actionLabel: t('Geri al'), onAction: () => void db.water.add(e) });
+                        if (await save(() => deleteWater(e.id))) toast.show(t('Su kaydı silindi.'), { actionLabel: t('Geri al'), onAction: () => void save(() => db.water.put(e)) });
                       }}
                     >
                       <IconTrash />
@@ -136,7 +144,7 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
           setError(undefined);
         }}
         footer={
-          <button type="button" className="btn btn-primary" onClick={submitCustom}>{t('Suyu ekle')}</button>
+          <button type="button" className="btn btn-primary" onClick={submitCustom} disabled={busy}>{t('Suyu ekle')}</button>
         }
       >
         <form
@@ -145,10 +153,10 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
             void submitCustom();
           }}
         >
-          <NumberField name="water-ml" label={t('Miktar')} unit="ml" value={custom} onChange={setCustom} inputMode="numeric" placeholder={t('ör. 300…')} error={error} />
+          <NumberField name="water-ml" label={t('Miktar')} unit="ml" value={custom} onChange={(v) => { setCustom(v); setError(undefined); }} inputMode="numeric" placeholder={t('ör. 300…')} error={error} />
           <div className="chips" style={{ marginTop: 12 }} role="group" aria-label={t('Hazır miktarlar')}>
             {PRESETS.map((p) => (
-              <button key={p} type="button" className="chip" onClick={() => setCustom(String(p))}>
+              <button key={p} type="button" className="chip" onClick={() => { setCustom(String(p)); setError(undefined); }}>
                 {fmtMl(p)}
               </button>
             ))}

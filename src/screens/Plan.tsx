@@ -14,6 +14,7 @@ import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '../lib/suggestions';
 import type { MealType, PlannedMeal } from '../lib/types';
 import { useAllFoods, useProfile, useTargets } from '../hooks/useData';
 import { useEatPlan } from '../hooks/useEatPlan';
+import { useSave } from '../hooks/useSave';
 import { BackHead } from '../components/BackHead';
 import { Dish, DishStack } from '../components/Dish';
 import { Stepper } from '../components/Fields';
@@ -35,6 +36,8 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
   const foods = useAllFoods();
   const toast = useToast();
   const eat = useEatPlan();
+  const save = useSave();
+  const [busy, setBusy] = useState(false);
   const plans = useLiveQuery(() => db.plans.where('date').between(dates[0], dates[6], true, true).toArray(), [dates]);
 
   const [types, setTypes] = useState<MealType[]>(['kahvalti', 'ogle', 'aksam']);
@@ -47,6 +50,9 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
 
   if (plans === undefined || profile === undefined) return <p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>;
 
+  /** Riskli profilde uygulama öğün önermez; kişi kendi planını yapar */
+  const blocked = !!targets && targets.blocked.length > 0;
+
   const base = {
     kcalTarget: targets?.targets?.kcal,
     vegetarian: profile?.vegetarian ?? false,
@@ -58,13 +64,17 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
   };
 
   async function fill() {
-    const list = autoPlan({ ...base, dates: dates.filter((d) => d >= today), types, existing: plans! });
-    if (!list.length) {
-      toast.show(t('Doldurulacak boş öğün yok.'));
-      return;
-    }
-    const ids = await addPlans(list);
-    toast.show(t('{0} öğün planlandı.', ids.length), { actionLabel: t('Geri al'), onAction: () => void db.plans.bulkDelete(ids) });
+    setBusy(true);
+    let ids: string[] = [];
+    const ok = await save(async () => {
+      // Ekrandaki liste gecikebilir; art arda dokunuşta aynı öğün iki kez planlanmasın
+      const existing = await db.plans.where('date').between(dates[0], dates[6], true, true).toArray();
+      ids = await addPlans(autoPlan({ ...base, dates: dates.filter((d) => d >= today), types, existing }));
+    });
+    setBusy(false);
+    if (!ok) return;
+    if (!ids.length) toast.show(t('Doldurulacak boş öğün yok.'));
+    else toast.show(t('{0} öğün planlandı.', ids.length), { actionLabel: t('Geri al'), onAction: () => void save(() => db.plans.bulkDelete(ids)) });
   }
 
   async function swap(p: PlannedMeal) {
@@ -77,12 +87,12 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
       return;
     }
     shown.current.set(p.id, seen.includes(next.templateId!) ? [] : seen);
-    await db.plans.put({ ...p, items: next.items, templateId: next.templateId });
+    await save(() => db.plans.put({ ...p, items: next.items, templateId: next.templateId }));
   }
 
   async function toShopping() {
     const lines = shoppingFromPlans(plans!.filter((p) => p.date >= today), foods.byId, people);
-    await replacePlanShopping(lines);
+    if (!(await save(() => replacePlanShopping(lines)))) return;
     toast.show(t('Alışveriş listesi güncellendi: {0} kalem.', lines.length));
     navigate('/alisveris');
   }
@@ -106,7 +116,8 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
         </nav>
       </div>
 
-      {dates[6] >= today && (
+      {blocked && <p className="note info">{t('Bu profilde otomatik öğün planı yapılmaz. Öğünleri kendiniz ekleyebilirsiniz.')}</p>}
+      {dates[6] >= today && !blocked && (
         <details className="explain panel" open={plans.length === 0}>
           <summary>{t('Boş öğünleri önerilerle doldur')}</summary>
           <div className="chips" role="group" aria-label={t('Planlanacak öğünler')} style={{ marginTop: 6 }}>
@@ -117,11 +128,11 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
               </button>
             ))}
           </div>
-          <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 12 }} disabled={types.length === 0} onClick={fill}>
+          <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 12 }} disabled={types.length === 0 || busy} onClick={fill}>
             <IconShuffle /> {t('Planı doldur')}
           </button>
           <p className="hint" style={{ marginTop: 8 }}>
-            {targets?.targets ? t('Porsiyonlar güncel enerji hedefinize göre ayarlanır; tercih ve alerjenleriniz uygulanır.') : t('Enerji hedefiniz olmadığı için tipik porsiyonlar kullanılır; tercih ve alerjenleriniz uygulanır.')}
+            {targets?.targets ? t('Porsiyonlar hedefinize göre ayarlanır.') : t('Hedefiniz yok; bu plan yalnız fikir verir.')}
           </p>
         </details>
       )}
@@ -133,7 +144,8 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
           <section key={date} className="section plan-day" aria-labelledby={`d-${date}`}>
             <div className="section-head">
               <h3 id={`d-${date}`}>{date === today ? t('Bugün, {0}', fmtDateLong(date)) : fmtDateLong(date)}</h3>
-              {list.length > 0 && <span className="meta">{fmtKcal(total)}</span>}
+              {/* Hedefi olmayana toplam, uyulacak bir sınır gibi görünmesin */}
+              {list.length > 0 && targets?.targets && <span className="meta">{fmtKcal(total)}</span>}
               {date >= today && (
                 <a className="icon-btn" href={href(`/ekle?plan=1&tarih=${date}&ogun=ogle`)} aria-label={t('{0} için kendim ekleyeyim', fmtDateLong(date))}>
                   <IconPlus />
@@ -165,7 +177,6 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
       {upcoming.length > 0 && (
         <section className="section" aria-labelledby="shop-h">
           <h2 id="shop-h">{t('Alışveriş listesine aktar')}</h2>
-          <p className="muted" style={{ margin: '4px 0 12px' }}>{t('Bu 7 gündeki yemeklerin malzemeleri toplanır. Tarifi olmayan yemekler olduğu gibi yazılır.')}</p>
           <Stepper label={t('Kaç kişi için?')} value={people} onChange={(v) => setPeople(Math.max(1, Math.round(v)))} step={1} min={1} max={20} />
           <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={toShopping}>
             <IconBasket /> {t('Listeyi hazırla')}
@@ -176,7 +187,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
         </section>
       )}
 
-      <p className="muted" style={{ marginTop: 22 }}>{t('Plan yalnız bir fikirdir; “Yedim” deyene kadar günlüğe yazılmaz.')}</p>
+      <p className="muted" style={{ marginTop: 22 }}>{t('“Yedim” deyene kadar günlüğe yazılmaz.')}</p>
 
       <Sheet open={!!open} title={open ? planTitle(open) : ''} onClose={() => setOpenId(null)}>
         {open && (
@@ -200,13 +211,13 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
                   className="btn btn-primary btn-block"
                   onClick={() => {
                     setOpenId(null);
-                    void eat(open.id, today);
+                    void save(() => eat(open.id, today));
                   }}
                 >
                   <IconCheck /> {t('Yedim, günlüğe ekle')}
                 </button>
               )}
-              {open.date >= today && (
+              {open.date >= today && !blocked && (
                 <button type="button" className="btn btn-secondary btn-block" onClick={() => void swap(open)}>
                   <IconShuffle /> {t('Başka bir öneri getir')}
                 </button>
@@ -220,8 +231,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
                 onClick={async () => {
                   const old = open;
                   setOpenId(null);
-                  await db.plans.delete(old.id);
-                  toast.show(t('Plandan çıkarıldı.'), { actionLabel: t('Geri al'), onAction: () => void db.plans.put(old) });
+                  if (await save(() => db.plans.delete(old.id))) toast.show(t('Plandan çıkarıldı.'), { actionLabel: t('Geri al'), onAction: () => void save(() => db.plans.put(old)) });
                 }}
               >
                 <IconTrash /> {t('Plandan çıkar')}
@@ -239,11 +249,10 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
         onClose={() => setConfirmClear(false)}
         onConfirm={async () => {
           setConfirmClear(false);
-          await db.plans.bulkDelete(plans.map((p) => p.id));
-          toast.show(t('Plan temizlendi.'));
+          if (await save(() => db.plans.bulkDelete(plans.map((p) => p.id)))) toast.show(t('Plan temizlendi.'));
         }}
       >
-        <p>{t('{0} planlanmış öğün silinir. Günlüğünüzdeki öğünlere dokunulmaz.', plans.length)}</p>
+        <p>{t('{0} planlanmış öğün silinir. Günlüğünüz değişmez.', plans.length)}</p>
       </ConfirmSheet>
     </>
   );

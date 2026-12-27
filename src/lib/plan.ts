@@ -13,9 +13,18 @@ import type { Food, FoodCategory, MealItem, MealType, PlannedMeal, ShoppingItem 
  * ilke, MIT; kod burada yeniden yazıldı).
  */
 
-/** Günlük hedefin öğünlere dağılımı; ara öğün planlanmazsa payı boşta kalır, telafi edilmez. */
+/** Günlük hedefin öğünlere dağılımı */
 export const PLAN_SHARE: Record<MealType, number> = { kahvalti: 0.27, ogle: 0.33, aksam: 0.3, ara: 0.1 };
 const REPEAT_GAP_DAYS = 3;
+
+/**
+ * Üç ana öğün de planlanan günde ara öğünün payı üçüne dağılır; yoksa gün toplamı hep hedefin altında kalıyordu.
+ * Eksik öğünü olan günde pay büyümez: planlanmayan öğün başka öğünle telafi edilmez.
+ */
+function shareScale(types: MealType[]): number {
+  const full = (['kahvalti', 'ogle', 'aksam'] as const).every((x) => types.includes(x));
+  return full && !types.includes('ara') ? 1 / (1 - PLAN_SHARE.ara) : 1;
+}
 
 export interface AutoPlanInput extends Prefs {
   dates: string[];
@@ -38,10 +47,11 @@ export function autoPlan(input: AutoPlanInput): NewPlan[] {
   const out: NewPlan[] = [];
   const used: { date: string; main: string }[] = input.existing.filter((p) => p.items.length).map((p) => ({ date: p.date, main: p.items[0].foodId }));
   for (const date of input.dates) {
+    const scale = shareScale([...input.types, ...input.existing.filter((p) => p.date === date).map((p) => p.type)]);
     for (const type of input.types) {
       if (input.existing.some((p) => p.date === date && p.type === type)) continue;
       const pool = suggestionPool(type, input).filter((c) => !input.avoid?.includes(c.template.id));
-      const budget = input.kcalTarget ? input.kcalTarget * PLAN_SHARE[type] : undefined;
+      const budget = input.kcalTarget ? input.kcalTarget * PLAN_SHARE[type] * scale : undefined;
       const best = pool
         .map((c) => {
           const main = c.template.items[0].foodId;

@@ -3,24 +3,26 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Food } from '../lib/types';
 import type { VisionGuess } from '../lib/visionScore';
 import { openChoices, type Part } from '../lib/visionParts';
-import { classifyPhoto, prepareVision, visionMissing, type Progress } from '../lib/vision';
+import { classifyPhoto, visionMissing } from '../lib/vision';
+import { useVisionSetup } from '../lib/visionSetup';
 import type { Spot } from '../lib/visionCrop';
+import { logError } from '../lib/errorLog';
+import { useProfile } from '../hooks/useData';
 import { typicalPortion } from '../data/typical';
 import { describePortion, makeItem, scaleNutrients } from '../lib/portions';
-import { fmt0, fmtKcal } from '../lib/format';
+import { fmtKcal } from '../lib/format';
 import { PETALS } from '../lib/plate';
-import { href } from '../lib/router';
 import { IconCheck, IconChevronRight, IconPlus } from './Icons';
+import { AiDownload } from './AiCard';
 import { Dish } from './Dish';
+import { FitNote } from './FitNote';
 import { Plate } from './Plate';
 
 type State =
   | { kind: 'loading' }
-  | { kind: 'missing'; mb: number }
+  | { kind: 'missing' }
   | { kind: 'done'; guesses: VisionGuess[]; whole?: VisionGuess; parts: Part[]; ms: number }
-  | { kind: 'error'; message: string };
-
-const mb = (b: number) => fmt0(b / 1e6);
+  | { kind: 'error' };
 
 /** Satırın başındaki yuvarlak resim; fotoğraftaki numara köşesinde yazar */
 export function Pic({ mark, children }: { mark?: number; children: ReactNode }) {
@@ -76,19 +78,26 @@ export function VisionSuggestions({
     report.current = onFound;
   });
 
-  const [download, setDownload] = useState<{ progress?: Progress; failed?: boolean }>();
+  const profile = useProfile();
   // İndirme bitince inceleme aynı fotoğrafla yeniden başlar
   const [attempt, setAttempt] = useState(0);
-  const fetchModel = () => {
-    setDownload({});
-    prepareVision((progress) => setDownload({ progress }))
-      .then(() => {
-        setDownload(undefined);
-        setLast(undefined);
-        setAttempt((n) => n + 1);
-      })
-      .catch(() => setDownload({ failed: true }));
-  };
+  const downloaded = useVisionSetup().kind === 'ready';
+  const waiting = state.kind === 'missing';
+  useEffect(() => {
+    if (!downloaded || !waiting) return;
+    setLast(undefined);
+    setAttempt((n) => n + 1);
+  }, [downloaded, waiting]);
+
+  /** Yalnız adı yazan küçük düğme; alerjen ya da tercih uyarısı adın altında */
+  const chip = (f: Food) => (
+    <button key={f.id} type="button" className="chip" aria-pressed={selected.has(f.id)} onClick={() => onToggle(f)}>
+      <span>
+        {f.name}
+        <FitNote food={f} profile={profile} />
+      </span>
+    </button>
+  );
 
   /** Bir öneri satırı; fotoğrafta aynı görünen yemekler (visionTwins) altında küçük düğmelerle sunulur */
   const suggestion = ({ id, twins = [] }: { id: string; twins?: string[] }, mark?: number, part?: Part) => {
@@ -99,11 +108,7 @@ export function VisionSuggestions({
         {row(id, mark, part)}
         <div className="twins">
           <span className="small muted">{t('ya da')}</span>
-          {others.map((f) => (
-            <button key={f.id} type="button" className="chip" aria-pressed={selected.has(f.id)} onClick={() => onToggle(f)}>
-              {f.name}
-            </button>
-          ))}
+          {others.map(chip)}
         </div>
       </div>
     );
@@ -118,13 +123,7 @@ export function VisionSuggestions({
         <Pic mark={mark}>{cut(p)}</Pic>
         <div className="grow">
           <p>{t('Bu hangisi olabilir?')}</p>
-          <div className="twins">
-            {list.map((f) => (
-              <button key={f.id} type="button" className="chip" aria-pressed={selected.has(f.id)} onClick={() => onToggle(f)}>
-                {f.name}
-              </button>
-            ))}
-          </div>
+          <div className="twins">{list.map(chip)}</div>
         </div>
       </div>
     );
@@ -141,6 +140,7 @@ export function VisionSuggestions({
         <span className="grow">
           <span className="name">{f.name}</span>
           <span className="sub num">{describePortion(item)}, {fmtKcal(scaleNutrients(item.per100, item.grams).kcal)}</span>
+          <FitNote food={f} profile={profile} />
         </span>
         <span className="tick" aria-hidden="true">{selected.has(id) ? <IconCheck /> : <IconPlus />}</span>
       </button>
@@ -158,11 +158,11 @@ export function VisionSuggestions({
     const setState = (s: State) => setLast({ blob, spot, state: s });
     // Model yoksa sormadan indirilmez: eski sürümde özelliği açmış kişinin mobil verisi habersiz harcanmasın
     visionMissing()
-      .then(async (mb) => ({ mb, r: mb ? null : await classifyPhoto(blob, spot) }))
-      .then(({ mb, r }) => {
+      .then((mb) => (mb ? null : classifyPhoto(blob, spot)))
+      .then((r) => {
         if (!alive) return;
         if (!r) {
-          setState({ kind: 'missing', mb });
+          setState({ kind: 'missing' });
           return;
         }
         // Tek yiyecek görülüyorsa bütün fotoğrafın önerileri yeterli
@@ -174,12 +174,8 @@ export function VisionSuggestions({
         if (!spot) report.current(blob, parts, r.guesses);
       })
       .catch((e) => {
-        console.warn(t('Görsel model hatası:'), e);
-        if (!alive) return;
-        setState({
-          kind: 'error',
-          message: t('Fotoğraf incelenemedi. Yemeği aşağıdan arayarak ekleyebilirsiniz.'),
-        });
+        void logError(e);
+        if (alive) setState({ kind: 'error' });
       });
     return () => {
       alive = false;
@@ -192,31 +188,19 @@ export function VisionSuggestions({
       {state.kind === 'loading' && (
         <div className="looking">
           <Plate petals={LOOKING} label="">{null}</Plate>
-          <p className="muted" aria-busy="true">{t('Fotoğraf bu cihazda inceleniyor…')}</p>
+          <p className="muted" aria-busy="true">{t('Fotoğraf inceleniyor…')}</p>
         </div>
       )}
       {state.kind === 'missing' && (
         <div className="model-missing">
-          <p>{t('Fotoğrafı inceleyen model bu cihazda yok ya da yenilendi. Yaklaşık {0} MB indirilir, bir kez iner ve sonra çevrimdışı çalışır.', state.mb)}</p>
-          {download?.failed && <p className="error-text" role="alert">{t('Model yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.')}</p>}
-          {download && !download.failed ? (
-            <div role="status">
-              <div className="bar" aria-hidden="true">
-                <span style={{ transform: `scaleX(${download.progress ? Math.min(1, download.progress.loaded / download.progress.total) : 0})` }} />
-              </div>
-              <p className="muted small" style={{ marginTop: 6 }}>
-                {download.progress ? t('{0} / {1} MB indirildi', mb(download.progress.loaded), mb(download.progress.total)) : t('Model hazırlanıyor…')}
-              </p>
-            </div>
-          ) : (
-            <button type="button" className="btn btn-secondary btn-block" onClick={fetchModel}>{t('Modeli indir ({0} MB)', state.mb)}</button>
-          )}
+          <p>{t('Yapay zekânın dosyaları eksik.')}</p>
+          <AiDownload className="btn-secondary btn-block" />
         </div>
       )}
-      {state.kind === 'error' && <p style={{ marginTop: 6 }}>{state.message}</p>}
+      {state.kind === 'error' && <p style={{ marginTop: 6 }}>{t('Fotoğraf incelenemedi. Yemeği aşağıdan arayın.')}</p>}
       {state.kind === 'done' &&
         (state.guesses.length + state.parts.length === 0 ? (
-          <p style={{ marginTop: 6 }}>{spot ? t('Burada katalogdaki bir yemek tanınamadı. Başka bir yere dokunun ya da yemeği aşağıdan arayın.') : t('Fotoğrafta katalogdaki bir yemek tanınamadı. Yemeği aşağıdan arayarak ekleyin.')}</p>
+          <p style={{ marginTop: 6 }}>{spot ? t('Burada yemek tanınamadı. Başka bir yere dokunun ya da aşağıdan arayın.') : t('Yemek tanınamadı. Aşağıdan arayın.')}</p>
         ) : (
           <>
             {state.whole && (
@@ -244,8 +228,7 @@ export function VisionSuggestions({
                 guessList(state.guesses)
               ))}
             <p className="muted small" style={{ marginTop: 10 }}>
-              {t('Tahmindir, yanlış olabilir. Tabağınızda olana dokunun; miktarı ekledikten sonra düzeltirsiniz.')}{' '}
-              <a href={href('/ayarlar/gorsel')}>{t('Doğruluk ölçümü')}</a>
+              {t('Tahmindir, yanlış olabilir. Tabağınızda olana dokunun.')}
             </p>
           </>
         ))}

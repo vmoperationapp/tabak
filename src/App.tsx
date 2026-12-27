@@ -1,13 +1,11 @@
 import { t } from './lib/i18n';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { href, navigate, useRoute } from './lib/router';
-import { MEMBERSHIP_ENABLED } from './lib/membership';
 import { setPendingPhoto } from './lib/pendingPhoto';
 import { useOnline } from './hooks/useData';
 import { useToday } from './hooks/useToday';
-import { useNextMeal } from './hooks/useNextMeal';
-import { useToast } from './components/Toast';
+import { nextMealType } from './hooks/useNextMeal';
 import { IconCamera, IconHistory, IconOffline, IconPlate, IconScale, IconSliders } from './components/Icons';
 import { Scallop } from './components/Plate';
 import { isValidDateKey } from './lib/dates';
@@ -17,9 +15,11 @@ import { HistoryScreen } from './screens/History';
 import { WeightScreen } from './screens/Weight';
 import { SettingsScreen } from './screens/Settings';
 import { NotFound } from './screens/NotFound';
-import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorBoundary, Failed } from './components/ErrorBoundary';
 import { MoveBanner } from './components/MoveBanner';
 import { onOldSite } from './lib/site';
+import { db } from './lib/db';
+import { mealsForDate } from './lib/repo';
 
 const ReportScreen = lazy(() => import('./screens/Report').then((m) => ({ default: m.ReportScreen })));
 const RecipesScreen = lazy(() => import('./screens/Recipes').then((m) => ({ default: m.RecipesScreen })));
@@ -27,8 +27,8 @@ const PlanScreen = lazy(() => import('./screens/Plan').then((m) => ({ default: m
 const ShoppingScreen = lazy(() => import('./screens/Shopping').then((m) => ({ default: m.ShoppingScreen })));
 // Eski adresten kayıt taşıma (docs/yemilo-gecisi.md)
 const MoveScreen = lazy(() => import('./screens/Move').then((m) => ({ default: m.MoveScreen })));
-// Üyelik taslağı: üyelik açılana kadar yalnız geliştirmede görünür
-const MembershipScreen = import.meta.env.DEV || MEMBERSHIP_ENABLED ? lazy(() => import('./screens/Membership').then((m) => ({ default: m.MembershipScreen }))) : null;
+// Üyelik taslağı: `MEMBERSHIP_ENABLED` buraya yazılmaz, derleyici onu eleyemez ve taslak pakete girer (scripts/check-bundle.mjs)
+const MembershipScreen = import.meta.env.DEV ? lazy(() => import('./screens/Membership').then((m) => ({ default: m.MembershipScreen }))) : null;
 // Yapay zekâ test ekranı yalnız `npm run dev` içinde vardır; derlemede bu satır null olur ve dosya pakete girmez (tests/unit/ailab.test.ts)
 const AiLab = import.meta.env.DEV ? lazy(() => import('../dev/ai-lab/AiLab')) : null;
 
@@ -41,30 +41,56 @@ const TABS: { id: Tab; label: string; to: string; Icon: typeof IconPlate }[] = [
   { id: 'ayarlar', label: t('Ayarlar'), to: '/ayarlar', Icon: IconSliders },
 ];
 
+/** Yeni sürüm sayfayı bir kez yeniler; iki yerden haber gelebilir */
+let reloading = false;
+const reload = () => {
+  if (reloading) return;
+  reloading = true;
+  window.location.reload();
+};
+
+/** Veritabanı açılamazsa sorgular ses çıkarmaz ve ekranlar "Yükleniyor…" yazısında kalır; bu yüzden ayrıca bakılır. */
+function useDbFailed(): boolean {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const late = setTimeout(() => setFailed(true), 10_000);
+    const done = (bad: boolean) => {
+      clearTimeout(late);
+      setFailed(bad);
+    };
+    db.open().then(() => done(false), () => done(true));
+    return () => clearTimeout(late);
+  }, []);
+  return failed;
+}
+
 export default function App() {
   const route = useRoute();
   const today = useToday();
   const online = useOnline();
-  const toast = useToast();
+  const dbFailed = useDbFailed();
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
   const {
     needRefresh: [needRefresh],
-    offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW({
+    // Hazır yordam ilk ziyarette sayfayı yenilemez: açılışta denetleyen bir sürüm yoktu
+    onNeedRefresh: () => navigator.serviceWorker.addEventListener('controllerchange', reload),
+    onNeedReload: reload,
     onRegisteredSW(_url, reg) {
       if (reg) setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
     },
   });
 
-  useEffect(() => {
-    if (offlineReady) {
-      toast.show(t('Uygulama çevrimdışı kullanıma hazır.'), { wait: true });
-      setOfflineReady(false);
-    }
-  }, [offlineReady, setOfflineReady, toast]);
+  const update = () => {
+    // Çıkış sorusunda "kal" denmişse yeniden denenebilsin
+    reloading = false;
+    void updateServiceWorker();
+    // Yeni sürüm başka sekmede çoktan devraldıysa haber gelmez
+    setTimeout(reload, 3000);
+  };
 
   // Ekran değişince başa kaydır ve ekran okuyucu için odağı ana içeriğe taşı
   const routeKey = route.path + '?' + route.query.toString();
@@ -158,29 +184,40 @@ export default function App() {
         {!online && (
           <div className="banner offline" role="status">
             <IconOffline />
-            <span className="grow">{t('Çevrimdışısınız. Kayıtlarınız bu cihazda saklanmaya devam ediyor.')}</span>
+            <span className="grow">{t('Çevrimdışısınız. Kayıtlar yine kaydedilir.')}</span>
           </div>
         )}
         {needRefresh && (
           <div className="banner" role="status">
-            <span className="grow">{t('Uygulamanın yeni sürümü hazır.')}</span>
-            <button type="button" className="btn btn-secondary" onClick={() => updateServiceWorker(true)}>{t('Güncelle')}</button>
+            <span className="grow">{t('Yeni sürüm hazır.')}</span>
+            <button type="button" className="btn btn-secondary" onClick={update}>{t('Güncelle')}</button>
           </div>
         )}
-        {onOldSite && first !== 'tasi' && !setup && <MoveBanner />}
+        {onOldSite && first !== 'tasi' && !setup && !dbFailed && (
+          <ErrorBoundary resetKey={routeKey} fallback={null}>
+            <MoveBanner />
+          </ErrorBoundary>
+        )}
         <main id="main" ref={mainRef} tabIndex={-1}>
           <ErrorBoundary resetKey={routeKey}>
-            <Suspense fallback={<p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>}>{screen}</Suspense>
+            {dbFailed ? (
+              <Failed title={t('Kayıtlar açılamadı.')} text={t('Sayfayı yenileyin.')} />
+            ) : (
+              <Suspense fallback={<p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>}>{screen}</Suspense>
+            )}
           </ErrorBoundary>
         </main>
       </div>
-      {tab && <TabBar tab={tab} day={day} today={today} />}
+      {tab && (
+        <ErrorBoundary resetKey={routeKey} fallback={null}>
+          <TabBar tab={tab} day={day} today={today} />
+        </ErrorBoundary>
+      )}
     </>
   );
 }
 
 function TabBar({ tab, day, today }: { tab: Tab; day: string; today: string }) {
-  const next = useNextMeal(day, today);
   const item = ({ id, label, to, Icon }: (typeof TABS)[number]) => (
     <li key={id}>
       <a href={href(to)} aria-current={tab === id ? 'page' : undefined}>
@@ -206,11 +243,13 @@ function TabBar({ tab, day, today }: { tab: Tab; day: string; today: string }) {
               accept="image/*"
               capture="environment"
               aria-label={t('Fotoğrafla öğün ekle')}
-              onChange={(e) => {
+              onChange={async (e) => {
                 const file = e.target.files?.[0];
                 e.target.value = '';
                 if (!file) return;
                 setPendingPhoto(file);
+                // Sekmeler çizilirken veritabanına sorulmaz: okunamazsa alt menü de kaybolurdu
+                const next = nextMealType(await mealsForDate(day).catch(() => []), day === today);
                 navigate(`/ekle?tarih=${day}&ogun=${next}`);
               }}
             />

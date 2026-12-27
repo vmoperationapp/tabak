@@ -3,15 +3,16 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { db } from '../lib/db';
 import { useProfile, useTargets, useCustomFoods, useSetting } from '../hooks/useData';
+import { useSave } from '../hooks/useSave';
 import { href, navigate } from '../lib/router';
-import { fmtDateTime, fmtKcal, fmtMl, parseDecimal } from '../lib/format';
+import { fmt1, fmtDateTime, fmtKcal, fmtMl, parseDecimal } from '../lib/format';
 import { saveProfile, deleteCustomFood } from '../lib/repo';
 import { ALLERGEN_LABELS } from '../data/catalog';
-import { DEFAULT_WATER_ML, SOURCES } from '../lib/nutrition';
+import { DEFAULT_WATER_ML } from '../lib/nutrition';
 import { itemNutrients, makeItem } from '../lib/portions';
 import type { AllergenId, DietChoice, Food, Profile, WaterSettings } from '../lib/types';
 import { DIET_LABELS, dietOf } from '../lib/foodFit';
-import { IconAlert, IconBell, IconBook, IconCamera, IconChevronRight, IconDownload, IconDrop, IconEdit, IconInfo, IconLeaf, IconLock, IconPlus, IconTrash, IconUpload, IconUser } from '../components/Icons';
+import { IconAlert, IconBell, IconBook, IconCamera, IconChart, IconChevronRight, IconDownload, IconDrop, IconEdit, IconInfo, IconLeaf, IconLock, IconPlus, IconTrash, IconUpload, IconUser } from '../components/Icons';
 import { BackHead } from '../components/BackHead';
 import { Dish } from '../components/Dish';
 import { NumberField } from '../components/Fields';
@@ -29,6 +30,11 @@ const RemindersScreen = lazy(() => import('./Reminders').then((m) => ({ default:
 const ErrorLogScreen = lazy(() => import('./ErrorLog').then((m) => ({ default: m.ErrorLogScreen })));
 const PrivacyScreen = lazy(() => import('./Privacy').then((m) => ({ default: m.PrivacyScreen })));
 const BackupScreen = lazy(() => import('./Backup').then((m) => ({ default: m.BackupScreen })));
+const TargetMethod = lazy(() => import('./Info').then((m) => ({ default: m.TargetMethod })));
+const AiInfo = lazy(() => import('./Info').then((m) => ({ default: m.AiInfo })));
+const DataSources = lazy(() => import('./Info').then((m) => ({ default: m.DataSources })));
+
+const INFO = '/ayarlar/bilgi';
 
 export function SettingsScreen({ sub, query, today }: { sub?: string; query: URLSearchParams; today: string }) {
   const profile = useProfile();
@@ -38,7 +44,8 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
     case 'profil':
       return (
         <SubPage title={profile ? t('Profil ve hedefler') : t('Profil oluştur')} back={query.get('ilk') ? '/' : '/ayarlar'}>
-          <ProfileForm key={profile?.updatedAt} profile={profile} first={!!query.get('ilk')} today={today} />
+          {/* key: Kilo ekranı profildeki kiloyu düzenleme anına dokunmadan yeniler; form eski kiloyla açık kalıp onu geri yazmasın */}
+          <ProfileForm key={`${profile?.updatedAt}/${profile?.weightKg}`} profile={profile} first={!!query.get('ilk')} today={today} />
         </SubPage>
       );
     case 'su':
@@ -62,10 +69,8 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
       );
     case 'yedek':
       return (
-        <SubPage title={t('Yedekleme ve veriler')}>
-          <Suspense fallback={<p className="muted">{t('Yükleniyor…')}</p>}>
-            <BackupScreen />
-          </Suspense>
+        <SubPage title={t('Yedekleme ve silme')}>
+          <BackupScreen />
         </SubPage>
       );
     case 'hatirlatici':
@@ -76,28 +81,44 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
       );
     case 'hatalar':
       return (
-        <SubPage title={t('Hata kayıtları')}>
+        <SubPage title={t('Hata kayıtları')} back={INFO}>
           <ErrorLogScreen />
         </SubPage>
       );
     case 'gorsel':
       return (
-        <SubPage title={t('Fotoğraftan öneri ve etiket okuma')}>
+        <SubPage title={t('Yapay zekâ')}>
           <VisionSettings />
         </SubPage>
       );
     case 'gizlilik':
       return (
-        <SubPage title={t('Gizlilik')}>
-          <Suspense fallback={<p className="muted">{t('Yükleniyor…')}</p>}>
-            <PrivacyScreen />
-          </Suspense>
+        <SubPage title={t('Gizlilik')} back={INFO}>
+          <PrivacyScreen />
+        </SubPage>
+      );
+    case 'bilgi':
+      return (
+        <SubPage title={t('Bilgi ve yasal')}>
+          <InfoHome />
         </SubPage>
       );
     case 'hakkinda':
       return (
-        <SubPage title={t('Yöntem ve kaynaklar')}>
-          <About />
+        <SubPage title={t('Hedefler nasıl hesaplanır')} back={INFO}>
+          <TargetMethod />
+        </SubPage>
+      );
+    case 'yapay-zeka':
+      return (
+        <SubPage title={t('Yapay zekâ nasıl çalışır')} back={INFO}>
+          <AiInfo />
+        </SubPage>
+      );
+    case 'kaynaklar':
+      return (
+        <SubPage title={t('Veri kaynakları ve lisanslar')} back={INFO}>
+          <DataSources />
         </SubPage>
       );
     case undefined:
@@ -114,8 +135,8 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
 function SubPage({ title, back = '/ayarlar', children }: { title: string; back?: string; children: React.ReactNode }) {
   return (
     <>
-      <BackHead to={back} toLabel={back === '/' ? t('Bugün') : t('Ayarlar')} title={title} />
-      {children}
+      <BackHead to={back} toLabel={back === '/' ? t('Bugün') : back === INFO ? t('Bilgi ve yasal') : t('Ayarlar')} title={title} />
+      <Suspense fallback={<p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>}>{children}</Suspense>
     </>
   );
 }
@@ -125,7 +146,6 @@ function NeedsProfile({ profile, children }: { profile: Profile | null; children
     return (
       <div className="empty">
         <strong>{t('Önce profil oluşturun.')}</strong>
-        <span>{t('Bu ayarlar profilinizle birlikte saklanır ve yedeklenir.')}</span>
         <a className="btn btn-primary" href={href('/ayarlar/profil')}>{t('Profil oluştur')}</a>
       </div>
     );
@@ -151,20 +171,30 @@ function Row({ to, title, sub, Icon }: { to: string; title: string; sub?: string
   );
 }
 
+const BACKUP_DAYS = 30;
+/** Hiç yedeği olmayana ancak kaybedecek kaydı birikince hatırlatılır */
+const BACKUP_MEALS = 20;
+
+function backupText(last: number | null | undefined, meals: number): string | undefined {
+  if (last === undefined) return undefined;
+  if (last === null ? meals > BACKUP_MEALS : Date.now() - last > BACKUP_DAYS * 864e5) return t('Yedek alma zamanı');
+  return last === null ? t('Henüz yedek alınmadı') : t('Son yedek: {0}', fmtDateTime(last));
+}
+
 function SettingsHome({ profile }: { profile: Profile | null }) {
   const targets = useTargets(profile);
   const foods = useCustomFoods();
   const lastBackup = useSetting<number | null>('lastBackupAt', null);
   const vision = useSetting('visionEnabled', false);
   const labelReading = useSetting('labelReadingEnabled', false);
-  const errors = useLiveQuery(() => db.errors.count(), [], 0) ?? 0;
+  const meals = useLiveQuery(() => db.meals.count(), [], 0) ?? 0;
   const installed = isStandalone();
 
   const targetText = !profile
-    ? t('Henüz profil yok')
+    ? ''
     : targets?.targets
       ? t('{0} hedef {1}', targets.mode === 'manual' ? t('Elle girilen') : t('Tahmini'), fmtKcal(targets.targets.kcal))
-      : t('Otomatik hedef yok; yalnız kayıt');
+      : t('Otomatik hedef yok');
 
   return (
     <>
@@ -177,7 +207,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
         </span>
         <span className="grow">
           <span className="name">{profile ? t('Profil ve hedefler') : t('Profil oluştur')}</span>
-          <span className="sub">{targetText}</span>
+          {targetText && <span className="sub">{targetText}</span>}
         </span>
         <IconChevronRight className="chev" />
       </a>
@@ -188,7 +218,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
           Icon={IconDrop}
           to="/ayarlar/su"
           title={t('Su hedefi')}
-          sub={profile ? `${profile.water.source === 'doctor' ? `${t('Hekim ')}${profile.water.doctorKind === 'max' ? t('sınırı') : t('hedefi')} ` : ''}${fmtMl(profile.water.goalMl)}` : t('Varsayılan {0}', fmtMl(DEFAULT_WATER_ML))}
+          sub={profile ? `${profile.water.source === 'doctor' ? `${t('Hekim ')}${profile.water.doctorKind === 'max' ? t('sınırı') : t('hedefi')} ` : ''}${fmtMl(profile.water.goalMl)}` : fmtMl(DEFAULT_WATER_ML)}
         />
         <Row
           Icon={IconLeaf}
@@ -199,16 +229,16 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
               ? [dietOf(profile) ? DIET_LABELS[dietOf(profile)!][0] : '', profile.noPork ? t('Domuz eti yok') : '', profile.allergens.map((a) => ALLERGEN_LABELS[a]).join(', '), profile.pantry.length ? t('{0} malzeme evde', profile.pantry.length) : '']
                   .filter(Boolean)
                   .join('; ') || t('Belirtilmedi')
-              : t('Öğün önerilerini kişiselleştirir')
+              : undefined
           }
         />
-        <Row Icon={IconBook} to="/ayarlar/yemekler" title={t('Özel yemeklerim')} sub={foods.length ? t('{0} yemek', foods.length) : t('Katalogda olmayan yemekleriniz')} />
+        <Row Icon={IconBook} to="/ayarlar/yemekler" title={t('Özel yemeklerim')} sub={foods.length ? t('{0} yemek', foods.length) : undefined} />
       </ul>
 
       <h2 className="group-h">{t('Uygulama')}</h2>
       <ul className="list">
-        <Row Icon={IconBell} to="/ayarlar/hatirlatici" title={t('Hatırlatıcılar')} sub={__NATIVE__ ? t('Öğün ve su saatleri') : t('Öğün ve su saatleri, takviminiz üzerinden')} />
-        <Row Icon={IconCamera} to="/ayarlar/gorsel" title={t('Fotoğraftan öneri ve etiket okuma')} sub={[vision && t('Fotoğraftan öneri açık'), labelReading && t('Etiket okuma açık')].filter(Boolean).join(', ') || t('Kapalı')} />
+        <Row Icon={IconBell} to="/ayarlar/hatirlatici" title={t('Hatırlatıcılar')} />
+        <Row Icon={IconCamera} to="/ayarlar/gorsel" title={t('Yapay zekâ')} sub={[vision && t('Yemek bulma açık'), labelReading && t('Etiket okuma açık')].filter(Boolean).join(', ') || t('Kapalı')} />
       </ul>
 
       <LanguagePicker />
@@ -216,22 +246,41 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
 
       <h2 className="group-h">{t('Verileriniz')}</h2>
       <ul className="list">
-        <Row Icon={IconDownload} to="/ayarlar/yedek" title={t('Yedekleme, geri yükleme ve silme')} sub={lastBackup ? t('Son yedek: {0}', fmtDateTime(lastBackup)) : t('Henüz yedek alınmadı')} />
-        <Row Icon={IconUpload} to="/tasi" title={onOldSite ? t('Yemilo’ya taşı') : t('Tabak’taki kayıtlarımı getir')} sub={onOldSite ? t('Uygulamanın yeni adresi: ziftbase.com/yemilo') : t('Uygulamayı eski adıyla kullandıysanız')} />
-        <Row Icon={IconLock} to="/ayarlar/gizlilik" title={t('Gizlilik')} sub={t('Ne saklanır, dışarı ne gider')} />
-        <Row Icon={IconInfo} to="/ayarlar/hakkinda" title={t('Yöntem, kaynaklar ve lisanslar')} sub={t('Hesaplar nasıl yapılıyor')} />
-        {errors > 0 && <Row Icon={IconAlert} to="/ayarlar/hatalar" title={t('Hata kayıtları')} sub={t('{0} kayıt, yalnız bu cihazda', errors)} />}
+        <Row Icon={IconDownload} to="/ayarlar/yedek" title={t('Yedekleme ve silme')} sub={backupText(lastBackup, meals)} />
+        <Row Icon={IconUpload} to="/tasi" title={onOldSite ? t('Yemilo’ya taşı') : t('Tabak’taki kayıtlarımı getir')} sub={onOldSite ? 'ziftbase.com/yemilo' : t('Uygulamayı eski adıyla kullandıysanız')} />
       </ul>
 
-      {!installed && !onOldSite && <InstallHelp />}
+      {!installed && !onOldSite && <InstallHelp hasMeals={meals > 0} />}
+
+      <ul className="list section">
+        <Row Icon={IconInfo} to={INFO} title={t('Bilgi ve yasal')} />
+      </ul>
+    </>
+  );
+}
+
+function InfoHome() {
+  const errors = useLiveQuery(() => db.errors.count(), [], 0) ?? 0;
+  return (
+    <>
+      <ul className="list">
+        <Row Icon={IconLock} to="/ayarlar/gizlilik" title={t('Gizlilik')} />
+        <Row Icon={IconChart} to="/ayarlar/hakkinda" title={t('Hedefler nasıl hesaplanır')} />
+        <Row Icon={IconCamera} to="/ayarlar/yapay-zeka" title={t('Yapay zekâ nasıl çalışır')} />
+        <Row Icon={IconBook} to="/ayarlar/kaynaklar" title={t('Veri kaynakları ve lisanslar')} />
+        <Row Icon={IconAlert} to="/ayarlar/hatalar" title={t('Hata kayıtları')} sub={errors > 0 ? t('{0} kayıt', errors) : undefined} />
+      </ul>
+      <p className="muted small" style={{ marginTop: 18 }}>
+        {t('Yemilo sürüm {0}', __APP_VERSION__)}, <a href="https://ziftbase.com/" target="_blank" rel="noreferrer noopener">ziftbase.com</a>
+      </p>
     </>
   );
 }
 
 const THEMES: { id: ThemeChoice; label: string }[] = [
   { id: 'system', label: t('Cihaz ayarı') },
-  { id: 'light', label: t('Açık') },
-  { id: 'dark', label: t('Koyu') },
+  { id: 'light', label: t('Açık tema') },
+  { id: 'dark', label: t('Koyu tema') },
 ];
 
 const LANGS: { id: Lang; label: string }[] = [
@@ -293,7 +342,10 @@ if (typeof window !== 'undefined') {
   });
 }
 
-function InstallHelp() {
+/** iPad masaüstü kipinde kendini Mac diye tanıtır */
+const IOS = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+
+function InstallHelp({ hasMeals }: { hasMeals: boolean }) {
   const [canPrompt, setCanPrompt] = useState(!!deferredPrompt);
   useEffect(() => {
     const on = () => setCanPrompt(true);
@@ -304,8 +356,7 @@ function InstallHelp() {
     <section className="section" aria-labelledby="install-h">
       <h2 id="install-h" style={{ marginBottom: 10 }}>{t('Ana ekrana ekleyin')}</h2>
       <div className="panel prose">
-        <p>{t('Ana ekrana eklenen uygulama tam ekran açılır, çevrimdışı çalışır ve iPhone’da verilerinizin tarayıcı tarafından silinme riskini azaltır.')}</p>
-        {canPrompt && (
+        {canPrompt ? (
           <button
             type="button"
             className="btn btn-primary"
@@ -315,11 +366,11 @@ function InstallHelp() {
               setCanPrompt(false);
             }}
           >{t('Uygulamayı yükle')}</button>
+        ) : (
+          <p>{IOS ? t('Safari’de Paylaş’a (görünmüyorsa ⋯ içinde), sonra “Ana Ekrana Ekle”ye dokunun.') : t('Tarayıcının ⋮ menüsünden “Ana ekrana ekle”yi seçin.')}</p>
         )}
-        <p>
-          <strong>iPhone (Safari):</strong>{' '}{t('Alttaki Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin.')}</p>
-        <p>
-          <strong>Android (Chrome):</strong>{' '}{t('Sağ üstteki ⋮ menüsünden “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seçin.')}</p>
+        {/* iPhone ana ekrandaki uygulamaya ayrı kayıt alanı verir */}
+        {IOS && hasMeals && <p>{t('Oradaki uygulama boş açılır: önce yedek alın, sonra orada yükleyin.')}</p>}
       </div>
     </section>
   );
@@ -327,6 +378,7 @@ function InstallHelp() {
 
 function WaterSettingsForm({ profile }: { profile: Profile }) {
   const toast = useToast();
+  const save = useSave();
   const [goal, setGoal] = useState(String(profile.water.goalMl));
   const [source, setSource] = useState<WaterSettings['source']>(profile.water.source);
   const [kind, setKind] = useState<'min' | 'max'>(profile.water.doctorKind ?? 'min');
@@ -336,11 +388,12 @@ function WaterSettingsForm({ profile }: { profile: Profile }) {
     e.preventDefault();
     const v = parseDecimal(goal);
     if (!(v >= 250 && v <= 8000)) {
-      setError(t('250 ile 8.000 ml arasında bir değer girin.'));
+      // "2" ya da "1,5" yazan litre düşünmüştür
+      setError(v >= 0.25 && v <= 8 ? t('Miktarı ml yazın: {0} litre = {1}.', fmt1(v), fmtMl(v * 1000)) : t('250 ile 8.000 ml arasında bir değer girin.'));
       return;
     }
     const { id: _i, createdAt: _c, updatedAt: _u, ...rest } = profile;
-    await saveProfile({ ...rest, createdAt: profile.createdAt, water: { goalMl: Math.round(v), source, doctorKind: source === 'doctor' ? kind : undefined } });
+    if (!(await save(() => saveProfile({ ...rest, createdAt: profile.createdAt, water: { goalMl: Math.round(v), source, doctorKind: source === 'doctor' ? kind : undefined } })))) return;
     toast.show(t('Su hedefi kaydedildi.'));
     navigate('/ayarlar');
   }
@@ -377,15 +430,10 @@ function WaterSettingsForm({ profile }: { profile: Profile }) {
         </fieldset>
       )}
       <NumberField name="water-goal" label={t('Günlük miktar')} unit="ml" value={goal} onChange={(v) => { setGoal(v); setError(undefined); }} inputMode="numeric" error={error} />
-      {source === 'self' ? (
+      {source === 'self' && (
         <p className="note" style={{ marginTop: 12 }}>
           <IconInfo />
-          <span>{t('Genel başvuru değeri: EFSA’ya göre yetişkinlerde yiyeceklerden gelen dahil günlük toplam su alımı kadınlarda yaklaşık 2,0 L, erkeklerde 2,5 L’dir. Hastalığınız varsa hekiminizin önerisini kullanın.')}</span>
-        </p>
-      ) : (
-        <p className="note" style={{ marginTop: 12 }}>
-          <IconInfo />
-          <span>{t('Uygulama hekim hedefinizi değiştirmez ve buna dair öneri üretmez; yalnızca kayıtlarınızı bu değerle karşılaştırır.')}</span>
+          <span>{t('Genel değer, yiyecekler dahil günde 2–2,5 litredir (EFSA). Hastalığınız varsa hekiminize danışın.')}</span>
         </p>
       )}
       <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }}>{t('Su hedefini kaydet')}</button>
@@ -400,6 +448,7 @@ function PreferencesForm({ profile }: { profile: Profile }) {
   const [allergens, setAllergens] = useState<AllergenId[]>(profile.allergens);
   const [pantry, setPantry] = useState<string[]>(profile.pantry);
   const [item, setItem] = useState('');
+  const write = useSave();
 
   function addPantry() {
     const parts = item
@@ -413,15 +462,14 @@ function PreferencesForm({ profile }: { profile: Profile }) {
 
   async function save() {
     const { id: _i, createdAt: _c, updatedAt: _u, diet: _d, ...rest } = profile;
-    await saveProfile({ ...rest, createdAt: profile.createdAt, vegetarian: diet === 'vejetaryen' || diet === 'vegan', ...(diet ? { diet } : {}), noPork, allergens, pantry });
+    if (!(await write(() => saveProfile({ ...rest, createdAt: profile.createdAt, vegetarian: diet === 'vejetaryen' || diet === 'vegan', ...(diet ? { diet } : {}), noPork, allergens, pantry })))) return;
     toast.show(t('Tercihler kaydedildi.'));
     navigate('/ayarlar');
   }
 
   return (
     <>
-      <p className="muted">{t('Bu bilgiler önerilerde, haftalık planda, tariflerde ve yemek aramasındaki uyarılarda kullanılır; cihazınızdan çıkmaz.')}</p>
-      <fieldset style={{ marginTop: 16 }}>
+      <fieldset style={{ marginTop: 0 }}>
         <legend>{t('Beslenme biçimi')}</legend>
         <div className="choices">
           {([undefined, 'balik', 'vejetaryen', 'vegan'] as const).map((d) => (
@@ -439,7 +487,7 @@ function PreferencesForm({ profile }: { profile: Profile }) {
         <input type="checkbox" name="no-pork" checked={noPork} onChange={(e) => setNoPork(e.target.checked)} />
         <span className="text">
           <strong>{t('Domuz eti yemem')}</strong>
-          <span>{t('İçeren ya da içerebilecek yemekler önerilmez, aramada işaretlenir. Etin helal kesim olup olmadığını uygulama bilemez.')}</span>
+          <span>{t('İçerebilecek yemekler önerilmez. Helal kesim bilgisi yoktur.')}</span>
         </span>
       </label>
 
@@ -462,13 +510,13 @@ function PreferencesForm({ profile }: { profile: Profile }) {
         </div>
         <p className="note warn" style={{ marginTop: 10 }}>
           <IconInfo />
-          <span>{t('Katalogdaki alerjen bilgisi tipik tariflere göredir; ciddi alerjiniz varsa her yemeğin içeriğini ayrıca kontrol edin.')}</span>
+          <span>{t('Uyarılar tipik tariflere göredir, kabuklu deniz ürünlerini kapsamaz. Alerjiniz varsa içeriği kontrol edin.')}</span>
         </p>
       </fieldset>
 
       <section className="section" aria-labelledby="pantry-h">
         <h2 id="pantry-h">{t('Evdeki malzemeler')}</h2>
-        <p className="hint" style={{ marginTop: 4 }}>{t('Önerilerde bu malzemeleri kullanan tabaklar öne çıkar. Virgülle birden fazla yazabilirsiniz.')}</p>
+        <p className="hint" style={{ marginTop: 4 }}>{t('Bunları kullanan yemekler öne çıkar.')}</p>
         <form
           className="inline-form"
           style={{ marginTop: 10 }}
@@ -506,19 +554,18 @@ function PreferencesForm({ profile }: { profile: Profile }) {
 function CustomFoods() {
   const foods = useCustomFoods();
   const toast = useToast();
+  const save = useSave();
   const [editing, setEditing] = useState<Food | null>(null);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<Food | null>(null);
 
   return (
     <>
-      <p className="muted">{t('Katalogda olmayan yemekleriniz. Silmek, bu yemekle daha önce kaydettiğiniz öğünleri değiştirmez.')}</p>
-      <button type="button" className="btn btn-primary btn-block" style={{ margin: '14px 0' }} onClick={() => setAdding(true)}>
+      <button type="button" className="btn btn-primary btn-block" style={{ margin: '0 0 14px' }} onClick={() => setAdding(true)}>
         <IconPlus />{' '}{t('Özel yemek ekle')}</button>
       {foods.length === 0 ? (
         <div className="empty">
           <strong>{t('Henüz özel yemeğiniz yok.')}</strong>
-          <span>{t('Paket etiketinden ya da tarifinizden değerleri girerek ekleyebilirsiniz.')}</span>
         </div>
       ) : (
         <ul className="list">
@@ -569,80 +616,12 @@ function CustomFoods() {
         onConfirm={async () => {
           if (!deleting) return;
           const f = deleting;
-          await deleteCustomFood(f.id);
           setDeleting(null);
-          toast.show(t('{0} silindi.', f.name));
+          if (await save(() => deleteCustomFood(f.id))) toast.show(t('{0} silindi.', f.name));
         }}
       >
-        <p>{t('“{0}” aramada artık çıkmaz. Önceki öğünlerinizdeki kayıtlar aynen kalır.', deleting?.name ?? '')}</p>
+        <p>{t('“{0}” aramada artık çıkmaz. Önceki öğünleriniz değişmez.', deleting?.name ?? '')}</p>
       </ConfirmSheet>
     </>
-  );
-}
-
-/** Özet; metinlerin tamamını scripts/build-licenses.mjs üretir */
-const COMPONENTS = [
-  ['React, Zod, ONNX Runtime Web, zxing-wasm, barcode-detector, Workbox', 'MIT'],
-  ['Dexie, Transformers.js', 'Apache-2.0'],
-  [t('Görsel model SigLIP (Google)'), 'Apache-2.0'],
-  [t('Etiket okuma modelleri PP-OCRv5 ve PP-OCRv6 (PaddleOCR)'), 'Apache-2.0'],
-  ['Manrope, Young Serif', 'SIL OFL 1.1'],
-  [t('Örnek yemek fotoğrafları (Wikimedia Commons)'), t('CC0, CC BY ve CC BY-SA; yazarları lisans dosyasında')],
-  [t('USDA FoodData Central verisi'), t('kamu malı (CC0)')],
-  [t('Open Food Facts verisi'), 'ODbL 1.0'],
-];
-
-function About() {
-  return (
-    <div className="prose">
-      <section className="prose">
-        <h2>{t('Hedefler nasıl hesaplanıyor?')}</h2>
-        <ul>
-          <li>{t('Bazal metabolizma hızı Mifflin–St Jeor denklemiyle hesaplanır: 10 × kilo + 6,25 × boy − 5 × yaş, kadınlarda −161, erkeklerde +5. Cinsiyet belirtilmezse −78 kullanılır.')}</li>
-          <li>{t('Toplam harcama, bazal değer ile aktivite katsayısının (1,2–1,9) çarpımıdır.')}</li>
-          <li>{t('Kilo vermede haftalık 0,25 veya 0,5 kg için 1 kg ≈ 7.700 kcal varsayımıyla günlük açık hesaplanır. Açık toplam harcamanın %25’ini geçmez; hedef kadınlarda 1.200, erkeklerde 1.500 kcal’nin altına indirilmez. Vücut kitle indeksi 18,5’in altındaysa açık uygulanmaz.')}</li>
-          <li>{t('Protein kilogram başına 1,0 g (koruma) veya 1,2 g (kilo verme) alınır ve enerjinin %15–30’u ile sınırlanır; yağ enerjinin %30’u, karbonhidrat kalan kısımdır.')}</li>
-          <li>{t('18 yaş altı, hamilelik veya emzirme, yeme bozukluğu öyküsü ya da özel tıbbi beslenme gereksinimi bildirildiğinde otomatik hedef ve kalori açığı üretilmez. Uzmanınızın verdiği hedefleri elle girebilirsiniz.')}</li>
-        </ul>
-        <p className="note">
-          <IconInfo />
-          <span>{t('Tüm hesaplar yaklaşıktır ve tıbbi tavsiye değildir. Denklemler ortalamaya dayanır; birkaç haftalık eğiliminize göre hedefi uzmanınızla ayarlayın.')}</span>
-        </p>
-      </section>
-
-      <section className="prose">
-        <h2>{t('Yemek kataloğu')}</h2>
-        <p>{t('Lif, vitamin ve mineraller USDA kayıtlarından gelir; ev yemeklerinde tarifteki malzemelerden hesaplanır ve pişirmede C vitamininin %40’ının, folatın %30’unun kaybolduğu varsayılır. Karşılığı bulunamayan yemekte değer boş bırakılır, sıfır sayılmaz.')}</p>
-        <p>{t('Katalogdaki değerler 100 g yenebilir kısım için yaklaşık değerlerdir. Standart ev tarifleri ile genel besin bileşim tablolarından (USDA FoodData Central, TürKomp gibi) derlenmiş tahminlerdir; laboratuvar ölçümü değildir. Ev tarifleri yağ miktarı ve porsiyona göre %20–30 farklı olabilir. Ev ölçüsü gramajları (kase, dilim, kaşık) her yemekte varsayım olarak gösterilir.')}</p>
-      </section>
-
-      <section className="prose">
-        <h2>{t('Kaynaklar')}</h2>
-        <ol>
-          {SOURCES.map((s) => (
-            <li key={s.url}>
-              <a href={s.url} target="_blank" rel="noreferrer noopener">
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="prose">
-        <h2>{t('Açık kaynak bileşenler')}</h2>
-        <ul>
-          {COMPONENTS.map(([name, license]) => (
-            <li key={name}>{`${name}: ${license}`}</li>
-          ))}
-        </ul>
-        <p>
-          <a href="./lisanslar.txt" target="_blank" rel="noopener">{t('Lisans metinlerinin tamamı')}</a>
-        </p>
-      </section>
-      <p className="muted small">
-        {t('Yemilo sürüm {0}', __APP_VERSION__)}. {t('Yemilo bir Zift Base ürünüdür:')} <a href="https://ziftbase.com/" target="_blank" rel="noreferrer noopener">ziftbase.com</a>
-      </p>
-    </div>
   );
 }

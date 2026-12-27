@@ -131,6 +131,8 @@ export interface PlannedMeal {
   /** Hazır şablondan geldiyse adı seçili dilde gösterilebilsin diye */
   templateId?: string;
   createdAt: number;
+  /** Elle düzenlendiği an; 1.8.0 ve öncesinde yazılmaz */
+  updatedAt?: number;
 }
 
 export interface ShoppingItem {

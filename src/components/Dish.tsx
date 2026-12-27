@@ -11,14 +11,15 @@ const size = (d: number) => ({ '--d': `${d}px` }) as CSSProperties;
  * görüntüsü KULLANILMAZ; boş tabakta adının ilk harfi durur. Süstür: adı yanında hep yazar, bu yüzden ekran okuyucuya gizlidir.
  */
 export function Dish({ id, name, d = 56 }: { id: string; name: string; d?: number }) {
-  if (!PHOTO_IDS.has(id))
+  const [failed, setFailed] = useState(false);
+  if (failed || !PHOTO_IDS.has(id))
     return (
       // Harf CSS'le yazılır: düğme ve satır metnine karışmasın
       <span className="dish blank" style={size(d)} data-letter={name.trim().charAt(0).toLocaleUpperCase('tr')} aria-hidden="true" />
     );
   return (
     <span className="dish" style={size(d)} aria-hidden="true">
-      <img src={`${BASE}${id}.webp`} alt="" width={d} height={d} loading="lazy" decoding="async" />
+      <img src={`${BASE}${id}.webp`} alt="" width={d} height={d} loading="lazy" decoding="async" onError={() => setFailed(true)} />
     </span>
   );
 }
@@ -38,10 +39,11 @@ export function DishStack({ items, d = 56, max = 3 }: { items: Pick<MealItem, 'f
 
 export const hasLargePhoto = (id: string): boolean => LARGE_PHOTO_IDS.has(id);
 
-/** Büyük örnek fotoğraf; ilk açılışta iner. Çevrimdışıyken henüz inmemişse her zaman cihazda olan küçüğü gösterilir. */
+/** Büyük örnek fotoğraf; ilk açılışta iner. İnene kadar ve inemezse her zaman cihazda olan küçüğü görünür. */
 export function LargePhoto({ id, className, lazy }: { id: string; className?: string; lazy?: boolean }) {
   const [failed, setFailed] = useState(false);
-  return <img className={className} src={`${BASE}${failed ? '' : 'b/'}${id}.webp`} alt="" width={720} height={720} loading={lazy ? 'lazy' : undefined} decoding="async" onError={() => setFailed(true)} />;
+  const behind = { backgroundImage: `url(${BASE}${id}.webp)`, backgroundSize: 'cover' };
+  return <img className={className} style={behind} src={`${BASE}${failed ? '' : 'b/'}${id}.webp`} alt="" width={720} height={720} loading={lazy ? 'lazy' : undefined} decoding="async" onError={() => setFailed(true)} />;
 }
 
 /** Yemeğin fotoğraftaki yeri: kullanıcının kendi fotoğrafından yuvarlak kesit */
