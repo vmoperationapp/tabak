@@ -1,11 +1,11 @@
 # iOS ve Android uygulaması
 
-Durum (26 Aralık 2026, 1.6.0): **iki uygulama da derleniyor ve sanal telefonda çalışıyor.** Android deneme APK'sı ve iPhone simülatör sürümü GitHub Actions'ta
+Durum (27 Aralık 2026, 1.7.0): **iki uygulama da derleniyor ve sanal telefonda çalışıyor.** Android deneme APK'sı ve iPhone simülatör sürümü GitHub Actions'ta
 ücretsiz üretiliyor. **Gerçek telefonda hiç denenmedi, mağazaya gönderilmedi, imzalı sürüm yok.**
 
 ## Sanal telefonda denenenler
 
-Android 15 öykünücüsü (Pixel, x86_64; [çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/51993711680)), gerçek APK, `tests/native/android.mjs`: **11 denemenin 11'i geçti.**
+Android 15 öykünücüsü (Pixel, x86_64; [çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/52083767074)), gerçek APK, `tests/native/android.mjs`: **12 denemenin 12'si geçti.**
 
 | Deneme | Sonuç |
 |---|---|
@@ -14,17 +14,30 @@ Android 15 öykünücüsü (Pixel, x86_64; [çalıştırma](https://github.com/v
 | Kamera düğmesi telefonun kamerasını açıyor, çekilen fotoğraf öğüne geliyor | ✅ |
 | Galeri düğmesi sistemin fotoğraf seçicisini açıyor | ✅ |
 | Barkod ekranında canlı kamera görüntüsü (480×640) | ✅ Gerçek bir barkod okutulmadı |
-| Fotoğraf modeli paketten yükleniyor, fotoğrafı inceliyor | ✅ 7–10 sn; öykünücü süresi, telefon hızı değildir |
+| Fotoğraf modeli paketten yükleniyor, fotoğrafı inceliyor | ✅ 6–14 sn; öykünücü süresi, telefon hızı değildir |
 | Hatırlatıcı bildirimi, uygulama kapalıyken saatinde | ✅ |
 | Health Connect izin ekranı açılıyor; izin yoksa kilo uydurulmuyor | ✅ Gerçek kilo verisiyle denenmedi |
 | Yedek dosyası paylaşım menüsüne veriliyor | ✅ |
+| Sayfayı çizen süreç bilerek çökertilince uygulama açık kalıyor, kayıt ekranda | ✅ |
 | Çökme | Yok |
 
 iPhone simülatörü (`tests/native/ios.yaml`, Maestro): iPhone 17 Pro, iOS 26.5'te açılış, profilsiz başlama, Bugün, öğün ekleme ekranı ve kapatıp
-açınca kaydın durması geçti ([çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/51993711680)). Kamera, bildirim ve Sağlık simülatörde denenmedi.
+açınca kaydın durması geçti ([çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/52080542530)). Kamera, bildirim ve Sağlık simülatörde denenmedi.
 
 Öykünücünün yakaladığı iki uygulama hatası düzeltildi: Android 11 ve sonrasında "Fotoğraf çek" kamera yerine galeriyi açıyordu (manifestte `queries` eksikti);
 hatırlatıcı kurulurken telefonun "Alarmlar ve hatırlatıcılar" ayar ekranı açılıyordu. İki başarısız deneme ise uygulamadan değil, sınama betiğinin yanlış düğmeyi aramasındandı.
+
+## Açık kalan soru: sayfa sürecinin nadiren kapanması
+
+1.7.0'ın ilk Android denemesinde ([çalıştırma](https://github.com/vmoperationapp/tabak/actions/runs/52080542530)) galeri adımında WebView'in sayfayı çizen süreci kapandı, uygulama yeniden açıldı ve kalan
+beş adım düştü. Aynı günlük satırı 1.6.0'ın "geçti" sayılan iki denemesinde de vardı (yedek paylaşma adımında); test o zaman buna bakmıyordu.
+
+- **Neden bulunamadı.** Sonraki sekiz tam denemede ve iki sürümde toplam 200 kez başka uygulamaya geçip dönmede kendiliğinden bir daha olmadı.
+- Bellek değil: iki sürüm neredeyse aynı belleği kullanıyor (sayfa 61–91 MB), öykünücüde 1,6 GB'tan fazla boş yer vardı.
+- **Sonucu düzeltildi:** süreç kapanınca Android bütün uygulamayı kapatıyordu. `MainActivity` artık ekranı yeniden kuruyor (10 saniye içinde ikinci kez olursa Android'in
+  davranışına bırakır). Süreç bilerek çökertildiğinde düzeltmesiz sürüm kapandı ([karşı deneme](https://github.com/vmoperationapp/tabak/actions/runs/52083773083)), düzeltmeli sürüm iki denemede de açık kaldı.
+- Kaydedilmemiş öğün bu durumda kaybolur; kaydedilenler durur.
+- Test artık habersiz her kapanmayı başarısız sayar ve `sistem.txt` günlüğünü saklar; yeniden olursa neden oradan okunur.
 
 ## Gerçek telefonda bakılması gerekenler
 

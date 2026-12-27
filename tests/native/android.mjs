@@ -259,6 +259,9 @@ await step('Çökme yok', async () => {
   const log = execFileSync('adb', ['logcat', '-d', '-s', 'AndroidRuntime:E', 'chromium:E', 'Capacitor/Console:E'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   writeFileSync(join(out, 'logcat.txt'), log);
   if (/FATAL EXCEPTION[\s\S]{0,300}tabak/.test(log)) throw new Error(log.match(/FATAL EXCEPTION[\s\S]{0,400}/)[0]);
+  // Yerel (C++) çökmeler Java günlüğünde görünmez; sistem onları am_crash olayıyla yazar
+  const crash = execFileSync('adb', ['logcat', '-d', '-b', 'all'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').find((l) => l.includes('am_crash') && l.includes(PKG));
+  if (crash) throw new Error(crash);
 });
 
 // Süreç kapanırsa nedeni (bellek, çökme, sistem) buradan okunur; öykünücüde yalnız sentetik veri vardır

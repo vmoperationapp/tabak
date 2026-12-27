@@ -129,10 +129,14 @@ Test turu: tür denetimi temiz, birim testleri 379/379, tarayıcı testleri 112 
   yemek fotoğrafları geldi. Veritabanı şeması değişmedi.
 - Bir test değişti: boş plan ekranında artık kayıt düğmesi hiç görünmüyor; testte bunun yerine düğmenin olmadığı ve plan düzenlerken boşaltılırsa uyarının çıktığı denetleniyor.
 - Fotoğraf tanıma modeli ve ölçümleri değişmedi, yeniden ölçülmedi.
+- **Canlı site:** yayındaki 1.6.0 deneme kayıtlarıyla açık tutulup 1.7.0'a güncellendi; 99 öğün, 135 su, 20 kilo kaydı, plan, favori ve profil aynı kaldı. Chromium'da çevrimdışı açıldı,
+  iki tarayıcıda da fotoğraflar eksiksiz geldi, başka siteye istek gitmedi.
+- Telefon uygulaması (yayınlanmadı): iPhone simülatörü geçti; Android öykünücüsü ilk denemede 6/11, düzeltmeden sonra iki denemede 12/12 (`docs/native.md`).
 
 ## 1.7.0'da bulunup düzeltilen hatalar
 
 - "Profilsiz başla"ya dokunup hemen başka ekrana geçen kişi Bugün'e geri atılabiliyordu (eski sürümlerde de vardı).
+- Yalnız Android uygulamasında, yayına çıkmadan: sayfayı çizen süreç kapanınca bütün uygulama kapanıyordu; artık ekran yeniden kuruluyor. Sürecin neden nadiren kapandığı bulunamadı.
 - "Bu hangisi olabilir?" sorusu tabakta zaten adıyla bulunan yemeği yeniden seçenek gösteriyordu.
 - Miktar yazısında iki parantez arka arkaya geliyordu: "1 porsiyon (6 adet) (180 g)".
 
