@@ -33,7 +33,7 @@ const deed = (l) => { const m = /^CC BY(-SA)? (\d\.\d)/.exec(l); return m ? `htt
 
 const line = '='.repeat(78);
 writeFileSync('public/lisanslar.txt', [
-  'Tabak: açık kaynak bileşenler ve lisansları / open source components and licences',
+  'Yemilo: açık kaynak bileşenler ve lisansları / open source components and licences',
   '',
   ...rows,
   '',

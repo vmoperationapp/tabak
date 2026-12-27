@@ -1,4 +1,4 @@
-Tabak: açık kaynak bileşenler ve lisansları / open source components and licences
+Yemilo: açık kaynak bileşenler ve lisansları / open source components and licences
 
 @fontsource-variable/manrope 6.0.0: OFL-1.1
 @fontsource/young-serif 6.0.0: OFL-1.1

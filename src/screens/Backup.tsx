@@ -97,7 +97,7 @@ export function BackupScreen() {
       setExportErrors(null);
       const name = locking ? backupFileName(b).replace('.json', '-sifreli.json') : backupFileName(b);
       const body = locking ? await encryptText(json, password, b.exportedAt) : json;
-      await saveFile(new File([body], name, { type: 'application/json' }), { share, title: t('Tabak yedeği') });
+      await saveFile(new File([body], name, { type: 'application/json' }), { share, title: t('Yemilo yedeği') });
       setPassword('');
       setPasswordAgain('');
       if (personal) await setSetting('lastBackupAt', Date.now());
@@ -172,7 +172,7 @@ export function BackupScreen() {
     setDeleteOpen(false);
     setDeleteText('');
     setBusy(false);
-    toast.show(t('Bu cihazdaki tüm Tabak verileri silindi.'));
+    toast.show(t('Bu cihazdaki tüm Yemilo verileri silindi.'));
     navigate('/');
   }
 

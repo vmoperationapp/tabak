@@ -18,11 +18,15 @@ import { WeightScreen } from './screens/Weight';
 import { SettingsScreen } from './screens/Settings';
 import { NotFound } from './screens/NotFound';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { MoveBanner } from './components/MoveBanner';
+import { onOldSite } from './lib/site';
 
 const ReportScreen = lazy(() => import('./screens/Report').then((m) => ({ default: m.ReportScreen })));
 const RecipesScreen = lazy(() => import('./screens/Recipes').then((m) => ({ default: m.RecipesScreen })));
 const PlanScreen = lazy(() => import('./screens/Plan').then((m) => ({ default: m.PlanScreen })));
 const ShoppingScreen = lazy(() => import('./screens/Shopping').then((m) => ({ default: m.ShoppingScreen })));
+// Eski adresten kayıt taşıma (docs/yemilo-gecisi.md)
+const MoveScreen = lazy(() => import('./screens/Move').then((m) => ({ default: m.MoveScreen })));
 // Üyelik taslağı: üyelik açılana kadar yalnız geliştirmede görünür
 const MembershipScreen = import.meta.env.DEV || MEMBERSHIP_ENABLED ? lazy(() => import('./screens/Membership').then((m) => ({ default: m.MembershipScreen }))) : null;
 // Yapay zekâ test ekranı yalnız `npm run dev` içinde vardır; derlemede bu satır null olur ve dosya pakete girmez (tests/unit/ailab.test.ts)
@@ -128,6 +132,10 @@ export default function App() {
       screen = <SettingsScreen sub={second} query={route.query} today={today} />;
       tab = setup ? null : 'ayarlar';
       break;
+    case 'tasi':
+      screen = <MoveScreen />;
+      tab = null;
+      break;
     case 'uyelik':
       screen = MembershipScreen ? <MembershipScreen /> : <NotFound />;
       tab = 'ayarlar';
@@ -159,6 +167,7 @@ export default function App() {
             <button type="button" className="btn btn-secondary" onClick={() => updateServiceWorker(true)}>{t('Güncelle')}</button>
           </div>
         )}
+        {onOldSite && first !== 'tasi' && !setup && <MoveBanner />}
         <main id="main" ref={mainRef} tabIndex={-1}>
           <ErrorBoundary resetKey={routeKey}>
             <Suspense fallback={<p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>}>{screen}</Suspense>

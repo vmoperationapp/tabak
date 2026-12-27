@@ -18,7 +18,7 @@ test('yedek: indir → tümünü sil → doğrula → geri yükle', async ({ pag
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Yedeği indir' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^tabak-yedek-tam-fotografsiz-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^yemilo-yedek-tam-fotografsiz-\d{4}-\d{2}-\d{2}\.json$/);
   const file = testInfo.outputPath('yedek.json');
   await download.saveAs(file);
   const json = JSON.parse(await readFile(file, 'utf8'));
@@ -65,7 +65,7 @@ test('bozuk veya yabancı yedek mevcut kayıtları bozmaz', async ({ page }) => 
   await expect(page.getByRole('alert')).toContainText('geçerli bir JSON değil');
 
   await input.setInputFiles({ name: 'baska.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ foo: 1 })) });
-  await expect(page.getByRole('alert')).toContainText('Tabak yedeği değil');
+  await expect(page.getByRole('alert')).toContainText('Yemilo yedeği değil');
 
   const bad = {
     format: 'tabak-yedek',

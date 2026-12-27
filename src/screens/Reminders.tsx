@@ -22,7 +22,7 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
   async function toCalendar() {
     try {
       await setSetting('reminders', r);
-      await saveFile(new File([buildIcs(events, today)], 'tabak-hatirlatici.ics', { type: 'text/calendar;charset=utf-8' }));
+      await saveFile(new File([buildIcs(events, today)], 'yemilo-hatirlatici.ics', { type: 'text/calendar;charset=utf-8' }));
       toast.show(t('Takvim dosyası hazırlandı. Açıp takviminize ekleyin.'));
     } catch {
       toast.show(t('Takvim dosyası oluşturulamadı. Tekrar deneyin.'));
@@ -34,7 +34,7 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
     try {
       const { scheduleReminders } = await import('../lib/native');
       const ok = await scheduleReminders(events, t('Öğün ve su hatırlatıcıları'));
-      if (!ok) return toast.show(t('Bildirim izni kapalı. Telefon ayarlarından Tabak için bildirimleri açın.'));
+      if (!ok) return toast.show(t('Bildirim izni kapalı. Telefon ayarlarından Yemilo için bildirimleri açın.'));
       await setSetting('reminders', r);
       toast.show(events.length ? t('{0} hatırlatıcı kuruldu.', events.length) : t('Hatırlatıcılar kapatıldı.'));
     } catch {
@@ -88,7 +88,7 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
       )}
       {!__NATIVE__ && <p className="note" style={{ marginTop: 14 }}>
         <IconInfo />
-        <span>{t('iPhone’da dosyaya dokununca “Tümünü Ekle” çıkar. Android’de indirilen dosyayı takvim uygulamanızla açın. Saatleri değiştirirseniz takviminizdeki eski “Tabak” etkinliklerini silip yeniden ekleyin; kaldırmak için de etkinliği takvimden silmeniz yeterli.')}</span>
+        <span>{t('iPhone’da dosyaya dokununca “Tümünü Ekle” çıkar. Android’de indirilen dosyayı takvim uygulamanızla açın. Saatleri değiştirirseniz takviminizdeki eski “Yemilo” veya “Tabak” etkinliklerini silip yeniden ekleyin; kaldırmak için de etkinliği takvimden silmeniz yeterli.')}</span>
       </p>}
     </>
   );

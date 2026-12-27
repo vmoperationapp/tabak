@@ -11,7 +11,7 @@ const ROUTES: [name: string, hash: string][] = [
   ['bugun', ''], ['ekle', 'ekle?ogun=aksam'], ['gecmis', 'gecmis'], ['rapor', 'rapor?tur=hafta'], ['rapor-ay', 'rapor?tur=ay'], ['plan', 'plan'], ['alisveris', 'alisveris'],
   ['tarifler', 'tarif'], ['tarif', 'tarif/karniyarik'], ['tarif-yeni', 'tarif/yeni'], ['kilo', 'kilo'], ['ayarlar', 'ayarlar'], ['profil', 'ayarlar/profil'], ['su', 'ayarlar/su'],
   ['tercihler', 'ayarlar/tercihler'], ['yemekler', 'ayarlar/yemekler'], ['yedek', 'ayarlar/yedek'], ['hatirlatici', 'ayarlar/hatirlatici'], ['gorsel', 'ayarlar/gorsel'],
-  ['gizlilik', 'ayarlar/gizlilik'], ['hakkinda', 'ayarlar/hakkinda'],
+  ['gizlilik', 'ayarlar/gizlilik'], ['hakkinda', 'ayarlar/hakkinda'], ['tasi', 'tasi'],
 ];
 /** Görüntüsü saklananlar: her düzen türünden biri */
 const KEPT = new Set(['karsilama', 'bugun', 'ekle', 'foto', 'gecmis', 'rapor', 'plan', 'tarifler', 'tarif', 'kilo', 'ayarlar', 'profil']);

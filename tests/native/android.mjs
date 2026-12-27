@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { _android } from 'playwright';
 import sharp from 'sharp';
 
-const PKG = 'io.github.vmoperationapp.tabak';
+const PKG = 'com.ziftbase.yemilo';
 const out = process.argv[2] ?? 'test-results/android';
 mkdirSync(out, { recursive: true });
 const sh = (...a) => execFileSync('adb', ['shell', ...a], { encoding: 'utf8', timeout: 45_000 });
@@ -211,7 +211,7 @@ await step('Hatırlatıcı bildirimi saatinde geliyor', async () => {
   await page.getByText(/hatırlatıcı kuruldu/).waitFor();
   const alarms = sh('dumpsys alarm').split('\n').filter((l) => l.includes(PKG) && /RTC|tag=/.test(l)).length;
   sh('input', 'keyevent', '3'); // uygulama arka plandayken gelmeli
-  const n = await until('bildirim', () => sh('dumpsys', 'notification', '--noredact').match(/android\.title=String \((Tabak:[^)]*)\)/)?.[1], 240_000);
+  const n = await until('bildirim', () => sh('dumpsys', 'notification', '--noredact').match(/android\.title=String \((Yemilo:[^)]*)\)/)?.[1], 240_000);
   sh('am', 'start', '-n', `${PKG}/.MainActivity`);
   return `${time} için "${n}", kurulu alarm satırı ${alarms}`;
 }, 330_000);
@@ -258,14 +258,14 @@ await step('Sayfa süreci kapanırsa uygulama kendini toparlıyor, kayıt duruyo
 await step('Çökme yok', async () => {
   const log = execFileSync('adb', ['logcat', '-d', '-s', 'AndroidRuntime:E', 'chromium:E', 'Capacitor/Console:E'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   writeFileSync(join(out, 'logcat.txt'), log);
-  if (/FATAL EXCEPTION[\s\S]{0,300}tabak/.test(log)) throw new Error(log.match(/FATAL EXCEPTION[\s\S]{0,400}/)[0]);
+  if (/FATAL EXCEPTION[\s\S]{0,300}yemilo/.test(log)) throw new Error(log.match(/FATAL EXCEPTION[\s\S]{0,400}/)[0]);
   // Yerel (C++) çökmeler Java günlüğünde görünmez; sistem onları am_crash olayıyla yazar
   const crash = execFileSync('adb', ['logcat', '-d', '-b', 'all'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').find((l) => l.includes('am_crash') && l.includes(PKG));
   if (crash) throw new Error(crash);
 });
 
 // Süreç kapanırsa nedeni (bellek, çökme, sistem) buradan okunur; öykünücüde yalnız sentetik veri vardır
-writeFileSync(join(out, 'sistem.txt'), execFileSync('adb', ['logcat', '-d', '-b', 'all'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter((l) => /am_|lmk|lowmemory|libc|DEBUG|tabak|webview|chromium|sandboxed|ActivityManager|FATAL|oom/i.test(l)).join('\n'));
+writeFileSync(join(out, 'sistem.txt'), execFileSync('adb', ['logcat', '-d', '-b', 'all'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter((l) => /am_|lmk|lowmemory|libc|DEBUG|yemilo|webview|chromium|sandboxed|ActivityManager|FATAL|oom/i.test(l)).join('\n'));
 writeFileSync(join(out, 'sonuc.json'), JSON.stringify({ cihaz: device.model(), android: sh('getprop', 'ro.build.version.release').trim(), sonuclar: results }, null, 1));
 await limit(device.close(), 10_000, 'kapanış').catch(() => undefined);
 const failed = results.filter((r) => r.sonuc !== 'geçti').length;

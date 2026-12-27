@@ -1,6 +1,8 @@
 node_modules/
 dist/
 dist-native/
+dist-site/
+.wrangler/
 dev-dist/
 coverage/
 .vitest/

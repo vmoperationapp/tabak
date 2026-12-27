@@ -6,9 +6,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 import { aiLab } from './dev/ai-lab/plugin.ts';
 
-// GitHub Pages proje sayfaları /<depo-adı>/ altında yayınlanır.
-// Dağıtım iş akışı BASE_PATH'i ayarlar; yerelde kök (/) kullanılır.
+// Uygulama ziftbase.com/yemilo/ altında yayınlanır (scripts/build-site.mjs). Eski adres GitHub Pages'te /tabak/ altındadır
+// (deploy.yml, BASE_PATH) ve kayıtlar taşınana kadar açık kalır. Yerelde kök (/) kullanılır.
 const base = process.env.BASE_PATH ?? '/';
+const oldSite = base === '/tabak/';
+
+/** Arama motorları yalnız yeni adresi listelesin; eski adres taşınacaklar için açık durur */
+const hideOldSite = (): Plugin => ({
+  name: 'yemilo-eski-adres',
+  transformIndexHtml: () => (oldSite ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' as const }] : []),
+});
 
 // Görsel model için kullanılan ONNX Runtime Web sürümü (WASM yolu sürüme bağlı → eski önbellekle karışmaz)
 const ortVersion: string = JSON.parse(readFileSync('node_modules/onnxruntime-web/package.json', 'utf8')).version;
@@ -17,7 +24,7 @@ const ortVersion: string = JSON.parse(readFileSync('node_modules/onnxruntime-web
 const dropUnusedOrtWasm = (): Plugin => ({
   name: 'tabak-drop-unused-ort-wasm',
   generateBundle(_opts, bundle) {
-    for (const name of Object.keys(bundle)) if (/ort-wasm-simd-threaded\..*\.wasm$/.test(name)) delete bundle[name];
+    for (const name of Object.keys(bundle)) if (/ort-wasm-simd-threaded[-.].*wasm$/.test(name)) delete bundle[name];
   },
 });
 
@@ -31,6 +38,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    hideOldSite(),
     // Yapay zekâ test ekranının yerel ucu; yalnız `npm run dev` (docs/ai-test-modu.md)
     aiLab(),
     VitePWA({
@@ -41,10 +49,10 @@ export default defineConfig(({ mode }) => ({
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
         id: base,
-        name: 'Tabak: Beslenme ve Kilo Takibi',
-        short_name: 'Tabak',
-        description:
-          'Öğün, su ve kilo kayıtlarınızı yalnızca kendi cihazınızda tutan Türkçe beslenme günlüğü.',
+        // İkisi aynı telefonda dururken karışmasın diye eski adresin simgesi eski adını korur
+        name: oldSite ? 'Tabak (yeni adı Yemilo)' : 'Yemilo: Beslenme ve Kilo Takibi',
+        short_name: oldSite ? 'Tabak' : 'Yemilo',
+        description: 'Öğün, su ve kilo günlüğünüz. Kayıtlar yalnızca kendi cihazınızda kalır.',
         lang: 'tr',
         dir: 'ltr',
         start_url: base,
@@ -72,7 +80,7 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webp,webmanifest,json}', 'lisanslar.txt'],
         // Küçük yemek fotoğrafları (1 MB) pakettedir; büyükleri görüldükçe saklanır (aşağıda).
         // Görsel model dosyaları büyük; yalnızca kullanıcı açarsa indirilip ayrı önbelleğe alınır.
-        globIgnores: ['**/yemek/b/**', '**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js', '**/ocr.worker-*.js'],
+        globIgnores: ['**/yemek/b/**', 'paylas.jpg', '404.html', '**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js', '**/ocr.worker-*.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

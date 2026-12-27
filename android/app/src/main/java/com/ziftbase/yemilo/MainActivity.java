@@ -1,4 +1,4 @@
-package io.github.vmoperationapp.tabak;
+package com.ziftbase.yemilo;
 
 import android.os.Bundle;
 import android.os.SystemClock;

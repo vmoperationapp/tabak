@@ -12,7 +12,7 @@ import { lang, settleLang, t } from './lib/i18n';
 initTheme();
 watchErrors();
 document.documentElement.lang = lang;
-document.title = t('Tabak: Beslenme ve Kilo Takibi');
+document.title = t('Yemilo: Beslenme ve Kilo Takibi');
 await settleLang(async () => (await Promise.all(db.tables.map((x) => x.count()))).some((n) => n > 0));
 
 createRoot(document.getElementById('root')!).render(

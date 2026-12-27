@@ -50,7 +50,7 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
 
   async function exportCsv() {
     if (!data) return;
-    const name = `tabak-ogunler-${period.from}_${period.to}.csv`;
+    const name = `yemilo-ogunler-${period.from}_${period.to}.csv`;
     try {
       await saveFile(new File([mealsToCsv(data.meals)], name, { type: 'text/csv;charset=utf-8' }));
       toast.show(t('Tablo hazırlandı: {0}', name));

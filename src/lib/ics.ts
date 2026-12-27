@@ -28,8 +28,8 @@ export interface ReminderEvent {
 export function reminderEvents(r: Reminders): ReminderEvent[] {
   const meals = (Object.entries(r.meals) as [MealType, string | undefined][])
     .filter((e): e is [MealType, string] => !!e[1] && isValidTimeKey(e[1]))
-    .map(([type, time]) => ({ uid: `ogun-${type}`, title: t('Tabak: {0} zamanı', MEAL_TYPE_LABELS[type]), body: t('Öğününüzü eklemek için dokunun.'), time }));
-  const water = r.water.filter(isValidTimeKey).map((time, i) => ({ uid: `su-${i + 1}`, title: t('Tabak: su molası'), body: t('Su eklemek için dokunun.'), time }));
+    .map(([type, time]) => ({ uid: `ogun-${type}`, title: t('Yemilo: {0} zamanı', MEAL_TYPE_LABELS[type]), body: t('Öğününüzü eklemek için dokunun.'), time }));
+  const water = r.water.filter(isValidTimeKey).map((time, i) => ({ uid: `su-${i + 1}`, title: t('Yemilo: su molası'), body: t('Su eklemek için dokunun.'), time }));
   return [...meals, ...water].sort((a, b) => a.time.localeCompare(b.time));
 }
 
@@ -58,10 +58,11 @@ export function buildIcs(events: ReminderEvent[], startDate: string, now = new D
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Tabak//Hatirlatici//TR',
+    'PRODID:-//Yemilo//Hatirlatici//TR',
     'CALSCALE:GREGORIAN',
     ...events.flatMap((e) => [
       'BEGIN:VEVENT',
+      // Kimlik eski adla kalır: dosya yeniden eklenince takvim aynı etkinliği günceller
       `UID:${e.uid}@tabak`,
       `DTSTAMP:${dtstamp}`,
       `DTSTART:${stamp(startDate, e.time)}`,

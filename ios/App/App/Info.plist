@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>tr</string>
 	<key>CFBundleDisplayName</key>
-        <string>Tabak</string>
+        <string>Yemilo</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>İsterseniz kilo ölçümleriniz Sağlık uygulamasından okunup kilo günlüğünüze eklenir. Başka sağlık verisi okunmaz, hiçbir yere gönderilmez.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Tabak, Sağlık uygulamasına veri yazmaz.</string>
+	<string>Yemilo, Sağlık uygulamasına veri yazmaz.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Öğününüze galeriden fotoğraf eklemek için kullanılır. Fotoğraf cihazınızdan çıkmaz.</string>
 	<key>LSRequiresIPhoneOS</key>

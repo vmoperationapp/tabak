@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+/** Yayındaki ya da öykünücüdeki siteyi sınamak için adresi: YEMILO_URL=https://ziftbase.com/yemilo/ (docs/yemilo-gecisi.md) */
+const LIVE = process.env.YEMILO_URL;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -14,7 +16,8 @@ export default defineConfig({
   snapshotPathTemplate: 'tests/e2e/gorunum/{arg}{ext}',
   expect: { timeout: 7_000 },
   use: {
-    baseURL: `http://localhost:${PORT}/`,
+    // Canlıdaki gibi alt klasörde sınanır (ziftbase.com/yemilo/); testler adresleri `./` ile açar
+    baseURL: LIVE ?? `http://localhost:${PORT}/yemilo/`,
     locale: 'tr-TR',
     timezoneId: 'Europe/Istanbul',
     trace: 'retain-on-failure',
@@ -24,10 +27,13 @@ export default defineConfig({
     { name: 'chromium-mobil', use: { ...devices['Pixel 7'] } },
     { name: 'webkit-mobil', use: { ...devices['iPhone 13'] } },
   ],
-  webServer: {
-    command: 'npm run build && npm run preview',
-    port: PORT,
-    reuseExistingServer: false,
-    timeout: 180_000,
-  },
+  webServer: LIVE
+    ? undefined
+    : {
+        command: 'npm run build && npm run preview',
+        port: PORT,
+        env: { BASE_PATH: '/yemilo/' },
+        reuseExistingServer: false,
+        timeout: 180_000,
+      },
 });

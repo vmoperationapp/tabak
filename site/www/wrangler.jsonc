@@ -1,0 +1,12 @@
+{
+  // Yalnız www ile yazılan Yemilo adresini yönlendirir; www'nin ana sayfasına dokunmaz
+  "name": "yemilo-www",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "www.ziftbase.com/yemilo", "zone_name": "ziftbase.com" },
+    { "pattern": "www.ziftbase.com/yemilo/*", "zone_name": "ziftbase.com" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

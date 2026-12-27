@@ -11,7 +11,7 @@ import { DEFAULT_WATER_ML, SOURCES } from '../lib/nutrition';
 import { itemNutrients, makeItem } from '../lib/portions';
 import type { AllergenId, DietChoice, Food, Profile, WaterSettings } from '../lib/types';
 import { DIET_LABELS, dietOf } from '../lib/foodFit';
-import { IconAlert, IconBell, IconBook, IconCamera, IconChevronRight, IconDownload, IconDrop, IconEdit, IconInfo, IconLeaf, IconLock, IconPlus, IconTrash, IconUser } from '../components/Icons';
+import { IconAlert, IconBell, IconBook, IconCamera, IconChevronRight, IconDownload, IconDrop, IconEdit, IconInfo, IconLeaf, IconLock, IconPlus, IconTrash, IconUpload, IconUser } from '../components/Icons';
 import { BackHead } from '../components/BackHead';
 import { Dish } from '../components/Dish';
 import { NumberField } from '../components/Fields';
@@ -21,6 +21,7 @@ import { useToast } from '../components/Toast';
 import { ProfileForm } from './ProfileForm';
 import { VisionSettings } from './VisionSettings';
 import { isStandalone } from '../lib/storage';
+import { onOldSite } from '../lib/site';
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from '../lib/theme';
 
 // Yedekleme (zod doğrulaması) ayrı parçada; yalnız bu ekran açılınca yüklenir
@@ -216,12 +217,13 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
       <h2 className="group-h">{t('Verileriniz')}</h2>
       <ul className="list">
         <Row Icon={IconDownload} to="/ayarlar/yedek" title={t('Yedekleme, geri yükleme ve silme')} sub={lastBackup ? t('Son yedek: {0}', fmtDateTime(lastBackup)) : t('Henüz yedek alınmadı')} />
+        <Row Icon={IconUpload} to="/tasi" title={onOldSite ? t('Yemilo’ya taşı') : t('Tabak’taki kayıtlarımı getir')} sub={onOldSite ? t('Uygulamanın yeni adresi: ziftbase.com/yemilo') : t('Uygulamayı eski adıyla kullandıysanız')} />
         <Row Icon={IconLock} to="/ayarlar/gizlilik" title={t('Gizlilik')} sub={t('Ne saklanır, dışarı ne gider')} />
         <Row Icon={IconInfo} to="/ayarlar/hakkinda" title={t('Yöntem, kaynaklar ve lisanslar')} sub={t('Hesaplar nasıl yapılıyor')} />
         {errors > 0 && <Row Icon={IconAlert} to="/ayarlar/hatalar" title={t('Hata kayıtları')} sub={t('{0} kayıt, yalnız bu cihazda', errors)} />}
       </ul>
 
-      {!installed && <InstallHelp />}
+      {!installed && !onOldSite && <InstallHelp />}
     </>
   );
 }
@@ -638,7 +640,9 @@ function About() {
           <a href="./lisanslar.txt" target="_blank" rel="noopener">{t('Lisans metinlerinin tamamı')}</a>
         </p>
       </section>
-      <p className="muted small">{t('Tabak sürüm {0}', __APP_VERSION__)}</p>
+      <p className="muted small">
+        {t('Yemilo sürüm {0}', __APP_VERSION__)}. {t('Yemilo bir Zift Base ürünüdür:')} <a href="https://ziftbase.com/" target="_blank" rel="noreferrer noopener">ziftbase.com</a>
+      </p>
     </div>
   );
 }

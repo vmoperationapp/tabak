@@ -29,7 +29,7 @@ describe('çeviriler', () => {
 
   it('arayüzde t() dışında kalmış metin yoktur', () => {
     // Marka adları ve dillerin kendi adları çevrilmez
-    const allowed = new Set(['Tabak', 'Open Food Facts', 'iPhone (Safari):', 'Android (Chrome):', 'iPhone:', 'Android:', 'Türkçe', 'Türkçe kullan']);
+    const allowed = new Set(['Yemilo', 'ziftbase.com', 'ziftbase.com/yemilo', 'Open Food Facts', 'iPhone (Safari):', 'Android (Chrome):', 'iPhone:', 'Android:', 'Türkçe', 'Türkçe kullan']);
     const files = [...ui, 'src/lib/nutrition.ts', 'src/lib/suggestions.ts', 'src/lib/backup.ts', 'src/lib/photos.ts'];
     expect(files.flatMap((f) => uiText(f).filter((x) => !allowed.has(x.text)).map((x) => `${f}:${x.line} ${x.text}`))).toEqual([]);
   });

@@ -1,5 +1,5 @@
 # iPhone simülatöründe temel akış (Maestro, Apache-2.0). Yalnız sentetik veri.
-appId: io.github.vmoperationapp.tabak
+appId: com.ziftbase.yemilo
 ---
 - launchApp:
     clearState: true

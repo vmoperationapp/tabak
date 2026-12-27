@@ -1,9 +1,9 @@
 {
-  "name": "tabak",
+  "name": "yemilo",
   "private": true,
-  "version": "1.7.0",
+  "version": "1.8.0",
   "type": "module",
-  "description": "Tabak: cihazda çalışan Türkçe beslenme, su ve kilo takip PWA'sı",
+  "description": "Yemilo: cihazda çalışan Türkçe beslenme, su ve kilo takip PWA'sı",
   "scripts": {
     "predev": "node scripts/copy-ort.mjs",
     "dev": "vite",
@@ -11,6 +11,8 @@
     "build": "tsc -b && vite build && node scripts/check-bundle.mjs dist",
     "preview": "vite preview --port 4173 --strictPort",
     "build:native": "node scripts/copy-ort.mjs && node scripts/build-licenses.mjs && tsc -b && vite build --mode native && node scripts/check-bundle.mjs dist-native && node scripts/native-assets.mjs && cap sync",
+    "build:site": "node scripts/build-site.mjs",
+    "deploy:site": "npm run build:site && npx --yes wrangler@4.177.0 deploy && npx --yes wrangler@4.177.0 deploy -c site/www/wrangler.jsonc",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,0 +1,6 @@
+# Uzun süreli önbellek bilerek yok: Cloudflare bu başlıkları 404 yanıtına da koyar, yayın anında eksik görünen dosya tarayıcıda bir yıl
+# eksik kalırdı. İlk açılıştan sonra dosyalar zaten service worker'dan gelir.
+/yemilo/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY

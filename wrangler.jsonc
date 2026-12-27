@@ -1,0 +1,19 @@
+{
+  // ziftbase.com/yemilo: yalnız durağan dosyalar, sunucu kodu yok. Ücretsiz planda dosya istekleri sınırsız ve bedavadır.
+  // Ana sayfa ayrı bir projedir ("ziftbase" Pages projesi); buradaki yollar yalnız /yemilo adresini karşılar. Bkz. docs/yemilo-gecisi.md
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "yemilo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "ziftbase.com/yemilo", "zone_name": "ziftbase.com" },
+    { "pattern": "ziftbase.com/yemilo/*", "zone_name": "ziftbase.com" }
+  ],
+  // İkinci bir adres olursa kayıtlar yine ayrı kalırdı
+  "workers_dev": false,
+  "preview_urls": false
+}

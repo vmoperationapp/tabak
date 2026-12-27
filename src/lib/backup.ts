@@ -12,6 +12,7 @@ import { MICRO_KEYS, type DayNote, type Favorite, type Food, type Meal, type Pho
  *    başarısız olursa işlem geri alınır ve mevcut kayıtlar olduğu gibi kalır.
  */
 
+/** Uygulamanın eski adı (Tabak) dosya biçiminde kalır: eski yedekler açılır, eski adresteki sürüm de yenisini açabilir */
 export const BACKUP_FORMAT = 'tabak-yedek';
 /** 2: favoriler ve barkodlu ürünler. 3: tarifler, vitamin-mineral, plan ve alışveriş listesi. Eski sürümler açılmaya devam eder. */
 export const BACKUP_VERSION = 4;
@@ -299,7 +300,7 @@ export function backupFileName(b: Pick<Backup, 'contents' | 'exportedAt'>): stri
   const parsed = new Date(b.exportedAt);
   const day = Number.isNaN(parsed.getTime()) ? b.exportedAt.slice(0, 10) : dateKey(parsed);
   const kind = !b.contents.personal ? 'ozel-yemekler' : b.contents.photos ? 'tam-fotografli' : 'tam-fotografsiz';
-  return `tabak-yedek-${kind}-${day}.json`;
+  return `yemilo-yedek-${kind}-${day}.json`;
 }
 
 // ---- Doğrulama ----
@@ -319,7 +320,7 @@ export function parseBackup(text: string): ParseResult {
     return { ok: false, errors: [t('Dosya geçerli bir JSON değil; bozulmuş veya yarım kalmış olabilir.')] };
   }
   if (!raw || typeof raw !== 'object' || (raw as { format?: unknown }).format !== BACKUP_FORMAT) {
-    return { ok: false, errors: [t('Bu dosya bir Tabak yedeği değil.')] };
+    return { ok: false, errors: [t('Bu dosya bir Yemilo yedeği değil.')] };
   }
   const version = (raw as { version?: unknown }).version;
   if (typeof version !== 'number' || version > BACKUP_VERSION) {
@@ -403,7 +404,7 @@ export async function restoreBackup(b: Backup): Promise<void> {
   });
 }
 
-/** Bu cihazdaki tüm Tabak verilerini siler (profil, öğün, fotoğraf, su, kilo, notlar, özel yemekler, ayarlar). */
+/** Bu cihazdaki tüm kayıtları siler (profil, öğün, fotoğraf, su, kilo, notlar, özel yemekler, ayarlar). */
 export async function deleteAllData(): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) await t.clear();

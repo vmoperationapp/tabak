@@ -5,7 +5,7 @@ export default defineConfig({
   preset: {
     ...minimal2023Preset,
     maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: '#204b40' } },
-    apple: { ...minimal2023Preset.apple, resizeOptions: { background: '#204b40' } },
+    apple: { ...minimal2023Preset.apple, padding: 0.06, resizeOptions: { background: '#204b40' } },
   },
   images: ['public/favicon.svg'],
 });

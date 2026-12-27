@@ -15,10 +15,12 @@ import { DIET_SHORT, dietOf } from '../lib/foodFit';
 import { useAllFoods, useObjectUrl, usePhoto, useProfile, useSetting, useTargets } from '../hooks/useData';
 import { useEatPlan } from '../hooks/useEatPlan';
 import { nextMealType } from '../hooks/useNextMeal';
+import { Brand } from '../components/Brand';
 import { MealMark, Plate } from '../components/Plate';
 import { DishStack, LargePhoto } from '../components/Dish';
 import { platePetals } from '../lib/plate';
 import { setTopColor } from '../lib/theme';
+import { onOldSite } from '../lib/site';
 import { WaterPanel } from '../components/WaterPanel';
 import { DayNoteRow } from '../components/DayNoteRow';
 import { IconBasket, IconBook, IconCalendar, IconChevronLeft, IconChevronRight, IconImage, IconInfo, IconPlus } from '../components/Icons';
@@ -146,6 +148,7 @@ function Welcome() {
         ))}
       </div>
       <div className="welcome-text">
+        <Brand />
         <h1 id="welcome-h">{t('Bugün ne yediniz?')}</h1>
         <p>{t('Öğün, su ve kilo defteriniz. Kayıtlar bu cihazda kalır, hesap gerekmez.')}</p>
         <div className="stack">
@@ -156,9 +159,12 @@ function Welcome() {
             onClick={() => void setSetting('onboarded', true)}
           >{t('Profilsiz başla')}</button>
         </div>
-        <button type="button" className="btn btn-quiet" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}>
-          {lang === 'en' ? 'Türkçe kullan' : 'Use in English'}
-        </button>
+        <div className="welcome-more">
+          <button type="button" className="btn btn-quiet" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}>
+            {lang === 'en' ? 'Türkçe kullan' : 'Use in English'}
+          </button>
+          {!onOldSite && <a className="btn btn-quiet" href={href('/tasi')}>{t('Tabak’taki kayıtlarımı getir')}</a>}
+        </div>
       </div>
     </section>
   );

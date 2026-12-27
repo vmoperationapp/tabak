@@ -208,7 +208,7 @@ test('profilsiz başlayınca Bugün ekranı en üstten açılır', async ({ page
 });
 
 test('geliştirici yapay zekâ ekranı yayınlanan sürümde yoktur', async ({ page, request }) => {
-  await page.goto('/#/gelistirici');
+  await page.goto('./#/gelistirici');
   await expect(page.getByRole('heading', { name: 'Sayfa bulunamadı' })).toBeVisible();
   // Yerel uç da yoktur: istek uygulamanın sayfasına ya da 404'e düşer, sağlayıcıya gitmez
   const r = await request.post('/__ai-lab/analiz?saglayici=chatgpt', { headers: { 'x-tabak-ai-lab': '1' }, data: 'x' });
