@@ -13,6 +13,28 @@ import { NumberField } from './Fields';
 import { IconDrop, IconInfo, IconTrash } from './Icons';
 
 const PRESETS = [100, 150, 250, 330, 750, 1000];
+const GLASS_ML = 200;
+
+/** 200 ml'lik bardaklar: içilen kadarı dolu. Hedefin tamamı sığmıyorsa bardaklar eşit paylara bölünür. */
+function Glasses({ total, goal }: { total: number; goal: number }) {
+  const count = Math.min(10, Math.max(4, Math.ceil(goal / GLASS_ML)));
+  const each = goal / count;
+  return (
+    <div className="glasses" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => {
+        const f = Math.min(1, Math.max(0, total / each - i));
+        const y = 27 - 24 * f;
+        const x = 2 + (3 * (y - 1)) / 27;
+        return (
+          <svg key={i} viewBox="0 0 24 29">
+            {f > 0 && <path className="level" d={`M${x} ${y}H${24 - x}L19 28H5Z`} />}
+            <path className="glass" d="M2 1L5 28H19L22 1" />
+          </svg>
+        );
+      })}
+    </div>
+  );
+}
 
 export function WaterPanel({ date, profile }: { date: string; profile: Profile | null | undefined }) {
   const entries = useLiveQuery(() => db.water.where('date').equals(date).sortBy('createdAt'), [date]) ?? [];
@@ -26,7 +48,6 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
   const goal = settings?.goalMl || DEFAULT_WATER_ML;
   const isDoctor = settings?.source === 'doctor';
   const isLimit = isDoctor && settings?.doctorKind === 'max';
-  const pct = Math.min(100, (total / goal) * 100);
 
   async function add(ml: number) {
     const e = await addWater(date, ml);
@@ -62,9 +83,7 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
             <strong>{fmtMl(total)}</strong> <span className="muted">{goalText}</span>
           </p>
         </div>
-        <div className="bar" aria-hidden="true">
-          <span style={{ transform: `scaleX(${(pct) / 100})` }} />
-        </div>
+        <Glasses total={total} goal={goal} />
         {isLimit && total > goal && (
           <p className="note warn" style={{ marginTop: 10 }}>
             <IconInfo />
@@ -86,7 +105,7 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
               {entries.map((e) => (
                 <li key={e.id}>
                   <div className="list-row">
-                    <IconDrop width={20} height={20} style={{ color: 'var(--firuze)' }} aria-hidden="true" />
+                    <IconDrop width={20} height={20} style={{ color: 'var(--water)' }} aria-hidden="true" />
                     <span className="grow num">
                       {e.time}, {fmtMl(e.ml)}
                     </span>

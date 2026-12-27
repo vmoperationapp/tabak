@@ -25,8 +25,8 @@ export function TargetSummary({ result, activity }: { result: TargetResult; acti
   return (
     <div className="panel" role="status" aria-live="polite">
       <p className="muted">{result.mode === 'manual' ? t('Elle girilen günlük hedef') : t('Tahmini günlük hedef')}</p>
-      <p style={{ fontFamily: 'var(--font-display)', fontWeight: 750, fontSize: '2.2rem', lineHeight: 1.1 }} className="num">
-        {fmtKcal(target.kcal)}
+      <p className="big num">
+        <strong>{fmt0(target.kcal)}</strong> {t('kcal')}
       </p>
       {result.hasMacroTargets && (
         <p className="num" style={{ marginTop: 4 }}>{t('Protein {0}, karbonhidrat {1}, yağ {2}', fmtG(target.protein), fmtG(target.carb), fmtG(target.fat))}</p>

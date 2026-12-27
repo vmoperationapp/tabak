@@ -1,6 +1,6 @@
 # Ana geliştirme kontrol listesi
 
-Denetim tarihi: 2026-12-26, sürüm 1.6.0. Durumlar koda, testlere ve ölçümlere bakılarak verildi. Önceki sürüme (1.5.0) göre değişenler listenin sonunda.
+Denetim tarihi: 2026-12-26, sürüm 1.6.0; tasarım satırları (P0.20, E.11) 2026-12-27, sürüm 1.7.0. Durumlar koda, testlere ve ölçümlere bakılarak verildi. Önceki sürüme (1.5.0) göre değişenler listenin sonunda.
 
 Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, dosya aktarımı ve PWA kısayolu asıl görevin yerine geçmez.
 
@@ -38,7 +38,7 @@ Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, do
 | P0.17 | Favori yemekler | ✅ | Yok, kendi kodumuz | `src/lib/repo.ts`, `src/components/PortionSheet.tsx` | `foodsources.spec.ts`; son yenenler ekranda tek dokunuşla ekleniyor | Yok |
 | P0.18 | Onboarding | ✅ | Yok, kendi kodumuz | `src/screens/ProfileForm.tsx` | `core.spec.ts`: üç adım | Yok |
 | P0.19 | Profil ve beslenme tercihleri | ✅ | Yok, kendi kodumuz | `src/screens/ProfileForm.tsx`, `src/screens/Settings.tsx`, `src/lib/foodFit.ts` | Vegan, vejetaryen, balık yiyen, domuz eti yemeyen ve 8 alerjen: `diet.test.ts`, `planning.spec.ts` | Yok |
-| P0.20 | Özgün, premium mobil tasarım | ✅ | anthropics/skills, vercel-labs/agent-skills | `src/styles.css`, `docs/denetim-arayuz.md` | Bağımsız görsel denetim (yapay zekâ ajanı, değişiklikten önce): özgünlük 7, sakinlik 5, okunabilirlik 7, tutarlılık 6, koyu tema 5. 12 önerinin hepsi uygulandı | Yeniden puanlanmadı; gerçek kullanıcıyla denenmedi. "Premium" beğenisi senin değerlendirmen |
+| P0.20 | Özgün, premium mobil tasarım | ✅ | anthropics/skills, vercel-labs/agent-skills; dequelabs/axe-core (MPL-2.0, yalnız test) | `src/design/`, `src/components/Dish.tsx`, `docs/tasarim.md` | 1.7.0'da bütün ekranlar yeniden tasarlandı. `gorunum.spec.ts`: 26 ekran, iki tema, iki tarayıcı, 360 px: taşma 0, WCAG 2.2 AA bulgusu 0 | Yeniden puanlanmadı; gerçek kullanıcıyla ve telefonda denenmedi. "Premium" beğenisi senin değerlendirmen |
 | P0.21 | Türkçe ve İngilizce | ✅ | Yok, kendi kodumuz | `src/lib/i18n.ts`, `src/locales/en.ts` | `i18n.test.ts`, `language.spec.ts`: eksik çeviri 0 | Yok |
 | P0.22 | Açık ve koyu tema | ✅ | Yok, kendi kodumuz | `src/lib/theme.ts` | `calendar-theme.spec.ts` | Yok |
 | P0.23 | Hata ve yükleme ekranları | ✅ | Yok, kendi kodumuz | `src/components/ErrorBoundary.tsx`, `src/screens/ErrorLog.tsx` | `data.spec.ts`, `planning.spec.ts`, `offline.spec.ts` | Yok |
@@ -104,7 +104,7 @@ Sınırlı veya alternatif sürüm **tamamlandı sayılmaz**: tipik porsiyon, do
 | E.08 | Analiz başına API maliyeti | ✅ | — | `docs/multimodal-karsilastirma.md`, `docs/karar-ticari.md` | Bugün 0; 9 bulut modeli için tahmin 0,0007–0,0493 $ (272 yemeklik listeyle) | Bulut seçilirse gerçek faturayla doğrulanmalı |
 | E.09 | Türk yemeklerini güvenilir kaynakla karşılaştırma | 🟡 | Yok; Bundeslebensmittelschlüssel 4.0 (CC BY 4.0), CoFID 2021 (OGL v3.0), USDA FNDDS | `docs/katalog-resmi.json`, `docs/katalog-usda.json`, `docs/katalog-denetimi.json`, `scripts/compare-official.py` | 73 yemek ve malzeme Almanya ve İngiltere resmî tablolarıyla: ortanca fark %10, 55'i ±%20 içinde. 21 yemek USDA ile: ortanca %16. Humus 180 → 240 kcal düzeltildi | Tablolar Türk tarifi değil; Türk ev yemeklerinin çoğunun karşılığı yok. TürKomp değerleri izinsiz kullanılamıyor |
 | E.10 | Repo ve model lisansları | ✅ | — | `public/lisanslar.txt`, `scripts/build-licenses.mjs` | Bütün paketler, modeller ve eğitim verileri listelendi; metinler uygulamada. Yeni: @capgo/capacitor-health MPL-2.0 | Hukuki inceleme değildir. CAFSD görselleri webden toplanmış; tek tek hakları doğrulanmadı |
-| E.11 | Refero referanslarının uygulanması | 🟡 | referodesign/refero_skill (MIT) | `src/styles.css`, `docs/denetim-arayuz.md` | Gaia Herbs, OLIPOP ve Alison Roman referanslarının hissi bütün ana ekranlara uygulandı; görsel, logo ve kod alınmadı | Refero kitaplığının kendisi açılmadı: üyelik istiyor, stil sitesi yapay zekâ araçlarının taramasını yasaklıyor |
+| E.11 | Refero referanslarının uygulanması | 🟡 | referodesign/refero_skill (MIT) | `src/design/`, `docs/tasarim.md` | Gaia Herbs, OLIPOP ve Alison Roman yönü 1.7.0'da bütün ekranlara uygulandı; görsel, logo ve kod alınmadı | Refero kitaplığının kendisi açılmadı: üyelik istiyor, stil sitesi yapay zekâ araçlarının taramasını yasaklıyor |
 
 ## 1.5.0'dan sonra değişenler
 

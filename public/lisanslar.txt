@@ -1,6 +1,6 @@
 Tabak: açık kaynak bileşenler ve lisansları / open source components and licences
 
-@fontsource-variable/atkinson-hyperlegible-next 5.3.0: OFL-1.1
+@fontsource-variable/manrope 6.0.0: OFL-1.1
 @fontsource/young-serif 6.0.0: OFL-1.1
 barcode-detector 3.2.6: MIT
 dexie 4.4.7: Apache-2.0
@@ -41,10 +41,259 @@ Open Food Facts (yalnız sorulan ürün, istek anında): ODbL-1.0
 ONNX Runtime'ın içindeki üçüncü taraf bildirimleri: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
 
 ==============================================================================
-@fontsource-variable/atkinson-hyperlegible-next
+Örnek yemek fotoğrafları / example food photos (Wikimedia Commons)
 ==============================================================================
 
-Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next) AtkinsonHyperlegibleNext-Italic[wght].ttf: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+Fotoğraflar kırpıldı, küçültüldü ve renkleri düzeltildi; değiştirilmiş kopyalar kendi özgün lisanslarıyla dağıtılır.
+Photos were cropped, resized and colour-corrected; the adapted copies are distributed under their original licences.
+
+CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+CC BY 2.5: https://creativecommons.org/licenses/by/2.5/
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+CC BY-SA 2.0: https://creativecommons.org/licenses/by-sa/2.0/
+CC BY-SA 2.5: https://creativecommons.org/licenses/by-sa/2.5/
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+Public domain: 
+
+Feta siers.JPG: Martula13, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Feta_siers.JPG
+Kaschkawal Kashkaval кашкавал Balkankäse Sofia IMG 7649.JPG: Apostoloff, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Kaschkawal_Kashkaval_%D0%BA%D0%B0%D1%88%D0%BA%D0%B0%D0%B2%D0%B0%D0%BB_Balkank%C3%A4se_Sofia_IMG_7649.JPG
+Tarantella (55) (7087216315).jpg: Carlos Lopes from Uberaba-MG, Brasil, CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Tarantella_(55)_(7087216315).jpg
+Olives(Vertes Provencale) Cl J Weber (22852446910).jpg: INRA DIST from France, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Olives(Vertes_Provencale)_Cl_J_Weber_(22852446910).jpg
+Boiled eggs, increasing in boiling time from left to right.jpg: Wikisearcher, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Boiled_eggs%2C_increasing_in_boiling_time_from_left_to_right.jpg
+2022-04-08 19 18 45 Two sunny-side up eggs on a skillet in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg: Famartin, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2022-04-08_19_18_45_Two_sunny-side_up_eggs_on_a_skillet_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg
+Sahanda menemen.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Sahanda_menemen.jpg
+Çay ve simit.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:%C3%87ay_ve_simit.jpg
+Cutting bread 02.jpg: Wheeler Cowperthwaite, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Cutting_bread_02.jpg
+Vegan Nine Grain Whole Wheat Bread.jpg: Mattie Hagedorn, CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Vegan_Nine_Grain_Whole_Wheat_Bread.jpg
+Banana oatmeal 2.jpg: Shisma, CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:Banana_oatmeal_2.jpg
+-2021-09-15 Blackberry & Apple jelly on toast, Trimingham, Norfolk.JPG: Kolforn, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:-2021-09-15_Blackberry_%26_Apple_jelly_on_toast%2C_Trimingham%2C_Norfolk.JPG
+Expresso et poğaça au fromage (boradja) en France (février 2020).jpg: Benoît Prieur, CC0
+  https://commons.wikimedia.org/wiki/File:Expresso_et_po%C4%9Fa%C3%A7a_au_fromage_(boradja)_en_France_(f%C3%A9vrier_2020).jpg
+Eid plate.jpg: Noumenon, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Eid_plate.jpg
+Gözleme at Nazar Börek in Göreme.jpg: JB Macatulad, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:G%C3%B6zleme_at_Nazar_B%C3%B6rek_in_G%C3%B6reme.jpg
+Joghurt.jpg: No machine-readable author provided. Rainer Zenz assumed (based on copyright claims)., CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Joghurt.jpg
+Glass of milk.jpg: Santeri Viinamäki, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Glass_of_milk.jpg
+Some ayran in copper cups.jpg: bnhsu, CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Some_ayran_in_copper_cups.jpg
+Turkish Tea.jpg: Travel-Turkey, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Turkish_Tea.jpg
+A cup of Turkish coffee.jpg: Leeturtle, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:A_cup_of_Turkish_coffee.jpg
+2021-10-10 08 12 00 A glass of orange juice at the Denny's in Kailua-Kona, Hawaii County, Hawaii.jpg: Famartin, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2021-10-10_08_12_00_A_glass_of_orange_juice_at_the_Denny's_in_Kailua-Kona%2C_Hawaii_County%2C_Hawaii.jpg
+20220814 ColaWithIce DSC05859 PtrQs.jpg: PtrQs, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:20220814_ColaWithIce_DSC05859_PtrQs.jpg
+Mercimek soup Istanbul.jpg: Stolbovsky, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Mercimek_soup_Istanbul.jpg
+20230430 Ezogelin çorbası.jpg: Basak, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:20230430_Ezogelin_%C3%A7orbas%C4%B1.jpg
+Tarhana çorbası - Ankara.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Tarhana_%C3%A7orbas%C4%B1_-_Ankara.jpg
+Yogurt soup.jpg: Samizambak, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Yogurt_soup.jpg
+Fasolada.JPG: Miansari66, CC0
+  https://commons.wikimedia.org/wiki/File:Fasolada.JPG
+Choleindia.jpg: kspoddar, CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Choleindia.jpg
+FasolakiaPrasinaLadera.jpg: Robert Kindermann aka RobertK, CC BY-SA 2.5
+  https://commons.wikimedia.org/wiki/File:FasolakiaPrasinaLadera.jpg
+Imam bayıldı.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Imam_bay%C4%B1ld%C4%B1.jpg
+Təbriz qarnıyarığı 2.jpg: Orartu, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:T%C9%99briz_qarn%C4%B1yar%C4%B1%C4%9F%C4%B1_2.jpg
+Japrakë.jpg: Nesakitchenhome, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Japrak%C3%AB.jpg
+Turkish dolma.JPG: Miansari66, Public domain
+  https://commons.wikimedia.org/wiki/File:Turkish_dolma.JPG
+Plain white rice-min-min.jpg: Sum overseas, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Plain_white_rice-min-min.jpg
+Kaz tiridi in Turkey, una especialidad de Samsun. (cropped).jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Kaz_tiridi_in_Turkey%2C_una_especialidad_de_Samsun._(cropped).jpg
+3898Cuisine Foods of Bulacan 03.jpg: Judgefloro, CC0
+  https://commons.wikimedia.org/wiki/File:3898Cuisine_Foods_of_Bulacan_03.jpg
+Basket of Slim Chickens tenders and french fries, with sauce.jpg: Ser Amantio di Nicolao, CC0
+  https://commons.wikimedia.org/wiki/File:Basket_of_Slim_Chickens_tenders_and_french_fries%2C_with_sauce.jpg
+(20240609) Bayern 04.jpg: Roy Zuo, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:(20240609)_Bayern_04.jpg
+Akcaabatkofte.jpg: Original uploader was Cemertem at tr.wikipedia, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Akcaabatkofte.jpg
+Adana kebab.jpg: Anatolianpride, Public domain
+  https://commons.wikimedia.org/wiki/File:Adana_kebab.jpg
+Tavuk döner (on pilav).jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Tavuk_d%C3%B6ner_(on_pilav).jpg
+İskender.jpg: AxisAce09, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:%C4%B0skender.jpg
+Dorade royale.jpg: Arnaud 25, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Dorade_royale.jpg
+Turkish Pan-fried fish Horse Mackerel 20.11.2026.jpg: Wiki leylek, CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:Turkish_Pan-fried_fish_Horse_Mackerel_20.11.2026.jpg
+Lahmacun in Kadikoy.JPG: User:Rachel Dalby photographer, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Lahmacun_in_Kadikoy.JPG
+Кримськотатарське овочеве піде у кафе "Кримський доврик" у Львові.jpg: MarianaSenkiv, CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%B8%D0%BC%D1%81%D1%8C%D0%BA%D0%BE%D1%82%D0%B0%D1%82%D0%B0%D1%80%D1%81%D1%8C%D0%BA%D0%B5_%D0%BE%D0%B2%D0%BE%D1%87%D0%B5%D0%B2%D0%B5_%D0%BF%D1%96%D0%B4%D0%B5_%D1%83_%D0%BA%D0%B0%D1%84%D0%B5_%22%D0%9A%D1%80%D0%B8%D0%BC%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%B4%D0%BE%D0%B2%D1%80%D0%B8%D0%BA%22_%D1%83_%D0%9B%D1%8C%D0%B2%D0%BE%D0%B2%D1%96.jpg
+Kayseride bir restoranda Kayseri mantısı (cropped).jpg: Kızılkum, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Kayseride_bir_restoranda_Kayseri_mant%C4%B1s%C4%B1_(cropped).jpg
+Liat Portal for Foodie Disorder - Israeli Salad with Pomegranate.jpg: HaJunkiyada, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Israeli_Salad_with_Pomegranate.jpg
+Cacık with dried parsley and sweet red pepper.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Cac%C4%B1k_with_dried_parsley_and_sweet_red_pepper.jpg
+95873 jaffa dish of hummus PikiWiki Israel.jpg: israel zeller ישראל זלר, CC BY 2.5
+  https://commons.wikimedia.org/wiki/File:95873_jaffa_dish_of_hummus_PikiWiki_Israel.jpg
+Tomatensorte Coeur De Boeuf 03 (fcm).jpg: Photograph: Frank C. Müller , Frankfurt am Main, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Tomatensorte_Coeur_De_Boeuf_03_(fcm).jpg
+Cucumber Slices (Alabama Extension).jpg: Alabama Extension, CC0
+  https://commons.wikimedia.org/wiki/File:Cucumber_Slices_(Alabama_Extension).jpg
+2018-04-28 Turkish baklava in Australian turkish cafe.jpg: Maksym Kozlenko, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2018-04-28_Turkish_baklava_in_Australian_turkish_cafe.jpg
+Firinda sütlaç.jpg: Sandstein, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Firinda_s%C3%BCtla%C3%A7.jpg
+Künefe (Turkish Sweet Cheese Pastry).jpg: Ralf Peter Reimann, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:K%C3%BCnefe_(Turkish_Sweet_Cheese_Pastry).jpg
+Apple-001.jpg: Amada44, Public domain
+  https://commons.wikimedia.org/wiki/File:Apple-001.jpg
+4 Bananes.jpg: JeanLed11, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:4_Bananes.jpg
+2012-366-353 Juicing It (8290566278).jpg: cogdogblog, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:2012-366-353_Juicing_It_(8290566278).jpg
+Mandarin Orange.jpg: Gaurav Dhwaj Khadka, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Mandarin_Orange.jpg
+Orejones.jpg: Miguel Alan Córdova Silva, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Orejones.jpg
+2020-05-04 11 51 05 A sample of Giant-brand raw walnuts in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg: Famartin, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2020-05-04_11_51_05_A_sample_of_Giant-brand_raw_walnuts_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg
+Leb lebi.JPG: Khutuck, Public domain
+  https://commons.wikimedia.org/wiki/File:Leb_lebi.JPG
+Sujuk in Germany.jpg: Off-shell, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Sujuk_in_Germany.jpg
+Basturma or Pastroma from Armenia 2.JPG: RosarioVanTulpe, Public domain
+  https://commons.wikimedia.org/wiki/File:Basturma_or_Pastroma_from_Armenia_2.JPG
+Sucuk with fried eggs.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Sucuk_with_fried_eggs.jpg
+Kaşarlı tost - patates.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Ka%C5%9Farl%C4%B1_tost_-_patates.jpg
+Kuymak in a sahan.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Kuymak_in_a_sahan.jpg
+Sade ve zeytinli açma.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Sade_ve_zeytinli_a%C3%A7ma.jpg
+Sigara Böreği.JPG: CMoi, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Sigara_B%C3%B6re%C4%9Fi.JPG
+Homemade pie (burek) with spinach and cheese 02.jpg: Milica Buha, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Homemade_pie_(burek)_with_spinach_and_cheese_02.jpg
+Trip to Croatia-Day 1-Zagreb-Burek (2239932259).jpg: Coralie Ferreira, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Trip_to_Croatia-Day_1-Zagreb-Burek_(2239932259).jpg
+California Kabob Kitchen (Los Angeles) lavash bread.jpg: Benoît Prieur, CC0
+  https://commons.wikimedia.org/wiki/File:California_Kabob_Kitchen_(Los_Angeles)_lavash_bread.jpg
+Basil and Organic Tomato Soup.jpg: SirNico, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Basil_and_Organic_Tomato_Soup.jpg
+Gemüsecremesuppe.jpg: Kobako, CC BY-SA 2.5
+  https://commons.wikimedia.org/wiki/File:Gem%C3%BCsecremesuppe.jpg
+Barbunya pilaki from Turkey.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Barbunya_pilaki_from_Turkey.jpg
+Турлитава (1).jpg: Тиверополник, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:%D0%A2%D1%83%D1%80%D0%BB%D0%B8%D1%82%D0%B0%D0%B2%D0%B0_(1).jpg
+Спанаќ со јајцa.jpg: Gordana Adzieva, CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BF%D0%B0%D0%BD%D0%B0%D1%9C_%D1%81%D0%BE_%D1%98%D0%B0%D1%98%D1%86a.jpg
+Buridda di seppie 01.jpg: Alessio Sbarbaro User_talk:Yoggysot, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Buridda_di_seppie_01.jpg
+Mücver - Etci Kitchen 2025-09-22.jpg: Andy Li, CC0
+  https://commons.wikimedia.org/wiki/File:M%C3%BCcver_-_Etci_Kitchen_2025-09-22.jpg
+Musakka 1.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Musakka_1.jpg
+Guvec.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Guvec.jpg
+Çoban kavurma in a sahan.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:%C3%87oban_kavurma_in_a_sahan.jpg
+Hünkarbeğendi.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:H%C3%BCnkarbe%C4%9Fendi.jpg
+Kibbeh3.jpg: Bazel, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Kibbeh3.jpg
+Tuzu sisi in Konya.JPG: Choi2451, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Tuzu_sisi_in_Konya.JPG
+Phantom Wings - Nando's 2026-10-11.jpg: Andy Li, CC0
+  https://commons.wikimedia.org/wiki/File:Phantom_Wings_-_Nando's_2026-10-11.jpg
+Handmade Chicken Shawarma Wrap - Lavash.jpg: Andy Li, CC0
+  https://commons.wikimedia.org/wiki/File:Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg
+Kokorech wrap (dürüm) from Turkey.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Kokorech_wrap_(d%C3%BCr%C3%BCm)_from_Turkey.jpg
+Fish Sandwiches - Istanbul, Turkey (10582963886).jpg: David Berkowitz from New York, NY, USA, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Fish_Sandwiches_-_Istanbul%2C_Turkey_(10582963886).jpg
+Midye dolma (7).JPG: Fenerli1978, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Midye_dolma_(7).JPG
+Kumpir - Turkish Cuisine.jpg: Mervat Salman, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Kumpir_-_Turkish_Cuisine.jpg
+Tchi keufté arméniens en France (novembre 2019).jpg: Benoît Prieur, CC0
+  https://commons.wikimedia.org/wiki/File:Tchi_keuft%C3%A9_arm%C3%A9niens_en_France_(novembre_2019).jpg
+Ezme plate in Ankara.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Ezme_plate_in_Ankara.jpg
+Turkish shakshuka (Şakşuka).jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Turkish_shakshuka_(%C5%9Eak%C5%9Fuka).jpg
+Patlıcan salata (Eggplant salad) cropped.jpg: E4024 (original file) ; reprocessed by Off-shell (color corrections, cropped), CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Patl%C4%B1can_salata_(Eggplant_salad)_cropped.jpg
+Avocado-pecan salad.jpg: FranHogan, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Avocado-pecan_salad.jpg
+بسبوسة محشية.jpg: KHALIFA Gaddafi, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:%D8%A8%D8%B3%D8%A8%D9%88%D8%B3%D8%A9_%D9%85%D8%AD%D8%B4%D9%8A%D8%A9.jpg
+Шеќерпаре.jpg: Lili Arsova, CC0
+  https://commons.wikimedia.org/wiki/File:%D0%A8%D0%B5%D1%9C%D0%B5%D1%80%D0%BF%D0%B0%D1%80%D0%B5.jpg
+Hasır kadayıf.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Has%C4%B1r_kaday%C4%B1f.jpg
+İrmik helvası.JPG: Maderibeyza, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:%C4%B0rmik_helvas%C4%B1.JPG
+Halawe tahinniye.jpg: Mauro Cateb, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Halawe_tahinniye.jpg
+2018-11-01-Lokum-1110.jpg: Superbass, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2018-11-01-Lokum-1110.jpg
+Israeli malabi dessert.jpg: Cabeza2000, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Israeli_malabi_dessert.jpg
+Ashure.jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Ashure.jpg
+Divided Water Melon.jpg: Kwameghana, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Divided_Water_Melon.jpg
+Cantaloupe with salt - Massachusetts.jpg: Daderot, CC0
+  https://commons.wikimedia.org/wiki/File:Cantaloupe_with_salt_-_Massachusetts.jpg
+Close up of fresh red grapes at Sadarghat fruit market Dhaka.jpg: A S M Jobaer, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Close_up_of_fresh_red_grapes_at_Sadarghat_fruit_market_Dhaka.jpg
+A Bowl Of Peaches (168126787).jpg: Janos Virag, CC0
+  https://commons.wikimedia.org/wiki/File:A_Bowl_Of_Peaches_(168126787).jpg
+Cherries - Massachusetts.jpg: Daderot, CC0
+  https://commons.wikimedia.org/wiki/File:Cherries_-_Massachusetts.jpg
+A bowl of Comice pears.jpg: Whoisjohngalt, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:A_bowl_of_Comice_pears.jpg
+Figue (9698362789).jpg: Frédérique Voisin-Demery from Grenoble, France, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Figue_(9698362789).jpg
+Granada inakiherrasti.JPG: Inakiherrasti, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Granada_inakiherrasti.JPG
+BlackGiant.jpg: Javier martinlo, CC0
+  https://commons.wikimedia.org/wiki/File:BlackGiant.jpg
+CSIRO ScienceImage 3512 Pistachio nuts.jpg: Carl Davies, CSIRO, CC BY 3.0
+  https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_3512_Pistachio_nuts.jpg
+2020-06-10 16 36 27 Roasted salted sunflower seeds from Giant in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg: Famartin, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2020-06-10_16_36_27_Roasted_salted_sunflower_seeds_from_Giant_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg
+
+==============================================================================
+@fontsource-variable/manrope
+==============================================================================
+
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -64,7 +313,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
+fonts, including any derivative works, can be bundled, embedded, 
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The

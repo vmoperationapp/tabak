@@ -133,9 +133,16 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
   return (
     <form onSubmit={submit} noValidate>
       {first && (
-        <p className="muted" ref={stepRef} tabIndex={-1} style={{ marginBottom: 6, fontWeight: 700 }}>
-          {t('Adım {0} / {1}', step, STEPS)}
-        </p>
+        <>
+          <p className="muted" ref={stepRef} tabIndex={-1} style={{ fontWeight: 700 }}>
+            {t('Adım {0} / {1}', step, STEPS)}
+          </p>
+          <div className="steps-bar" aria-hidden="true">
+            {Array.from({ length: STEPS }, (_, i) => (
+              <span key={i} className={i < step ? 'on' : undefined} />
+            ))}
+          </div>
+        </>
       )}
       {show(1) && (
       <section className="section" aria-labelledby="pf-basic">
@@ -144,7 +151,7 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
           <label htmlFor="pf-name">{t('Adınız (isteğe bağlı)')}</label>
           <input id="pf-name" name="given-name" type="text" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('ör. Ayşe…')} />
         </div>}
-        <div className="grid-3" style={{ marginTop: first ? 14 : 4 }}>
+        <div className="grid-3" style={{ marginTop: first ? 4 : 18 }}>
           <NumberField name="age" label={t('Yaş')} value={age} onChange={setAge} inputMode="numeric" error={errors.age} />
           <NumberField name="height" label={t('Boy')} unit="cm" value={height} onChange={setHeight} inputMode="numeric" error={errors.height} />
           <NumberField name="weight" label={t('Kilo')} unit="kg" value={weight} onChange={setWeight} error={errors.weight} />

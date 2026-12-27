@@ -69,8 +69,37 @@ export function WeightScreen({ today }: { today: string }) {
         <h1>{t('Kilo')}</h1>
       </header>
 
+      {latest && (
+        <section className="weight-lead" aria-labelledby="w-sum">
+          <h2 id="w-sum" className="visually-hidden">{t('Özet')}</h2>
+          <dl className="stat-line">
+            <div>
+              <dt>{t('Son ölçüm')}</dt>
+              <dd>
+                {fmt1(latest.kg)} <span className="unit">{t('kg')}</span>
+                <small>{fmtDateLong(latest.date)}</small>
+              </dd>
+            </div>
+            <div>
+              <dt>{t('7 günlük ortalama')}</dt>
+              <dd>
+                {avgNow ? fmt1(avgNow.avg) : '–'} {avgNow && <span className="unit">{t('kg')}</span>}
+                <small>{avgNow ? t('{0} ölçüm', avgNow.count) : t('Son 7 günde en az {0} ölçüm gerekir', AVG_MIN_COUNT)}</small>
+              </dd>
+            </div>
+          </dl>
+          {change && (
+            <p>{t('7 günlük ortalamanız bir hafta öncekine göre')}{' '}<strong className="num">
+                {change.diff === 0 ? t('değişmedi') : `${fmt1(Math.abs(change.diff))} kg ${change.diff < 0 ? t('azaldı') : t('arttı')}`}
+              </strong>
+              .
+            </p>
+          )}
+        </section>
+      )}
+
       <form className="panel" onSubmit={submit} noValidate>
-        <div className="grid-2">
+        <div className="grid-2 kg-date">
           <NumberField id="weight-kg" name="weight" label={t('Kilo')} unit="kg" value={kg} onChange={(v) => { setKg(v); setError(undefined); }} placeholder={t('ör. 72,4…')} error={error} />
           <div className="field">
             <label htmlFor="weight-date">{t('Tarih')}</label>
@@ -90,31 +119,7 @@ export function WeightScreen({ today }: { today: string }) {
         </div>
       ) : (
         <>
-          <section className="section" aria-labelledby="w-sum">
-            <h2 id="w-sum" className="visually-hidden">{t('Özet')}</h2>
-            <dl className="stat-line panel">
-              <div>
-                <dt>{t('Son ölçüm')}</dt>
-                <dd>
-                  {fmt1(latest.kg)}
-                  <small>{t('kg, {0}', fmtDateLong(latest.date))}</small>
-                </dd>
-              </div>
-              <div>
-                <dt>{t('7 günlük ortalama')}</dt>
-                <dd>
-                  {avgNow ? fmt1(avgNow.avg) : '–'}
-                  <small>{avgNow ? t('kg, {0} ölçüm', avgNow.count) : t('Son 7 günde en az {0} ölçüm gerekir', AVG_MIN_COUNT)}</small>
-                </dd>
-              </div>
-            </dl>
-            {change && (
-              <p style={{ marginTop: 10 }}>{t('7 günlük ortalamanız bir hafta öncekine göre')}{' '}<strong className="num">
-                  {change.diff === 0 ? t('değişmedi') : `${fmt1(Math.abs(change.diff))} kg ${change.diff < 0 ? t('azaldı') : t('arttı')}`}
-                </strong>
-                .
-              </p>
-            )}
+          <section style={{ marginTop: 18 }} aria-label={t('Tartı hakkında')}>
             <p className="note" style={{ marginTop: 10 }}>
               <IconInfo />
               <span>{t('Tartı günden güne su, tuz, sindirim ve döngüsel nedenlerle 1–2 kg oynayabilir. Tek günlük değişim yağ kaybı ya da artışı anlamına gelmez; eğilimi ortalamadan izleyin.')}</span>

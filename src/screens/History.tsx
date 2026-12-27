@@ -5,14 +5,17 @@ import { db } from '../lib/db';
 import { fmtDateLong, fmtG, fmtKcal, fmtKg, fmtMl } from '../lib/format';
 import { dayNutrients } from '../lib/portions';
 import { href } from '../lib/router';
-import { IconChart, IconChevronRight } from '../components/Icons';
+import { IconChart, IconChevronRight, IconDrop, IconScale } from '../components/Icons';
+import { DishStack } from '../components/Dish';
+import { useProfile, useTargets } from '../hooks/useData';
 import { MonthCalendar } from '../components/MonthCalendar';
-import type { Meal, Nutrients } from '../lib/types';
+import type { Meal, MealItem, Nutrients } from '../lib/types';
 
 interface DayRow {
   date: string;
   n: Nutrients;
   meals: number;
+  items: MealItem[];
   water: number;
   weight?: number;
 }
@@ -21,6 +24,7 @@ const PAGE = 30;
 
 export function HistoryScreen({ today }: { today: string }) {
   const [limit, setLimit] = useState(PAGE);
+  const targets = useTargets(useProfile());
 
   const data = useLiveQuery(async () => {
     const [meals, water, weights] = await Promise.all([db.meals.toArray(), db.water.toArray(), db.weights.toArray()]);
@@ -40,7 +44,7 @@ export function HistoryScreen({ today }: { today: string }) {
     for (const w of data.weights) get(w.date).weight = w.kg;
     return [...byDate.entries()]
       .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([date, v]) => ({ date, n: dayNutrients(v.meals), meals: v.meals.length, water: v.water, weight: v.weight }));
+      .map(([date, v]) => ({ date, n: dayNutrients(v.meals), meals: v.meals.length, items: v.meals.flatMap((m) => m.items), water: v.water, weight: v.weight }));
   }, [data]);
 
   const calendarDays = useMemo(() => new Map(days.map((d) => [d.date, { kcal: d.n.kcal, meals: d.meals }])), [days]);
@@ -60,18 +64,28 @@ export function HistoryScreen({ today }: { today: string }) {
         </div>
       ) : (
         <>
-          <a className="btn btn-secondary btn-block" style={{ marginBottom: 16 }} href={href('/rapor')}>
-            <IconChart /> {t('Haftalık ve aylık rapor')}
+          <MonthCalendar today={today} days={calendarDays} target={targets?.targets?.kcal} />
+          <a className="panel list-row link-card" href={href('/rapor')}>
+            <span className="row-icon">
+              <IconChart />
+            </span>
+            <span className="grow title">{t('Haftalık ve aylık rapor')}</span>
+            <IconChevronRight className="chev" />
           </a>
-          <MonthCalendar today={today} days={calendarDays} />
-          <h2 style={{ marginBottom: 10 }}>{t('Kayıtlı günler')}</h2>
+          <h2 style={{ margin: '40px 0 14px' }}>{t('Kayıtlı günler')}</h2>
           <ul className="list">
             {days.slice(0, limit).map((d) => (
               <li key={d.date}>
-                <a className="list-row" href={href(d.date === today ? '/' : `/gun/${d.date}`)}>
+                <a className="list-row day-row" href={href(d.date === today ? '/' : `/gun/${d.date}`)}>
+                  {d.items.length > 0 ? (
+                    <DishStack items={d.items} d={44} max={2} />
+                  ) : (
+                    <span className="row-icon">{d.water > 0 ? <IconDrop /> : <IconScale />}</span>
+                  )}
                   <span className="grow">
-                    <span className="title" style={{ display: 'block' }}>
-                      {d.date === today ? t('Bugün, {0}', fmtDateLong(d.date)) : fmtDateLong(d.date, d.date.slice(0, 4) !== today.slice(0, 4))}
+                    <span className="top">
+                      <span className="title">{d.date === today ? t('Bugün, {0}', fmtDateLong(d.date)) : fmtDateLong(d.date, d.date.slice(0, 4) !== today.slice(0, 4))}</span>
+                      {d.meals > 0 && <span className="end">{fmtKcal(d.n.kcal)}</span>}
                     </span>
                     <span className="sub num">
                       {d.meals > 0 ? t('P {0}, K {1}, Y {2}', fmtG(d.n.protein), fmtG(d.n.carb), fmtG(d.n.fat)) : t('Öğün yok')}
@@ -79,10 +93,6 @@ export function HistoryScreen({ today }: { today: string }) {
                       {d.weight ? `; ${fmtKg(d.weight)}` : ''}
                     </span>
                   </span>
-                  <span className="end">
-                    {d.meals > 0 && fmtKcal(d.n.kcal)}
-                  </span>
-                  <IconChevronRight className="chev" />
                 </a>
               </li>
             ))}

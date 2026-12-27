@@ -1,11 +1,15 @@
 import { t } from './lib/i18n';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { href, useRoute } from './lib/router';
+import { href, navigate, useRoute } from './lib/router';
+import { MEMBERSHIP_ENABLED } from './lib/membership';
+import { setPendingPhoto } from './lib/pendingPhoto';
 import { useOnline } from './hooks/useData';
 import { useToday } from './hooks/useToday';
+import { useNextMeal } from './hooks/useNextMeal';
 import { useToast } from './components/Toast';
-import { IconHistory, IconOffline, IconPlate, IconScale, IconSliders } from './components/Icons';
+import { IconCamera, IconHistory, IconOffline, IconPlate, IconScale, IconSliders } from './components/Icons';
+import { Scallop } from './components/Plate';
 import { isValidDateKey } from './lib/dates';
 import { TodayScreen } from './screens/Today';
 import { AddMealScreen } from './screens/AddMeal';
@@ -19,6 +23,8 @@ const ReportScreen = lazy(() => import('./screens/Report').then((m) => ({ defaul
 const RecipesScreen = lazy(() => import('./screens/Recipes').then((m) => ({ default: m.RecipesScreen })));
 const PlanScreen = lazy(() => import('./screens/Plan').then((m) => ({ default: m.PlanScreen })));
 const ShoppingScreen = lazy(() => import('./screens/Shopping').then((m) => ({ default: m.ShoppingScreen })));
+// Üyelik taslağı: üyelik açılana kadar yalnız geliştirmede görünür
+const MembershipScreen = import.meta.env.DEV || MEMBERSHIP_ENABLED ? lazy(() => import('./screens/Membership').then((m) => ({ default: m.MembershipScreen }))) : null;
 // Yapay zekâ test ekranı yalnız `npm run dev` içinde vardır; derlemede bu satır null olur ve dosya pakete girmez (tests/unit/ailab.test.ts)
 const AiLab = import.meta.env.DEV ? lazy(() => import('../dev/ai-lab/AiLab')) : null;
 
@@ -72,29 +78,30 @@ export default function App() {
   let tab: Tab | null = 'bugun';
   // İlk kurulumda alt sekmeler yalnız dikkat dağıtır
   const setup = first === 'ayarlar' && second === 'profil' && route.query.get('ilk') === '1';
-  let layout: 'cta' | 'plain' | 'savebar' = 'plain';
+  let savebar = false;
+  /** Çekim düğmesi görüntülenen güne yazar */
+  let day = today;
 
   switch (first) {
     case undefined:
       screen = <TodayScreen date={today} today={today} />;
-      layout = 'cta';
       break;
     case 'gun':
       if (second && isValidDateKey(second)) {
         screen = <TodayScreen date={second} today={today} />;
         tab = second === today ? 'bugun' : 'gecmis';
-        layout = 'cta';
+        day = second;
       } else screen = <NotFound />;
       break;
     case 'ekle':
       screen = <AddMealScreen key={routeKey} today={today} query={route.query} />;
       tab = null;
-      layout = 'savebar';
+      savebar = true;
       break;
     case 'ogun':
       screen = <AddMealScreen key={routeKey} today={today} query={route.query} mealId={second} />;
       tab = null;
-      layout = 'savebar';
+      savebar = true;
       break;
     case 'gecmis':
       screen = <HistoryScreen today={today} />;
@@ -121,6 +128,10 @@ export default function App() {
       screen = <SettingsScreen sub={second} query={route.query} today={today} />;
       tab = setup ? null : 'ayarlar';
       break;
+    case 'uyelik':
+      screen = MembershipScreen ? <MembershipScreen /> : <NotFound />;
+      tab = 'ayarlar';
+      break;
     case 'gelistirici':
       screen = AiLab ? <AiLab /> : <NotFound />;
       if (AiLab) tab = null;
@@ -129,15 +140,13 @@ export default function App() {
       screen = <NotFound />;
   }
 
-  const appClass = ['app', layout === 'plain' ? 'no-cta' : '', layout === 'savebar' ? 'with-savebar' : ''].filter(Boolean).join(' ');
-
   return (
     <>
       <a className="skip-link" href="#main" onClick={(e) => {
         e.preventDefault();
         mainRef.current?.focus();
       }}>{t('İçeriğe geç')}</a>
-      <div className={appClass}>
+      <div className={savebar ? 'app with-savebar' : 'app'}>
         {!online && (
           <div className="banner offline" role="status">
             <IconOffline />
@@ -156,20 +165,50 @@ export default function App() {
           </ErrorBoundary>
         </main>
       </div>
-      {tab && (
-        <nav className="tabbar" aria-label={t('Ana bölümler')}>
-          <ul>
-            {TABS.map(({ id, label, to, Icon }) => (
-              <li key={id}>
-                <a href={href(to)} aria-current={tab === id ? 'page' : undefined}>
-                  <Icon />
-                  <span>{label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      {tab && <TabBar tab={tab} day={day} today={today} />}
     </>
+  );
+}
+
+function TabBar({ tab, day, today }: { tab: Tab; day: string; today: string }) {
+  const next = useNextMeal(day, today);
+  const item = ({ id, label, to, Icon }: (typeof TABS)[number]) => (
+    <li key={id}>
+      <a href={href(to)} aria-current={tab === id ? 'page' : undefined}>
+        <span className="tab-icon">
+          <Scallop />
+          <Icon />
+        </span>
+        <span>{label}</span>
+      </a>
+    </li>
+  );
+  return (
+    <nav className="tabbar" aria-label={t('Ana bölümler')}>
+      <ul>
+        {TABS.slice(0, 2).map(item)}
+        <li className="tab-camera">
+          <label className="camera-btn file-btn">
+            <Scallop />
+            <IconCamera />
+            <input
+              type="file"
+              name="quick-photo"
+              accept="image/*"
+              capture="environment"
+              aria-label={t('Fotoğrafla öğün ekle')}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                setPendingPhoto(file);
+                navigate(`/ekle?tarih=${day}&ogun=${next}`);
+              }}
+            />
+          </label>
+        </li>
+        {TABS.slice(2).map(item)}
+      </ul>
+    </nav>
   );
 }

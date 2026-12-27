@@ -18,7 +18,7 @@ import { IconAlert, IconCheck, IconClose, IconDownload, IconInfo, IconTrash, Ico
 function Has({ yes, children }: { yes: boolean; children: React.ReactNode }) {
   return (
     <li style={{ display: 'flex', gap: 8, alignItems: 'flex-start', listStyle: 'none' }}>
-      {yes ? <IconCheck width={20} height={20} style={{ color: 'var(--firuze)', flex: 'none' }} /> : <IconClose width={20} height={20} style={{ color: 'var(--ink-2)', flex: 'none' }} />}
+      {yes ? <IconCheck width={20} height={20} style={{ color: 'var(--accent)', flex: 'none' }} /> : <IconClose width={20} height={20} style={{ color: 'var(--ink-2)', flex: 'none' }} />}
       <span>
         <strong>{yes ? t('İçerir: ') : t('İçermez: ')}</strong>
         {children}

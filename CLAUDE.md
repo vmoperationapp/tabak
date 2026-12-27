@@ -64,11 +64,15 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
   kayıtlarıyla karşılaştırma: `scripts/compare-fndds.mjs` → `docs/katalog-usda.json`; Almanya ve İngiltere resmî tablolarıyla `scripts/compare-official.py` → `docs/katalog-resmi.json`.
 - Miktarı tahmin olan kalem `guess` işareti taşır; kalori aralığı gösterilir, "Az, Orta, Bol" ile düzeltilir (`docs/porsiyon.md`).
   Öneri şablonları `src/data/templates.ts`, motor `src/lib/suggestions.ts`.
-- Tasarım: günün tabağı. Bugün ekranında dilimli kenarlı bir çini tabak; kenarındaki yapraklar hedefin ne kadarının hangi öğünle dolduğunu gösterir
-  (`src/lib/plate.ts`, `src/components/Plate.tsx`), ortasında "Kalan" rakamı. Tek cesur öğe budur; gerisi sakin kalır. Renkler çini yeşili, krem, limon
-  (yalnız ana eylem) ve dört öğün rengi; öğün rengi başka anlamda kullanılmaz ve yanında hep yazı olur. Başlık ve büyük rakam Young Serif, gövde
-  Atkinson Hyperlegible Next (okunaklılık); ikisi de pakete gömülü. Yön: Gaia Herbs, OLIPOP ve Alison Roman siteleri (yalnız his; görsel, logo veya kod
-  alınmadı). Kart kitinden kaçınıldı. `:hover` yalnız `@media (hover: hover)` içinde: dokunmatikte takılı kalıyor.
+- Tasarım: sofra (`docs/tasarim.md`). Her yemek yuvarlak bir tabak fotoğrafıdır; tek cesur öğe Bugün ekranındaki dilimli kenarlı büyük tabaktır (`src/lib/plate.ts`,
+  `src/components/Plate.tsx`): yapraklar hedefin ne kadarının hangi öğünle dolduğunu gösterir. Renk, ölçü ve iki tema `src/design/tokens.css`; ortak parçalar `components.css`, ekranlar
+  `screens.css`. Zemin krem, ana renk orman yeşili; limon yalnız ana eylemde ve yalnız orman yeşilinin (`.on-forest`) üstünde ya da koyu temada. Gölge, renk geçişi, buzlu cam yok.
+  Öğün ve makro renkleri renk körlüğü hesabıyla seçildi; başka anlamda kullanılmaz ve yanında hep yazı olur. Başlık ve büyük rakam Young Serif, arayüz Manrope; ikisi pakette.
+  Yön: Gaia Herbs, OLIPOP, Alison Roman (yalnız his). `:hover` yalnız `@media (hover: hover)` içinde: dokunmatikte takılı kalıyor.
+- Örnek yemek fotoğrafları: `public/yemek/<id>.webp` (224 px, pakette) ve `public/yemek/b/` (720 px, görüldükçe `tabak-yemek-foto` önbelleğine). Yalnız serbest lisanslı Commons görselleri;
+  `scripts/yemek-foto.mjs` üretir, elle ekleme. Yazar ve lisans `src/data/foodPhotoCredits.json`; tarif sayfasında ve `lisanslar.txt`'te gösterilir (CC BY şartı). Sınama setlerinden fotoğraf
+  alınmaz. Fotoğrafı olmayan yemeğe başka yemeğin fotoğrafı konmaz, baş harfli tabak çıkar (`src/components/Dish.tsx`).
+- Üyelik ekranı taslağı `#/uyelik` (`src/screens/Membership.tsx`) yalnız `npm run dev` içinde; `MEMBERSHIP_ENABLED` kapalıyken pakete girmez.
 - Yerel uygulama: Capacitor 9 (`capacitor.config.json`, `android/`, `ios/`, `docs/native.md`), web kodunun aynısı. `npm run build:native` →
   `dist-native`; `__NATIVE__` derleme sabiti service worker'ı ve kurulum yardımını kapatır, paylaşımı `src/lib/native.ts` üzerinden yapar. Simge, açılış
   ekranı ve sürüm `scripts/native-assets.mjs` ile üretilir; sürüm yükselince yeniden çalıştır. Derleme ve öykünücü/simülatör denemesi yalnız GitHub Actions'ta
@@ -166,6 +170,9 @@ arkadaşları. Herkes aynı GitHub Pages linkini açar; her cihaz kendi kayıtla
 ## Testler
 
 - `npm test`: Vitest birim testleri (`tests/unit`, fake-indexeddb, TZ=Europe/Istanbul). Ayrıntılı sonuç `.vitest/json/output.json`, her çalıştırmada yenilenir.
+- `tests/e2e/gorunum.spec.ts`: bütün ekranlar iki temada 360 px'te taşma, fotoğraf ve axe WCAG 2.2 AA denetimi; Windows'ta ayrıca `tests/e2e/gorunum/` görüntüleriyle karşılaştırma. Tasarım
+  bilerek değiştiyse `npx playwright test gorunum --update-snapshots`. Örnek kayıtlar `scripts/ornek-veri.mjs`; bütün ekranların görüntüsü `scripts/ekranlar.mjs`.
+- Açık bir `vite preview` varsa Playwright kendi sunucusunu başlatamaz; önce kapat.
 - `npm run test:e2e`: Playwright, Pixel 7 (Chromium) + iPhone 13 (WebKit), üretim derlemesine
   karşı (`npm run build && npm run preview`, port 4173, sunucu her seferinde yeniden kurulur).
   Uygulama ölçümü değil akış testi olan `photo-flow.spec.ts` sahte model worker'ı kullanır.

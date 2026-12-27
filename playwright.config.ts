@@ -10,6 +10,8 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 6,
   reporter: [['list'], ['html', { open: 'never' }]],
   timeout: 45_000,
+  // Görünüm karşılaştırması yalnız geliştirme bilgisayarında (gorunum.spec.ts): yazı çizimi işletim sistemine göre değişir
+  snapshotPathTemplate: 'tests/e2e/gorunum/{arg}{ext}',
   expect: { timeout: 7_000 },
   use: {
     baseURL: `http://localhost:${PORT}/`,

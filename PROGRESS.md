@@ -1,6 +1,6 @@
 # İlerleme
 
-Son güncelleme: 2026-12-26, sürüm **1.6.0**.
+Son güncelleme: 2026-12-27, sürüm **1.7.0** (tasarım; yayın onayı bekliyor).
 
 **P0–P3'ün 55 görevi ve 11 ek doğrulama tek listede: [docs/kontrol-listesi.md](docs/kontrol-listesi.md).** Her satırda durum, yararlanılan repo, kod dosyaları,
 test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test turu ve düzeltilen hatalar durur.
@@ -66,7 +66,22 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | iOS ve Android derlemesi, gerçek cihaz testi | 🟡 Kısmi | `ionic-team/capacitor` (MIT) | İkisi de GitHub'da derleniyor; Android öykünücüsünde 11/11 deneme, iPhone simülatöründe temel akış geçti (`docs/native.md`) | Gerçek telefon testi; mağaza için Apple ve Google hesapları |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
 
-## Son istek (2026-12-26): mevcut üyeliklerle yapay zekâ testi, ek bütçe 0 $
+## Son istek (2026-12-27): 1.7.0, arayüzün yeniden tasarımı
+
+Önce/sonra görüntüleri, tasarım sistemi ve ekran ekran değişenler: [docs/tasarim.md](docs/tasarim.md).
+
+| Görev | Durum | Yararlanılan kaynak | Gerçek test sonucu | Kalan eksik |
+|---|---|---|---|---|
+| Önceki ekranların görüntüsü | ✅ Tamam | Yok, `scripts/ekranlar.mjs` | 1.6.0'ın 35 ekranı iki temada çekildi | Yok |
+| Merkezi tasarım sistemi | ✅ Tamam | Manrope, Young Serif (SIL OFL 1.1) | `src/design/`; eski tek stil dosyası kaldırıldı | Yok |
+| Bugün, öğün ekleme, fotoğraf analizi | ✅ Tamam | Gaia Herbs, OLIPOP, Alison Roman (yalnız his) | `core`, `photo-flow`, `gorunum` testleri iki tarayıcıda | Gerçek telefonda denenmedi |
+| Yemek adını ve miktarı ekranda düzeltme, önceki öğünü tek dokunuşla ekleme | ✅ Tamam | Yok, kendi kodumuz | `design.test.ts` (15) | Yok |
+| Takvim, rapor, tarif, plan, alışveriş, kilo, ayarlar, kurulum | ✅ Tamam | Aynı | `gorunum.spec.ts` | Yok |
+| Gerçekçi yemek fotoğrafları | 🟡 Kısmi | Wikimedia Commons (CC0, CC BY, CC BY-SA) | 144 Türk yemeğinin 115'i; yazar ve lisansları uygulamada | 29 Türk yemeği ve 152 ABD ve dünya yemeği baş harfli tabakla görünüyor |
+| Premium üyelik ekranı | 🔵 Yalnız taslak | `docs/uyelik-mimarisi.md` | Canlı pakete girmiyor | Fiyat, hesap ve satın alma kararın |
+| Açık ve koyu tema, görsel ve işlev testleri | ✅ Tamam | Playwright, [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0, yalnız test) | Aşağıda | Ekran okuyucuyla elle denenmedi |
+
+## Önceki istek (2026-12-26): mevcut üyeliklerle yapay zekâ testi, ek bütçe 0 $
 
 Canlı sürüme bir şey eklenmedi; yalnız geliştirme ortamı. Ayrıntı, kaynaklar ve sınırlar: `docs/ai-test-modu.md`.
 
@@ -104,6 +119,24 @@ Test turu: tür denetimi temiz, birim testleri 379/379, tarayıcı testleri 112 
 | P2: bulut eşitleme, premium üyelik | 🔵 Yalnız tasarım | Yok, kendi kodumuz | Bu sürümde kod eklenmedi (`docs/uyelik-mimarisi.md`) | Sunucu, hesap ve kararın |
 
 ## Son test turu
+
+2026-12-27, 1.7.0:
+
+- Tür denetimi temiz; **birim testleri 394/394**. **Tarayıcı testleri: 128 geçti, 0 hata, 20 atlandı** (Chromium ve WebKit; atlananlar elle açılan model ölçümleri ve WebKit'in
+  desteklemediği kamera ve çevrimdışı testleri).
+- Görünüm: 21 ekran, karşılama, fotoğraf analizi ve üç alt sayfa, iki temada 360 px genişlikte: yana taşma 0, inmeyen fotoğraf 0, WCAG 2.2 AA bulgusu 0.
+- **1.6.0'dan geçiş:** eski sürümde profil, öğün, fotoğraf, su ve kilo girildi, 1.7.0'a güncellendi; kayıtların hepsi birebir aynı. Sonra çevrimdışı açıldı, yazı tipleri ve
+  yemek fotoğrafları geldi. Veritabanı şeması değişmedi.
+- Bir test değişti: boş plan ekranında artık kayıt düğmesi hiç görünmüyor; testte bunun yerine düğmenin olmadığı ve plan düzenlerken boşaltılırsa uyarının çıktığı denetleniyor.
+- Fotoğraf tanıma modeli ve ölçümleri değişmedi, yeniden ölçülmedi.
+
+## 1.7.0'da bulunup düzeltilen hatalar
+
+- "Profilsiz başla"ya dokunup hemen başka ekrana geçen kişi Bugün'e geri atılabiliyordu (eski sürümlerde de vardı).
+- "Bu hangisi olabilir?" sorusu tabakta zaten adıyla bulunan yemeği yeniden seçenek gösteriyordu.
+- Miktar yazısında iki parantez arka arkaya geliyordu: "1 porsiyon (6 adet) (180 g)".
+
+## 1.6.0 test turu
 
 2026-12-26, 1.6.0'ın son koduyla:
 

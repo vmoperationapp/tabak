@@ -1,0 +1,139 @@
+/*
+  Tabak tasarım sistemi: değerler. Kurallar ve gerekçeler docs/tasarim.md içinde.
+  Zemin sıcak krem, tek koyu blok orman yeşili. Ana eylem kremde yeşil, yeşilin üstünde limondur (.on-forest değerleri çevirir).
+  Gölge ve renk geçişi yoktur; ayrım düz renk alanları ve ince çizgiyle yapılır.
+*/
+:root {
+  /* Temel renkler */
+  --cream: #f7f3e8;
+  --forest: #204b40;
+  --forest-deep: #183b32;
+  --forest-line: #55806f;
+  --sage: #dde7d2;
+  --lemon: #e8eb8b;
+  --anthracite: #242823;
+
+  /* Yüzeyler ve metin */
+  --bg: var(--cream);
+  --surface: #fffcf4;
+  --surface-2: #ece6d5;
+  --ink: var(--anthracite);
+  --ink-2: #565c53;
+  --line: #ddd6c4;
+  --field-line: #87836d;
+
+  /* Vurgu (bağlantı, seçili durum) ve ana eylem */
+  --accent: var(--forest);
+  --accent-soft: var(--sage);
+  --action: var(--forest);
+  --action-hover: #2b5e51;
+  --action-ink: #fbf8ec;
+  --focus: #a85c00;
+
+  /* Alanların tonları: öneri, araç ve bilgi kartları */
+  --tint-sage: var(--sage);
+  --tint-lemon: #f3f3cd;
+  --tint-sand: #ede4cf;
+  --tint-water: #d6e6e3;
+  --water: #1f6664;
+  --water-fill: #4d9a97;
+
+  /* Öğünler: her yerde aynı öğünü gösterir, yanında adı hep yazar. Orman yeşilinin üstünde en az 3:1;
+     ikişer ikişer renk körlüğünde de ayrışır (docs/tasarim.md) */
+  --m-kahvalti: #f4c650;
+  --m-ogle: #ee7657;
+  --m-aksam: #c79cf0;
+  --m-ara: #62cbb9;
+
+  /* Makrolar: her zaman bu sırayla ve adıyla yazılır */
+  --protein: #204b40;
+  --karb: #58967a;
+  --yag: #c0a22a;
+
+  --danger: #a3321f;
+  --danger-soft: #f6dfd4;
+  --scrim: rgb(20 34 28 / 0.5);
+
+  /* Biçim: düğme hap, tabak daire, kart 24, alan 16 */
+  --r-field: 16px;
+  --r-card: 24px;
+  --r-sheet: 30px;
+  --gutter: 20px;
+
+  /* Yazı */
+  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --t-hero: clamp(3.4rem, 17.5vw, 4.6rem);
+  --t-h1: 2.35rem;
+  --t-h2: 1.6rem;
+  --t-h3: 1.22rem;
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+
+  --nav-h: 72px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --forest: #24544a;
+  --forest-deep: #1b4038;
+  --forest-line: #5f8d7c;
+  --bg: #131c18;
+  --surface: #1c2823;
+  --surface-2: #283730;
+  --ink: #f2eee0;
+  --ink-2: #b3bfb3;
+  --line: #31413a;
+  --field-line: #73897d;
+  --accent: #cfe0c2;
+  --accent-soft: #2b4238;
+  --action: var(--lemon);
+  --action-hover: #f3f5ad;
+  --action-ink: #1d2a23;
+  --focus: #ffd25e;
+  --tint-sage: #253a31;
+  --tint-lemon: #333722;
+  --tint-sand: #352f22;
+  --tint-water: #1b3636;
+  --water: #93d0ca;
+  --water-fill: #4d9a97;
+  --protein: #cfe0c2;
+  --karb: #5b9477;
+  --yag: #b9a53a;
+  --danger: #ffa18c;
+  --danger-soft: #43241d;
+  --scrim: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* Orman yeşili alan: içindeki her bileşen kendiliğinden krem yazı ve limon eyleme geçer */
+.on-forest {
+  --surface: var(--forest-deep);
+  --surface-2: var(--forest-deep);
+  --ink: #fbf8ec;
+  --ink-2: #c7d6ca;
+  --line: #3d6a5d;
+  --accent: var(--lemon);
+  --accent-soft: var(--forest-deep);
+  --action: var(--lemon);
+  --action-hover: #f3f5ad;
+  --action-ink: #1d2a23;
+  --focus: var(--lemon);
+  background: var(--forest);
+  color: var(--ink);
+}
+
+.m-kahvalti {
+  --m: var(--m-kahvalti);
+}
+.m-ogle {
+  --m: var(--m-ogle);
+}
+.m-aksam {
+  --m: var(--m-aksam);
+}
+.m-ara {
+  --m: var(--m-ara);
+}

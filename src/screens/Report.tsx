@@ -6,9 +6,10 @@ import { db } from '../lib/db';
 import { isValidDateKey } from '../lib/dates';
 import { saveFile } from '../lib/download';
 import { mealsToCsv } from '../lib/csv';
-import { fmtDateShort, fmtG, fmtKcal, fmtKg, fmtMl, fmtMonth, fmtPct } from '../lib/format';
+import { fmt0, fmtDateShort, fmtG, fmtKcal, fmtKg, fmtMl, fmtMonth, fmtPct } from '../lib/format';
 import { buildReport, monthPeriod, shiftPeriod, weekPeriod, type Period } from '../lib/report';
 import { href } from '../lib/router';
+import { Dish } from '../components/Dish';
 import { MealMark } from '../components/Plate';
 import { MEAL_TYPE_LABELS } from '../lib/suggestions';
 import { useProfile, useTargets } from '../hooks/useData';
@@ -66,7 +67,7 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
         <a href={href(link(period.kind === 'month' ? period : other, today))} aria-current={period.kind === 'month' ? 'page' : undefined}>{t('Ay')}</a>
       </nav>
 
-      <div className="date-nav" style={{ margin: '18px 0 10px' }}>
+      <div className="date-nav period">
         <h2 className="date-title">{title}</h2>
         <nav className="arrows" aria-label={t('Dönem değiştir')}>
           <a className="icon-btn" href={href(link(shiftPeriod(period, -1), today))} aria-label={t('Önceki dönem')}>
@@ -93,55 +94,61 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
         </div>
       ) : (
         <>
-          <DayBars days={report.days} target={target} />
-
-          <section className="section" aria-labelledby="avg-h">
+          <section className="lead" aria-labelledby="avg-h">
             <h2 id="avg-h">{t('Günlük ortalama')}</h2>
-            <p className="muted" style={{ marginTop: 4 }}>{t('Kaydı olan, bitmiş {0} günün ortalaması', report.countedDays)}</p>
-            <dl className="stat-line">
-              <div>
-                <dt>{t('Enerji')}</dt>
-                <dd>
-                  {fmtKcal(report.avg.kcal)}
-                  {target ? <small>{t('güncel hedef {0}', fmtKcal(target))}</small> : null}
-                </dd>
-              </div>
-              <div>
-                <dt>{t('Protein')}</dt>
-                <dd>{fmtG(report.avg.protein)}</dd>
-              </div>
-              <div>
-                <dt>{t('Karb.')}</dt>
-                <dd>{fmtG(report.avg.carb)}</dd>
-              </div>
-              <div>
-                <dt>{t('Yağ')}</dt>
-                <dd>{fmtG(report.avg.fat)}</dd>
-              </div>
-            </dl>
+            <p className="big num">
+              <strong>{fmt0(report.avg.kcal)}</strong> {t('kcal')}
+            </p>
+            <p className="muted">
+              {t('Kaydı olan, bitmiş {0} günün ortalaması', report.countedDays)}
+              {target ? `; ${t('güncel hedef {0}', fmtKcal(target))}` : ''}
+            </p>
+          </section>
+          <div className="panel" style={{ marginTop: 18 }}>
+            <DayBars days={report.days} target={target} />
+          </div>
+
+          <section className="section" aria-labelledby="macro-h">
+            <h2 id="macro-h">{t('Makro besinler')}</h2>
             {report.macroShare && (
-              <>
-                <div className="macro-stack" aria-hidden="true">
-                  <span style={{ flexGrow: report.macroShare.protein, background: 'var(--protein)' }} />
-                  <span style={{ flexGrow: report.macroShare.carb, background: 'var(--karb)' }} />
-                  <span style={{ flexGrow: report.macroShare.fat, background: 'var(--yag)' }} />
-                </div>
-                <p className="muted small num" style={{ marginTop: 6 }}>
-                  {t('Enerji dağılımı: protein {0}, karbonhidrat {1}, yağ {2}.', fmtPct(report.macroShare.protein), fmtPct(report.macroShare.carb), fmtPct(report.macroShare.fat))}
-                </p>
-              </>
+              <div className="macro-stack" aria-hidden="true">
+                <span style={{ flexGrow: report.macroShare.protein, background: 'var(--protein)' }} />
+                <span style={{ flexGrow: report.macroShare.carb, background: 'var(--karb)' }} />
+                <span style={{ flexGrow: report.macroShare.fat, background: 'var(--yag)' }} />
+              </div>
             )}
+            <dl className="macro-key">
+              {([['protein', t('Protein'), 'var(--protein)'], ['carb', t('Karbonhidrat'), 'var(--karb)'], ['fat', t('Yağ'), 'var(--yag)']] as const).map(([k, label, color]) => (
+                <div key={k}>
+                  <dt>
+                    <span className="sw" style={{ background: color }} aria-hidden="true" />
+                    {label}
+                  </dt>
+                  <dd>
+                    {fmtG(report.avg[k])}
+                    {report.macroShare && <small>{t('enerjinin {0}', fmtPct(report.macroShare[k]))}</small>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <section className="section" aria-labelledby="bymeal-h">
             <h2 id="bymeal-h">{t('Öğünlere göre')}</h2>
-            <ul className="list" style={{ marginTop: 10 }}>
+            <ul className="list" style={{ marginTop: 14 }}>
               {report.byMeal.map((m) => (
                 <li key={m.type} className="list-row">
                   <MealMark type={m.type} />
-                  <span className="grow">{MEAL_TYPE_LABELS[m.type]}</span>
-                  <span className="sub num">{fmtPct(m.share)}</span>
-                  <span className="end">{fmtKcal(m.kcal)}</span>
+                  <span className="grow">
+                    <span className="title">{MEAL_TYPE_LABELS[m.type]}</span>
+                    <span className="bar" aria-hidden="true">
+                      <span style={{ transform: `scaleX(${m.share})` }} />
+                    </span>
+                  </span>
+                  <span className="end">
+                    {fmtKcal(m.kcal)}
+                    <span className="sub" style={{ display: 'block' }}>{fmtPct(m.share)}</span>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -149,9 +156,10 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
 
           <section className="section" aria-labelledby="top-h">
             <h2 id="top-h">{t('Enerji nereden geldi')}</h2>
-            <ul className="list" style={{ marginTop: 10 }}>
+            <ul className="list" style={{ marginTop: 14 }}>
               {report.topFoods.map((f) => (
                 <li key={f.foodId} className="list-row">
+                  <Dish id={f.foodId} name={itemName(f)} d={48} />
                   <span className="grow">
                     <span className="name">{itemName(f)}</span>
                     <span className="sub num">{t('{0} kez', f.times)}</span>
@@ -165,7 +173,7 @@ export function ReportScreen({ today, query }: { today: string; query: URLSearch
           {(report.waterAvg !== null || report.weight) && (
             <section className="section" aria-labelledby="ww-h">
               <h2 id="ww-h">{t('Su ve kilo')}</h2>
-              <ul className="list" style={{ marginTop: 10 }}>
+              <ul className="list" style={{ marginTop: 14 }}>
                 {report.waterAvg !== null && (
                   <li className="list-row">
                     <span className="grow">

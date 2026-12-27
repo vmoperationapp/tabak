@@ -3,8 +3,8 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
-const PETROL = '#0e4340';
-const PAPER = '#fbf8ee';
+const PETROL = '#204b40';
+const PAPER = '#f7f3e8';
 const svg = readFileSync('public/favicon.svg', 'utf8');
 const plate = Buffer.from(svg.replace(/<rect[^>]*\/>/, '')); // köşeli zemin olmadan yalnız tabak
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));

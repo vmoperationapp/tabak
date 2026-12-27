@@ -1,8 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource/young-serif';
-import './styles.css';
+import './design/index.css';
 import App from './App';
 import { ToastProvider } from './components/Toast';
 import { watchErrors } from './lib/errorLog';

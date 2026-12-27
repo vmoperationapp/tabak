@@ -168,11 +168,13 @@ npm run build:native
 src/
   App.tsx              kabuk, sekmeler, çevrimdışı/güncelleme şeritleri
   screens/             Bugün, Öğün ekle, Geçmiş, Rapor, Plan, Alışveriş, Tarifler, Kilo, Ayarlar…
+  design/              tasarım sistemi: renk ve ölçüler, ortak parçalar, ekran düzenleri (docs/tasarim.md)
   components/          alt sayfa, form alanları, su paneli, grafik, öneriler…
   lib/                 hesaplar, porsiyon, arama, öneri, tarih, yedek, veritabanı, görsel model
   workers/             görsel model worker'ı
   locales/             İngilizce metinler ve yemek adları
   data/                yemek kataloğu, USDA yemekleri, tarifler, malzemeler, vitamin ve mineraller, öneri şablonları
+public/yemek/          örnek yemek fotoğrafları (scripts/yemek-foto.mjs)
 public/models/         görsel model (97 MB, 5 parça), yemek etiketlerinin vektörleri (docs/kendi-model.md) ve tabağı ayıran ağ (docs/tabak-analizi.md)
 dev/ai-lab/            yapay zekâ test modu, yalnız `npm run dev` (docs/ai-test-modu.md)
 android/, ios/         Capacitor projeleri (docs/native.md)
@@ -194,8 +196,9 @@ USDA FoodData Central verisi (FNDDS ve SR Legacy) kamu malıdır. Yalnız karş�
 2025, CC BY 4.0, DOI 10.25826/Data20251217-134202-0) ve CoFID 2021 (Open Government Licence v3.0). Open Food Facts verisi Open Database License (ODbL) ile sunulur ve
 kaynağı uygulamada gösterilir. Barkod çözücü zxing-wasm ve barcode-detector (MIT).
 
-Uygulama kodu bu depoda. Yazı tipleri (Atkinson Hyperlegible Next, Young Serif) SIL Open Font
-License ile npm paketlerinden gelir. İsteğe bağlı görsel model Google SigLIP 2 base'dir (Apache-2.0;
+Uygulama kodu bu depoda. Yazı tipleri (Manrope, Young Serif) SIL Open Font
+License ile npm paketlerinden gelir. Örnek yemek fotoğrafları Wikimedia Commons'tandır (CC0, CC BY, CC BY-SA); yazar ve lisans
+listesi `public/lisanslar.txt` içinde, kırpılmış kopyalar aynı lisansla dağıtılır. İsteğe bağlı görsel model Google SigLIP 2 base'dir (Apache-2.0;
 onnx-community'nin ONNX dönüşümü, 8 bite sıkıştırıldı) ve yalnız kullanıcı açarsa uygulamanın kendi adresinden indirilir. Yemek adları Wikimedia Commons
 fotoğraflarıyla eğitildi; başlık, lisans ve yazar listesi `scripts/ml/train-set.json` içindedir (fotoğraflar depoda değil). Tabağı ayıran ağın eğitim verisi: `scripts/ml/ayir/README.md`. Etiket okuma
 PaddleOCR'ın PP-OCRv5 ve PP-OCRv6 modellerini kullanır (Apache-2.0; küçültülmüş hâlleri ve lisans metni `public/ocr/ppocr-1/` içinde).

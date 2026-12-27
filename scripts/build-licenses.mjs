@@ -26,6 +26,11 @@ for (const name of [...direct, ...nested]) {
   texts.set(text, [...(texts.get(text) ?? []), name]);
   rows.push(`${name} ${p.version}: ${p.license}`);
 }
+/** Örnek yemek fotoğrafları: scripts/yemek-foto.mjs üretir, kaynağı src/data/foodPhotoCredits.json */
+const photos = Object.values(JSON.parse(readFileSync('src/data/foodPhotoCredits.json', 'utf8')));
+const commons = (title) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(title.replaceAll(' ', '_'))}`;
+const deed = (l) => { const m = /^CC BY(-SA)? (\d\.\d)/.exec(l); return m ? `https://creativecommons.org/licenses/by${m[1] ? '-sa' : ''}/${m[2]}/` : l.startsWith('CC0') ? 'https://creativecommons.org/publicdomain/zero/1.0/' : ''; };
+
 const line = '='.repeat(78);
 writeFileSync('public/lisanslar.txt', [
   'Tabak: açık kaynak bileşenler ve lisansları / open source components and licences',
@@ -36,7 +41,15 @@ writeFileSync('public/lisanslar.txt', [
   '',
   "ONNX Runtime'ın içindeki üçüncü taraf bildirimleri: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt",
   '',
+  line, 'Örnek yemek fotoğrafları / example food photos (Wikimedia Commons)', line, '',
+  'Fotoğraflar kırpıldı, küçültüldü ve renkleri düzeltildi; değiştirilmiş kopyalar kendi özgün lisanslarıyla dağıtılır.',
+  'Photos were cropped, resized and colour-corrected; the adapted copies are distributed under their original licences.',
+  '',
+  ...[...new Set(photos.map((x) => x[1]))].sort().map((l) => `${l}: ${deed(l)}`),
+  '',
+  ...photos.flatMap(([title, licence, author]) => [`${title}: ${author}, ${licence}`, `  ${commons(title)}`]),
+  '',
   ...[...texts].flatMap(([text, names]) => [line, names.join(', '), line, '', text, '']),
   line, 'Apache License 2.0 (SigLIP 2, PaddleOCR)', line, '', readFileSync('public/ocr/ppocr-1/LICENSE', 'utf8').replace(/\r/g, '').trim(), '',
 ].join('\n'));
-console.log(`${rows.length} paket, ${texts.size} ayrı metin → public/lisanslar.txt`);
+console.log(`${rows.length} paket, ${photos.length} fotoğraf, ${texts.size} ayrı metin → public/lisanslar.txt`);

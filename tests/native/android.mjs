@@ -103,7 +103,7 @@ await step('Uygulama açılıyor, Türkçe ekran geliyor', async () => {
 });
 await step('Öğün kaydı', async () => {
   await page.getByRole('button', { name: 'Profilsiz başla' }).click();
-  await page.locator('.cta-dock a').click();
+  await page.locator('.add-next a').click();
   await page.getByLabel('Yemek ara').fill('mercimek corbasi');
   await page.getByRole('button', { name: /Mercimek çorbası/ }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Öğüne ekle', exact: true }).click();

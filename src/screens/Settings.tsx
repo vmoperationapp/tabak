@@ -11,7 +11,9 @@ import { DEFAULT_WATER_ML, SOURCES } from '../lib/nutrition';
 import { itemNutrients, makeItem } from '../lib/portions';
 import type { AllergenId, DietChoice, Food, Profile, WaterSettings } from '../lib/types';
 import { DIET_LABELS, dietOf } from '../lib/foodFit';
-import { IconChevronLeft, IconChevronRight, IconEdit, IconInfo, IconPlus, IconTrash } from '../components/Icons';
+import { IconAlert, IconBell, IconBook, IconCamera, IconChevronRight, IconDownload, IconDrop, IconEdit, IconInfo, IconLeaf, IconLock, IconPlus, IconTrash, IconUser } from '../components/Icons';
+import { BackHead } from '../components/BackHead';
+import { Dish } from '../components/Dish';
 import { NumberField } from '../components/Fields';
 import { ConfirmSheet } from '../components/Sheet';
 import { CustomFoodSheet } from '../components/CustomFoodSheet';
@@ -111,14 +113,7 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
 function SubPage({ title, back = '/ayarlar', children }: { title: string; back?: string; children: React.ReactNode }) {
   return (
     <>
-      <header className="screen-head">
-        <a className="back-link" href={href(back)}>
-          <IconChevronLeft width={22} height={22} />
-          <span className="visually-hidden">{t('Geri:')}{' '}</span>
-          {back === '/' ? t('Bugün') : t('Ayarlar')}
-        </a>
-      </header>
-      <h1 style={{ marginBottom: 14 }}>{title}</h1>
+      <BackHead to={back} toLabel={back === '/' ? t('Bugün') : t('Ayarlar')} title={title} />
       {children}
     </>
   );
@@ -136,10 +131,13 @@ function NeedsProfile({ profile, children }: { profile: Profile | null; children
   return <>{children(profile)}</>;
 }
 
-function Row({ to, title, sub }: { to: string; title: string; sub?: string }) {
+function Row({ to, title, sub, Icon }: { to: string; title: string; sub?: string; Icon: typeof IconUser }) {
   return (
     <li>
       <a className="list-row" href={href(to)}>
+        <span className="row-icon">
+          <Icon />
+        </span>
         <span className="grow">
           <span className="title" style={{ display: 'block' }}>
             {title}
@@ -172,14 +170,27 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
       <header className="screen-head">
         <h1>{t('Ayarlar')}</h1>
       </header>
+      <a className="profile-card on-forest" href={href('/ayarlar/profil')}>
+        <span className="row-icon">
+          <IconUser />
+        </span>
+        <span className="grow">
+          <span className="name">{profile ? t('Profil ve hedefler') : t('Profil oluştur')}</span>
+          <span className="sub">{targetText}</span>
+        </span>
+        <IconChevronRight className="chev" />
+      </a>
+
+      <h2 className="group-h">{t('Beslenme')}</h2>
       <ul className="list">
-        <Row to="/ayarlar/profil" title={profile ? t('Profil ve hedefler') : t('Profil oluştur')} sub={targetText} />
         <Row
+          Icon={IconDrop}
           to="/ayarlar/su"
           title={t('Su hedefi')}
           sub={profile ? `${profile.water.source === 'doctor' ? `${t('Hekim ')}${profile.water.doctorKind === 'max' ? t('sınırı') : t('hedefi')} ` : ''}${fmtMl(profile.water.goalMl)}` : t('Varsayılan {0}', fmtMl(DEFAULT_WATER_ML))}
         />
         <Row
+          Icon={IconLeaf}
           to="/ayarlar/tercihler"
           title={t('Tercihler ve alerjenler')}
           sub={
@@ -190,20 +201,24 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
               : t('Öğün önerilerini kişiselleştirir')
           }
         />
-        <Row to="/ayarlar/yemekler" title={t('Özel yemeklerim')} sub={foods.length ? t('{0} yemek', foods.length) : t('Katalogda olmayan yemekleriniz')} />
-        <Row to="/ayarlar/hatirlatici" title={t('Hatırlatıcılar')} sub={__NATIVE__ ? t('Öğün ve su saatleri') : t('Öğün ve su saatleri, takviminiz üzerinden')} />
-        <Row to="/ayarlar/gorsel" title={t('Fotoğraftan öneri ve etiket okuma')} sub={[vision && t('Fotoğraftan öneri açık'), labelReading && t('Etiket okuma açık')].filter(Boolean).join(', ') || t('Kapalı')} />
+        <Row Icon={IconBook} to="/ayarlar/yemekler" title={t('Özel yemeklerim')} sub={foods.length ? t('{0} yemek', foods.length) : t('Katalogda olmayan yemekleriniz')} />
+      </ul>
+
+      <h2 className="group-h">{t('Uygulama')}</h2>
+      <ul className="list">
+        <Row Icon={IconBell} to="/ayarlar/hatirlatici" title={t('Hatırlatıcılar')} sub={__NATIVE__ ? t('Öğün ve su saatleri') : t('Öğün ve su saatleri, takviminiz üzerinden')} />
+        <Row Icon={IconCamera} to="/ayarlar/gorsel" title={t('Fotoğraftan öneri ve etiket okuma')} sub={[vision && t('Fotoğraftan öneri açık'), labelReading && t('Etiket okuma açık')].filter(Boolean).join(', ') || t('Kapalı')} />
       </ul>
 
       <LanguagePicker />
       <ThemePicker />
 
-      <h2 style={{ margin: '28px 0 10px' }}>{t('Verileriniz')}</h2>
+      <h2 className="group-h">{t('Verileriniz')}</h2>
       <ul className="list">
-        <Row to="/ayarlar/yedek" title={t('Yedekleme, geri yükleme ve silme')} sub={lastBackup ? t('Son yedek: {0}', fmtDateTime(lastBackup)) : t('Henüz yedek alınmadı')} />
-        <Row to="/ayarlar/gizlilik" title={t('Gizlilik')} sub={t('Ne saklanır, dışarı ne gider')} />
-        <Row to="/ayarlar/hakkinda" title={t('Yöntem, kaynaklar ve lisanslar')} sub={t('Hesaplar nasıl yapılıyor')} />
-        {errors > 0 && <Row to="/ayarlar/hatalar" title={t('Hata kayıtları')} sub={t('{0} kayıt, yalnız bu cihazda', errors)} />}
+        <Row Icon={IconDownload} to="/ayarlar/yedek" title={t('Yedekleme, geri yükleme ve silme')} sub={lastBackup ? t('Son yedek: {0}', fmtDateTime(lastBackup)) : t('Henüz yedek alınmadı')} />
+        <Row Icon={IconLock} to="/ayarlar/gizlilik" title={t('Gizlilik')} sub={t('Ne saklanır, dışarı ne gider')} />
+        <Row Icon={IconInfo} to="/ayarlar/hakkinda" title={t('Yöntem, kaynaklar ve lisanslar')} sub={t('Hesaplar nasıl yapılıyor')} />
+        {errors > 0 && <Row Icon={IconAlert} to="/ayarlar/hatalar" title={t('Hata kayıtları')} sub={t('{0} kayıt, yalnız bu cihazda', errors)} />}
       </ul>
 
       {!installed && <InstallHelp />}
@@ -224,7 +239,7 @@ const LANGS: { id: Lang; label: string }[] = [
 
 function LanguagePicker() {
   return (
-    <fieldset style={{ marginTop: 28 }}>
+    <fieldset>
       <legend>{t('Dil')}</legend>
       <div className="segmented">
         {LANGS.map((l) => (
@@ -241,7 +256,7 @@ function LanguagePicker() {
 function ThemePicker() {
   const [choice, setChoice] = useState(getThemeChoice);
   return (
-    <fieldset style={{ marginTop: 28 }}>
+    <fieldset>
       <legend>{t('Tema')}</legend>
       <div className="segmented">
         {THEMES.map((t) => (
@@ -453,8 +468,8 @@ function PreferencesForm({ profile }: { profile: Profile }) {
         <h2 id="pantry-h">{t('Evdeki malzemeler')}</h2>
         <p className="hint" style={{ marginTop: 4 }}>{t('Önerilerde bu malzemeleri kullanan tabaklar öne çıkar. Virgülle birden fazla yazabilirsiniz.')}</p>
         <form
-          className="grid-2"
-          style={{ gridTemplateColumns: '1fr auto', marginTop: 10, alignItems: 'end' }}
+          className="inline-form"
+          style={{ marginTop: 10 }}
           onSubmit={(e) => {
             e.preventDefault();
             addPantry();
@@ -510,6 +525,7 @@ function CustomFoods() {
             .map((f) => (
               <li key={f.id}>
                 <div className="list-row">
+                  <Dish id={f.id} name={f.name} d={48} />
                   <span className="grow">
                     <span className="title" style={{ display: 'block' }}>
                       {f.name}
@@ -568,7 +584,8 @@ const COMPONENTS = [
   ['Dexie, Transformers.js', 'Apache-2.0'],
   [t('Görsel model SigLIP (Google)'), 'Apache-2.0'],
   [t('Etiket okuma modelleri PP-OCRv5 ve PP-OCRv6 (PaddleOCR)'), 'Apache-2.0'],
-  ['Atkinson Hyperlegible Next, Young Serif', 'SIL OFL 1.1'],
+  ['Manrope, Young Serif', 'SIL OFL 1.1'],
+  [t('Örnek yemek fotoğrafları (Wikimedia Commons)'), t('CC0, CC BY ve CC BY-SA; yazarları lisans dosyasında')],
   [t('USDA FoodData Central verisi'), t('kamu malı (CC0)')],
   [t('Open Food Facts verisi'), 'ODbL 1.0'],
 ];

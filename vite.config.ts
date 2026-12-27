@@ -51,8 +51,8 @@ export default defineConfig(({ mode }) => ({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#fbf8ee',
-        theme_color: '#fbf8ee',
+        background_color: '#f7f3e8',
+        theme_color: '#f7f3e8',
         categories: ['health', 'food', 'lifestyle'],
         // Uygulama simgesine uzun basınca (Android) çıkan kısayollar
         shortcuts: [
@@ -69,13 +69,20 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest,json}', 'lisanslar.txt'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webp,webmanifest,json}', 'lisanslar.txt'],
+        // Küçük yemek fotoğrafları (1 MB) pakettedir; büyükleri görüldükçe saklanır (aşağıda).
         // Görsel model dosyaları büyük; yalnızca kullanıcı açarsa indirilip ayrı önbelleğe alınır.
-        globIgnores: ['**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js', '**/ocr.worker-*.js'],
+        globIgnores: ['**/yemek/b/**', '**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js', '**/ocr.worker-*.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
+          {
+            // Tarif ve karşılama ekranının büyük fotoğrafları; henüz inmemişse uygulama paketteki küçüğünü gösterir (components/Dish.tsx)
+            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.includes('/yemek/b/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'tabak-yemek-foto', expiration: { maxEntries: 40 }, cacheableResponse: { statuses: [200] } },
+          },
           {
             // Sürümlü/hash'li büyük dosyalar: bir kez indir, önbellekten kullan
             // (/ort/ model çalıştırıcısıdır; etiket okuma da kullanır, bkz. removeVisionModel)

@@ -17,11 +17,13 @@ import { normalizeTr } from '../lib/search';
 import type { Food, Profile } from '../lib/types';
 import { useAllFoods, useCustomFoods, useProfile, useTargets } from '../hooks/useData';
 import { BackHead } from '../components/BackHead';
+import { Dish, hasLargePhoto, LargePhoto } from '../components/Dish';
+import CREDITS from '../data/foodPhotoCredits.json';
 import { Stepper } from '../components/Fields';
 import { MicroTable } from '../components/MicroTable';
 import { ConfirmSheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
-import { IconBasket, IconBook, IconCalendar, IconChevronRight, IconEdit, IconInfo, IconPlus, IconTrash } from '../components/Icons';
+import { IconBasket, IconBook, IconCalendar, IconChevronLeft, IconChevronRight, IconEdit, IconInfo, IconPlus, IconTrash } from '../components/Icons';
 
 const RecipeForm = lazy(() => import('./RecipeForm').then((m) => ({ default: m.RecipeForm })));
 
@@ -120,9 +122,9 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
           <p style={{ margin: '4px 0 10px' }}>
             <a href={href('/ayarlar/tercihler')}>{profile?.pantry.length ? t('Evdeki malzemelerinize göre') : t('Evdeki malzemelerinizi ekleyin')}</a>
           </p>
-          <ul className="list">
+          <ul className="recipe-picks">
             {picks.map((r) => (
-              <RecipeRow key={r.food.id} food={r.food} library={RECIPE_BY_FOOD.get(r.food.id)} pantry={r.pantryMatches} />
+              <RecipeCard key={r.food.id} food={r.food} library={RECIPE_BY_FOOD.get(r.food.id)} pantry={r.pantryMatches} />
             ))}
           </ul>
         </section>
@@ -133,10 +135,10 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
         {shown.length === 0 ? (
           <div className="empty">{t('Bu aramaya uyan tarif yok.')}</div>
         ) : (
-          <ul className="list">
+          <ul className="recipe-grid">
             {rest.map((r) => (
-                <RecipeRow key={r.food.id} food={r.food} library={RECIPE_BY_FOOD.get(r.food.id)} pantry={r.pantryMatches} profile={profile} />
-              ))}
+              <RecipeCard key={r.food.id} food={r.food} library={RECIPE_BY_FOOD.get(r.food.id)} pantry={r.pantryMatches} profile={profile} />
+            ))}
           </ul>
         )}
         {hidden > 0 && (
@@ -153,23 +155,46 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
   );
 }
 
-function RecipeRow({ food, library, pantry = [], profile }: { food: Food; library?: Recipe; pantry?: string[]; profile?: Profile | null }) {
+const recipeFacts = (food: Food, library: Recipe | undefined) =>
+  [library ? t('{0} dk', library.minutes) : '', fmtKcal((food.per100.kcal * servingGrams(food, library)) / 100)].filter(Boolean).join(', ');
+
+function Unfit({ food, profile }: { food: Food; profile?: Profile | null }) {
   const fit = profile ? foodFit(food, profile) : null;
-  const facts = [library ? t('{0} dk', library.minutes) : '', t('{0} kişilik', fmt1(library?.servings ?? food.recipe?.servings ?? 1)), pantry.length ? t('Evde var: {0}', pantry.join(', ')) : ''].filter(Boolean);
+  if (!fit || fits(fit)) return null;
+  return (
+    <span className="sub warn-text" style={{ display: 'block' }}>
+      {fit.conflicts.length ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
+    </span>
+  );
+}
+
+/** Kişisel tarif: fotoğrafı yoktur, satır olarak durur */
+function RecipeRow({ food }: { food: Food }) {
   return (
     <li>
       <a className="list-row" href={href(`/tarif/${food.id}`)}>
+        <Dish id={food.id} name={food.name} d={52} />
         <span className="grow">
           <span className="name">{food.name}</span>
-          <span className="sub num">{facts.join(', ')}</span>
-          {fit && !fits(fit) && (
-            <span className="sub warn-text" style={{ display: 'block' }}>
-              {fit.conflicts.length ? t('İçerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet}
-            </span>
-          )}
+          <span className="sub num">
+            {t('{0} kişilik', fmt1(food.recipe?.servings ?? 1))}, {recipeFacts(food, undefined)}
+          </span>
         </span>
-        <span className="sub num">{fmtKcal((food.per100.kcal * servingGrams(food, library)) / 100)}</span>
         <IconChevronRight className="chev" />
+      </a>
+    </li>
+  );
+}
+
+function RecipeCard({ food, library, pantry = [], profile }: { food: Food; library?: Recipe; pantry?: string[]; profile?: Profile | null }) {
+  return (
+    <li>
+      <a className="recipe-card" href={href(`/tarif/${food.id}`)}>
+        {hasLargePhoto(food.id) ? <LargePhoto id={food.id} lazy /> : <span className="no-photo"><Dish id={food.id} name={food.name} d={96} /></span>}
+        <span className="name">{food.name}</span>
+        <span className="sub num">{recipeFacts(food, library)}</span>
+        {pantry.length > 0 && <span className="sub">{t('Evde var: {0}', pantry.join(', '))}</span>}
+        <Unfit food={food} profile={profile} />
       </a>
     </li>
   );
@@ -191,10 +216,24 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
   const fit = foodFit(food, profile);
   const steps = library ? library.steps[lang] : (own!.steps ?? '').split('\n').map((s) => s.trim()).filter(Boolean);
   const whole = makeItem(food, 'gram', total * k);
+  const photo = library && hasLargePhoto(food.id);
+  const credit = photo ? (CREDITS as unknown as Record<string, [title: string, licence: string, author: string]>)[food.id] : undefined;
 
   return (
     <>
-      <BackHead to="/tarif" toLabel={t('Tarifler')} title={food.name} />
+      {photo ? (
+        <>
+          <figure className="stage recipe-hero">
+            <LargePhoto id={food.id} />
+            <a className="icon-btn stage-back" href={href('/tarif')} aria-label={t('Geri: Tarifler')}>
+              <IconChevronLeft />
+            </a>
+          </figure>
+          <h1 className="stage-title">{food.name}</h1>
+        </>
+      ) : (
+        <BackHead to="/tarif" toLabel={t('Tarifler')} title={food.name} />
+      )}
       <p className="muted">{[library ? t('Yaklaşık {0} dakika', library.minutes) : t('Sizin tarifiniz'), t('1 porsiyon ≈ {0} g', fmt0(total / servings))].join(', ')}</p>
 
       {(!fits(fit) || fit.unknown) && (
@@ -238,7 +277,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
       </div>
 
       <section className="section" aria-labelledby="ing-h">
-        <h2 id="ing-h" style={{ marginBottom: 8 }}>{t('Malzemeler')}</h2>
+        <h2 id="ing-h" style={{ marginBottom: 12 }}>{t('Malzemeler')}</h2>
         <Stepper label={t('Kaç porsiyon?')} value={n} onChange={setN} step={1} min={1} max={50} />
         <ul className="list" style={{ marginTop: 10 }}>
           {library
@@ -272,7 +311,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
       {steps.length > 0 && (
         <section className="section prose" aria-labelledby="steps-h">
           <h2 id="steps-h">{t('Yapılışı')}</h2>
-          <ol>
+          <ol className="steps">
             {steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
@@ -295,6 +334,8 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
           </button>
         )}
       </div>
+
+      {credit && <p className="muted small" style={{ marginTop: 22 }}>{t('Örnek fotoğraf: {0}, {1} (Wikimedia Commons). Kırpıldı ve renkleri düzeltildi.', credit[2], credit[1])}</p>}
 
       <ConfirmSheet
         open={confirmDelete}

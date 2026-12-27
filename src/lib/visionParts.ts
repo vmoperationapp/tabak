@@ -37,6 +37,14 @@ export interface Part {
   outline?: string;
 }
 
+/** Sorulan yiyeceğin seçenekleri: tabakta başka bir yerde zaten adıyla bulunan yemek yeniden sorulmaz (hepsi öyleyse hepsi kalır) */
+export function openChoices(part: Part, parts: Part[]): string[] {
+  const all = [...new Set(part.choices)];
+  const named = new Set(parts.filter((p) => !p.choices).flatMap((p) => [p.id, ...(p.twins ?? [])]));
+  const open = all.filter((id) => !named.has(id));
+  return open.length ? open : all;
+}
+
 export interface Regions {
   /** [24] yiyecek puanı, 0–1 */
   obj: ArrayLike<number>;

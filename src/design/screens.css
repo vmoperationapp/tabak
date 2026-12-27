@@ -1,0 +1,1625 @@
+/* Ekranlara özgü yerleşim. Yeni bir ekran önce components.css parçalarını kullanır. */
+
+/* ---------- Bugün ---------- */
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.date-title {
+  flex: 1;
+  min-width: 0;
+}
+.date-nav .arrows {
+  display: flex;
+  gap: 4px;
+}
+.date-nav .arrows .icon-btn {
+  background: var(--surface);
+  color: var(--accent);
+}
+.today-head {
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.today-head h1 {
+  font-size: 2.9rem;
+}
+.today-head .sub {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* Günün tabağı: ekranın tek büyük koyu öğesi */
+.plate {
+  position: relative;
+  width: min(100%, 336px);
+  margin: 0 auto;
+}
+.plate > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plate-body {
+  fill: var(--forest);
+}
+.plate-line {
+  fill: var(--forest-deep);
+}
+/* Boş yaprak yalnız çizgidir, dolu yaprak renklidir: durum yalnız renkle anlatılmaz, toplam ortada yazar */
+.petal {
+  fill: transparent;
+  stroke: var(--forest-line);
+  stroke-width: 1.5;
+}
+.petal[class*='m-'] {
+  fill: var(--m);
+  stroke: var(--m);
+}
+.plate-center {
+  position: absolute;
+  inset: 18%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  color: #fbf8ec;
+}
+.hero-label {
+  font-weight: 700;
+  color: #c7d6ca;
+  line-height: 1.2;
+}
+.hero-number {
+  font-family: var(--font-display);
+  font-size: var(--t-hero);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  margin: 4px 0 0;
+  display: grid;
+  justify-items: center;
+}
+.hero-number .unit {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: #c7d6ca;
+}
+.hero-sum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 8px;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.hero-sum svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  color: var(--ink-2);
+}
+.hero-text {
+  text-align: center;
+  margin: 14px auto 0;
+  max-width: 34ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Ekran açılınca yapraklar sırayla dolar; başka kendiliğinden hareket yoktur */
+  .petal[class*='m-'] {
+    animation: petal-in 0.28s ease-out backwards;
+    animation-delay: calc(var(--i) * 16ms);
+  }
+  @keyframes petal-in {
+    from {
+      fill: transparent;
+      stroke: var(--forest-line);
+    }
+  }
+}
+
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+}
+.macro-row {
+  min-width: 0;
+  padding: 0 14px;
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+.macro-row:first-child {
+  padding-left: 0;
+}
+.macro-row:last-child {
+  padding-right: 0;
+}
+.macro-row + .macro-row {
+  border-left: 1px solid var(--line);
+}
+.macro-row .name,
+.macro-row .val {
+  display: block;
+}
+.macro-row .name {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.macro-row .val {
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.macro-row .val strong {
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.macro-row .bar {
+  display: block;
+  height: 5px;
+  margin-top: 7px;
+}
+.macro-protein .bar > span {
+  background: var(--protein);
+}
+.macro-carb .bar > span {
+  background: var(--karb);
+}
+.macro-fat .bar > span {
+  background: var(--yag);
+}
+.add-next {
+  margin-top: 24px;
+}
+
+/* Yazılmış öğün geniş kart, henüz yazılmamış öğün küçük boş yer olarak durur */
+.meal-card {
+  padding: 14px 6px 6px 16px;
+  background: var(--surface);
+  border-radius: var(--r-card);
+}
+.meal-card + .meal-card,
+.meal-card + .slots {
+  margin-top: 12px;
+}
+.meal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.meal-head h3 {
+  flex: 1;
+}
+.meal-head .kcal {
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.meal-head .icon-btn {
+  color: var(--accent);
+}
+.meal-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px 0 0;
+}
+.meal-card.planned {
+  padding-bottom: 14px;
+  background: none;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.meal-card.planned .btn {
+  min-height: 44px;
+  margin-right: 8px;
+  padding: 0 18px;
+}
+.planned-food {
+  --under: var(--bg);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding-right: 10px;
+}
+.meal-card li + li {
+  border-top: 1px solid var(--line);
+}
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Kullanıcının kendi fotoğrafı tabağa sığdırılmaz, kartın eninde durur */
+.with-photo {
+  flex-wrap: wrap;
+}
+.with-photo .thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+}
+.slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 8px 14px 8px 12px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 38%, transparent);
+  border-radius: 20px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.slot span {
+  flex: 1;
+}
+.slot > svg:last-child {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+.slot:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.water .panel {
+  --line: color-mix(in srgb, var(--water) 25%, transparent);
+  background: var(--tint-water);
+}
+.water-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.water-head strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+.glasses {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+  margin-top: 14px;
+}
+.glasses svg {
+  display: block;
+  width: 100%;
+  max-width: 34px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.glass {
+  fill: none;
+  stroke: var(--water);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.level {
+  fill: var(--water-fill);
+}
+.water-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+.water-buttons .btn {
+  padding: 0 8px;
+  color: var(--water);
+  background: var(--surface);
+}
+.water details.explain {
+  margin: 6px 0 -8px;
+}
+.water details.explain summary {
+  color: var(--water);
+}
+
+/* Öneriler: yana kayan, tonları değişen kartlar; tabaklar üstte */
+.sugg-row {
+  position: relative;
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 2px var(--gutter) 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--gutter);
+  scrollbar-width: none;
+}
+.sugg-row > li {
+  display: flex;
+  flex: 0 0 250px;
+  scroll-snap-align: start;
+}
+.suggestion {
+  --under: var(--tint-sage);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 18px;
+  border-radius: 28px;
+  background: var(--under);
+  color: var(--ink);
+  text-decoration: none;
+}
+.sugg-row > li:nth-child(3n + 2) .suggestion {
+  --under: var(--tint-lemon);
+}
+.sugg-row > li:nth-child(3n) .suggestion {
+  --under: var(--tint-sand);
+}
+.suggestion .dish-name {
+  margin-top: 8px;
+  font-size: 1.3rem;
+}
+.suggestion .sub {
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+.sugg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.suggestion .tick {
+  background: var(--action);
+  color: var(--action-ink);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.tiles a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 112px;
+  padding: 16px 14px 14px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.tiles svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+  stroke-width: 1.6;
+}
+.day-note {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.day-note .list-row > svg:first-child {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+/* ---------- Karşılama ---------- */
+
+/* İlk ekranda gidecek başka yer yok */
+body:has(.welcome) .tabbar {
+  display: none;
+}
+.app:has(.welcome) {
+  padding-bottom: 0;
+}
+.welcome {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0 calc(-1 * var(--gutter));
+  overflow: hidden;
+}
+.app > main:first-child .welcome {
+  margin-top: calc(-1 * (var(--safe-t) + 14px));
+}
+/* Üstten görünen sofra: tabaklar kenarlardan taşar */
+.table {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 330px;
+}
+.table span {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 1.6%;
+  border-radius: 50%;
+  background: var(--forest-deep);
+}
+.table img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.welcome-text {
+  display: grid;
+  gap: 16px;
+  padding: 26px var(--gutter) calc(16px + var(--safe-b));
+}
+.welcome h1 {
+  font-size: 3.1rem;
+  line-height: 1.02;
+}
+.welcome p {
+  max-width: 34ch;
+  color: var(--ink-2);
+  font-size: 1.05rem;
+}
+.welcome .btn-quiet {
+  justify-self: center;
+}
+
+/* ---------- Öğün ekleme ---------- */
+
+.when {
+  margin-bottom: 14px;
+}
+.when summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+}
+.when .grow {
+  flex: 1;
+}
+.when .act {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.when[open] .act {
+  visibility: hidden;
+}
+.when[open] {
+  padding-bottom: 14px;
+}
+.when fieldset {
+  margin-top: 8px;
+}
+.search-field input {
+  min-height: 60px;
+  padding: 0 10px 0 20px;
+  border-radius: 999px;
+}
+.search-field .unit {
+  right: 20px;
+  color: var(--accent);
+}
+.after-photo {
+  margin-bottom: 14px;
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.way {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.way svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.shoot {
+  position: relative;
+  margin-top: 18px;
+  padding: 24px 20px 20px;
+  border-radius: 28px;
+  overflow: hidden;
+}
+.shoot h2 {
+  font-size: 1.75rem;
+}
+.shoot p {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 0.94rem;
+}
+/* Yazı tabağın çevresinden dolanır; dar ekranda ve uzun çeviride altına girmez */
+.shoot-dish {
+  float: right;
+  width: 196px;
+  height: 196px;
+  margin: -58px -66px 0 0;
+  border-radius: 50%;
+  shape-outside: circle(50%);
+  shape-margin: 14px;
+}
+.shoot-btns {
+  position: relative;
+  clear: both;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  margin-top: 26px;
+}
+.shoot-btns .btn {
+  min-height: 56px;
+  padding: 0 12px;
+}
+.dish-row,
+.past-row {
+  position: relative;
+  list-style: none;
+  display: flex;
+  gap: 14px;
+  margin: 14px calc(-1 * var(--gutter)) 0;
+  padding: 2px var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.dish-row button,
+.past-row button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.dish-row button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 84px;
+  padding: 0;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.past-row {
+  gap: 10px;
+}
+.past-row li {
+  display: flex;
+  flex: 0 0 210px;
+}
+.past-row button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  text-align: left;
+}
+.past-row .title {
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 0.94rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.past-row .sub {
+  margin-top: auto;
+  color: var(--ink-2);
+  font-size: 0.84rem;
+}
+#food-results h2 + .hint {
+  margin-top: 4px;
+}
+.search-results {
+  margin-top: 12px;
+}
+.note-row {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.note-row summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.note-row summary svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Öğündeki yemekler: ad değiştirilir, miktar bir adım ya da "Az, Orta, Bol" ile ayarlanır */
+.list.items {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  background: none;
+}
+.list.items > .item {
+  padding: 14px;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.item-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.item-name {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.item-name svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--ink-2);
+}
+.item-amount {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.item-amount .icon-btn {
+  background: var(--surface);
+  color: var(--accent);
+}
+.item-portion {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+.item-portion strong,
+.item-portion span {
+  display: block;
+}
+.item-portion span {
+  color: var(--ink-2);
+  font-size: 0.84rem;
+}
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.sizes .chip {
+  justify-content: center;
+}
+/* Yağ, sos, ekmek: öğüne yemek girince beliren, yana kayan sıra */
+.addons {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin: 12px calc(-1 * var(--gutter)) 0;
+  padding: 2px var(--gutter) 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.addons .chip {
+  flex: none;
+}
+.estimate {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: var(--r-card);
+  background: var(--tint-lemon);
+}
+.estimate-kcal {
+  margin: 2px 0 4px;
+  font-weight: 700;
+}
+.estimate-kcal strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.3rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-right: 0.06em;
+}
+.estimate .hint {
+  margin-top: 8px;
+}
+.rename {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Fotoğraf ---------- */
+
+.stage {
+  position: relative;
+  margin: 0 calc(-1 * var(--gutter));
+}
+.app > main:first-child .stage {
+  margin-top: calc(-1 * (var(--safe-t) + 14px));
+}
+.stage-window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 var(--r-sheet) var(--r-sheet);
+  background: var(--surface-2);
+}
+.stage-photo {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.stage-photo img {
+  width: 100%;
+  height: auto;
+}
+.stage .icon-btn {
+  position: absolute;
+  top: calc(var(--safe-t) + 12px);
+  background: var(--surface);
+  color: var(--ink);
+}
+.stage-back {
+  left: 14px;
+}
+.stage-remove {
+  right: 14px;
+}
+.stage-title {
+  margin-top: 20px;
+}
+.spot-layer {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.spot-layer:focus-visible {
+  outline-offset: -4px;
+}
+.spot-layer .spot {
+  position: absolute;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.65);
+  pointer-events: none;
+}
+/* Tabakta kendiliğinden bulunan yiyecekler: fotoğraftaki ve listedeki numara aynıdır */
+.part-pin,
+.part-no {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #204b40;
+  color: #fbf8ec;
+  font-family: var(--font-body);
+  font-weight: 800;
+  line-height: 1;
+}
+.part-pin {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2.5px solid #fff;
+  pointer-events: none;
+}
+.part-pin.on {
+  background: var(--lemon);
+  color: #1d2a23;
+  border-color: #204b40;
+}
+.part-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Beyaz çizgi açık renkli yemekte de görünsün diye koyu kenarlıdır */
+.part-lines path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.8));
+}
+.part-lines path.on {
+  fill: rgb(232 235 139 / 0.22);
+  stroke: var(--lemon);
+  stroke-width: 3.5;
+}
+.pic {
+  position: relative;
+  flex: none;
+}
+.pic .part-no {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--under, var(--bg));
+  font-size: 0.78rem;
+}
+.item .pic {
+  --under: var(--surface);
+}
+
+.guesses {
+  margin-top: 14px;
+}
+.guess-list {
+  margin-top: 8px;
+}
+.guess {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.guess .grow,
+.guess-ask .grow {
+  flex: 1;
+  min-width: 0;
+}
+.guess .name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.22;
+}
+.guess .sub {
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+.guess[aria-pressed='true'] .tick {
+  background: var(--action);
+  color: var(--action-ink);
+}
+.guess-twins,
+.guess-ask {
+  border-bottom: 1px solid var(--line);
+}
+.guess-twins .guess {
+  border-bottom: 0;
+}
+/* Tek yemek mi, ayrı yiyecekler mi: bütün fotoğrafın tahmini ile parçaların başlığı */
+.guess-whole {
+  padding-top: 8px;
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.guess-ask {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+}
+.guess-ask p {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.guess-ask .twins,
+.guess-twins .twins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.guess-twins .twins {
+  padding: 0 0 12px 66px;
+}
+.model-missing > * + * {
+  margin-top: 12px;
+}
+.model-missing p:first-child {
+  margin-top: 8px;
+}
+.looking {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.looking .plate {
+  width: 76px;
+  margin: 0;
+  flex: none;
+}
+.looking .petal {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .looking .plate svg {
+    animation: plate-turn 2.4s linear infinite;
+  }
+  @keyframes plate-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
+
+/* ---------- Ortak: büyük rakam, bağlantı kartı, grup başlığı ---------- */
+
+.big {
+  margin-top: 2px;
+  font-weight: 700;
+}
+.big strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin-right: 0.06em;
+}
+.lead .big strong {
+  font-size: 4rem;
+  line-height: 1.05;
+}
+.link-card.list-row {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  margin-top: 12px;
+  padding: 12px 16px;
+}
+.group-h {
+  margin: 34px 0 12px;
+  font-size: var(--t-h3);
+}
+
+/* ---------- Geçmiş ---------- */
+
+.calendar {
+  padding: 10px 10px 16px;
+}
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.calendar-head h2 {
+  font-size: 1.4rem;
+}
+.calendar table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 4px;
+}
+.calendar th {
+  padding: 6px 0;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.calendar td {
+  padding: 0;
+  vertical-align: top;
+}
+.cal-day {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-height: 62px;
+  padding-top: 2px;
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.cal-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-weight: 650;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.future .cal-plate {
+  font-weight: 400;
+}
+.logged .cal-plate {
+  background: var(--accent-soft);
+  font-weight: 800;
+}
+.cal-plate svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.cal-plate circle {
+  fill: none;
+  stroke-width: 3.6;
+  stroke: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.cal-plate circle.fill {
+  stroke: var(--karb);
+}
+[aria-current='date'] .cal-plate {
+  background: var(--action);
+  color: var(--action-ink);
+}
+[aria-current='date'] .cal-plate circle {
+  stroke: color-mix(in srgb, var(--action-ink) 25%, transparent);
+}
+[aria-current='date'] .cal-plate circle.fill {
+  stroke: var(--lemon);
+}
+[data-theme='dark'] [aria-current='date'] .cal-plate circle.fill {
+  stroke: var(--forest);
+}
+.cal-day small {
+  color: var(--ink-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cal-day.future {
+  color: var(--ink-2);
+}
+.calendar .hint {
+  padding: 6px 8px 0;
+}
+
+/* Günler: tarih ve enerji ilk satırda karşılıklı, ayrıntı altında tam genişlikte */
+.day-row .top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ---------- Rapor ---------- */
+
+.lead h2 {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.period {
+  margin: 20px 0 18px;
+}
+.period .date-title {
+  font-size: 1.4rem;
+}
+#macro-h + .macro-stack {
+  margin-top: 16px;
+}
+.macro-key {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 0;
+}
+.macro-key dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+.macro-key .sw {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+}
+.macro-key dd {
+  margin: 2px 0 0;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+.macro-key small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.list-row .bar {
+  display: block;
+  height: 6px;
+  margin: 7px 0 2px;
+}
+.list-row .bar > span {
+  background: var(--karb);
+}
+
+/* ---------- Tarifler ---------- */
+
+.search-new {
+  grid-template-columns: 1fr auto;
+}
+.search-new input {
+  border-radius: 999px;
+  padding: 0 10px 0 20px;
+}
+.recipe-picks,
+.recipe-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.recipe-picks {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--gutter);
+  scrollbar-width: none;
+}
+.recipe-picks > li {
+  flex: 0 0 270px;
+  scroll-snap-align: start;
+}
+.recipe-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 14px;
+}
+.recipe-card {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+.recipe-card img,
+.recipe-card .no-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+}
+.recipe-card .no-photo {
+  display: grid;
+  place-items: center;
+  background: var(--tint-sand);
+}
+.recipe-picks .recipe-card img {
+  aspect-ratio: 6 / 5;
+  border-radius: 28px;
+}
+.recipe-card .name {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  line-height: 1.22;
+}
+.recipe-picks .name {
+  font-size: 1.4rem;
+}
+.recipe-card .sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+.recipe-hero img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 0.86;
+  object-fit: cover;
+  border-radius: 0 0 var(--r-sheet) var(--r-sheet);
+}
+.steps {
+  counter-reset: step;
+  list-style: none;
+  padding: 0 !important;
+  gap: 18px !important;
+}
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+}
+.steps li::before {
+  content: counter(step);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* ---------- Plan ve alışveriş ---------- */
+
+.plan-day {
+  margin-top: 26px;
+}
+.plan-day .section-head {
+  align-items: center;
+  margin-bottom: 6px;
+}
+.plan-day h3 {
+  flex: 1;
+}
+.plan-day .section-head .icon-btn {
+  color: var(--accent);
+}
+.explain.panel {
+  margin-top: 0;
+  padding: 6px 18px;
+}
+.explain.panel[open] {
+  padding-bottom: 18px;
+}
+.aisle {
+  margin-top: 26px;
+}
+.h3 {
+  font-size: var(--t-h3);
+  margin-bottom: 10px;
+}
+.check-row {
+  gap: 4px;
+  min-height: 60px;
+  padding: 4px 0;
+}
+.check-row label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  cursor: pointer;
+}
+/* Alınacaklar listesinde kutu küçük bir tabaktır; işaretlenince içi dolar */
+.check-row input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  flex: none;
+  border: 2px solid var(--field-line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.check-row input:checked {
+  border-color: var(--action);
+  background: var(--action);
+}
+.check-row input:checked::after {
+  content: '';
+  width: 7px;
+  height: 12px;
+  margin-top: -3px;
+  border: solid var(--action-ink);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.check-row .done {
+  color: var(--ink-2);
+  text-decoration: line-through;
+}
+.check-row .pill {
+  margin-left: auto;
+}
+
+/* ---------- Kilo ---------- */
+
+.weight-lead {
+  margin-bottom: 20px;
+}
+.weight-lead .stat-line {
+  align-items: end;
+}
+.weight-lead dd {
+  font-size: 2.1rem;
+}
+.weight-lead div:first-child dd {
+  font-size: 3.5rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.weight-lead .unit {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.weight-lead dd small {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.weight-lead > p {
+  margin-top: 14px;
+}
+
+/* ---------- Ayarlar ve kurulum ---------- */
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 28px;
+  text-decoration: none;
+}
+.profile-card .grow {
+  flex: 1;
+  min-width: 0;
+}
+.profile-card .name,
+.profile-card .sub {
+  display: block;
+}
+.profile-card .name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.profile-card .sub {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+.steps-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+.steps-bar span {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.steps-bar .on {
+  background: var(--accent);
+}
+
+/* ---------- Üyelik taslağı ---------- */
+
+.plan-card {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 20px;
+  border-radius: 28px;
+  background: var(--surface);
+}
+.plan-card.on-forest {
+  background: var(--forest);
+}
+.plan-card + .plan-card {
+  margin-top: 14px;
+}
+.plan-card > p {
+  max-width: 26ch;
+  margin-top: 6px;
+  color: var(--ink-2);
+}
+.plan-dish {
+  position: absolute;
+  top: -40px;
+  right: -48px;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+}
+.ticks {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.ticks li {
+  display: flex;
+  gap: 12px;
+}
+.ticks svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.plan-card .btn {
+  margin-top: 22px;
+}
+
+/* Hatırlatıcı: öğün ve saati tek satırda */
+.reminder-row {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 8px;
+}
+.reminder-row .choice {
+  align-items: center;
+}
+.reminder-row input[type='time'] {
+  height: 100%;
+  text-align: center;
+}
+
+/* ---------- Yazarak ekleme, etiket okuma ---------- */
+
+.alt-select select {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 34px 0 14px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+}
+.label-reader {
+  margin-top: 16px;
+}
+.label-reader .photo-pickers {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.screen-head + section,
+.screen-head + .section,
+.screen-head + .prose {
+  margin-top: 22px;
+}
+.prose > h2:not(:first-child) {
+  margin-top: 1.5em;
+}
+.item-portion strong,
+.plan-day h3 {
+  text-wrap: balance;
+}
+.plan-day h3 {
+  text-wrap: pretty;
+}
+
+/* Tarayıcının mavi "temizle" çarpısı yerine kendi rengimiz */
+input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  background: var(--ink-2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Kilo kutusu tarih kutusundan dar kalmasın */
+.kg-date {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.kg-date input {
+  min-width: 0;
+}
+
+/* ---------- Dar telefonlar ---------- */
+
+@media (max-width: 380px) {
+  .shoot-dish {
+    width: 168px;
+    height: 168px;
+  }
+  .search-new {
+    grid-template-columns: 1fr;
+  }
+  .meal-card .dish-stack > :nth-child(n + 3) {
+    display: none;
+  }
+  .kg-date input {
+    padding: 0 10px 0 13px;
+    font-size: 0.95rem;
+  }
+  .day-row .dish-stack > :nth-child(n + 2) {
+    display: none;
+  }
+}

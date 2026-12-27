@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0e4340"/>
-  <g transform="translate(256 256) scale(.88) translate(-256 -256)">
-  <circle cx="256" cy="256" r="222" fill="#fffdf6"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(0)" fill="#f4b63a" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(30)" fill="#e8593a" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(60)" fill="#9c6ac0" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(90)" fill="#35b3a6" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(120)" fill="#f4b63a" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(150)" fill="#e8593a" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(180)" fill="#9c6ac0" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(210)" fill="#35b3a6" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(240)" fill="#f4b63a" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(270)" fill="#e8593a" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(300)" fill="#9c6ac0" stroke="#10302e" stroke-width="5"/>
-  <path d="M0-138C22-150 32-168 25-186C20-197 8-203 0-210C-8-203-20-197-25-186C-32-168-22-150 0-138Z" transform="translate(256 256) rotate(330)" fill="#35b3a6" stroke="#10302e" stroke-width="5"/>
-  <circle cx="256" cy="256" r="122" fill="none" stroke="#0e4340" stroke-width="7"/>
+  <rect width="512" height="512" rx="112" fill="#204b40"/>
+  <g transform="translate(256 256) scale(.94)">
+  <circle r="238" fill="#204b40"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(0)" fill="#f4c650"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(30)" fill="#f4c650"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(60)" fill="#f4c650"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(90)" fill="#ee7657"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(120)" fill="#ee7657"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(150)" fill="#ee7657"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(180)" fill="#c79cf0"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(210)" fill="#c79cf0"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(240)" fill="#c79cf0"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(270)" fill="#62cbb9"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(300)" fill="#62cbb9"/>
+  <path d="M0-122C27-137 39-160 30-182C24-197 10-206 0-216C-10-206-24-197-30-182C-39-160-27-137 0-122Z" transform="rotate(330)" fill="#62cbb9"/>
+  <circle r="98" fill="#f7f3e8"/>
   </g>
 </svg>

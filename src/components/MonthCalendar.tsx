@@ -10,8 +10,11 @@ export interface CalendarDay {
   meals: number;
 }
 
-/** Ay görünümü: öğün kaydı olan günlerde alınan enerji yazar (durum yalnız renkle anlatılmaz). */
-export function MonthCalendar({ today, days }: { today: string; days: Map<string, CalendarDay> }) {
+/**
+ * Ay görünümü: her gün bir tabaktır. Öğün kaydı olan günün altında alınan enerji yazar, hedef varsa kenarındaki halka hedefin ne
+ * kadarının dolduğunu gösterir. Hedef aşılınca halka yalnız dolu kalır; ayrıca işaretlenmez.
+ */
+export function MonthCalendar({ today, days, target }: { today: string; days: Map<string, CalendarDay>; target?: number }) {
   const [month, setMonth] = useState(today.slice(0, 7));
   const isCurrent = month >= today.slice(0, 7);
   const weekdays = weekdayNames();
@@ -49,7 +52,9 @@ export function MonthCalendar({ today, days }: { today: string; days: Map<string
                 if (date > today) {
                   return (
                     <td key={date}>
-                      <span className="cal-day future">{day}</span>
+                      <span className="cal-day future">
+                        <span className="cal-plate">{day}</span>
+                      </span>
                     </td>
                   );
                 }
@@ -57,7 +62,15 @@ export function MonthCalendar({ today, days }: { today: string; days: Map<string
                 return (
                   <td key={date}>
                     <a className={d?.meals ? 'cal-day logged' : 'cal-day'} href={href(date === today ? '/' : `/gun/${date}`)} aria-label={label} aria-current={date === today ? 'date' : undefined}>
-                      <span>{day}</span>
+                      <span className="cal-plate">
+                        {d?.meals && target ? (
+                          <svg viewBox="0 0 40 40" aria-hidden="true">
+                            <circle cx="20" cy="20" r="18.2" />
+                            <circle className="fill" cx="20" cy="20" r="18.2" pathLength="100" strokeDasharray={`${Math.min(100, (d.kcal / target) * 100).toFixed(1)} 100`} />
+                          </svg>
+                        ) : null}
+                        {day}
+                      </span>
                       {d?.meals ? <small>{fmt0(d.kcal)}</small> : null}
                     </a>
                   </td>
@@ -67,7 +80,7 @@ export function MonthCalendar({ today, days }: { today: string; days: Map<string
           ))}
         </tbody>
       </table>
-      <p className="hint">{t('Alttaki sayı: kcal')}</p>
+      <p className="hint">{target ? t('Alttaki sayı: kcal. Halka: günlük hedefin dolan kısmı.') : t('Alttaki sayı: kcal')}</p>
     </section>
   );
 }

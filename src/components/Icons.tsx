@@ -42,6 +42,28 @@ export const IconSliders = (p: P) => (
     <circle cx="17" cy="18" r="2" />
   </svg>
 );
+export const IconUser = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4.5 20.5c.6-3.9 3.7-6 7.5-6s6.9 2.1 7.5 6" />
+  </svg>
+);
+export const IconBell = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 5 2 6.5 2 6.5h-15s2-1.5 2-6.5zM10 20h4" />
+  </svg>
+);
+export const IconLock = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="5" y="11" width="14" height="9" rx="2.5" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </svg>
+);
+export const IconLeaf = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M6 18C4.5 10 10 4.5 20 4c0 10-5.5 15.5-14 14zM4 21c1.5-4.5 4.5-8 9-10.5" />
+  </svg>
+);
 export const IconPlus = (p: P) => (
   <svg {...base(p)}>
     <path d="M12 5v14M5 12h14" />

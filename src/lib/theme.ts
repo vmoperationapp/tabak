@@ -6,9 +6,9 @@
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
 export const THEME_KEY = 'tabak-tema';
-const COLORS = { light: '#fbf8ee', dark: '#0c201f' } as const;
-/** Bugün ekranının koyu üst bölümü (styles.css --sofra) */
-const TOP = { light: '#0e4340', dark: '#123f3b' } as const;
+const COLORS = { light: '#f7f3e8', dark: '#131c18' } as const;
+/** Karşılama ekranının orman yeşili zemini (design/tokens.css --forest) */
+const TOP = { light: '#204b40', dark: '#24544a' } as const;
 let top = false;
 const media = () => window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -28,7 +28,7 @@ export function applyTheme(): void {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', (top ? TOP : COLORS)[theme]);
 }
 
-/** Telefonun durum çubuğu rengi: Bugün ekranında koyu üst bölümle aynı olur. */
+/** Telefonun durum çubuğu rengi: karşılama ekranında zeminle aynı olur. */
 export function setTopColor(on: boolean): void {
   top = on;
   applyTheme();

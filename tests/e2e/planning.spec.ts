@@ -279,8 +279,8 @@ test('elle plan: gelecek güne öğün, düzenleme ve tariften plana ekleme', as
   await page.goto('./#/plan');
   await page.getByRole('link', { name: /için kendim ekleyeyim$/ }).nth(2).click();
   await expect(page.getByRole('heading', { name: 'Plana öğün ekle', level: 1 })).toBeVisible();
-  await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
-  await expect(page.getByText('Plana yazmak için en az bir yemek seçin.')).toBeVisible();
+  // Boş plan kaydedilemez: yemek seçilmeden kayıt düğmesi yoktur
+  await expect(page.getByRole('button', { name: 'Plana kaydet' })).toHaveCount(0);
   await addFood(page, 'lahmacun', 'Lahmacun');
   await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
   await expect(page.getByRole('heading', { name: 'Haftalık plan', level: 1 })).toBeVisible();
@@ -292,6 +292,12 @@ test('elle plan: gelecek güne öğün, düzenleme ve tariften plana ekleme', as
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Yedim, günlüğe ekle' })).toHaveCount(0);
   await page.getByRole('dialog').getByRole('link', { name: 'Düzenle' }).or(page.getByRole('dialog').getByRole('button', { name: 'Düzenle' })).click();
   await expect(page.getByRole('heading', { name: 'Planı düzenle', level: 1 })).toBeVisible();
+  // Düzenlerken bütün yemekler çıkarılırsa kaydedilmez, nedeni yazılır
+  await page.getByRole('button', { name: 'Lahmacun kalemini çıkar' }).click();
+  await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
+  await expect(page.getByText('Plana yazmak için en az bir yemek seçin.')).toBeVisible();
+  expect(await idbCount(page, 'plans')).toBe(1);
+  await addFood(page, 'lahmacun', 'Lahmacun');
   await addFood(page, 'ayran', 'Ayran');
   await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
   await expect(page.locator('.plan-day').nth(2)).toContainText('Ayran');

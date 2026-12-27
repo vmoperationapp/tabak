@@ -6,21 +6,22 @@ import { mealsForDate } from '../lib/repo';
 import { addDays } from '../lib/dates';
 import { fmt0, fmtDateLong, fmtG, fmtKcal } from '../lib/format';
 import { dayNutrients, describePortion, mealNutrients } from '../lib/portions';
-import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER, mealTypeForTime, suggestMeals } from '../lib/suggestions';
+import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER, suggestMeals } from '../lib/suggestions';
 import { BLOCK_REASON_TEXT, type TargetResult } from '../lib/nutrition';
-import { href, navigate } from '../lib/router';
+import { href } from '../lib/router';
 import { db, setSetting } from '../lib/db';
-import { setPendingPhoto } from '../lib/pendingPhoto';
 import type { Meal, MealType, Nutrients, Profile } from '../lib/types';
 import { DIET_SHORT, dietOf } from '../lib/foodFit';
 import { useAllFoods, useObjectUrl, usePhoto, useProfile, useSetting, useTargets } from '../hooks/useData';
 import { useEatPlan } from '../hooks/useEatPlan';
+import { nextMealType } from '../hooks/useNextMeal';
 import { MealMark, Plate } from '../components/Plate';
-import { PETALS, platePetals } from '../lib/plate';
+import { DishStack, LargePhoto } from '../components/Dish';
+import { platePetals } from '../lib/plate';
 import { setTopColor } from '../lib/theme';
 import { WaterPanel } from '../components/WaterPanel';
 import { DayNoteRow } from '../components/DayNoteRow';
-import { IconBasket, IconBook, IconCalendar, IconCamera, IconChevronLeft, IconChevronRight, IconImage, IconInfo, IconPlus } from '../components/Icons';
+import { IconBasket, IconBook, IconCalendar, IconChevronLeft, IconChevronRight, IconImage, IconInfo, IconPlus } from '../components/Icons';
 
 const TOOLS = [
   { to: '/tarif', label: t('Tarifler'), Icon: IconBook },
@@ -45,19 +46,6 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
   const consumed = useMemo(() => dayNutrients(meals ?? []), [meals]);
   const loading = meals === undefined || profile === undefined || onboarded === undefined;
 
-  const nextType: MealType = useMemo(() => {
-    if (!isToday) return 'ara';
-    const t = mealTypeForTime(new Date());
-    const logged = new Set((meals ?? []).map((m) => m.type));
-    return t !== 'ara' && logged.has(t) ? 'ara' : t;
-  }, [isToday, meals]);
-
-  // Ekranın üstü koyu; telefonun durum çubuğu da aynı renge geçer
-  useEffect(() => {
-    setTopColor(true);
-    return () => setTopColor(false);
-  }, []);
-
   if (loading) {
     return <p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>;
   }
@@ -65,12 +53,11 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
   const showWelcome = isToday && profile === null && !onboarded && (meals?.length ?? 0) === 0;
   if (showWelcome) return <Welcome />;
 
-  const ctaHref = href(`/ekle?tarih=${date}&ogun=${nextType}`);
+  const nextType = nextMealType(meals ?? [], isToday);
 
   return (
     <>
-      <div className="today-top">
-      <header className="screen-head date-nav">
+      <header className="date-nav today-head">
         <div className="date-title">
           <h1>{isToday ? t('Bugün') : fmtDateLong(date)}</h1>
           <p className="sub">{isToday ? fmtDateLong(date) : date < today ? t('Geçmiş gün') : t('İleri tarih')}</p>
@@ -92,94 +79,87 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
       </header>
 
       <Hero meals={meals ?? []} consumed={consumed} targets={targets} profile={profile} isToday={isToday} />
-      </div>
 
-      <WaterPanel date={date} profile={profile} />
+      <p className="add-next">
+        <a className="btn btn-primary btn-big btn-block" href={href(`/ekle?tarih=${date}&ogun=${nextType}`)}>
+          <IconPlus />
+          {isToday ? CTA_LABEL[nextType] : t('Bu güne öğün ekle')}
+        </a>
+      </p>
 
       <MealsSection meals={meals ?? []} date={date} />
+
+      <WaterPanel date={date} profile={profile} />
 
       <PlannedSection date={date} today={today} />
 
       {isToday && <SuggestionsSection consumed={consumed} targets={targets} profile={profile} date={date} />}
 
-      <ul className="list tool-links section">
-        {isToday &&
-          TOOLS.map(({ to, label, Icon }) => (
-            <li key={to}>
-              <a className="list-row" href={href(to)}>
-                <Icon />
-                <span className="grow">{label}</span>
-                <IconChevronRight className="chev" />
-              </a>
-            </li>
+      {isToday && (
+        <nav className="tiles section" aria-label={t('Mutfak')}>
+          {TOOLS.map(({ to, label, Icon }) => (
+            <a key={to} href={href(to)}>
+              <Icon />
+              <span>{label}</span>
+            </a>
           ))}
-        <li>
-          <DayNoteRow date={date} />
-        </li>
-      </ul>
+        </nav>
+      )}
 
-      {!isToday && date !== today && (
+      <div className="day-note">
+        <DayNoteRow date={date} />
+      </div>
+
+      {!isToday && (
         <p style={{ marginTop: 24 }}>
           <a href={href('/')}>{t('Bugüne dön')}</a>
         </p>
       )}
-
-      <div className="cta-dock">
-        <div className="cta-row">
-          <a className="btn btn-primary btn-big btn-block" href={ctaHref}>
-            <IconPlus />
-            {isToday ? CTA_LABEL[nextType] : t('Bu güne öğün ekle')}
-          </a>
-          <label className="btn btn-secondary btn-big file-btn cta-camera">
-            <IconCamera />
-            <input
-              type="file"
-              name="quick-photo"
-              accept="image/*"
-              capture="environment"
-              aria-label={t('Fotoğrafla öğün ekle')}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (!file) return;
-                setPendingPhoto(file);
-                navigate(ctaHref);
-              }}
-            />
-          </label>
-        </div>
-      </div>
     </>
   );
 }
 
-/** Karşılama ekranındaki örnek tabak: dört öğünün rengi sırayla */
-const SAMPLE = Array.from({ length: PETALS }, (_, i) => MEAL_TYPE_ORDER[Math.floor(i / 3) % MEAL_TYPE_ORDER.length]);
+/** Karşılama sofrası: tabakların yeri ve çapı, sofranın genişliğine oranla (yüzde) */
+const TABLE = [
+  { id: 'karniyarik', x: 50, y: 47, d: 52 },
+  { id: 'mevsim-salata', x: 4, y: 30, d: 38 },
+  { id: 'mercimek-corbasi', x: 93, y: 22, d: 40 },
+  { id: 'baklava', x: 96, y: 74, d: 32 },
+  { id: 'cay', x: 14, y: 79, d: 25 },
+  { id: 'simit', x: 47, y: 3, d: 30 },
+];
 
 function Welcome() {
+  useEffect(() => {
+    setTopColor(true);
+    return () => setTopColor(false);
+  }, []);
   // Bugün ekranı aynı adreste açılır; yönlendirici kaydırmayı sıfırlamadığı için burada sıfırlanır
   useLayoutEffect(() => () => window.scrollTo(0, 0), []);
   return (
-    <section className="today-top welcome" aria-labelledby="welcome-h">
-      <Plate petals={SAMPLE} label="">
-        <span aria-hidden="true">Tabak</span>
-      </Plate>
-      <h1 id="welcome-h">{t('Bugün ne yediniz?')}</h1>
-      <p>{t('Öğün, su ve kilo defteriniz. Kayıtlar bu cihazda kalır, hesap gerekmez.')}</p>
-      <div className="row-actions">
-        <a className="btn btn-primary btn-big" href={href('/ayarlar/profil?ilk=1')}>{t('Profil oluştur')}</a>
-        <button
-          type="button"
-          className="btn btn-secondary btn-big"
-          onClick={async () => {
-            await setSetting('onboarded', true);
-            navigate('/');
-          }}
-        >{t('Profilsiz başla')}</button>
+    <section className="welcome on-forest" aria-labelledby="welcome-h">
+      <div className="table" aria-hidden="true">
+        {TABLE.map((p) => (
+          <span key={p.id} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.d}%` }}>
+            <LargePhoto id={p.id} />
+          </span>
+        ))}
       </div>
-      <button type="button" className="btn btn-quiet" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}>
-        {lang === 'en' ? 'Türkçe kullan' : 'Use in English'}
-      </button>
+      <div className="welcome-text">
+        <h1 id="welcome-h">{t('Bugün ne yediniz?')}</h1>
+        <p>{t('Öğün, su ve kilo defteriniz. Kayıtlar bu cihazda kalır, hesap gerekmez.')}</p>
+        <div className="stack">
+          <a className="btn btn-primary btn-big" href={href('/ayarlar/profil?ilk=1')}>{t('Profil oluştur')}</a>
+          <button
+            type="button"
+            className="btn btn-secondary btn-big"
+            onClick={() => void setSetting('onboarded', true)}
+          >{t('Profilsiz başla')}</button>
+        </div>
+        <button type="button" className="btn btn-quiet" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}>
+          {lang === 'en' ? 'Türkçe kullan' : 'Use in English'}
+        </button>
+      </div>
     </section>
   );
 }
@@ -290,7 +270,7 @@ function Macros({ consumed, targets }: { consumed: Nutrients; targets?: { protei
             {r.t ? ` / ${fmtG(r.t)}` : ' g'}
           </span>
           {r.t ? (
-            <span className="bar thin" aria-hidden="true">
+            <span className="bar" aria-hidden="true">
               <span style={{ transform: `scaleX(${Math.min(1, r.v / r.t)})` }} />
             </span>
           ) : null}
@@ -301,38 +281,46 @@ function Macros({ consumed, targets }: { consumed: Nutrients; targets?: { protei
 }
 
 function MealsSection({ meals, date }: { meals: Meal[]; date: string }) {
-  const groups = MEAL_TYPE_ORDER.map((type) => ({ type, list: meals.filter((m) => m.type === type) })).filter((g) => g.list.length);
+  const add = (type: MealType) => href(`/ekle?tarih=${date}&ogun=${type}`);
+  const groups = MEAL_TYPE_ORDER.map((type) => ({ type, list: meals.filter((m) => m.type === type) }));
+  const open = groups.filter((g) => !g.list.length);
   return (
     <section className="section" aria-labelledby="meals-h">
       <div className="section-head">
         <h2 id="meals-h">{t('Öğünler')}</h2>
+        {meals.length === 0 && <span className="meta">{t('Henüz öğün yok.')}</span>}
       </div>
-      {groups.length === 0 ? (
-        <div className="empty">
-          <strong>{t('Henüz öğün yok.')}</strong>
-          <span>{t('Yediklerinizi katalogdan seçerek ya da fotoğraf çekerek ekleyin.')}</span>
-          <a className="btn btn-secondary" href={href(`/ekle?tarih=${date}`)}>{t('İlk öğünü ekle')}</a>
-        </div>
-      ) : (
-        groups.map((g) => {
-          const kcal = g.list.reduce((s, m) => s + mealNutrients(m).kcal, 0);
-          return (
-            <div className="meal-group" key={g.type}>
-              <h3>
-                <MealMark type={g.type} />
-                <span>{MEAL_TYPE_LABELS[g.type]}</span>
-                <span className="kcal">{fmtKcal(kcal)}</span>
-              </h3>
-              <ul className="list">
-                {g.list.map((m) => (
-                  <li key={m.id}>
-                    <MealRow meal={m} single={g.list.length === 1} />
-                  </li>
-                ))}
-              </ul>
+      {groups
+        .filter((g) => g.list.length)
+        .map((g) => (
+          <div className="meal-card" key={g.type}>
+            <div className="meal-head">
+              <MealMark type={g.type} />
+              <h3>{MEAL_TYPE_LABELS[g.type]}</h3>
+              <span className="kcal">{fmtKcal(g.list.reduce((s, m) => s + mealNutrients(m).kcal, 0))}</span>
+              <a className="icon-btn" href={add(g.type)} aria-label={t('{0}: yeni kayıt ekle', MEAL_TYPE_LABELS[g.type])}>
+                <IconPlus />
+              </a>
             </div>
-          );
-        })
+            <ul>
+              {g.list.map((m) => (
+                <li key={m.id}>
+                  <MealRow meal={m} single={g.list.length === 1} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      {open.length > 0 && (
+        <div className="slots">
+          {open.map((g) => (
+            <a key={g.type} className="slot" href={add(g.type)} aria-label={CTA_LABEL[g.type]}>
+              <MealMark type={g.type} />
+              <span>{MEAL_TYPE_LABELS[g.type]}</span>
+              <IconPlus />
+            </a>
+          ))}
+        </div>
       )}
     </section>
   );
@@ -346,16 +334,18 @@ function MealRow({ meal, single }: { meal: Meal; single: boolean }) {
   const names = meal.items.map(itemName).join(', ') || t('Fotoğraflı öğün (yemek seçilmedi)');
   const sub = meal.items.length === 1 ? describePortion(meal.items[0]) : t('{0} kalem', meal.items.length);
   return (
-    <a className="list-row" href={href(`/ogun/${meal.id}`)} aria-label={t('{0}, {1}, {2} kilokalori. Düzenle', meal.time, names, fmt0(n.kcal))}>
+    <a className={url ? 'list-row with-photo' : 'list-row'} href={href(`/ogun/${meal.id}`)} aria-label={t('{0}, {1}, {2} kilokalori. Düzenle', meal.time, names, fmt0(n.kcal))}>
       {url ? (
-        <img className="thumb" src={url} alt="" width={60} height={60} loading="lazy" />
-      ) : meal.photoId ? (
-        <span className="thumb-placeholder" aria-hidden="true">
+        <img className="thumb" src={url} alt="" loading="lazy" />
+      ) : meal.items.length ? (
+        <DishStack items={meal.items} d={60} />
+      ) : (
+        <span className="row-icon" aria-hidden="true">
           <IconImage />
         </span>
-      ) : null}
+      )}
       <span className="grow">
-        <span className="title clamp">{names}</span>
+        <span className="dish-name clamp">{names}</span>
         <span className="sub num">
           {meal.time}, {sub}
           {meal.items.some((i) => i.guess) && t(', miktar tahmini')}
@@ -379,23 +369,27 @@ function PlannedSection({ date, today }: { date: string; today: string }) {
         <h2 id="plan-h">{t('Planladıklarınız')}</h2>
         <a className="meta" href={href('/plan')}>{t('Haftalık plan')}</a>
       </div>
-      <ul className="list">
-        {sorted.map((p) => (
-          <li key={p.id} className="list-row">
-            <span className="grow">
-              <span className="sub" style={{ display: 'block' }}>
-                {MEAL_TYPE_LABELS[p.type]}, {fmtKcal(mealNutrients(p).kcal)}
-              </span>
-              <span className="title" style={{ display: 'block' }}>{p.items.map((i) => itemName(i).replace(/ \(.*\)$/, '')).join(', ')}</span>
-            </span>
-            {date <= today && (
-              <button type="button" className="btn btn-secondary" onClick={() => void eat(p.id, today)} aria-label={t('{0}: yedim, günlüğe ekle', MEAL_TYPE_LABELS[p.type])}>
+      {/* Kesik çizgi: henüz yenmedi, toplama girmez */}
+      {sorted.map((p) => (
+        <div key={p.id} className="meal-card planned">
+          <div className="meal-head">
+            <MealMark type={p.type} />
+            <h3>{MEAL_TYPE_LABELS[p.type]}</h3>
+            {date <= today ? (
+              <button type="button" className="btn btn-primary" onClick={() => void eat(p.id, today)} aria-label={t('{0}: yedim, günlüğe ekle', MEAL_TYPE_LABELS[p.type])}>
                 {t('Yedim')}
               </button>
-            )}
-          </li>
-        ))}
-      </ul>
+            ) : null}
+          </div>
+          <p className="planned-food">
+            <DishStack items={p.items} d={60} />
+            <span className="grow">
+              <span className="dish-name">{p.items.map((i) => itemName(i).replace(/ \(.*\)$/, '')).join(', ')}</span>
+              <span className="sub num">{fmtKcal(mealNutrients(p).kcal)}</span>
+            </span>
+          </p>
+        </div>
+      ))}
     </section>
   );
 }
@@ -461,26 +455,23 @@ function SuggestionsSection({
       {result.suggestions.length === 0 ? (
         <div className="empty">{result.emptyReason}</div>
       ) : (
-        <div className="list">
+        <ul className="sugg-row">
           {result.suggestions.map((s) => (
-            <a
-              key={s.template.id}
-              className="list-row suggestion"
-              href={href(`/ekle?tarih=${date}&ogun=${result.mealType}&oneri=${s.template.id}&olcek=${s.scale}`)}
-            >
-              <span className="grow">
-                <span className="name">{lang === 'en' ? s.items.map((i) => i.name.replace(/ \(.*\)$/, '')).join(', ') : s.template.name}</span>
-                <span className="sub num">
-                  {t('{0}, protein {1}', fmtKcal(s.nutrients.kcal), fmtG(s.nutrients.protein))}
-                </span>
+            <li key={s.template.id}>
+              <a className="suggestion" href={href(`/ekle?tarih=${date}&ogun=${result.mealType}&oneri=${s.template.id}&olcek=${s.scale}`)}>
+                <DishStack items={s.items} d={84} />
+                <span className="dish-name">{lang === 'en' ? s.items.map((i) => i.name.replace(/ \(.*\)$/, '')).join(', ') : s.template.name}</span>
                 <span className="sub">{s.items.map((i) => `${itemName(i).replace(/ \(.*\)$/, '')} ${describePortion(i)}`).join(', ')}</span>
                 {s.pantryMatches.length > 0 && <span className="sub">{t('Evde var: {0}', s.pantryMatches.join(', '))}</span>}
-              </span>
-              <span className="visually-hidden">{t('Düzenleyip ekle')}</span>
-              <span className="tick" aria-hidden="true"><IconPlus /></span>
-            </a>
+                <span className="sugg-foot num">
+                  {t('{0}, protein {1}', fmtKcal(s.nutrients.kcal), fmtG(s.nutrients.protein))}
+                  <span className="visually-hidden">{t('Düzenleyip ekle')}</span>
+                  <span className="tick" aria-hidden="true"><IconPlus /></span>
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   );

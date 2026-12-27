@@ -33,7 +33,7 @@ test('İngilizce cihazda ana akış ve tüm ekranlar İngilizcedir', async ({ pa
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.locator('.hero-sum .goal')).toHaveText('1,480 kcal'); // Türkçedekiyle aynı hesap
 
-  await page.locator('.cta-dock a').click();
+  await page.locator('.add-next a').click();
   await page.getByLabel('Search foods').fill('lentil soup');
   await page.locator('#food-results').getByRole('button', { name: /Lentil soup/ }).first().click();
   await expectEnglish(page, 'porsiyon');

@@ -6,13 +6,19 @@ const W = 340;
 const H = 190;
 const PAD = { l: 40, r: 6, t: 14, b: 26 };
 
+/** Üst köşeleri yuvarlak, tabanı düz çubuk */
+const column = (x: number, y: number, w: number, h: number) => {
+  const r = Math.min(4, w / 3, h);
+  return `M${x} ${y + h}V${y + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${y + h}Z`;
+};
+
 /** Günlük enerji çubukları; hedef kesikli çizgidir. Kayıtsız gün boş bırakılır, sıfır gibi çizilmez. */
 export function DayBars({ days, target }: { days: ReportDay[]; target?: number }) {
   const max = Math.max(target ?? 0, ...days.map((d) => d.n.kcal), 500) * 1.08;
   const step = [250, 500, 1000, 2000].find((s) => max / s <= 5) ?? 5000;
   const ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
   const slot = (W - PAD.l - PAD.r) / days.length;
-  const bar = Math.min(28, slot * 0.68);
+  const bar = Math.min(22, slot * 0.66);
   const y = (v: number) => PAD.t + (1 - v / max) * (H - PAD.t - PAD.b);
   const names = weekdayNames();
   const logged = days.filter((d) => d.logged);
@@ -51,9 +57,9 @@ export function DayBars({ days, target }: { days: ReportDay[]; target?: number }
         <g className="bars">
           {days.map((d, i) =>
             d.logged ? (
-              <rect key={d.date} x={PAD.l + slot * (i + 0.5) - bar / 2} y={y(d.n.kcal)} width={bar} height={Math.max(1, y(0) - y(d.n.kcal))} rx={Math.min(4, bar / 3)}>
+              <path key={d.date} d={column(PAD.l + slot * (i + 0.5) - bar / 2, y(d.n.kcal), bar, Math.max(1, y(0) - y(d.n.kcal)))}>
                 <title>{`${fmtDateLong(d.date)}: ${fmtKcal(d.n.kcal)}`}</title>
-              </rect>
+              </path>
             ) : null,
           )}
         </g>
@@ -65,7 +71,7 @@ export function DayBars({ days, target }: { days: ReportDay[]; target?: number }
             <span className="sw-bar" aria-hidden="true" /> {t('Alınan enerji')}
           </span>
           <span>
-            <span className="sw-dash" aria-hidden="true" /> {t('Güncel hedef')}
+            <span className="sw-dash" aria-hidden="true" /> {t('Güncel hedef {0}', fmtKcal(target))}
           </span>
         </figcaption>
       ) : null}

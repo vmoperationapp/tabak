@@ -1,8 +1,8 @@
 import { t } from '../lib/i18n';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Food } from '../lib/types';
 import type { VisionGuess } from '../lib/visionScore';
-import type { Part } from '../lib/visionParts';
+import { openChoices, type Part } from '../lib/visionParts';
 import { classifyPhoto, prepareVision, visionMissing, type Progress } from '../lib/vision';
 import type { Spot } from '../lib/visionCrop';
 import { typicalPortion } from '../data/typical';
@@ -11,6 +11,7 @@ import { fmt0, fmtKcal } from '../lib/format';
 import { PETALS } from '../lib/plate';
 import { href } from '../lib/router';
 import { IconCheck, IconChevronRight, IconPlus } from './Icons';
+import { Dish } from './Dish';
 import { Plate } from './Plate';
 
 type State =
@@ -20,6 +21,16 @@ type State =
   | { kind: 'error'; message: string };
 
 const mb = (b: number) => fmt0(b / 1e6);
+
+/** Satırın başındaki yuvarlak resim; fotoğraftaki numara köşesinde yazar */
+export function Pic({ mark, children }: { mark?: number; children: ReactNode }) {
+  return (
+    <span className="pic" aria-hidden="true">
+      {children}
+      {mark && <span className="part-no">{mark}</span>}
+    </span>
+  );
+}
 
 /** İnceleme sürerken dönen küçük tabağın yaprakları */
 const LOOKING = Array.from({ length: PETALS }, (_, i) => (i < PETALS / 4 ? ('ara' as const) : null));
@@ -37,7 +48,8 @@ export function VisionSuggestions({
   picking,
   onPicking,
   onToggle,
-  onParts,
+  onFound,
+  cut,
 }: {
   blob: Blob;
   foods: Map<string, Food>;
@@ -49,17 +61,19 @@ export function VisionSuggestions({
   picking: boolean;
   onPicking: (on: boolean) => void;
   onToggle: (f: Food) => void;
-  /** Tabakta ayrı ayrı bulunan yiyecekler: fotoğrafın üstünde aynı numarayla gösterilir */
-  onParts: (blob: Blob, parts: Part[]) => void;
+  /** Tabakta ayrı ayrı bulunan yiyecekler (fotoğrafın üstünde aynı numarayla gösterilir) ve bütün fotoğrafın önerileri */
+  onFound: (blob: Blob, parts: Part[], guesses: VisionGuess[]) => void;
+  /** Yiyeceğin fotoğraftaki yerinden yuvarlak kesit */
+  cut: (p: Part) => ReactNode;
 }) {
   // Sonuç, ait olduğu fotoğraf ve dokunuşla birlikte tutulur: yeni bir yere dokunulunca önceki yerin önerileri bir an bile
   // görünmesin (o anda dokunan yanlış yemeği eklerdi)
   const [last, setLast] = useState<{ blob: Blob; spot?: Spot; state: State }>();
   const state: State = last && last.blob === blob && last.spot === spot ? last.state : { kind: 'loading' };
 
-  const report = useRef(onParts);
+  const report = useRef(onFound);
   useEffect(() => {
-    report.current = onParts;
+    report.current = onFound;
   });
 
   const [download, setDownload] = useState<{ progress?: Progress; failed?: boolean }>();
@@ -77,12 +91,12 @@ export function VisionSuggestions({
   };
 
   /** Bir öneri satırı; fotoğrafta aynı görünen yemekler (visionTwins) altında küçük düğmelerle sunulur */
-  const suggestion = ({ id, twins = [] }: { id: string; twins?: string[] }, mark?: number) => {
+  const suggestion = ({ id, twins = [] }: { id: string; twins?: string[] }, mark?: number, part?: Part) => {
     const others = twins.map((x) => foods.get(x)).filter((f) => f !== undefined);
-    if (!others.length) return row(id, mark);
+    if (!others.length) return row(id, mark, part);
     return (
       <div key={id} className="guess-twins">
-        {row(id, mark)}
+        {row(id, mark, part)}
         <div className="twins">
           <span className="small muted">{t('ya da')}</span>
           {others.map((f) => (
@@ -96,12 +110,12 @@ export function VisionSuggestions({
   };
 
   /** Yeri belli ama adından emin olunmayan yiyecek: ad iddia edilmez, kullanıcı seçer */
-  const question = (p: Part, mark: number) => {
-    const list = [...new Set(p.choices)].map((x) => foods.get(x)).filter((f) => f !== undefined);
+  const question = (p: Part, mark: number, parts: Part[]) => {
+    const list = openChoices(p, parts).map((x) => foods.get(x)).filter((f) => f !== undefined);
     if (!list.length) return null;
     return (
       <div key={`${mark}-${p.id}`} className="guess-ask" role="group" aria-label={t('{0} numaralı yiyecek hangisi?', mark)}>
-        <span className="part-no" aria-hidden="true">{mark}</span>
+        <Pic mark={mark}>{cut(p)}</Pic>
         <div className="grow">
           <p>{t('Bu hangisi olabilir?')}</p>
           <div className="twins">
@@ -116,14 +130,14 @@ export function VisionSuggestions({
     );
   };
 
-  const row = (id: string, mark?: number) => {
+  const row = (id: string, mark?: number, part?: Part) => {
     const f = foods.get(id);
     if (!f) return null;
     const p = typicalPortion(f);
     const item = makeItem(f, p.measure, p.quantity);
     return (
       <button key={id} type="button" className="guess" aria-pressed={selected.has(id)} onClick={() => onToggle(f)}>
-        {mark && <span className="part-no" aria-hidden="true">{mark}</span>}
+        <Pic mark={mark}>{part ? cut(part) : <Dish id={id} name={f.name} d={52} />}</Pic>
         <span className="grow">
           <span className="name">{f.name}</span>
           <span className="sub num">{describePortion(item)}, {fmtKcal(scaleNutrients(item.per100, item.grams).kcal)}</span>
@@ -157,7 +171,7 @@ export function VisionSuggestions({
         // Tek yemek de parçalara ayrılmış olabilir (imam bayıldının üstündeki domates gibi): bütün fotoğrafın ilk tahmini katlanmaz
         const whole = parts.length && r.guesses[0] && !isPart(r.guesses[0].id) ? r.guesses[0] : undefined;
         setState({ kind: 'done', guesses: r.guesses.filter((g) => g !== whole && !isPart(g.id)), whole, parts, ms: r.ms });
-        if (!spot) report.current(blob, parts);
+        if (!spot) report.current(blob, parts, r.guesses);
       })
       .catch((e) => {
         console.warn(t('Görsel model hatası:'), e);
@@ -214,7 +228,7 @@ export function VisionSuggestions({
             {state.parts.length > 0 && (
               <div className="guess-list" role="group" aria-label={t('Tabakta ayrı ayrı görünenler')}>
                 {state.whole && <p className="guess-whole">{t('Ayrı ayrı yiyeceklerse')}</p>}
-                {state.parts.map((p, i) => (p.choices ? question(p, i + 1) : suggestion(p, i + 1)))}
+                {state.parts.map((p, i) => (p.choices ? question(p, i + 1, state.parts) : suggestion(p, i + 1, p)))}
               </div>
             )}
             {state.guesses.length > 0 &&

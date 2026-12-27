@@ -98,10 +98,27 @@ export function describePortion(item: Pick<MealItem, 'measureLabel' | 'measureGr
   // İngilizcede çoğul eki gerekmesin diye "2 × slice"
   const label = lang === 'en' ? `× ${MEASURES_EN[item.measureLabel] ?? item.measureLabel}` : item.measureLabel;
   const quantity = lang !== 'en' && item.quantity === 0.5 ? 'yarım' : fmt2(item.quantity);
-  return `${quantity} ${label} (${fmt1(item.grams)} g)`;
+  // "1 porsiyon (6 adet)" gibi ölçülerde ikinci parantez açılmaz
+  return label.endsWith(')') ? `${quantity} ${label.slice(0, -1)}, ${fmt1(item.grams)} g)` : `${quantity} ${label} (${fmt1(item.grams)} g)`;
 }
 
 /** Ölçü seçeneğinin açıklaması: "kase = 250 g" */
 export function describeMeasure(label: string, grams: number): string {
   return `1 ${label} = ${fmt1(grams)} g`;
+}
+
+/** Gramla ayarlanan ölçüler; ötekiler (adet, dilim, kaşık, bardak) yarım yarım sayılır */
+const BY_GRAM = /^(gram|porsiyon|kase|tabak)$/;
+
+/** Kalemin yanındaki eksi ve artı: miktarı bir adım değiştirir. Kullanıcı elle ayarladığı için sonuç artık tahmin sayılmaz. */
+export function nudge(item: MealItem, dir: 1 | -1): MealItem {
+  if (!BY_GRAM.test(item.measureLabel)) return withMeasure(item, item.measureLabel, item.measureGrams, Math.max(0.5, (Math.round(item.quantity * 2) + dir) / 2));
+  const step = item.grams + dir < 50 ? 5 : item.grams + dir < 150 ? 10 : 25;
+  return withMeasure(item, 'gram', 1, Math.max(5, (Math.round(item.grams / step) + dir) * step));
+}
+
+/** Yanlış yemeği doğrusuyla değiştirir. Miktar tahminse yeni yemeğin tipik porsiyonu, kullanıcı girdiyse aynı gram kalır. */
+export function replaceFood(item: MealItem, food: Food, typical: { measure: number | 'gram'; quantity: number }): MealItem {
+  if (!item.guess) return { ...makeItem(food, 'gram', item.grams), uid: item.uid };
+  return { ...resizeGuess(asGuess(makeItem(food, typical.measure, typical.quantity)), item.guess), uid: item.uid };
 }

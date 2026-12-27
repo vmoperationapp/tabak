@@ -4,8 +4,8 @@ export default defineConfig({
   headLinkOptions: { preset: '2023' },
   preset: {
     ...minimal2023Preset,
-    maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: '#0e4340' } },
-    apple: { ...minimal2023Preset.apple, resizeOptions: { background: '#0e4340' } },
+    maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: '#204b40' } },
+    apple: { ...minimal2023Preset.apple, resizeOptions: { background: '#204b40' } },
   },
   images: ['public/favicon.svg'],
 });

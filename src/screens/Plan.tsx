@@ -15,6 +15,7 @@ import type { MealType, PlannedMeal } from '../lib/types';
 import { useAllFoods, useProfile, useTargets } from '../hooks/useData';
 import { useEatPlan } from '../hooks/useEatPlan';
 import { BackHead } from '../components/BackHead';
+import { Dish, DishStack } from '../components/Dish';
 import { Stepper } from '../components/Fields';
 import { ConfirmSheet, Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
@@ -91,7 +92,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
   return (
     <>
       <BackHead to="/" toLabel={t('Bugün')} title={t('Haftalık plan')} />
-      <div className="date-nav" style={{ marginBottom: 10 }}>
+      <div className="date-nav period">
         <h2 className="date-title">
           {fmtDateShort(dates[0])} – {fmtDateShort(dates[6])}
         </h2>
@@ -106,7 +107,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
       </div>
 
       {dates[6] >= today && (
-        <details className="explain" open={plans.length === 0}>
+        <details className="explain panel" open={plans.length === 0}>
           <summary>{t('Boş öğünleri önerilerle doldur')}</summary>
           <div className="chips" role="group" aria-label={t('Planlanacak öğünler')} style={{ marginTop: 6 }}>
             {MEAL_TYPE_ORDER.map((x) => (
@@ -144,11 +145,13 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
                 {list.map((p) => (
                   <li key={p.id}>
                     <button type="button" className="list-row" onClick={() => setOpenId(p.id)}>
+                      <DishStack items={p.items} d={48} max={2} />
                       <span className="grow">
-                        <span className="sub" style={{ display: 'block' }}>{MEAL_TYPE_LABELS[p.type]}</span>
+                        <span className="sub num" style={{ display: 'block' }}>
+                          {MEAL_TYPE_LABELS[p.type]}, {fmtKcal(mealNutrients(p).kcal)}
+                        </span>
                         <span className="name">{planTitle(p)}</span>
                       </span>
-                      <span className="end">{fmtKcal(mealNutrients(p).kcal)}</span>
                       <IconChevronRight className="chev" />
                     </button>
                   </li>
@@ -184,7 +187,8 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
             <ul className="list" style={{ marginTop: 10 }}>
               {open.items.map((i) => (
                 <li key={i.uid} className="list-row">
-                  <span className="grow">{itemName(i)}</span>
+                  <Dish id={i.foodId} name={itemName(i)} d={44} />
+                  <span className="grow title">{itemName(i)}</span>
                   <span className="sub num">{describePortion(i)}</span>
                 </li>
               ))}

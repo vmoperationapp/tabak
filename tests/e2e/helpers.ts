@@ -31,7 +31,7 @@ export async function startWithoutProfile(page: Page) {
 }
 
 export async function openAddMeal(page: Page) {
-  await page.locator('.cta-dock a').click();
+  await page.locator('.add-next a').click();
   await expect(page.getByRole('heading', { name: 'Öğün ekle', level: 1 })).toBeVisible();
 }
 

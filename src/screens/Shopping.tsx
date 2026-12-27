@@ -101,8 +101,8 @@ export function ShoppingScreen() {
         <>
           <p className="muted" style={{ marginTop: 14 }} role="status">{left ? t('{0} kalem kaldı.', left) : t('Hepsi alındı.')}</p>
           {groups.map((g) => (
-            <section key={g.aisle} className="section" style={{ marginTop: 18 }} aria-labelledby={`a-${g.aisle}`}>
-              <h2 id={`a-${g.aisle}`} style={{ marginBottom: 8, fontSize: '1.1rem' }}>{AISLE_LABELS[g.aisle]}</h2>
+            <section key={g.aisle} className="section aisle" aria-labelledby={`a-${g.aisle}`}>
+              <h2 id={`a-${g.aisle}`} className="h3">{AISLE_LABELS[g.aisle]}</h2>
               <ul className="list">
                 {g.items.map((s) => (
                   <li key={s.id} className="list-row check-row">
