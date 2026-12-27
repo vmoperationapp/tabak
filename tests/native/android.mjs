@@ -39,6 +39,19 @@ async function open() {
   page.setDefaultTimeout(30_000);
   await page.waitForSelector('#root *');
 }
+/** Uygulamanın ve sayfayı çizen WebView sürecinin belleği (PSS, MB); süreç yoksa null */
+function memory() {
+  const pss = (name) => {
+    try {
+      const m = sh(`dumpsys meminfo ${name}`).match(/TOTAL PSS:\s+(\d+)/)?.[1];
+      return m ? Math.round(m / 1024) : null;
+    } catch {
+      return null;
+    }
+  };
+  const view = sh('ps -A -o PID,NAME').split('\n').filter((l) => /webview.*sandboxed_process/.test(l)).map((l) => l.trim().split(/\s+/)[0]);
+  return { uygulama: pss(PKG), sayfa: view.map(pss), bos: Math.round(sh('cat /proc/meminfo').match(/MemAvailable:\s+(\d+)/)[1] / 1024) };
+}
 /** Askıda kalan adım bütün denemeyi durdurmasın */
 const limit = (p, ms, what) => Promise.race([p, wait(ms).then(() => { throw new Error(`${what}: ${ms / 1000} sn içinde bitmedi`); })]);
 async function step(name, fn, ms = 180_000) {
@@ -50,6 +63,7 @@ async function step(name, fn, ms = 180_000) {
     r = { ad: name, sonuc: 'KALDI', bilgi: String(e?.message ?? e).split('\n').slice(0, 6).join(' | ') };
   }
   r.sn = +((Date.now() - t) / 1000).toFixed(1);
+  r.bellek = memory();
   results.push(r);
   console.log(`${r.sonuc.padEnd(6)} ${name} (${r.sn} sn)${r.bilgi ? `: ${r.bilgi}` : ''}`);
   try {
@@ -224,6 +238,8 @@ await step('Çökme yok', async () => {
   if (/FATAL EXCEPTION[\s\S]{0,300}tabak/.test(log)) throw new Error(log.match(/FATAL EXCEPTION[\s\S]{0,400}/)[0]);
 });
 
+// Süreç kapanırsa nedeni (bellek, çökme, sistem) buradan okunur; öykünücüde yalnız sentetik veri vardır
+writeFileSync(join(out, 'sistem.txt'), execFileSync('adb', ['logcat', '-d', '-b', 'all'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter((l) => /am_|lmk|lowmemory|libc|DEBUG|tabak|webview|chromium|sandboxed|ActivityManager|FATAL|oom/i.test(l)).join('\n'));
 writeFileSync(join(out, 'sonuc.json'), JSON.stringify({ cihaz: device.model(), android: sh('getprop', 'ro.build.version.release').trim(), sonuclar: results }, null, 1));
 await limit(device.close(), 10_000, 'kapanış').catch(() => undefined);
 const failed = results.filter((r) => r.sonuc !== 'geçti').length;
