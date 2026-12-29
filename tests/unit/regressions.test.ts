@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ALLERGEN_LABELS, CATALOG, CATALOG_BY_ID } from '../../src/data/catalog';
-import { typicalPortion } from '../../src/data/typical';
+import { askCount, typicalPortion } from '../../src/data/typical';
 import { USDA_BY_ID, USDA_FOODS } from '../../src/data/usda';
 import { VISION_LABELS, VISION_LABELS_US } from '../../src/data/visionLabels';
 import { createBackup, deleteAllData, parseBackup, restoreBackup } from '../../src/lib/backup';
@@ -84,7 +84,9 @@ it('fotoğraftan eklenen tipik porsiyon gerçekçidir (tek sarma, tek nugget de�
   expect(kcal('sarma')).toBeCloseTo(198, 0);
   expect(kcal('izgara-kofte')).toBeCloseTo(414, 0);
   const light = new Set(['cay', 'turk-kahvesi', 'domates', 'salatalik', 'yesil-zeytin', 'siyah-zeytin', 'bal', 'recel', 'pekmez', 'tahin', 'kasar', 'beyaz-ekmek', 'tam-bugday-ekmegi', 'lor', 'pastirma', 'acili-ezme', 'kavun', 'seftali', 'erik', 'us-cilek', 'us-yaban-mersini']);
-  expect(Object.keys({ ...VISION_LABELS, ...VISION_LABELS_US }).filter((id) => !light.has(id) && kcal(id) < 60)).toEqual([]);
+  expect(askCount(USDA_BY_ID.get('us-sushi')!)).toBe(true);
+  expect(askCount(CATALOG_BY_ID.get('tavuk-doner-durum')!)).toBe(false);
+  expect(Object.keys({ ...VISION_LABELS, ...VISION_LABELS_US }).filter((id) => !light.has(id) && kcal(id) < 60)).toEqual(['us-sushi']);
   expect([...CATALOG, ...USDA_FOODS].filter((f) => itemNutrients(makeItem(f, typicalPortion(f).measure, typicalPortion(f).quantity)).kcal > 1100).map((f) => f.id)).toEqual([]);
 });
 
