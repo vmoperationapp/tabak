@@ -38,15 +38,15 @@ async function readPanel(page: Page) {
   const ms = Number(await panel.getAttribute('data-ms'));
   // Parçalar bulunduysa bütün fotoğrafın önerileri katlanmıştır
   const more = panel.locator('details.fold:not([open]) summary');
-  const split = (await more.count()) > 0;
-  if (split) await more.click();
+  const folded = (await more.count()) > 0;
+  if (folded) await more.click();
   const read = async (name: string) => (await panel.getByRole('group', { name }).locator('.name').allInnerTexts()).map((g) => g.trim());
   const parts = await read('Tabakta ayrı ayrı görünenler');
   // Adından emin olunmayan yiyecekler: ad iddia edilmez, seçenek sorulur
   const asked = (await panel.locator('.guess-ask .chip').allInnerTexts()).map((g) => g.trim());
   // Ayrı ayrı bulunanlar "Olası yemekler" listesinde yinelenmez; ekranda gösterilen bütün öneriler ikisinin toplamıdır
   const whole = await read('Hepsi tek yemekse');
-  return { ms, split, whole, parts, asked, questions: await panel.locator('.guess-ask').count(), guesses: [...whole, ...(await read('Olası yemekler')), ...parts, ...asked] };
+  return { ms, folded, whole, parts, asked, questions: await panel.locator('.guess-ask').count(), guesses: [...whole, ...(await read('Olası yemekler')), ...parts, ...asked] };
 }
 
 /** Fotoğrafta ayırt edilemeyen yemekler tek öneridir: doğru yemek, ikizinin satırındaysa bulunmuş sayılır (src/data/visionTwins.ts) */
@@ -65,16 +65,18 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
     for (const file of photos) {
       if (results.length) await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
       await page.getByLabel('Galeriden fotoğraf seç').setInputFiles({ name: file, mimeType: 'image/jpeg', buffer: readFileSync(join(DIR, file)) });
-      const { ms, split, guesses, whole, parts, asked } = await readPanel(page);
+      const { ms, folded, guesses, whole, parts, asked } = await readPanel(page);
       const id = file.replace(/_\d+\.jpg$/, '');
       // seen: katlanmış "Başka öneriler" açılmadan görünenler arasında mı
-      results.push({ file, ms, guesses, parts: split ? parts.length + asked.length : 0, rank: rankOf(guesses, id), seen: rankOf(split ? [...whole, ...parts, ...asked] : guesses, id) });
+      results.push({ file, ms, guesses, parts: parts.length + asked.length, rank: rankOf(guesses, id), seen: rankOf(folded ? [...whole, ...parts, ...asked] : guesses, id) });
     }
     console.log(`OLCUM ${JSON.stringify({ browserName, loadMs, results })}`);
 
-    // Öneriye dokununca tipik porsiyonla eklenir, miktarı tahmin diye işaretlenir
+    // Adetli yemekler miktar sorar, diğerleri tahmin olarak eklenir.
+    const asks = await page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button').first().innerText();
     await page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button').first().click();
-    await expect(page.locator('.selected-items')).toContainText('yaklaşık');
+    if (asks.includes('Adedi gir')) await expect(page.getByLabel('Kaç parça yedin?')).toHaveValue('');
+    else await expect(page.locator('.selected-items')).toContainText('yaklaşık');
   });
 }
 
