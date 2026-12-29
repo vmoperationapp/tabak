@@ -140,8 +140,9 @@ export function LabelPaste({ onResult }: { onResult: (r: LabelResult) => void })
     <details style={{ marginTop: 16 }}>
       <summary>{t('Besin tablosunu yapıştır')}</summary>
       <div className="field" style={{ marginBlock: 12 }}>
-        <label htmlFor="nutrition-paste">{t('100 g için enerji, yağ, karbonhidrat ve protein')}</label>
-        <textarea id="nutrition-paste" rows={5} maxLength={4000} value={text}
+        <label htmlFor="nutrition-paste">{t('Besin tablosu metni')}</label>
+        <small id="nutrition-hint">{t('100 g için enerji, yağ, karbonhidrat ve protein')}</small>
+        <textarea id="nutrition-paste" aria-describedby="nutrition-hint" rows={5} maxLength={4000} value={text}
           onChange={e => { setText(e.target.value); setInvalid(false); setFilled(undefined); }} />
       </div>
       <button type="button" className="btn btn-secondary" disabled={!text.trim()} onClick={apply}>
