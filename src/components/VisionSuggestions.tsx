@@ -8,11 +8,11 @@ import { useVisionSetup } from '../lib/visionSetup';
 import type { Spot } from '../lib/visionCrop';
 import { logError } from '../lib/errorLog';
 import { useProfile } from '../hooks/useData';
-import { typicalPortion } from '../data/typical';
+import { askCount, typicalPortion } from '../data/typical';
 import { describePortion, makeItem, scaleNutrients } from '../lib/portions';
 import { fmtKcal } from '../lib/format';
 import { PETALS } from '../lib/plate';
-import { IconCheck, IconChevronRight, IconPlus } from './Icons';
+import { IconCheck, IconPlus } from './Icons';
 import { AiDownload } from './AiCard';
 import { Dish } from './Dish';
 import { FitNote } from './FitNote';
@@ -139,7 +139,7 @@ export function VisionSuggestions({
         <Pic mark={mark}>{part ? cut(part) : <Dish id={id} name={f.name} d={52} />}</Pic>
         <span className="grow">
           <span className="name">{f.name}</span>
-          <span className="sub num">{describePortion(item)}, {fmtKcal(scaleNutrients(item.per100, item.grams).kcal)}</span>
+          <span className="sub num">{askCount(f) ? t('Adedi gir') : <>{describePortion(item)}, {fmtKcal(scaleNutrients(item.per100, item.grams).kcal)}</>}</span>
           <FitNote food={f} profile={profile} />
         </span>
         <span className="tick" aria-hidden="true">{selected.has(id) ? <IconCheck /> : <IconPlus />}</span>
@@ -217,13 +217,10 @@ export function VisionSuggestions({
             )}
             {state.guesses.length > 0 &&
               (state.parts.length > 0 ? (
-                <details className="fold">
-                  <summary>
-                    {t('Başka öneriler')}
-                    <IconChevronRight className="chev" />
-                  </summary>
+                <div>
+                  <p className="guess-whole">{t('Başka öneriler')}</p>
                   {guessList(state.guesses)}
-                </details>
+                </div>
               ) : (
                 guessList(state.guesses)
               ))}

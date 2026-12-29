@@ -11,7 +11,7 @@ import { useSetting } from '../hooks/useData';
 import { useSave } from '../hooks/useSave';
 import { Sheet } from './Sheet';
 import { FieldError, NumberField } from './Fields';
-import { LabelReader } from './LabelReader';
+import { LabelPaste, LabelReader } from './LabelReader';
 
 type Basis = 'portion' | 'per100';
 
@@ -199,6 +199,7 @@ function CustomFoodForm({ initial, initialName, barcode, onSaved }: { initial?: 
       </div>
 
       {labelReading && <LabelReader onResult={fillFromLabel} />}
+      <LabelPaste onResult={fillFromLabel} />
 
       <div className="grid-2" style={{ marginTop: 16 }}>
         <div className="field">
