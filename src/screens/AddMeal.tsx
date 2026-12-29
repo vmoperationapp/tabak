@@ -18,7 +18,8 @@ import { takePendingPhoto } from '../lib/pendingPhoto';
 import { tapSquare, type Spot } from '../lib/visionCrop';
 import { QUICK_ADDONS } from '../data/catalog';
 import { itemName } from '../data/foodNames';
-import { typicalPortion } from '../data/typical';
+import { askCount, typicalPortion } from '../data/typical';
+import { withMeasure, portionError } from '../lib/portions';
 import type { Food, Meal, MealItem, MealType, Photo, PortionGuess, Profile } from '../lib/types';
 import { useAllFoods, useFavorites, useObjectUrl, useProfile, useSetting } from '../hooks/useData';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
@@ -27,6 +28,7 @@ import { useToast } from '../components/Toast';
 import { AiCard, useAiOffer } from '../components/AiCard';
 import { FitNote } from '../components/FitNote';
 import { PortionSheet } from '../components/PortionSheet';
+import { PieceSheet } from '../components/PieceSheet';
 import { CustomFoodSheet } from '../components/CustomFoodSheet';
 import { BarcodeSheet } from '../components/BarcodeSheet';
 import { ConfirmSheet } from '../components/Sheet';
@@ -100,6 +102,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [found, setFound] = useState<{ blob: Blob; parts: Part[]; ids: string[] }>();
   /** Yemeği düzeltilen kalem */
   const [swapping, setSwapping] = useState<MealItem | null>(null);
+  const [counting, setCounting] = useState<{ food: Food; replace?: string } | null>(null);
   /** Miktarı tahminle başlayan kalemlerin tipik porsiyonu: gramla oynansa da "Az, Orta, Bol" kalır ve buna göre hesaplanır */
   const [sized, setSized] = useState<ReadonlyMap<string, ReturnType<typeof guessBase>>>(new Map());
   const favorites = useFavorites();
@@ -203,12 +206,19 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     const last = new Map<string, MealItem>();
     for (const m of [...meals].sort((a, b) => b.updatedAt - a.updatedAt)) for (const it of m.items) if (!last.has(it.foodId)) last.set(it.foodId, it);
     const tables = new Map<string, Meal>();
+    const previousGrams = new Map<string, number>();
     for (const m of meals.sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`))) {
+      if (m.id !== mealId && (m.date < date || (m.date === date && m.time <= time))) {
+        for (const item of m.items) {
+          if (!item.guess && item.measureLabel === 'gram' && !portionError(item.grams, 1) && !previousGrams.has(item.foodId))
+            previousGrams.set(item.foodId, item.grams);
+        }
+      }
       const key = [...new Set(m.items.map((i) => i.foodId))].sort().join();
       if (m.id !== mealId && key.includes(',') && !tables.has(key)) tables.set(key, m);
     }
-    return { last, tables: [...tables.values()] };
-  }, [mealId]);
+    return { last, previousGrams, tables: [...tables.values()] };
+  }, [mealId, date, time]);
   const lastItems = past?.last;
   const recentFoods = useMemo(() => [...(lastItems?.keys() ?? [])].slice(0, 8), [lastItems]);
   /** Önce aynı öğünde yenenler */
@@ -239,6 +249,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const leave = () => ask(() => navigate(original ? (original.date === today ? '/' : `/gun/${original.date}`) : backTarget()));
 
   function openFood(food: Food) {
+    if (food.id === 'us-sushi') return setCounting({ food });
     setPortion({ food });
   }
 
@@ -294,6 +305,9 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       const before = items;
       setItems((l) => l.filter((i) => i.foodId !== food.id));
       toast.show(t('{0} çıkarıldı.', food.name), { actionLabel: t('Geri al'), onAction: () => setItems(before) });
+    } else if (askCount(food)) {
+      setCounting({ food });
+      return;
     } else {
       const p = typicalPortion(food);
       if (!add([asGuess(makeItem(food, p.measure, p.quantity))])) return;
@@ -317,6 +331,11 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
   function swapFood(food: Food) {
     const uid = swapping?.uid;
+    if (food.id === 'us-sushi') {
+      setCounting({ food, replace: uid });
+      setSwapping(null);
+      return;
+    }
     void keepUsdaFood(food);
     setItems((l) => l.map((i) => (i.uid === uid ? replaceFood(i, food, typicalPortion(food)) : i)));
     // Eski yemeğin tipik porsiyonu yenisine uymaz
@@ -347,6 +366,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
   /** Favori ya da son yenen: en son yediği miktarla ekler; hiç yenmediyse tipik porsiyonla (tahmin diye işaretli) */
   function addAgain(food: Food) {
+    if (food.id === 'us-sushi') return setCounting({ food });
     const last = lastItems?.get(food.id);
     const p = typicalPortion(food);
     const base = last ?? asGuess(makeItem(food, p.measure, p.quantity));
@@ -595,6 +615,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   };
 
   const itemCard = (it: MealItem) => {
+    const previous = past?.previousGrams.get(it.foodId);
     const name = itemName(it);
     const kcal = itemNutrients(it).kcal;
     const at = parts.findIndex((p) => isPart(p, it.foodId));
@@ -628,6 +649,13 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
             <IconPlus />
           </button>
         </div>
+        {it.guess && previous !== undefined && (
+          <button type="button" className="btn btn-quiet btn-block" onClick={() => {
+            setSized(s => new Map(s).set(it.uid, guessBase(it)));
+            setItems(rows => rows.map(row => row.uid === it.uid ? withMeasure(row, 'gram', 1, previous) : row));
+            setDirty(true);
+          }}>{t('Önceki miktarı kullan: {0}', fmtG(previous))}</button>
+        )}
         {(it.guess || sized.has(it.uid)) && (
           <div className="sizes" role="group" aria-label={t('{0}: tabaktaki miktar', name)}>
             {(['small', 'medium', 'large'] as const).map((g) => (
@@ -873,6 +901,19 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
       <TextAddSheet open={textOpen} foods={foods.list} onClose={() => setTextOpen(false)} onAdd={addParsed} />
 
+      {counting && <PieceSheet food={counting.food} url={photoUrl} onClose={() => setCounting(null)}
+        onPick={(f, count) => {
+          const row = makeItem(f, 0, count);
+          const uid = counting.replace;
+          if (uid) {
+            setItems(rows => rows.map(i => i.uid === uid ? { ...row, uid } : i));
+            setSized(s => new Map([...s].filter(([key]) => key !== uid)));
+            setDirty(true);
+          } else if (!add([row])) { setCounting(null); return; }
+          void keepUsdaFood(f);
+          setCounting(null);
+          setQ('');
+        }} />}
       <PortionSheet
         food={portion?.food ?? null}
         initial={portion?.initial}
