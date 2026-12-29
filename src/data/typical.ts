@@ -1,5 +1,11 @@
 import type { Food } from '../lib/types';
 
+export function askCount(food: Food): boolean {
+  const [index, quantity] = TYPICAL[food.id] ?? [0, 1];
+  return food.id === 'us-sushi' || (index === 0 && quantity > 1 &&
+    ['adet', 'parça', 'piece', 'pieces'].includes(food.measures[0]?.label));
+}
+
 /**
  * Fotoğraf önerisine dokununca eklenen tipik miktar: [ölçü sırası, miktar].
  * Adetle yenen yemeklerde tek adet yanıltıcı olur (1 sarma, 1 nugget); listede olmayan
@@ -37,7 +43,6 @@ const TYPICAL: Record<string, [measure: number, quantity: number]> = {
   erik: [0, 3],
   incir: [0, 2],
   'us-nugget': [0, 6],
-  'us-sushi': [0, 6],
   'us-taco': [0, 2],
   'us-enchilada': [0, 2],
   'us-pancake': [0, 2],
