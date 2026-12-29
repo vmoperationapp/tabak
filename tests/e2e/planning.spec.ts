@@ -178,7 +178,7 @@ test('metinle etiket girişi, eksik tabloda önceki değerler korunur', async ({
   await page.getByRole('button', { name: 'Özel yemek ekle' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByText('Besin tablosunu yapıştır').click();
-  const text = dialog.getByLabel('100 g için enerji, yağ, karbonhidrat ve protein');
+  const text = dialog.getByLabel('Besin tablosu metni');
   const apply = dialog.getByRole('button', { name: 'Değerleri forma aktar' });
   await text.fill('Enerji ve Besin Öğeleri      100 g\nEnerji (kJ/kcal)   2098/501\nYağ (g)   24,0\nKarbonhidrat (g)   62,5\nLif (g)   3,1\nProtein (g)   7,4');
   await apply.click();
