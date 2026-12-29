@@ -942,6 +942,7 @@ export const EN: Record<string, string> = {
   'Özel yemek eklerken paketin tablosunu çekin, değerler forma yazılsın.': 'When adding a custom food, photograph the package table to fill in the values.',
   'Besin etiketinden doldur': 'Fill in from the nutrition label',
   'Besin tablosunu yapıştır': 'Paste nutrition facts',
+  'Besin tablosu metni': 'Nutrition table text',
   '100 g için enerji, yağ, karbonhidrat ve protein': 'Energy, fat, carbs and protein per 100 g',
   'Değerleri forma aktar': 'Fill in values',
   '100 g değerleri doğrulanamadı. Form değişmedi.': 'Could not verify values per 100 g. The form is unchanged.',
