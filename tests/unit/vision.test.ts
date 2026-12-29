@@ -175,7 +175,7 @@ describe('SigLIP ön işleme', () => {
 });
 
 describe('etiket dosyası', () => {
-  const json = JSON.parse(readFileSync('public/models/tabak-labels-2.json', 'utf8'));
+  const json = JSON.parse(readFileSync('public/models/tabak-labels-3.json', 'utf8'));
 
   it('yapılandırılmış modelle ve katalogla tutarlıdır', () => {
     expect(json.model).toBe(VISION_MODEL.id);
@@ -188,7 +188,7 @@ describe('etiket dosyası', () => {
     const turkish = Object.keys(VISION_LABELS);
     for (const l of decodeLabels(json)) {
       const n = Math.hypot(...l.v);
-      // Dünya mutfağının skoru bilerek 0,9, yeni Türk yemeklerininki 0,95 ile çarpılır (scripts/ml/head-train.py)
+      // Dünya mutfağının skoru bilerek 0,9, yeni Türk yemeklerininki 0,95 ile çarpılır (scripts/ml/fit-candidate.py)
       const k = l.id.startsWith('dy-') ? 0.9 : l.id.startsWith('us-') || turkish.indexOf(l.id) <= turkish.indexOf('leblebi') ? 1 : 0.95;
       expect(n / k, l.id).toBeGreaterThan(0.95);
       expect(n / k, l.id).toBeLessThan(1.05);

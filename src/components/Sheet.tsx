@@ -37,7 +37,10 @@ export function Sheet({
       ref={ref}
       className="sheet"
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={(e) => {
+        // Önceki kapanış olayı, aynı pencere yeniden açıldıktan sonra gelebilir.
+        if (open && !e.currentTarget.open) onClose();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

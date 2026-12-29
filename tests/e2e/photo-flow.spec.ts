@@ -14,6 +14,36 @@ const WORKER = `onmessage = (e) => {
 };`;
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
+test('sushi için adet uydurulmaz, işaretlenebilir ve 14 parça girilebilir', async ({ page }) => {
+  await page.route(/vision\.worker[-.]/, r => r.fulfill({ contentType: 'text/javascript', body: WORKER.replace('kuru-fasulye','us-sushi') }));
+  await startWithoutProfile(page);
+  await page.goto('./#/ayarlar/gorsel');
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
+  await page.goto('./#/');
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles('public/yemek/kuru-fasulye.webp');
+  await page.getByRole('button', { name: /^Sushi/ }).click();
+  const d = page.getByRole('dialog');
+  const count = d.getByLabel('Kaç parça yedin?');
+  await expect(count).toHaveValue('');
+  const submit = d.getByRole('button', { name: 'Öğüne ekle' });
+  await expect(submit).toBeDisabled();
+  const picture = d.getByLabel('Fotoğrafta parça işaretle');
+  await picture.click({ position: { x: 30, y: 30 } });
+  await picture.click({ position: { x: 80, y: 30 } });
+  await expect(count).toHaveValue('2');
+  await d.getByText('Son işareti kaldır').click();
+  await expect(count).toHaveValue('1');
+  await count.fill('14');
+  await expect(d.getByRole('status')).toContainText('420 g');
+  await d.getByRole('combobox').selectOption('fdc-2708969');
+  await expect(d.getByRole('status')).toContainText('490 g');
+  await submit.click();
+  await expect(page.locator('.selected-items')).toContainText('14 parça (490 g)');
+  await page.locator('.savebar').getByRole('button', { name: 'Öğünü kaydet' }).click();
+  await expect(page.locator('main')).toContainText('Somonlu nigiri');
+});
+
 test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon düzeltilir', async ({ page }) => {
   await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: WORKER }));
   await startWithoutProfile(page);
@@ -52,7 +82,13 @@ test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon dü
   await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
   await page.locator('.selected-items').getByRole('button', { name: /Porsiyonu düzenle/ }).click();
   await page.getByRole('dialog').getByText('Gram', { exact: true }).click();
-  await page.getByRole('dialog').getByLabel('Miktar').fill('300');
+  await page.getByLabel('Boş tabak ağırlığını çıkar').check();
+  await page.locator('[name=gross]').fill('480,5');
+  await page.locator('[name=tare]').fill('500');
+  await page.getByRole('dialog').getByRole('button', { name: 'Porsiyonu güncelle' }).click();
+  await expect(page.getByText('Dolu tabak boş tabaktan ağır olmalı.')).toBeVisible();
+  await page.locator('[name=tare]').fill('180,5');
+  await expect(page.getByText('Net miktar: 300 g')).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Porsiyonu güncelle' }).click();
   await expect(page.locator('.selected-items')).not.toContainText('yaklaşık');
 
@@ -60,6 +96,12 @@ test('fotoğraftan kayda üç dokunuş; birden çok yemek seçilir, porsiyon dü
   await page.locator('.savebar').getByRole('button', { name: 'Öğünü kaydet' }).click();
   await expect(heroNumber(page)).toContainText('330');
   await expect(page.locator('img.thumb')).toBeVisible();
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: PIXEL });
+  await guesses.getByRole('button', { name: 'Kuru fasulye' }).click();
+  await page.getByRole('button', { name: 'Önceki miktarı kullan: 300 g' }).click();
+  await expect(page.locator('.savebar .totals strong')).toHaveText('330 kcal');
+  await sizes.getByRole('button', { name: 'Orta' }).click();
+  await expect(page.locator('.savebar .totals strong')).toHaveText('242 kcal');
 });
 
 test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim korunur', async ({ page }) => {
@@ -124,8 +166,7 @@ test('tabakta ayrı ayrı görünen yiyecekler numarayla gösterilir; dokunmadan
   const parts = page.getByRole('group', { name: 'Tabakta ayrı ayrı görünenler' });
   await expect(parts.getByRole('button')).toHaveText([/Cacık/, /Kuru fasulye/]);
   await expect(page.locator('.part-pin')).toHaveText(['1', '2']);
-  // İki listede birden olan yemek bir kez yazılır; bütün fotoğrafın önerileri istenince açılır
-  await page.getByText('Başka öneriler').click();
+  await expect(page.getByText('Başka öneriler')).toBeVisible();
   await expect(page.getByRole('group', { name: 'Olası yemekler' }).getByRole('button')).toHaveText([/Pirinç pilavı/, /Nohut/]);
   await expect(page.locator('.savebar .totals strong')).toHaveText('0 kcal');
 

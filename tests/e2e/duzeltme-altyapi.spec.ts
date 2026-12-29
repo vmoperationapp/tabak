@@ -81,6 +81,8 @@ test('kamera düğmesi yarım tarifi sormadan silmez', async ({ page }) => {
   await ask.getByRole('button', { name: 'Vazgeç' }).click();
   await expect(name).toHaveValue('Deneme çorbası');
   await camera.setInputFiles('public/yemek/kuru-fasulye.webp');
+  await ask.dispatchEvent('close');
+  await expect(ask).toBeVisible();
   await ask.getByRole('button', { name: 'Kaydetmeden çık' }).click();
   await expect(page).toHaveURL(/#\/ekle\?tarih=/);
   await expect(page.locator('main img[src^="blob:"]').first()).toBeVisible();

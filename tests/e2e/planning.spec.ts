@@ -171,6 +171,43 @@ test('yazarak ekleme: bulunanlar onaydan sonra eklenir, anlaşılamayan söyleni
   await expect(consumed(page)).toHaveText('156');
 });
 
+test('metinle etiket girişi, eksik tabloda önceki değerler korunur', async ({ page }) => {
+  await startWithoutProfile(page);
+  await page.goto('./#/ekle');
+  await page.getByLabel('Yemek ara').fill('zzz bisküvi');
+  await page.getByRole('button', { name: 'Özel yemek ekle' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Besin tablosunu yapıştır').click();
+  const text = dialog.getByLabel('100 g için enerji, yağ, karbonhidrat ve protein');
+  const apply = dialog.getByRole('button', { name: 'Değerleri forma aktar' });
+  await text.fill('Enerji ve Besin Öğeleri      100 g\nEnerji (kJ/kcal)   2098/501\nYağ (g)   24,0\nKarbonhidrat (g)   62,5\nLif (g)   3,1\nProtein (g)   7,4');
+  await apply.click();
+  await expect(dialog.locator('[name=kcal]')).toHaveValue('501');
+  await expect(dialog.locator('[name=protein]')).toHaveValue(/7[,.]4/);
+  await text.fill('100 g\nEnerji 90 kcal');
+  await apply.click();
+  await expect(dialog.getByText(/Form değişmedi/)).toBeVisible();
+  await expect(dialog.locator('[name=kcal]')).toHaveValue('501');
+});
+
+test('geçmişte yemek arama ve gün kaydını açma', async ({ page }) => {
+  await createProfile(page, person);
+  await openAddMeal(page);
+  await addFood(page, 'lahmacun', 'Lahmacun');
+  await saveMeal(page);
+  await page.goto('./#/gecmis');
+  const search = page.getByLabel('Geçmişte yemek ara');
+  await search.fill('mercimek');
+  await expect(page.locator('.day-row')).toHaveCount(0);
+  await expect(page.getByText('Bu yemek geçmişte bulunamadı.')).toBeVisible();
+  await search.fill('LAHMACUN');
+  await expect(page.locator('.day-row')).toContainText('Lahmacun');
+  await search.fill('');
+  await expect(page.locator('.day-row')).toHaveCount(1);
+  await page.locator('.day-row').click();
+  await expect(page.getByRole('heading', { name: 'Bugün', level: 1 })).toBeVisible();
+});
+
 test('rapor: hafta ve ay, CSV indirme', async ({ page }, testInfo) => {
   await createProfile(page, person);
   await openAddMeal(page);
@@ -309,4 +346,26 @@ test('elle plan: gelecek güne öğün, düzenleme ve tariften plana ekleme', as
   await page.locator('.savebar').getByRole('button', { name: 'Plana kaydet' }).click();
   await expect(page.locator('main')).toContainText('Karnıyarık');
   expect(await idbCount(page, 'plans')).toBe(2);
+});
+
+test('alışverişte çok satırlı ekleme, geri alma ve alınanları gizleme', async ({ page }) => {
+  await startWithoutProfile(page);
+  await page.goto('./#/alisveris');
+  const field = page.getByLabel('Listeye ekle');
+  const add = page.getByRole('button', { name: 'Ekle', exact: true });
+  await field.fill('Süt');
+  await add.click();
+  const milk = page.getByRole('checkbox', { name: 'Süt' });
+  await milk.click();
+  await expect(milk).toBeChecked();
+  await field.fill('• 1,5 kg elma\n- Ekmek\n3. Su, Yoğurt');
+  await add.click();
+  await expect(page.getByText('4 kalem kaldı.')).toBeVisible();
+  await expect(page.getByText('1,5 kg elma', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Geri al', exact: true }).click();
+  await expect(page.locator('.check-row')).toHaveCount(1);
+  await page.getByLabel('Alınanları gizle').check();
+  await expect(page.locator('.aisle')).toHaveCount(0);
+  await page.getByLabel('Alınanları gizle').uncheck();
+  await expect(milk).toBeChecked();
 });

@@ -31,6 +31,7 @@ export function ShoppingScreen() {
   const [text, setText] = useState('');
   const save = useSave();
   const [busy, setBusy] = useState(false);
+  const [hideDone, setHideDone] = useState(false);
 
   if (list === undefined) return <p className="muted" aria-busy="true">{t('Yükleniyor…')}</p>;
 
@@ -44,13 +45,20 @@ export function ShoppingScreen() {
   const left = list.filter((s) => !s.done).length;
 
   async function add() {
-    const names = text.split(/[,\n]/).map((s) => s.trim().slice(0, 100)).filter(Boolean);
+    const names = text.split(/[;\n]|(?<!\d),|,(?!\d)/)
+      .map((s) => s.trim().replace(/^(?:[-*•]|\d+[.)])\s+/, '').trim().slice(0, 100)).filter(Boolean);
     if (!names.length || busy) return;
     const now = Date.now();
     setBusy(true);
-    const ok = await save(() => db.shopping.bulkPut(names.map((n, i) => ({ id: newId(), name: n, aisle: 'diger', source: 'manual' as const, done: false, createdAt: now + i }))));
+    const rows = names.map((n, i) => ({ id: newId(), name: n, aisle: 'diger', source: 'manual' as const, done: false, createdAt: now + i }));
+    const ok = await save(() => db.transaction('rw', db.shopping, () => db.shopping.bulkAdd(rows)));
     setBusy(false);
-    if (ok) setText('');
+    if (!ok) return;
+    setText('');
+    if (rows.length > 1) toast.show(t('{0} kalem eklendi.', rows.length), {
+      actionLabel: t('Geri al'),
+      onAction: () => void save(() => db.shopping.bulkDelete(rows.map((r) => r.id))),
+    });
   }
 
   async function removeWhere(rows: ShoppingItem[], message: string) {
@@ -87,7 +95,9 @@ export function ShoppingScreen() {
       >
         <div className="field">
           <label htmlFor="shop-input">{t('Listeye ekle')}</label>
-          <input id="shop-input" name="shopping" type="text" autoComplete="off" value={text} placeholder={t('ör. peçete, süt…')} onChange={(e) => setText(e.target.value)} />
+          <textarea id="shop-input" name="shopping" rows={Math.min(5, text.split('\n').length)} style={{ minHeight: 54 }}
+            autoComplete="off" readOnly={busy} value={text} placeholder={t('ör. peçete, süt…')}
+            onChange={(e) => setText(e.target.value)} />
         </div>
         <button type="submit" className="btn btn-secondary" disabled={busy}>
           <IconPlus /> {t('Ekle')}
@@ -105,7 +115,14 @@ export function ShoppingScreen() {
       ) : (
         <>
           <p className="muted" style={{ marginTop: 14 }} role="status">{left ? t('{0} kalem kaldı.', left) : t('Hepsi alındı.')}</p>
-          {groups.map((g) => (
+          {left < list.length && (
+            <label className="choice">
+              <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} />
+              {t('Alınanları gizle')}
+            </label>
+          )}
+          {groups.map((g) => hideDone ? { ...g, items: g.items.filter((s) => !s.done) } : g)
+            .filter((g) => g.items.length > 0).map((g) => (
             <section key={g.aisle} className="section aisle" aria-labelledby={`a-${g.aisle}`}>
               <h2 id={`a-${g.aisle}`} className="h3">{AISLE_LABELS[g.aisle]}</h2>
               <ul className="list">

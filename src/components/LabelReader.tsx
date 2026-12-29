@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { logError } from '../lib/errorLog';
 import { fmt0 } from '../lib/format';
 import type { LabelField, LabelResult, MainField } from '../lib/labelParser';
+import { parseLabel } from '../lib/labelParser';
 import type { OcrDownload } from '../lib/ocr';
 import { DownloadBar } from './AiCard';
 import { IconAlert, IconCamera, IconImage, IconInfo } from './Icons';
@@ -118,6 +119,39 @@ export function LabelReader({ onResult }: { onResult: (r: LabelResult) => void }
         {state.kind === 'done' && <LabelSummary result={state.result} />}
       </div>
     </fieldset>
+  );
+}
+
+export function LabelPaste({ onResult }: { onResult: (r: LabelResult) => void }) {
+  const [text, setText] = useState('');
+  const [invalid, setInvalid] = useState(false);
+  const [filled, setFilled] = useState<LabelResult>();
+  function apply() {
+    const r = parseLabel(text.replace(/[\f\t]/g, '    '));
+    if (!r.verified || r.suspect || r.basis !== '100g') {
+      setInvalid(true);
+      return;
+    }
+    onResult(r);
+    setFilled(r);
+    setText('');
+  }
+  return (
+    <details style={{ marginTop: 16 }}>
+      <summary>{t('Besin tablosunu yapıştır')}</summary>
+      <div className="field" style={{ marginBlock: 12 }}>
+        <label htmlFor="nutrition-paste">{t('100 g için enerji, yağ, karbonhidrat ve protein')}</label>
+        <textarea id="nutrition-paste" rows={5} maxLength={4000} value={text}
+          onChange={e => { setText(e.target.value); setInvalid(false); setFilled(undefined); }} />
+      </div>
+      <button type="button" className="btn btn-secondary" disabled={!text.trim()} onClick={apply}>
+        {t('Değerleri forma aktar')}
+      </button>
+      <div role="status">
+        {invalid && <p className="note warn">{t('100 g değerleri doğrulanamadı. Form değişmedi.')}</p>}
+        {filled && <LabelSummary result={filled} />}
+      </div>
+    </details>
   );
 }
 

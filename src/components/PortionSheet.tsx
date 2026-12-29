@@ -110,10 +110,18 @@ function PortionForm({ id, food, initial, onSubmit, onSwap }: { id: string; food
     initial ? toInputNumber(initial.grams) : String(food.measures[0]?.grams ?? 100),
   );
   const [error, setError] = useState<string>();
+  const [weigh, setWeigh] = useState(false);
+  const [gross, setGross] = useState('');
+  const [tare, setTare] = useState('');
+  const usingScale = measure === 'gram' && weigh;
+  const full = parseDecimal(gross);
+  const empty = parseDecimal(tare);
 
   const m = measure === 'gram' ? GRAM_MEASURE : food.measures[measure];
-  const quantity = parseDecimal(measure === 'gram' ? gramText : qtyText);
-  const problem = portionError(quantity, m.grams);
+  const quantity = usingScale ? Math.round((full - empty) * 1000) / 1000 : parseDecimal(measure === 'gram' ? gramText : qtyText);
+  const problem = usingScale && !(empty >= 0 && full > empty)
+    ? t('Dolu tabak boş tabaktan ağır olmalı.')
+    : portionError(quantity, m.grams);
   const grams = problem ? 0 : gramsFor(m.grams, quantity);
   const preview = itemNutrients(makeItem(food, 'gram', grams));
   const note = [food.note, SOURCE_NOTE[food.source]].filter(Boolean).join(' ');
@@ -176,7 +184,25 @@ function PortionForm({ id, food, initial, onSubmit, onSwap }: { id: string; food
       </fieldset>
 
       {measure === 'gram' ? (
-        <NumberField name="grams" label={t('Miktar')} unit="g" value={gramText} onChange={(v) => { setGramText(v); setError(undefined); }} error={error} />
+        <>
+          <label className="choice">
+            <input type="checkbox" checked={weigh} onChange={e => {
+              if (weigh && !problem) setGramText(toInputNumber(grams));
+              setWeigh(e.target.checked);
+              setError(undefined);
+            }} />
+            {t('Boş tabak ağırlığını çıkar')}
+          </label>
+          {weigh ? (
+            <>
+              <NumberField name="gross" label={t('Dolu tabak')} unit="g" value={gross} onChange={v => { setGross(v); setError(undefined); }} error={error} />
+              <NumberField name="tare" label={t('Boş tabak')} unit="g" value={tare} onChange={v => { setTare(v); setError(undefined); }} />
+              <p role="status">{!problem && t('Net miktar: {0} g', fmt1(grams))}</p>
+            </>
+          ) : (
+            <NumberField name="grams" label={t('Miktar')} unit="g" value={gramText} onChange={(v) => { setGramText(v); setError(undefined); }} error={error} />
+          )}
+        </>
       ) : (
         <div style={{ marginTop: 16 }}>
           <QuantityField label={t('Kaç {0}?', m.label)} value={qtyText} onChange={(v) => { setQtyText(v); setError(undefined); }} step={0.5} min={0.25} error={error} />
