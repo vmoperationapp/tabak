@@ -5,7 +5,8 @@ import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
 import { INPUT_SIZE, LABELS_CACHE, LABELS_FILE, MIN_BEST, MIN_SCORE, RUNTIME, RUNTIME_CACHE, TOP_K, VISION_MODEL } from '../lib/visionConfig';
 import { keepOffline, loadModel, loadRuntime, loadSplitter, missingVision, readBytes } from '../lib/visionDownload';
 import { decodeLabels, rankLabels, type LabelVector } from '../lib/visionScore';
-import { pickParts, type Part } from '../lib/visionParts';
+import { tapSquare } from '../lib/visionCrop';
+import { refinePart, pickParts, type Part } from '../lib/visionParts';
 import { resizeBicubicRGB, toSiglipCHW } from '../lib/resize';
 
 type InMsg = { type: 'init'; base: string } | { type: 'classify'; id: number; pixels: ArrayBuffer; width: number; height: number; parts: boolean };
@@ -67,6 +68,27 @@ async function findParts(tokens: Float32Array): Promise<Part[]> {
   return pickParts({ obj: obj.data as Float32Array, mask: mask.data as Float32Array, prob: prob.data as Float32Array }, labels.map((l) => l.id));
 }
 
+async function reviewParts(parts: Part[], pixels: Uint8ClampedArray, width: number, height: number) {
+  if (parts.length < 2) return;
+  // Sequential inference limits peak memory. Fall back to original choices on slow phones.
+  const start = performance.now();
+  let reviewed = 0;
+  for (const [i, part] of parts.entries()) {
+    if (!part.choices) continue;
+    if (reviewed >= 5 || performance.now() - start > 3500) break;
+    const { x, y, size } = tapSquare(width, height, part, 0.27);
+    const crop = new Uint8ClampedArray(size * size * 4);
+    for (let row = 0; row < size; row++) {
+      const offset = ((y + row) * width + x) * 4;
+      crop.set(pixels.subarray(offset, offset + size * 4), row * size * 4);
+    }
+    const rgb = resizeBicubicRGB(crop, size, size, INPUT_SIZE, INPUT_SIZE);
+    const out = await model.run({ pixel_values: new Tensor('float32', toSiglipCHW(rgb, INPUT_SIZE), [1, 3, INPUT_SIZE, INPUT_SIZE]) });
+    parts[i] = refinePart(part, rankLabels(out.pooler_output.data as Float32Array, labels, 2, MIN_SCORE, MIN_BEST));
+    reviewed++;
+  }
+}
+
 self.onmessage = async (ev: MessageEvent<InMsg>) => {
   const msg = ev.data;
   if (msg.type === 'init') {
@@ -84,6 +106,9 @@ self.onmessage = async (ev: MessageEvent<InMsg>) => {
       const out = await model.run({ pixel_values: new Tensor('float32', toSiglipCHW(rgb, INPUT_SIZE), [1, 3, INPUT_SIZE, INPUT_SIZE]) });
       const guesses = rankLabels(out.pooler_output.data as Float32Array, labels, TOP_K, MIN_SCORE, MIN_BEST);
       const parts = msg.parts ? await findParts(out.last_hidden_state.data as Float32Array).catch(() => []) : [];
+      if (parts.length > 1) {
+        await reviewParts(parts, new Uint8ClampedArray(msg.pixels), msg.width, msg.height).catch(() => undefined);
+      }
       post({ type: 'result', id: msg.id, guesses, parts, ms: Math.round(performance.now() - t0) });
     } catch (e) {
       post({ type: 'result', id: msg.id, error: String((e as Error)?.message ?? e) });
