@@ -50,8 +50,12 @@ export function openChoices(part: Part, parts: Part[]): string[] {
 // Similarity scores are not probabilities. Never promote a question to a confirmed food.
 export function refinePart(part: Part, ranked: { id: string; score: number }[]): Part {
   const [best, next] = ranked;
-  if (!part.choices || !best || best.score < 0.10) return part;
+  if (!best || best.score < 0.10) return part;
   const clear = next && best.score - next.score > 0.025;
+  if (!part.choices) {
+    if (!clear || best.id === part.id || part.twins?.includes(best.id)) return part;
+    return { ...part, choices: [part.id, best.id, ...(part.twins ?? [])], closeUp: [best.id] };
+  }
   const nearby = ranked.slice(0, 2).filter(g => best.score - g.score <= 0.02).map(g => g.id);
   const order = clear || part.choices.includes(best.id)
     ? [best.id, ...part.choices, ...nearby]
@@ -86,7 +90,7 @@ export interface Regions {
   prob: Float32Array;
 }
 
-export function pickParts({ obj, mask, prob }: Regions, ids: string[]): Part[] {
+export function pickParts({ obj, mask, prob }: Regions, ids: string[], masks?: Float32Array[]): Part[] {
   const L = ids.length;
   const AREA = MASK * MASK;
   // Aynı görünen yemeklerin olasılığı bölünmesin: hepsi listede önce gelenin hesabına yazılır
@@ -117,6 +121,7 @@ export function pickParts({ obj, mask, prob }: Regions, ids: string[]): Part[] {
     if (!pin) continue;
     used.push({ q, top: top[0] });
     const same = twins[top[0]];
+    masks?.push(mine.slice());
     out.push({
       id: ids[top[0]],
       ...(sure && same.length ? { twins: same } : {}),
