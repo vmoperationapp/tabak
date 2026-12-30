@@ -8,8 +8,8 @@ export interface Spot {
 }
 
 /** Dokunulan yiyeceği içeren, fotoğrafın dışına taşmayan kare (piksel). */
-export function tapSquare(width: number, height: number, spot: Spot): { x: number; y: number; size: number } {
-  const size = Math.max(1, Math.round(Math.min(width, height) * TAP_SQUARE));
+export function tapSquare(width: number, height: number, spot: Spot, fraction = TAP_SQUARE): { x: number; y: number; size: number } {
+  const size = Math.max(1, Math.round(Math.min(width, height) * fraction));
   const place = (at: number, edge: number) => Math.min(Math.max(0, Math.round(at * edge - size / 2)), edge - size);
   return { x: place(spot.x, width), y: place(spot.y, height), size };
 }

@@ -35,6 +35,7 @@ export interface Part {
   y: number;
   /** Yiyeceğin çevresi: 1000×1000 birimlik SVG yolu */
   outline?: string;
+  closeUp?: string[];
 }
 
 /** Sorulan yiyeceğin seçenekleri: tabakta başka bir yerde zaten adıyla bulunan yemek yeniden sorulmaz (hepsi öyleyse hepsi kalır) */
@@ -43,6 +44,37 @@ export function openChoices(part: Part, parts: Part[]): string[] {
   const named = new Set(parts.filter((p) => !p.choices).flatMap((p) => [p.id, ...(p.twins ?? [])]));
   const open = all.filter((id) => !named.has(id));
   return open.length ? open : all;
+}
+
+// Keep the region model's leading option when the close-up is ambiguous.
+// Similarity scores are not probabilities. Never promote a question to a confirmed food.
+export function refinePart(part: Part, ranked: { id: string; score: number }[]): Part {
+  const [best, next] = ranked;
+  if (!part.choices || !best || best.score < 0.10) return part;
+  const clear = next && best.score - next.score > 0.025;
+  const nearby = ranked.slice(0, 2).filter(g => best.score - g.score <= 0.02).map(g => g.id);
+  const order = clear || part.choices.includes(best.id)
+    ? [best.id, ...part.choices, ...nearby]
+    : [part.id, ...nearby, ...part.choices];
+  const choices = [...new Set(order)].slice(0, 4);
+  return { ...part, id: choices[0], choices, closeUp: nearby };
+}
+
+// When the two passes agree on a drink or soup, put the close-up's
+// matching options first. Leave other choices available for correction.
+export function contextualParts(parts: Part[], foods: ReadonlyMap<string, { category: string }>): Part[] {
+  const local = parts.filter(p => !/^(us|dy)-/.test(p.id)).length >= 3;
+  return parts.map(p => {
+    if (!p.choices || !p.closeUp) return p;
+    const group = foods.get(p.id)?.category;
+    if (group !== 'icecek' && group !== 'corba') return p;
+    const same = (id: string) => foods.get(id)?.category === group;
+    const matches = p.closeUp.filter(same);
+    if (!matches.length) return p;
+    if (local) matches.sort((a,b) => Number(/^(us|dy)-/.test(a)) - Number(/^(us|dy)-/.test(b)));
+    const choices = [...new Set([...matches, ...p.choices.filter(same), ...p.choices])].slice(0, 3);
+    return { ...p, id: choices[0], choices };
+  });
 }
 
 export interface Regions {
