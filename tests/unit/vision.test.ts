@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { TAP_SQUARE, tapSquare } from '../../src/lib/visionCrop';
+import { TAP_SQUARE, tapSquare, isolateFood } from '../../src/lib/visionCrop';
 import { decodeLabels, rankLabels } from '../../src/lib/visionScore';
 import { resizeBicubicRGB, toSiglipCHW } from '../../src/lib/resize';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
@@ -202,7 +202,7 @@ it('yakın plan belirsiz adayları sıralar, kesin yemekleri değiştirmez', () 
   const part = { id: 'makarna', x: 0.4, y: 0.5 };
   const ask = { ...part, choices: ['makarna', 'taze-fasulye'] };
   const ranks = [{ id: 'taze-fasulye', score: 0.17 }, { id: 'sarma', score: 0.1 }];
-  expect(refinePart(part, ranks)).toBe(part);
+  expect(refinePart(part, ranks).id).toBe(part.id);
   expect(refinePart(ask, ranks).choices).toEqual(['taze-fasulye', 'makarna']);
   expect(refinePart(ask, [{ id: 'sarma', score: 0.06 }])).toBe(ask);
   expect(refinePart(ask, [{ id: 'ayran', score: 0.13 }, { id: 'yogurt', score: 0.12 }]).choices)
@@ -211,4 +211,17 @@ it('yakın plan belirsiz adayları sıralar, kesin yemekleri değiştirmez', () 
 it('içecek bölgesinde iki modelin ortak kategorisini öne alır', () => {
   const p = { id: 'kola', x: 0.5, y: 0.5, choices: ['kola','yogurt','ayran','sut'], closeUp: ['yogurt','ayran'] };
   expect(contextualParts([p], CATALOG_BY_ID)[0].choices).toEqual(['ayran','kola','sut']);
+});
+
+it('isolates neighboring food without modifying the source pixels', () => {
+  const pixels = new Uint8ClampedArray(8 * 8 * 4).fill(42);
+  const masks = [new Float32Array([1,0,1,0]), new Float32Array([0,1,0,1])];
+  const crop = isolateFood(pixels, 8, 8, masks, 0);
+  expect(crop.data[(4 * crop.width + 4) * 4]).toBe(42);
+  expect(crop.data[(4 * crop.width + 7) * 4]).toBe(128);
+  expect(pixels.every(v => v === 42)).toBe(true);
+});
+it('asks for confirmation when a strong independent crop contradicts a named part', () => {
+  const part = { x: .3, y: .5, id: 'kola' };
+  expect(refinePart(part, [{id:'ayran',score:.18},{id:'sut',score:.11}]).choices).toEqual(['kola','ayran']);
 });
