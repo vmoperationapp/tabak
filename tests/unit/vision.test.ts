@@ -195,3 +195,20 @@ describe('etiket dosyası', () => {
     }
   });
 });
+
+import { contextualParts, refinePart } from '../../src/lib/visionParts';
+
+it('yakın plan belirsiz adayları sıralar, kesin yemekleri değiştirmez', () => {
+  const part = { id: 'makarna', x: 0.4, y: 0.5 };
+  const ask = { ...part, choices: ['makarna', 'taze-fasulye'] };
+  const ranks = [{ id: 'taze-fasulye', score: 0.17 }, { id: 'sarma', score: 0.1 }];
+  expect(refinePart(part, ranks)).toBe(part);
+  expect(refinePart(ask, ranks).choices).toEqual(['taze-fasulye', 'makarna']);
+  expect(refinePart(ask, [{ id: 'sarma', score: 0.06 }])).toBe(ask);
+  expect(refinePart(ask, [{ id: 'ayran', score: 0.13 }, { id: 'yogurt', score: 0.12 }]).choices)
+    .toEqual(['makarna', 'ayran', 'yogurt', 'taze-fasulye']);
+});
+it('içecek bölgesinde iki modelin ortak kategorisini öne alır', () => {
+  const p = { id: 'kola', x: 0.5, y: 0.5, choices: ['kola','yogurt','ayran','sut'], closeUp: ['yogurt','ayran'] };
+  expect(contextualParts([p], CATALOG_BY_ID)[0].choices).toEqual(['ayran','kola','sut']);
+});
