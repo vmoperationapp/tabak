@@ -164,3 +164,30 @@ export function replaceFood(item: MealItem, food: Food, typical: { measure: numb
   if (!item.guess) return { ...makeItem(food, 'gram', item.grams), uid: item.uid };
   return { ...resizeGuess(asGuess(makeItem(food, typical.measure, typical.quantity)), item.guess), uid: item.uid };
 }
+
+
+/** Recent gram entries, newest first. Ignore inferred portions and repeated items in one meal. */
+export function personalGrams(meals: { items: MealItem[] }[]) {
+  const history = new Map<string,number[]>();
+  for (const meal of meals) {
+    const seen = new Set<string>();
+    for (const item of meal.items) {
+      if (item.guess || item.measureLabel !== 'gram' || portionError(item.grams, 1) || seen.has(item.foodId)) continue;
+      seen.add(item.foodId);
+      const recent = history.get(item.foodId) ?? [];
+      if (recent.length < 5) recent.push(item.grams);
+      history.set(item.foodId, recent);
+    }
+  }
+  const result = new Map<string,number>();
+  for (const [food, entries] of history) {
+    if (entries.length < 3) continue;
+    const sorted = [...entries].sort((a,b)=>a-b);
+    const k = Math.floor(sorted.length/2);
+    const median = (sorted[k] + sorted[sorted.length-1-k])/2;
+    // At least three similar observations are needed before offering a shortcut.
+    if (entries.filter(g=>Math.abs(g-median)<=median*.2).length >= 3)
+      result.set(food, Math.round(median*10)/10);
+  }
+  return result;
+}

@@ -43,7 +43,18 @@ export function openChoices(part: Part, parts: Part[]): string[] {
   const all = [...new Set(part.choices)];
   const named = new Set(parts.filter((p) => !p.choices).flatMap((p) => [p.id, ...(p.twins ?? [])]));
   const open = all.filter((id) => !named.has(id));
-  return open.length ? open : all;
+  const options = open.length ? open : all;
+  // Preserve choices but avoid leading with the same answer for two regions.
+  const earlier = new Set<string>();
+  for (const other of parts) {
+    if (other === part) break;
+    if (!other.choices) continue;
+    const candidates = other.choices.filter(id => !named.has(id));
+    const list = candidates.length ? candidates : other.choices;
+    const first = list.find(id => !earlier.has(id)) ?? list[0];
+    if (first) earlier.add(first);
+  }
+  return options.sort((a,b) => Number(earlier.has(a)) - Number(earlier.has(b)));
 }
 
 // Keep the region model's leading option when the close-up is ambiguous.
