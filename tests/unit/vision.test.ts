@@ -85,6 +85,17 @@ describe('model indirme', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it('yarım parçayı baştan alır, öncekini tekrar indirmez', async () => {
+    let requests = 0;
+    vi.stubGlobal('fetch', async (u: string) => {
+      asked.push(u);
+      if (u.endsWith('1.bin') && ++requests === 1) return new Response(new Uint8Array([99]));
+      return new Response(u.endsWith('.json') ? manifest : (files[u] as BodyInit));
+    });
+    expect([...(await loadModel('/m/', () => {}))]).toEqual([1,2,3,4,5]);
+    expect(asked).toEqual(['/m/model.json','/m/0.bin','/m/1.bin','/m/1.bin']);
+  });
+
   it('yarıda kalan indirme bittiği parçadan sürer; tamamlanmadan indirilmiş sayılmaz', async () => {
     broken = '/m/1.bin';
     await expect(loadModel('/m/', () => {})).rejects.toThrow();

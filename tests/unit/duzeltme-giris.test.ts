@@ -100,6 +100,17 @@ describe('indirme durumu', () => {
     await setSetting('visionEnabled', false);
   });
 
+  it('worker oluşturulamazsa sonraki deneme takılmaz', async () => {
+    vi.stubGlobal('Worker', class { constructor() { throw new Error('blocked'); } });
+    await setup.startVisionSetup(() => {});
+    expect(setup.visionSetup()).toMatchObject({ kind: 'error', message: expect.stringContaining('yenileyin') });
+    vi.stubGlobal('Worker', FakeWorker);
+    const retry = setup.startVisionSetup(() => {});
+    FakeWorker.last.say({ type: 'ready', ms: 1 });
+    await retry;
+    expect(setup.visionSetup().kind).toBe('ready');
+  });
+
   it('ikinci çağrı süren indirmenin ilerlemesini görür, ikinci kez indirmez', async () => {
     const a: number[] = [];
     const b: number[] = [];
