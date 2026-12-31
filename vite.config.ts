@@ -95,7 +95,7 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webp,webmanifest,json}', 'lisanslar.txt'],
         // Küçük yemek fotoğrafları (1 MB) pakettedir; büyükleri görüldükçe saklanır (aşağıda).
         // Görsel model dosyaları büyük; yalnızca kullanıcı açarsa indirilip ayrı önbelleğe alınır.
-        globIgnores: ['**/yemek/b/**', 'paylas.jpg', '404.html', '**/models/**', '**/ort/**', '**/ocr/**', '**/vision.worker-*.js', '**/ocr.worker-*.js'],
+        globIgnores: ['**/yemek/b/**', 'paylas.jpg', '404.html', '**/models/**', '**/ort/**', '**/ocr/**', '**/ocr.worker-*.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // İlk ziyarette de sayfayı devralır; yoksa çevrimdışı çalışma ikinci açılışa kalır
