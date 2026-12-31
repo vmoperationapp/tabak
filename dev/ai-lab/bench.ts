@@ -18,12 +18,12 @@ if (cmd === 'sor') {
   if (!Object.hasOwn(PROVIDERS, id)) throw new Error('Sağlayıcı: ' + Object.keys(PROVIDERS).join(', '));
   const p = id as ProviderId, m = model ?? PROVIDERS[p].models[0], file = `${DIR}/sonuc-${m}.json`;
   const res: Result = load(file) ?? { model: m, photos: {}, bad: {} };
-  let n = 0, stop = false;
+  let stop = false;
   const queue = Object.keys(SET).filter((f) => !res.photos[f]);
   const work = async () => {
     for (let f; !stop && (f = queue.shift()); ) {
       // ChatGPT kotası Codex'ten okunur; Grok her fotoğraftan önce kendi içinde denetler; ötekiler kota dolunca bildirir
-      if (p === 'chatgpt' && n++ % 6 === 0) { const q = await codexQuota(); console.log(q.text); if (!q.ok) break; }
+      if (p === 'chatgpt') { const q = await codexQuota(); console.log(q.text); if (!q.ok) break; }
       // Gemini'nin ücretsiz katmanında dakikalık sınır var: aralık bırakılmazsa günlük hak bitmeden durur
       if (p === 'gemini') await new Promise((r) => setTimeout(r, m.includes('lite') ? 3000 : 11_000));
       try {

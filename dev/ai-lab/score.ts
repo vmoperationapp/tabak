@@ -11,16 +11,42 @@ const sum = (l: number[]) => l.reduce((a, b) => a + b, 0);
 export const mean = (l: number[]) => (l.length ? sum(l) / l.length : NaN);
 export const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); const m = s.length >> 1; return !s.length ? NaN : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
+/** En büyük bire bir eşleştirme: bir tahmin iki gerçek kalemi karşılayamaz.
+ *  Sıra değişse de eşleşme sayısı değişmez; belirsiz ikizlerde yeniden eşleştirmeye izin verilir.
+ */
+function matchedPredictions<T, U>(predictions: T[], truth: U[], fits: (prediction: T, item: U) => boolean): Set<number> {
+  const owners = new Map<number, number>();
+  const match = (p: number, seen: Set<number>): boolean => {
+    for (let i = 0; i < truth.length; i++) {
+      if (seen.has(i) || !fits(predictions[p], truth[i])) continue;
+      seen.add(i);
+      const owner = owners.get(i);
+      if (owner === undefined || match(owner, seen)) {
+        owners.set(i, p);
+        return true;
+      }
+    }
+    return false;
+  };
+  predictions.forEach((_, p) => match(p, new Set()));
+  return new Set(owners.values());
+}
+
 export function scoreOne(t: Truth, foods: LabFood[]) {
   const listed = t.foods.filter((f) => f.ids.length);
-  const got = [...new Set(foods.map((f) => f.id))].filter((id) => id !== 'diger');
+  // Bire bir sayımda aynı kimlikteki ayrı kalemler de ayrı tahmindir.
+  // İzinli ekleri sona al: eşit çözümde yanlış sayılabilecek tahmin öncelikle eşleşsin.
+  const got = foods.map((f) => f.id).filter((id) => id !== 'diger')
+    .sort((a, b) => Number(t.ok?.includes(a) ?? false) - Number(t.ok?.includes(b) ?? false));
   const fits = (id: string, f: TruthFood) => f.ids.some((x) => same(x, id));
+  const matched = matchedPredictions(got, listed, fits);
+  const named = matchedPredictions(foods, t.foods, (x, f) => new RegExp(f.re, 'i').test(x.name)).size;
   const g = sum(foods.map((f) => f.g)), kcal = sum(foods.map((f) => f.kcal));
   return {
     want: listed.length,
-    hit: listed.filter((f) => got.some((id) => fits(id, f))).length,
-    wrong: t.partial ? 0 : got.filter((id) => !t.foods.some((f) => fits(id, f)) && !t.ok?.includes(id)).length,
-    named: t.foods.filter((f) => foods.some((x) => new RegExp(f.re, 'i').test(x.name))).length,
+    hit: matched.size,
+    wrong: t.partial ? 0 : got.filter((id, i) => !matched.has(i) && !t.ok?.includes(id)).length,
+    named,
     nameWant: t.foods.length,
     g, kcal,
     dg: t.g ? g - t.g : undefined,
