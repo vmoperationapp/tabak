@@ -43,6 +43,11 @@ export async function startVisionSetup(notify: (message: string) => void): Promi
   } catch (e) {
     if (mine !== run) return;
     void logError(e);
+    if (e instanceof Error && e.message === 'worker' && navigator.onLine) {
+      void navigator.serviceWorker?.getRegistration().then(reg => reg?.update()).catch(() => {});
+      set({ kind: 'error', message: t('Tanıma başlatılamadı. Sayfayı yenileyin ve varsa Güncelle’ye dokunun.') });
+      return;
+    }
     const missing = await missingVisionMb().catch(() => 0);
     if (mine !== run) return;
     set({

@@ -72,7 +72,12 @@ export function prepareVision(onProgress?: (p: Progress) => void): Promise<numbe
       }
     };
     listeners.add(l);
-    getWorker().postMessage({ type: 'init', base: import.meta.env.BASE_URL });
+    try {
+      getWorker().postMessage({ type: 'init', base: import.meta.env.BASE_URL });
+    } catch {
+      // Safari can reject worker creation synchronously. Clear the stored promise after assignment.
+      queueMicrotask(() => { if (listeners.has(l)) drop('worker'); });
+    }
   });
   return readyPromise;
 }
