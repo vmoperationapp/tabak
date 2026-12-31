@@ -8,7 +8,7 @@ gösterir. Yalnız `npm run dev` içinde vardır: yayınlanan sitede ve telefon 
 | Kural | Nasıl |
 |---|---|
 | Ücretli API'ye geçiş yok | Araçlara yalnız izinli ortam değişkenleri verilir; `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `XAI_API_KEY` gibi anahtarlar geçmez. Codex'e `forced_login_method="chatgpt"` verilir |
-| Kota dolunca durur | ChatGPT kotası önce okunur; beş saatlikte %70, haftalıkta %50 geçilmez. Hesapta satın alınmış kredi varsa hiç başlanmaz. Grok'ta her fotoğraftan önce ücretli ek kullanım sınırının ve ön ödemeli bakiyenin 0 olduğu okunur; değilse ya da okunamıyorsa başlanmaz, haftalıkta %50 geçilmez. Claude kota dışına geçtiğini bildirirse iş kesilir. 429, 402, 403 ve oturum hataları yeniden denenmez |
+| Kota dolunca durur | ChatGPT kotası önce okunur; beş saatlikte %70, haftalıkta %50 geçilmez. Kota pencerelerinden biri ya da kredi durumunun doğrulaması eksikse veya hesapta satın alınmış kredi varsa hiç başlanmaz. Grok'ta her fotoğraftan önce ücretli ek kullanım sınırının ve ön ödemeli bakiyenin 0 olduğu okunur; değilse ya da okunamıyorsa başlanmaz, haftalıkta %50 geçilmez. Claude kota dışına geçtiğini bildirirse iş kesilir. 429, 402, 403 ve oturum hataları yeniden denenmez |
 | Gemini'de ücret yok | Yalnız ücretsiz katmanı olan üç model seçilebilir. Anahtar, faturası **açık olmayan** bir projeden alınmalı |
 | Oturum bilgisi okunmaz | Girişi sağlayıcının kendi aracı yönetir; bu kod oturum dosyalarını açmaz, kopyalamaz, yazdırmaz |
 | Depoya girmez | `.env.ai-lab`, `eval/ai-lab/` ve araçlar `.gitignore`'da; `tests/unit/ailab.test.ts` denetler |
@@ -19,6 +19,9 @@ Araçlar fotoğrafı boş bir geçici klasörde görür; proje dosyalarına ve d
 sunucularını kendiliğinden yüklediği için ona boş bir ev klasörü gösterilir (`askGrok`).
 
 ## Kurulum
+
+**Ücretli ek kullanım kontrolü (ilk istekten önce):** Claude'un hesap ayarlarında ekstra kullanım/usage credits kapalı olmalıdır; işlem sırasında gelen kota olayında durmak, ilk ücretli isteği önlemenin garantisi değildir. Gemini anahtarının bağlı olduğu projede faturalandırma kapalı olmalıdır; modelin ücretsiz katmanda bulunması tek başına anahtarın ücretli olmadığını doğrulamaz. Bu iki durum doğrulanamıyorsa ilgili sağlayıcıyla ölçüm başlatmayın. Bu kod hesap ayarlarını değiştirmez ve anahtarın fatura durumunu otomatik doğrulayamaz.
+
 
 Araçlar (resmî npm paketleri, uygulamanın bağımlılığı değil, yaklaşık 1 GB):
 

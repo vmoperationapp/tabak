@@ -74,6 +74,15 @@ function talk(pkg: string, args: string[], cwd: string, input: string | null, on
     const stop = (e: unknown) => {
       if (failed) return;
       failed = e;
+      // A restricted Windows session can deny taskkill. Close the protocol first.
+      p.stdin?.end();
+      const fallback = setTimeout(() => {
+        p.kill();
+        p.stdout?.destroy();
+        p.stderr?.destroy();
+      }, 1500);
+      fallback.unref();
+      p.once('close', () => clearTimeout(fallback));
       if (process.platform === 'win32' && p.pid) spawn('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
       else p.kill();
     };
@@ -114,8 +123,14 @@ interface CodexLimits { rateLimits?: { primary?: { usedPercent: number } | null;
 export function judgeCodex(r: CodexLimits | undefined): Quota {
   const l = r?.rateLimits;
   if (!l) return { ok: false, text: 'Kota okunamadı' };
-  if (l.credits?.hasCredits || l.credits?.unlimited) return { ok: false, text: 'Hesapta satın alınmış kredi var; kota bitince harcanabileceği için başlanmadı' };
-  const used = l.primary?.usedPercent ?? 0, weekly = l.secondary?.usedPercent ?? 0;
+  if (l.credits?.hasCredits === true || l.credits?.unlimited === true) return { ok: false, text: 'Hesapta satın alınmış kredi var; kota bitince harcanabileceği için başlanmadı' };
+  const used = l.primary?.usedPercent, weekly = l.secondary?.usedPercent;
+  // Eksik ya da geçersiz veri sıfır kullanım demek değildir. Ücret durumunu da açıkça doğrula.
+  if (l.credits?.hasCredits !== false || l.credits?.unlimited !== false ||
+      typeof used !== 'number' || !Number.isFinite(used) || used < 0 || used > 100 ||
+      typeof weekly !== 'number' || !Number.isFinite(weekly) || weekly < 0 || weekly > 100) {
+    return { ok: false, text: 'Kota veya kredi durumu tam okunamadı; başlanmadı' };
+  }
   const ok = used < 70 && weekly < 50;
   return { ok, used, weekly, text: `5 saatlik %${used}, haftalık %${weekly}${ok ? '' : ': sınıra gelindi, durduruldu'}` };
 }

@@ -26,6 +26,12 @@ describe('yapay zekâ test modu: ücret ve gizlilik', () => {
     expect(q(30, 50)).toBe(false);
     expect(q(1, 1, { hasCredits: true, unlimited: false })).toBe(false);
     expect(judgeCodex(undefined).ok).toBe(false);
+    expect(judgeCodex({ rateLimits: {} }).ok).toBe(false);
+    expect(judgeCodex({ rateLimits: { primary: { usedPercent: 10 }, credits: { hasCredits: false, unlimited: false } } }).ok).toBe(false);
+    expect(judgeCodex({ rateLimits: { primary: { usedPercent: 10 }, secondary: { usedPercent: 10 } } }).ok).toBe(false);
+    expect(q(NaN, 10)).toBe(false);
+    expect(q(-1, 10)).toBe(false);
+    expect(q(10, Infinity)).toBe(false);
   });
 
   it('Grok: ücretli ek kullanım açıksa, bakiye varsa ya da kota okunamazsa başlamaz', () => {
@@ -91,6 +97,19 @@ describe('yapay zekâ test modu: puanlama', () => {
   it('listedeki adı, yanlış adı ve serbest adı ayrı sayar; hata gerçek değerle ölçülür', () => {
     const r = scoreOne(t, [food('elma', 150, 80, 'red apple'), food('diger', 100, 40, 'steamed broccoli'), food('muz', 10, 9, 'banana')]);
     expect(r).toMatchObject({ want: 1, hit: 1, wrong: 1, named: 2, nameWant: 2, dg: 60, dk: -171 });
+  });
+
+  it('bir tahmin birden fazla gerçek kalemi karşılamaz; ikiz kimlikler yeniden eşleşebilir', () => {
+    const truth: Truth = { set: 'x', foods: [
+      { ids: ['kuru-fasulye', 'muz'], re: 'bean|banana' },
+      { ids: ['etli-kuru-fasulye'], re: 'bean' },
+    ] };
+    const bean = food('kuru-fasulye', 100, 100, 'bean');
+    const banana = food('muz', 100, 100, 'banana');
+    expect(scoreOne(truth, [bean])).toMatchObject({ want: 2, hit: 1, named: 1 });
+    expect(scoreOne(truth, [bean, banana])).toMatchObject({ hit: 2, wrong: 0, named: 2 });
+    expect(scoreOne(truth, [banana, bean])).toMatchObject({ hit: 2, wrong: 0, named: 2 });
+    expect(scoreOne(truth, [banana, bean, banana])).toMatchObject({ hit: 2, wrong: 1, named: 2 });
   });
 
   it('gerçek gram ve kalori yoksa hata hesaplanmaz', () => {

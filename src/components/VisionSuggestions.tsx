@@ -16,6 +16,7 @@ import { IconCheck, IconPlus } from './Icons';
 import { AiDownload } from './AiCard';
 import { Dish } from './Dish';
 import { FitNote } from './FitNote';
+import { DrinkCheck } from './DrinkCheck';
 import { Plate } from './Plate';
 
 type State =
@@ -44,6 +45,7 @@ const LOOKING = Array.from({ length: PETALS }, (_, i) => (i < PETALS / 4 ? ('ara
  */
 export function VisionSuggestions({
   blob,
+  original,
   foods,
   selected,
   spot,
@@ -54,6 +56,7 @@ export function VisionSuggestions({
   cut,
 }: {
   blob: Blob;
+  original?: Blob;
   foods: Map<string, Food>;
   /** Öğünde olan yemek kimlikleri */
   selected: Set<string>;
@@ -124,6 +127,9 @@ export function VisionSuggestions({
         <div className="grow">
           <p>{t('Bu hangisi olabilir?')}</p>
           <div className="twins">{list.map(chip)}</div>
+          {list[0]?.category === 'icecek' && (
+            <DrinkCheck image={original ?? blob} part={p} foods={foods} chip={chip} />
+          )}
         </div>
       </div>
     );
