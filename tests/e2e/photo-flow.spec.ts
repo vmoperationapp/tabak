@@ -29,6 +29,13 @@ test('sushi için adet uydurulmaz, işaretlenebilir ve 14 parça girilebilir', a
   const submit = d.getByRole('button', { name: 'Öğüne ekle' });
   await expect(submit).toBeDisabled();
   const picture = d.getByLabel('Fotoğrafta parça işaretle');
+  for (const y of [35, 80]) {
+    await d.getByRole('button', { name: 'Düz sırayı say' }).click();
+    for (const x of [18, 38, 138]) await picture.click({ position: { x, y } });
+  }
+  await expect(count).toHaveValue('14');
+  await d.getByText('İşaretleri temizle').click();
+  await expect(submit).toBeDisabled();
   await picture.click({ position: { x: 30, y: 30 } });
   await picture.click({ position: { x: 80, y: 30 } });
   await expect(count).toHaveValue('2');
@@ -252,4 +259,27 @@ test('fotoğrafta ayırt edilemeyen yemekler tek satırda, türü seçilerek ekl
   await expect(twin).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.selected-items')).toContainText('Tavuk döner dürüm');
   await expect(page.locator('.selected-items')).not.toContainText('Et döner dürüm');
+});
+
+test('Etiket düğmesi yiyecek adayı sayılmaz ve kendiliğinden okuma başlatmaz', async ({ page }) => {
+  let requests = 0;
+  await page.route(/ocr\.worker|det\.onnx|rec\.onnx/, route => {
+    requests++;
+    return route.abort();
+  });
+  const outline = 'M100 300L400 300L400 700L100 700Z';
+  const body = WORKER.replaceAll("ms: 900, guesses: [\n", `ms: 900, parts: e.data.parts ? [{ id: 'pirinc-pilavi', x: 0.75, y: 0.5, outline: '${outline}' }, { id: 'kola', choices: ['kola', 'sut', 'ayran'], x: 0.25, y: 0.5, outline: '${outline}' }] : [], guesses: [\n`);
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  await startWithoutProfile(page);
+  await page.goto('./#/ayarlar/gorsel');
+  await page.getByRole('button', { name: /^İndir \(/ }).click();
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
+  await page.goto('./#/');
+  await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PIXEL });
+  const ask = page.getByRole('group', { name: '2 numaralı yiyecek hangisi?' });
+  await expect(ask.getByRole('button', {name:'İçecek etiketini oku'})).toBeVisible();
+  await expect(ask.locator('.chip[aria-pressed]')).toHaveCount(3);
+  await ask.getByRole('button', {name:'Ayran'}).click();
+  await expect(page.locator('.selected-items')).toContainText('Ayran');
+  expect(requests).toBe(0);
 });

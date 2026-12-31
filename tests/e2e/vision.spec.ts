@@ -43,7 +43,7 @@ async function readPanel(page: Page) {
   const read = async (name: string) => (await panel.getByRole('group', { name }).locator('.name').allInnerTexts()).map((g) => g.trim());
   const parts = await read('Tabakta ayrı ayrı görünenler');
   // Adından emin olunmayan yiyecekler: ad iddia edilmez, seçenek sorulur
-  const asked = (await panel.locator('.guess-ask .chip').allInnerTexts()).map((g) => g.trim());
+  const asked = (await panel.locator('.guess-ask .chip[aria-pressed]').allInnerTexts()).map((g) => g.trim());
   // Ayrı ayrı bulunanlar "Olası yemekler" listesinde yinelenmez; ekranda gösterilen bütün öneriler ikisinin toplamıdır
   const whole = await read('Hepsi tek yemekse');
   return { ms, folded, whole, parts, asked, questions: await panel.locator('.guess-ask').count(), guesses: [...whole, ...(await read('Olası yemekler')), ...parts, ...asked] };
