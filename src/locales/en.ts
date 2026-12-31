@@ -443,6 +443,7 @@ export const EN: Record<string, string> = {
   'Şimdi değil': 'Not now',
   'Yapay zekâ hazır.': 'AI is ready.',
   'Yapay zekâ açılamadı. Yeniden deneyin.': 'AI could not be turned on. Try again.',
+  'Tanıma başlatılamadı. Sayfayı yenileyin ve varsa Güncelle’ye dokunun.': 'Recognition could not start. Reload the page and tap Update if available.',
   'İndirilemedi. Bağlantınızı kontrol edip yeniden deneyin.': 'Download failed. Check your connection and try again.',
   'İnternet bağlantısı yok. Bağlanınca yeniden deneyin.': 'No internet connection. Try again once you are connected.',
   'Yapay zekâ kapatıldı.': 'AI is off.',
