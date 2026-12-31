@@ -1,3 +1,4 @@
+import { personalGrams } from '../lib/portions';
 import { t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -55,7 +56,7 @@ import {
   IconTrash,
 } from '../components/Icons';
 
-type PhotoState = { kind: 'existing' | 'new'; id?: string; blob: Blob; width: number; height: number } | null;
+type PhotoState = { original?: Blob; kind: 'existing' | 'new'; id?: string; blob: Blob; width: number; height: number } | null;
 
 /** Miktarı bilinmeyen kalem için tek dokunuşluk seçenekler (`resizeGuess`) */
 const SIZE_LABELS = { small: t('Az'), medium: t('Orta'), large: t('Bol') };
@@ -206,9 +207,11 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     const last = new Map<string, MealItem>();
     for (const m of [...meals].sort((a, b) => b.updatedAt - a.updatedAt)) for (const it of m.items) if (!last.has(it.foodId)) last.set(it.foodId, it);
     const tables = new Map<string, Meal>();
+    const priorMeals: Meal[] = [];
     const previousGrams = new Map<string, number>();
     for (const m of meals.sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`))) {
       if (m.id !== mealId && (m.date < date || (m.date === date && m.time <= time))) {
+        priorMeals.push(m);
         for (const item of m.items) {
           if (!item.guess && item.measureLabel === 'gram' && !portionError(item.grams, 1) && !previousGrams.has(item.foodId))
             previousGrams.set(item.foodId, item.grams);
@@ -217,7 +220,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       const key = [...new Set(m.items.map((i) => i.foodId))].sort().join();
       if (m.id !== mealId && key.includes(',') && !tables.has(key)) tables.set(key, m);
     }
-    return { last, previousGrams, tables: [...tables.values()] };
+    return { last, previousGrams, usual: personalGrams(priorMeals), tables: [...tables.values()] };
   }, [mealId, date, time]);
   const lastItems = past?.last;
   const recentFoods = useMemo(() => [...(lastItems?.keys() ?? [])].slice(0, 8), [lastItems]);
@@ -399,7 +402,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     setPhotoBusy(true);
     try {
       const r = await resizePhoto(file);
-      setPhoto({ kind: 'new', ...r });
+      setPhoto({ kind: 'new', ...r, original: file });
       setPicking(false);
       setSpot(undefined);
       setDirty(true);
@@ -595,6 +598,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const vision = photo && visionEnabled && (
     <VisionSuggestions
       blob={photo.blob}
+      original={photo.original}
       foods={foods.byId}
       selected={new Set(items.map((i) => i.foodId))}
       spot={spot}
@@ -616,6 +620,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
   const itemCard = (it: MealItem) => {
     const previous = past?.previousGrams.get(it.foodId);
+    const usual = past?.usual.get(it.foodId);
     const name = itemName(it);
     const kcal = itemNutrients(it).kcal;
     const at = parts.findIndex((p) => isPart(p, it.foodId));
@@ -649,6 +654,13 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
             <IconPlus />
           </button>
         </div>
+        {it.guess && usual !== undefined && usual !== previous && (
+          <button type="button" className="btn btn-quiet btn-block" onClick={() => {
+            setSized(s => new Map(s).set(it.uid, guessBase(it)));
+            setItems(rows => rows.map(row => row.uid === it.uid ? withMeasure(row, 'gram', 1, usual) : row));
+            setDirty(true);
+          }}>{t('Son kayıtlarıma göre: {0} kullan', fmtG(usual))}</button>
+        )}
         {it.guess && previous !== undefined && (
           <button type="button" className="btn btn-quiet btn-block" onClick={() => {
             setSized(s => new Map(s).set(it.uid, guessBase(it)));
