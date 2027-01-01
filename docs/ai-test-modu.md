@@ -81,15 +81,18 @@ değiştirilmedi. ChatGPT Plus üyeliğiyle, yukarıdaki kota korumasıyla sorul
 |---|---|---|---|
 | ChatGPT Plus, `gpt-6.2-sol`, bütün adlar | **156 (%94)** | 16 | 10,8 sn (ortalama) |
 | aynısı, yalnız emin oldukları | 132 (%80) | 6 | |
-| **Uygulama 1.10.0**, sormadan yazdığı | 75 (%45) | 6 | 5,2 sn, bu bilgisayarda |
+| **Uygulama 1.10.0, yeni ayırıcı** (`tabak-ayir-2`), sormadan yazdığı | **92 (%55)** | 6 | 6,5 sn, bu bilgisayarda |
+| aynısı, sorularda ilk seçenek de sayılırsa ¹ | 128 (%77) | 32 | |
+| aynısı, ekrandaki bütün seçeneklerle | 144 (%87) | | |
+| Önceki ayırıcı (`tabak-ayir-1`), sormadan yazdığı | 75 (%45) | 6 | 5,2 sn |
 | aynısı, sorularda ilk seçenek de sayılırsa | 114 (%69) | 43 | |
 | aynısı, ekrandaki bütün seçeneklerle | 138 (%83) | | |
 | Yayındaki sürüm, sormadan yazdığı ¹ | 59 (%36) | 14 | |
 
 ¹ Kayıtlı model çıktılarından aynı kodla hesaplandı.
 
-**GPT düzeyine ulaşılmadı.** Fark 42 yiyecek (%95 aralık 24–61) ve şans değil. Uygulama emin olduğunda GPT kadar az yanılıyor (ikisi de 6 yanlış), ama yiyeceklerin yarısından azında emin
-oluyor. Doğru cevapları da bir yapay zekâ (Claude) gözle yazdı; GPT ile aynı yönde yanılmış olabilir.
+**GPT düzeyine ulaşılmadı.** İlk adlar sayılınca fark önceki ayırıcıda 42 yiyecekti (%95 aralık 24–61), yenisinde 28. Uygulama emin olduğunda GPT kadar az yanılıyor (ikisi de 6 yanlış), ama
+yiyeceklerin ancak yarısından biraz fazlasında emin oluyor. Doğru cevapları da bir yapay zekâ (Claude) gözle yazdı; GPT ile aynı yönde yanılmış olabilir.
 
 Tartılı 48 tabakta (aşağıdaki set) 1.10.0: 58 / 90 doğru ad, 47 yanlış, kalori hatası 177 kcal. 1.6.0'da 58, 49 ve 193'tü; bu fark kesin değil.
 

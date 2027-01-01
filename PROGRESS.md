@@ -76,7 +76,8 @@ iş, depodaki 29–31 Aralık değişiklikleri (PR 1–6) ve burada yapılan öl
 | Eksik Türk yemekleri | 🟡 Kısmi | Zeytinyağlı enginar ve İzmir köfte eklendi (katalog 160, tanınan 274). Kaynak: TurkishFoods-25, Wikimedia Commons | 88 sınama fotoğrafında 0 → 81 ilk sırada, 88'i ilk dörtte | "Eksik dört etiket"ten börek ve kebap tek yemek değil; var olan etiketlere eşlendi (124 → 142 / 161). Enginarın serbest fotoğrafı yok |
 | Tek yemek tanıma | ✅ Tamam | Etiketler iki kaynakla birlikte eğitildi (`joint-train.py`, `tabak-labels-4`) | TurkishFoods-25: 712 (1.9.0) ve 795 (30 Aralık) → **846 / 898**; eski Türk, ABD ve dünya setlerinde gerileme yok | Sınama, eğitimle aynı kaynaktan |
 | Çoklu yemek, gereksiz soru | 🟡 Kısmi | Adı ayırıcı ve yakın plan birlikte veriyor (`nameParts`) | Taze 42 Türk tabağında 166 yiyecek: yazılan doğru ad 62 → **78**, yanlış 14 → **9**, soru 129 → **96**, ekranda 134 → 134. Uygulamanın içinde 75 doğru, 6 yanlış, 101 soru. Dört setin toplamı (491): 226 → 258, 52 → 42, 414 → 333 | Daha çok yiyecek bulunmuyor; kazanç doğru yazmak ve az sormak |
-| GPT düzeyi | ❌ Ulaşılmadı | Taze 42 tabak `gpt-6.2-sol`'a ChatGPT üyeliğiyle soruldu (ek ücret yok, kotanın küçük bir bölümü) | GPT 156 / 166 doğru, 16 yanlış; uygulamanın ilk adları 114 doğru, 43 yanlış; seçeneklerle 138 | Fark büyük; `docs/ai-test-modu.md` |
+| Türk sofralarıyla yeniden eğitim | 🟡 Kısmi | Commons'tan 330 özgür lisanslı Türk sofrası elle işaretlendi (1.303 kutu, 89 yemek), ayırıcı yeniden eğitildi (`tabak-ayir-2`, `scripts/ml/ayir/sofra.py`, `egit3.py`). Maskeler: Segment Anything (Apache-2.0), yalnız eğitimde | Yeni, bağımsız 47 sofra, 151 yiyecek: sormadan doğru 56 → **73**, yanlış 5 → 6, ekranda 109 → **126**, soru 95 → 105. Uygulamanın içinde 75, 7, 129, 105. Beş setin toplamı (645): 316 → **352**, 47 → 51, 527 → **569**, soru 429 → 457 | Toplam soru azalmadı. Eğitim sofraları tek fotoğrafçıdan. Birlikte denenen yeni eşikler koşulu geçmedi, alınmadı |
+| GPT düzeyi | ❌ Ulaşılmadı | Taze 42 tabak `gpt-6.2-sol`'a ChatGPT üyeliğiyle soruldu (ek ücret yok, kotanın küçük bir bölümü) | GPT 156 / 166 doğru, 16 yanlış; uygulamanın ilk adları 114 doğru, 43 yanlış, seçeneklerle 138; yeni ayırıcıyla ilk adlar 128 doğru, 32 yanlış, seçeneklerle 144; sormadan 92 doğru, 6 yanlış | Fark büyük; `docs/ai-test-modu.md` |
 | Kalori | ⛔ İlerleme yok | Çok yemekli tabakta porsiyonu kısmak denendi, eklenmedi (`docs/porsiyon.md`) | Tartılı 48 tabak: 193 → 177 kcal; fark adlardan, kesin değil. GPT 84 | Gram fotoğraftan çıkmıyor; tartılmış Türk tabağı yok |
 | Görsel modeli yeniden eğitme | ⛔ Denendi, alınmadı | 143.513 yiyecek parçası, yerel ekran kartı, 30 dk | Benzer parçada %81,6 → 86,0; gerçek tabakta 258 → 255 / 328 | Eğitim verisinde Türk sofrası az |
 
@@ -85,7 +86,7 @@ porsiyon önerisi, kesilen model indirmesini sürdürme, `main`den ziftbase.com/
 
 Düzeltilen hatalar: listeye ad eklenince ayırıcının olasılıkları kayıyordu (`pickParts`; yayına çıkmadan yakalandı). Seçeneklerden biri başka yerde adıyla yazılınca liste üçe, ikiye düşüyordu.
 
-Son koşu: 660 birim testi; Chromium 137, WebKit 133 tarayıcı testi, hata 0 (30 atlanan: fotoğraf seti ya da canlı adres isteyenler ve o motorda çalışmayanlar). İlk koşuda WebKit'te 7 test, bilgisayar model eğitirken zaman aşımına uğramıştı; boşta iki kez temiz geçti. **Yayınlanmadı; onay bekliyor.**
+Son koşu (yeni ayırıcıyla yinelendi): 660 birim testi; Chromium 137, WebKit 133 tarayıcı testi, hata 0 (30 atlanan: fotoğraf seti ya da canlı adres isteyenler ve o motorda çalışmayanlar). İlk koşuda WebKit'te 7 test, bilgisayar model eğitirken zaman aşımına uğramıştı; boşta iki kez temiz geçti. **Yayınlanmadı; onay bekliyor.**
 
 ## Önceki istek (2026-12-27): 1.9.0, bağımsız denetim ve düzeltmeler
 

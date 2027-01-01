@@ -206,7 +206,7 @@ sıra bir miktar geriledi; doğru yemek dört öneri içinde kalıyor.
 ## 5. Eksik Türk yemekleri ve ortak eğitim (`tabak-labels-4`, 1 Ocak 2027)
 
 TurkishFoods-25'in 25 sınıfından dördü listemizde yoktu: **zeytinyağlı enginar** ve **İzmir köfte** eklendi (274 ad). "Börek" ve "kebap" tek yemek değildir; eğitimde ilgili
-etiketlerimizin herhangi biri doğru sayıldı. Yeni adlar etiket dosyasının sonundadır: ayırıcı (`tabak-ayir-1.onnx`) ilk 272 adın sırasıyla eğitildi.
+etiketlerimizin herhangi biri doğru sayıldı. Yeni adlar etiket dosyasının sonundadır: ayırıcı (`tabak-ayir-2.onnx`) ilk 272 adın sırasıyla eğitildi.
 
 30 Aralık'ta eklenen `tabak-labels-3` yalnız TurkishFoods-25 ile ince ayarlanmıştı; 21 yemeği iyileştirirken benzerlerini ve dünya yemeklerini bozmuştu. `joint-train.py` Commons ve
 TurkishFoods-25 fotoğraflarını birlikte görür, `tabak-labels-2`den başlar ve yalnız 36 vektörü değiştirir.
@@ -230,7 +230,7 @@ TurkishFoods-25'in sınaması, eğitimiyle aynı kaynaktan gelir; başka kameral
 
 `W` geçici çalışma klasörüdür. Adımlar yarıda kalırsa sürer. Commons içeriği değişebilir; birebir aynı küme için `train-set.json` başlıkları esastır.
 `final` ve `eval`, `scripts/ml/text-labels.json` dosyasını metin tabanı sayar. `final` çıktısı `W/siglip-labels-head.json`, `public/models/tabak-labels-2.json` üzerine kopyalanır.
-Etiketler değişirse `tabak-ayir-1.onnx` de yeniden üretilir (`scripts/ml/ayir/README.md`): etiket vektörleri o dosyanın da içindedir.
+Etiketler değişirse `tabak-ayir-2.onnx` de yeniden üretilir (`scripts/ml/ayir/README.md`): etiket vektörleri o dosyanın da içindedir.
 
 ```
 node scripts/ml/head-fetch.mjs W                     # seçim ve indirme (dakikada ~10 istek)

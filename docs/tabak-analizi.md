@@ -2,7 +2,42 @@
 
 Son güncelleme: 2027-01-01. Soru: telefonda çalışacak bir yöntem tabaktaki farklı yiyecekleri kendiliğinden bulup sınırını çizebilir mi?
 
-## Ocak 2027: adı iki bilgi birlikte veriyor
+## Ocak 2027: ayırıcı gerçek Türk sofralarıyla yeniden eğitildi (`tabak-ayir-2`)
+
+İlk ayırıcının eğitiminde Türk sofrası yoktu. Wikimedia Commons'ta bir kişinin (E4024) özgür lisansla yüklediği 330 Türk sofrası fotoğrafı elle işaretlendi: 1.303 kutu, 1.143 yiyecek bölgesi, 89 ayrı yemek.
+Kutuların içindeki yiyeceğin sınırını SAM çizdi. İki ağ bu fotoğraflarla dörder tur daha eğitildi (örneklerin %30'u sofra, kalanı eski veri; yerel ekran kartı, ağ başına 3 dakika). Dosya boyutu, hız ve
+adlandırma kuralı aynı kaldı.
+
+| Set (yiyecek) | Doğru yazılan ad | Yanlış yazılan ad | Soru | Ekranda (ad ya da seçenek) |
+|---|---|---|---|---|
+| **Yeni sofra seti, 47 fotoğraf (151)** | 56 → **73** [+8 … +26] | 5 → 6 [−3 … +5] | 95 → 105 [−10 … +31] | 109 → **126** [+8 … +27] |
+| Taze set, 42 fotoğraf (166) | 78 → **94** [+6 … +26] | 9 → 6 [−7 … 0] | 96 → 90 [−20 … +8] | 134 → **145** [+1 … +22] |
+| Zor set, 82 fotoğraf (160) | 84 → 85 [−8 … +9] | 8 → 9 [−3 … +5] | 120 → 137 [+1 … +33] | 139 → **148** [+3 … +16] |
+| Kör set, 28 fotoğraf (88) | 49 → 51 [−3 … +8] | 17 → 18 [−6 … +9] | 59 → 64 [−4 … +14] | 76 → 76 [−7 … +7] |
+| Geliştirme seti, 24 fotoğraf (80) | 49 → 49 [−4 … +4] | 8 → 12 [−1 … +9] | 59 → 61 [−9 … +13] | 69 → 74 [+2 … +9] |
+| **Toplam (645)** | 316 → **352** | 47 → 51 | 429 → 457 | 527 → **569** |
+
+Soldaki sayı `tabak-ayir-1`, sağdaki `tabak-ayir-2`; kural ve etiketler aynı. Köşeli ayraç %95 aralığıdır (fotoğraflar yeniden örneklenerek).
+
+**Dürüst okuma**
+
+- Kazanç Türk sofralarında; karışık ve yabancı tabaklarda yazılan ad değişmedi. Daha çok yiyecek bulunduğu için **toplam soru da biraz arttı**.
+- Sofra seti (`scripts/ml/plate-sofra-set.json`) hiçbir model çalıştırılmadan etiketlendi ve kabul koşulu ölçümden önce dosyanın içine yazıldı. **Sete iki kez bakıldı:** ilk bakışta yeni ayırıcıyla birlikte
+  yeni eşikler denendi ve koşul tutmadı (aşağıda). İkincisinde yalnız ayırıcı değişti, kural 1.10.0'ın önceki hâliydi; koşulların hepsi tuttu. Arada hiçbir ayar yapılmadı.
+- Eğitim fotoğraflarının hepsi tek kişiden. Sofra setinde bu kişinin fotoğrafı yok. Öteki dört setteki 16 fotoğrafı çıkarılınca sonuç değişmiyor: 207 fotoğraf, 598 yiyecek, ad 292 → 326 [+17 … +51],
+  ekranda 490 → 529 [+22 … +56]. Eğitim ve sınama arasında ortak fotoğraf yok.
+- Eğitime katılmayan doğrulama fotoğraflarında (Food Recognition 2022) bölge kalitesi aynı: maske AP50 0,661 → 0,650 ve 0,660 → 0,655.
+- Gerçek uygulamanın içinde (Chromium, 1024 piksele küçülen fotoğraf) sofra seti: 75 doğru, 7 yanlış, 105 soru, seçeneklerle 126, ekranda 129 / 151.
+- Tek yemekli 164 fotoğrafta gerileme yok: doğru adın liste açılmadan göründüğü fotoğraf 155 → 156.
+- Etiketleri ve kutuları tek kişi (Claude) yazdı; küçük etiket hataları olabilir.
+
+**Denenip alınmayan:** adlandırma eşikleri, eğitimden ayrılan 69 sofra ve geliştirme setiyle yeniden seçildi (benzerlik 12, olasılık 0,85, yazma payı %70, sorma payı %55; mevsim salata ve sahanda yumurta
+sorulmadan yazılabilsin, sucuk ve karnıyarık hep sorulsun). Yanlışı azalttı (toplam 47 → 28) ama doğru yazılan adı da düşürdü (sofra 56 → 61, öteki dört set 260 → 242). Aynı kişinin fotoğraflarıyla seçilen
+eşik başka fotoğraflara taşınmadı.
+
+Eğitimi yineleme: `scripts/ml/ayir/README.md`, "Türk sofraları". Ölçüm: `node scripts/ml/tray-audit.mjs sofra <fotoğraf klasörü>` (`--splitter <dosya>` başka ayırıcıyı ölçer).
+
+## Ocak 2027: adı iki bilgi birlikte veriyor (`tabak-ayir-1` ile)
 
 Ayırıcı her bölge için bir olasılık, yakın plan da bir benzerlik puanı verir. 30 Aralık'tan beri ayırıcı karar veriyor, yakın plan yalnız sırayı değiştiriyordu. Artık ikisi tek puanda
 birleşiyor (`nameParts`, `src/lib/visionParts.ts`): `20 × benzerlik + 0,7 × ln(olasılık)`. Payı %50'yi geçen ad yazılır, geçmeyen sorulur; ilk üç adın toplam payı %35'in altındaysa bölge
@@ -39,7 +74,7 @@ Bu turda denenip **alınmayanlar**:
 | Yazılan ada ayrı bir güven hesabı (lojistik, 9 girdi) | Düz puandan iyi değil (AUC 0,778 / 0,799) |
 | Yalnız etiketleri değiştirmek (`tabak-labels-4`) | Tek yemekte belirgin kazanç ([kendi-model.md](kendi-model.md)), tabakta ilk ad 116 → 113 / 166 |
 
-Yeniden ölçme: `node scripts/ml/tray-audit.mjs dev|blind|hard|fresh <fotoğraf klasörü>` (ikinci kez `--score` eklenince fotoğraflar yeniden okunmaz).
+Yeniden ölçme: `node scripts/ml/tray-audit.mjs dev|blind|hard|fresh|sofra <fotoğraf klasörü>` (ikinci kez `--score` eklenince fotoğraflar yeniden okunmaz).
 
 ## 1.6.0'daki sonuç
 
@@ -78,7 +113,7 @@ Yeni sürüm daha az iddia ediyor: ev yemeklerinde 16 doğru adı artık yazmıy
 
 ## Yöntem
 
-- Görsel model fotoğrafı 14×14 parçaya bölerek **bir kez** okur. `public/models/tabak-ayir-1.onnx` bu parçaları alır; 24 sorguyla her yiyecek için bir puan,
+- Görsel model fotoğrafı 14×14 parçaya bölerek **bir kez** okur. `public/models/tabak-ayir-2.onnx` bu parçaları alır; 24 sorguyla her yiyecek için bir puan,
   56×56'lık bir maske ve 272 yemeğe dağılmış ad olasılığı verir. Masaüstünde tek çekirdekte 38 ms sürer.
 - Dosya iki ağın ortak oyudur: bölgeleri birincisi çizer; ikincisi aynı bölgeyi bulduysa ad oyunun yarısı onundur. Eski etiketlerimiz de oya katılır.
 - Ad olasılığı 0,85 ve üstüyse yazılır, altındaysa üç seçenekle sorulur, üçünün toplamı 0,35'in altındaysa gösterilmez.

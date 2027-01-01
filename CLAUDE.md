@@ -169,11 +169,12 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   yeniden üretilir; `tests/unit/vision.test.ts` tutarlılığı denetler.
 - Fotoğrafta ayırt edilemeyen yemekler (`src/data/visionTwins.ts`) tek öneride çıkar, türünü kullanıcı seçer.
 - `scripts/eval-set.json` ve sınama fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
-- Tabak: `src/lib/visionParts.ts` + `public/models/tabak-ayir-1.onnx` (19 MB, kendi eğittiğimiz segmentasyon ağı, SigLIP 2'nin 196 parçasını okur; eğitim
+- Tabak: `src/lib/visionParts.ts` + `public/models/tabak-ayir-2.onnx` (19 MB, kendi eğittiğimiz segmentasyon ağı, SigLIP 2'nin 196 parçasını okur; eğitim
   `scripts/ml/ayir/`). Her bölgeye bir de yakından bakılır; adı ikisinin ortak puanı verir (`nameParts`): emin olunan yazılır, öteki dört seçenekle sorulur,
-  `ASK_ONLY` adları hep sorulur. Taze sette 166 yiyecekte 78 ad (+9 yanlış), 96 soru, ekranda 134; ölçüm `scripts/ml/tray-audit.mjs`, sonuçlar `docs/tabak-analizi.md`. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
-- `plate-blind-set.json`, `plate-hard-set.json` ve `plate-fresh-set.json` artık birkaç kez ölçüldü; sonraki iddia için YENİ fotoğraf seti kur. Bunlarla ayar YAPILMAZ. Etiketler değişirse ayırıcı
+  `ASK_ONLY` adları hep sorulur. Yeni sofra setinde 151 yiyecekte 73 ad (+6 yanlış), 105 soru, ekranda 126; ölçüm `scripts/ml/tray-audit.mjs`, sonuçlar `docs/tabak-analizi.md`. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
+- `plate-blind-set.json`, `plate-hard-set.json`, `plate-fresh-set.json` ve `plate-sofra-set.json` artık birkaç kez ölçüldü; sonraki iddia için YENİ fotoğraf seti kur. Bunlarla ayar YAPILMAZ. Etiketler değişirse ayırıcı
   da yeniden dışa aktarılır (içinde etiket vektörleri var) ve dosya numarası artar.
+- Ayırıcının Türk sofraları: `scripts/ml/ayir/sofra-egitim.json` (330 fotoğraf, hepsi tek kişiden: E4024). Bu kişinin fotoğrafı sınama setine ALINMAZ; adlandırma eşiği bu fotoğraflarla seçilmez (denendi, başka fotoğrafa taşınmadı).
 - Denenip eklenmeyenler: SlimSAM, Grounding DINO, OWLv2, Qwen3-VL, RF-DETR-seg (`docs/tabak-analizi.md`); Whisper, Moonshine-tr (`docs/konusma.md`); CalorieK, calorie-lens ve
   Nutrition5k ile gram/kalori (`docs/porsiyon.md`, `docs/nutrition5k.md`).
 - Etiket okuma (Ayarlar > Fotoğraftan öneri ve etiket okuma, varsayılan kapalı): PaddleOCR modelleri `public/ocr/ppocr-1/` (depoda, 4,5 MB;
