@@ -113,5 +113,6 @@
   "nar": {"dosya":"nar_01.jpg","baslik":"Granada inakiherrasti.JPG","lisans":"CC BY-SA 3.0","yazar":"Inakiherrasti","kirp":[0.5,0.5,1]},
   "erik": {"dosya":"erik_00.jpg","baslik":"BlackGiant.jpg","lisans":"CC0","yazar":"Javier martinlo","kirp":[0.5,0.5,1]},
   "antep-fistigi": {"dosya":"antep-fistigi_11.jpg","baslik":"CSIRO ScienceImage 3512 Pistachio nuts.jpg","lisans":"CC BY 3.0","yazar":"Carl Davies, CSIRO","kirp":[0.5,0.5,1]},
-  "aycekirdegi": {"dosya":"aycekirdegi_14.jpg","baslik":"2020-06-10 16 36 27 Roasted salted sunflower seeds from Giant in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg","lisans":"CC BY-SA 4.0","yazar":"Famartin","kirp":[0.5,0.5,1]}
+  "aycekirdegi": {"dosya":"aycekirdegi_14.jpg","baslik":"2020-06-10 16 36 27 Roasted salted sunflower seeds from Giant in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg","lisans":"CC BY-SA 4.0","yazar":"Famartin","kirp":[0.5,0.5,1]},
+  "izmir-kofte": {"dosya": "izmir-kofte_00.jpg", "baslik": "Izmir köfte (meatballs).jpg", "lisans": "CC BY-SA 4.0", "yazar": "E4024", "kirp": [0.49, 0.46, 0.92], "buyuk": true}
 }

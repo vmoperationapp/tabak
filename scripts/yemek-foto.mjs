@@ -4,9 +4,10 @@
  * Liste: scripts/yemek-foto.json → yemek kimliği: { dosya, baslik, lisans, yazar, kirp: [x, y, boy], buyuk }. `kirp` kısa kenar karesine göredir.
  * Çıktı: public/yemek/<id>.webp (224 px, çevrimdışı pakette), public/yemek/b/<id>.webp (720 px, ilk açılışta iner),
  * src/data/foodPhotos.ts (hangi yemeğin fotoğrafı var) ve src/data/foodPhotoCredits.json (yazar ve lisans; CC BY ve CC BY-SA bunu ister).
- * Kaynak klasöründe `dosya` adıyla Commons'tan indirilmiş özgün görseller bulunur; depoda değildir.
+ * Kaynak klasöründe `dosya` adıyla Commons'tan indirilmiş özgün görseller bulunur; depoda değildir. Özgünü klasörde olmayan ama çıktısı hazır
+ * olan yemek olduğu gibi kalır: yeni fotoğraf eklerken yalnız onun özgünü gerekir.
  */
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 const src = process.argv[2];
@@ -33,10 +34,11 @@ let small = 0;
 let big = 0;
 for (const [id, p] of Object.entries(list)) {
   if (!/^(CC0|Public domain|CC BY(-SA)? \d)/.test(p.lisans) || !p.yazar) throw new Error(`Lisans veya yazar eksik: ${id}`);
-  await (await crop(p, 224)).webp({ quality: 66, effort: 6 }).toFile(`public/yemek/${id}.webp`);
+  const ready = !existsSync(`${src}/${p.dosya}`) && existsSync(`public/yemek/${id}.webp`);
+  if (!ready) await (await crop(p, 224)).webp({ quality: 66, effort: 6 }).toFile(`public/yemek/${id}.webp`);
   small += statSync(`public/yemek/${id}.webp`).size;
   if (!p.buyuk) continue;
-  await (await crop(p, 720)).webp({ quality: 68, effort: 6 }).toFile(`public/yemek/b/${id}.webp`);
+  if (!ready) await (await crop(p, 720)).webp({ quality: 68, effort: 6 }).toFile(`public/yemek/b/${id}.webp`);
   big += statSync(`public/yemek/b/${id}.webp`).size;
 }
 const ids = Object.keys(list);
