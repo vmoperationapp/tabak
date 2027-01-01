@@ -27,3 +27,6 @@ public/ort/
 *.p12
 *.mobileprovision
 keystore.properties
+
+# Kişisel tartı kayıtları ve indirilen veri setleri (docs/tepsi-olcumu.md)
+eval/imports/
