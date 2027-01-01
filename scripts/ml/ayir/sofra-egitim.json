@@ -1,0 +1,1985 @@
+{
+"aciklama": "Tabak ayırıcının eğitiminde kullanılan Türk sofrası fotoğrafları (Wikimedia Commons). Görseller depoda değildir ve dağıtılmaz. Biçim: dosya → [başlık, lisans, yazar, işaretler]. İşaret: kimlik x0 y0 x1 y1 (fotoğraf kenarının yüzdesi), \";\" ile ayrılır; \"?\" uygulamada adı olmayan yiyecek, sondaki ' aynı adın ayrı bölgesi. Kutular elle çizildi, maskeler SAM ile çıkarıldı (sofra.py).",
+"gorseller": {
+"515eaec9f1.jpg": [
+"File:Börek with goat cheese (Marash style).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"su-boregi 3 10 31 49; su-boregi 36 11 64 49; su-boregi 65 10 96 48; domates 8 6 26 12; domates 28 0 47 14; domates 47 0 66 14; domates 68 0 87 9; salatalik 7 44 24 65; salatalik 30 44 46 65; salatalik 54 43 71 65; salatalik 78 43 95 66"
+],
+"c256dff39c.jpg": [
+"File:Eggplant kebab and isot.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:patlican 0 24 100 50; domates 11 47 26 69; domates 40 50 65 75; domates 72 45 90 69; diger:biber 1 17 41 47; diger:biber 27 15 55 66; diger:biber 55 14 95 85"
+],
+"12e92cd1be.jpg": [
+"File:Cigerci mezeleri.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"haydari 24 21 46 35; acili-ezme 20 42 47 67; diger:tursu 54 29 77 48; diger:yesillik 49 6 74 22; ayran 76 26 100 70; acili-ezme' 74 19 99 32; diger:patlican 0 14 25 28; mevsim-salata 0 34 10 58; acili-ezme'' 58 0 78 9"
+],
+"4b90cf821b.jpg": [
+"File:Ezme-Hummus-Haydari.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"acili-ezme 0 22 29 68; humus 30 25 63 70; haydari 71 25 100 68"
+],
+"86693323b6.jpg": [
+"File:Grilled chicken with fries.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 23 0 98 47; patates-kizartmasi 3 29 51 83; bulgur-pilavi 43 39 83 75; domates 27 30 44 48; diger:biber 20 48 68 81"
+],
+"136b1101d7.jpg": [
+"File:Fish and chips in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"patates-kizartmasi 13 10 58 54; dy-kizarmis-balik 7 32 75 83; mevsim-salata 55 7 99 70; diger:sos 42 29 59 48"
+],
+"bffee6c097.jpg": [
+"File:Dana haslama, small portion.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 52 12 79 55; diger:patates 21 17 64 80; diger:havuc 25 16 57 40; diger:limon 8 9 33 24"
+],
+"73a77d5450.jpg": [
+"File:Empanaditas de queso.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dy-empanada 22 19 40 56; dy-empanada 40 11 68 31; dy-empanada 45 31 76 69; domates 32 50 56 76"
+],
+"a0c43abe28.jpg": [
+"File:Entrecote with veggies.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 15 24 87 78; diger:sogan 15 0 72 42; diger:havuc 68 0 82 42"
+],
+"877ff95da7.jpg": [
+"File:Döner plate with fries, pilav and salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner 13 42 92 97; patates-kizartmasi 29 6 54 22; pirinc-pilavi 53 25 71 45; domates 69 31 84 44; ayran 67 5 94 32; mevsim-salata 8 26 41 53; diger:biber 7 54 33 68; lavas 72 40 94 95"
+],
+"5818078021.jpg": [
+"File:Beyaz peynirli pide.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 0 15 100 59; sahanda-yumurta 38 18 71 50; diger:biber 41 5 64 20; diger:biber 45 58 74 76"
+],
+"47baa5c1ee.jpg": [
+"File:Döner and bulgur.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner 10 15 74 67; bulgur-pilavi 71 16 100 58; domates 73 55 100 87; beyaz-ekmek 10 60 70 90; beyaz-ekmek 27 8 59 19; diger:sogan 0 9 30 74; diger:biber 58 8 97 24"
+],
+"cbcfca6b0b.jpg": [
+"File:Fish soup in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 17 15 100 100; diger:limon 2 36 20 86"
+],
+"63388d2762.jpg": [
+"File:Entree dish with pastirma and telli cheese.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"pastirma 25 54 86 97; mevsim-salata 17 4 84 50; domates 20 39 35 68; siyah-zeytin 34 51 50 68; kasar 12 35 25 78"
+],
+"78498347b6.jpg": [
+"File:Bakla salata.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 5 3 92 95"
+],
+"bf6dc0ec94.jpg": [
+"File:Cold platter from Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:pancar 7 21 34 46; humus 20 5 43 22; saksuka 40 2 60 16; ? 58 8 78 32; yogurt 38 22 63 49; diger:ot 58 30 94 82; haydari 5 40 41 74; mercimek-koftesi 30 55 52 91; sarma 42 54 63 83"
+],
+"51f01e7322.jpg": [
+"File:Cazuela de osobuco in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 8 16 45 82; diger:patates 33 43 62 89; diger:sebze 60 22 95 84; diger:biber 42 18 62 46"
+],
+"0522447638.jpg": [
+"File:Ayvalık tostu.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kasarli-tost 54 1 99 75; patates-kizartmasi 17 48 74 94; mevsim-salata 1 5 47 46; diger:sos 36 23 57 47; diger:sos 16 37 39 62; domates 5 40 20 62"
+],
+"17a396c056.jpg": [
+"File:Ayvalık tostu in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kasarli-tost 37 24 100 88; mevsim-salata 1 15 38 57; patates-kizartmasi 27 30 40 66; diger:sos 38 16 58 37; diger:sos 58 17 78 30; portakal-suyu 80 0 94 12"
+],
+"8d7bf028b4.jpg": [
+"File:Beyin salata from Turkish cuisine.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 21 5 52 18; ? 33 20 62 53; ? 64 12 86 54; ? 22 60 65 98; ? 0 22 25 50; domates 3 13 28 30; domates 1 46 36 72; domates 51 0 75 12; domates 70 55 100 73; diger:biber 62 82 97 98"
+],
+"8adb8f240d.jpg": [
+"File:Carne mechada.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 38 11 93 75; diger:patates 3 15 50 73; diger:havuc 71 46 95 73"
+],
+"dad18e1a33.jpg": [
+"File:Chicken leg (complete).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 20 17 89 92; domates 0 2 38 98; diger:sogan 30 0 82 20; diger:tursu 66 17 98 54; diger:tursu 27 62 66 97"
+],
+"aa74effa95.jpg": [
+"File:Chicken and potato.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 24 5 80 55; bulgur-pilavi 4 30 50 92; diger:patates 47 53 73 90; diger:havuc 62 47 83 78"
+],
+"ad9a85ba39.jpg": [
+"File:Celery salad from Turkish cuisine.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 42 32 75 77; mevsim-salata 13 12 72 60; siyah-zeytin 21 10 50 30; diger:havuc 20 45 44 65; diger:tursu 21 62 47 84; beyaz-peynir 75 36 86 55"
+],
+"b9387f6c98.jpg": [
+"File:Arnavut ciğeri.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 41 18 95 99; pirinc-pilavi 4 35 52 97; kuru-fasulye 16 43 38 77; domates 10 1 45 37; diger:tursu 40 17 60 38; diger:sogan 41 0 72 19"
+],
+"e7ece711ef.jpg": [
+"File:Döner and pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner 18 0 100 57; pirinc-pilavi 27 40 90 95; domates 1 18 24 59; diger:sogan 6 34 40 77; diger:tursu 83 65 99 96; diger:tursu 20 92 84 100"
+],
+"a1797282ea.jpg": [
+"File:Brevas turcas.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"incir 36 8 58 35; incir 21 28 43 57; incir 57 23 79 50; incir 38 51 62 83"
+],
+"2a7c3a5629.jpg": [
+"File:Beyaz incir.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"incir 33 3 57 31; incir 16 24 40 56; incir 56 19 81 49; incir 35 50 62 85"
+],
+"fffdce7a86.jpg": [
+"File:Beyti with bulgur pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 2 3 62 42; ? 16 53 96 100; bulgur-pilavi 27 28 63 67; yogurt 47 10 80 55; domates 5 45 35 74; diger:biber 62 2 86 35"
+],
+"66a20abe1d.jpg": [
+"File:Boza and leblebi.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 14 0 46 72; leblebi 60 54 97 85"
+],
+"02f57f5e95.jpg": [
+"File:Adana kebap in Ankara, Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"lavas 15 10 73 37; adana 0 33 100 56; domates 20 72 41 95; domates 42 71 61 99; domates 58 62 74 90; domates 34 0 56 12; diger:yesillik 2 52 90 95"
+],
+"2f9d550c28.jpg": [
+"File:Galeta, mini poğaça ve pötifur.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"pogaca 19 24 47 71; diger:kraker 22 2 67 44; diger:biskuvi 56 40 83 72"
+],
+"398ef059e6.jpg": [
+"File:Fried koftes and fries.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 13 40 70 100; pirinc-pilavi 27 8 63 50; patates-kizartmasi 60 10 100 97; domates 60 5 80 31; diger:biber 5 8 22 82"
+],
+"c96a65bdf8.jpg": [
+"File:Döner kebap in Ankara, Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner 34 13 76 63; pirinc-pilavi 10 35 50 76; domates 16 17 36 38; diger:biber 14 30 36 42"
+],
+"7fe26ce286.jpg": [
+"File:Anne köftesi.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 3 19 51 84; pirinc-pilavi 42 43 68 78; domates 60 33 80 61; salatalik 64 52 94 84; diger:yesillik 60 14 82 36; diger:havuc 80 16 99 38; diger:tursu 50 14 62 37; lavas 1 12 52 95"
+],
+"7d94049a96.jpg": [
+"File:Dana dürüm (veal wrap).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner-durum 5 14 85 96; patates-kizartmasi 3 5 57 62; diger:sos 58 35 83 65"
+],
+"890af748a5.jpg": [
+"File:Fish and chips in Ankara, Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dy-kizarmis-balik 8 2 60 72; patates-kizartmasi 24 47 82 100; diger:sos 43 4 66 33; mevsim-salata 58 2 97 72"
+],
+"4b8f0a212a.jpg": [
+"File:Couple of dürüm.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-doner-durum 33 28 83 70; diger:yesillik 7 26 36 80; diger:sos 45 12 60 26; diger:sos 68 12 85 25; patates-kizartmasi 8 0 38 10"
+],
+"0168146fae.jpg": [
+"File:Dalyan köfte with pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 32 43 99 99; pirinc-pilavi 0 24 42 72; mevsim-salata 34 0 90 48"
+],
+"9b9c5cfb69.jpg": [
+"File:Dürüm and fries.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner-durum 8 2 63 50; patates-kizartmasi 3 33 70 98; diger:sos 65 27 89 54; salatalik 67 38 100 86; domates 82 50 97 68"
+],
+"8b20210c97.jpg": [
+"File:Cubic pilaf.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 31 14 86 99; pirinc-pilavi 16 16 50 60; domates 32 3 54 20"
+],
+"a4e602452f.jpg": [
+"File:Entrecote with kuşkonmaz.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 47 22 91 96; diger:kuskonmaz 12 0 62 99; ? 17 10 39 44; diger:biber 6 22 27 75"
+],
+"4543e7a9cd.jpg": [
+"File:Fried chicken, pilav and carrot-yogurt meze.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-nugget 2 3 63 85; pirinc-pilavi 34 1 74 47; ? 62 34 100 92"
+],
+"1c129d9352.jpg": [
+"File:A cherry for decoration.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 17 20 75 84; pirinc-pilavi 47 19 70 44; kiraz 62 40 85 55"
+],
+"e548884c4d.jpg": [
+"File:Home-made Turkish food.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"imam-bayildi 0 20 97 59"
+],
+"7902f3f471.jpg": [
+"File:Mezemsi.jpg",
+"CC BY-SA 3.0",
+"E4024",
+"cig-kofte 29 18 62 40; haydari 1 42 28 69; acili-ezme 26 42 49 69; patlican-salatasi 50 41 74 69; mevsim-salata 70 31 100 75"
+],
+"cf3fb747fa.jpg": [
+"File:Kuzu şiş (Şiş kebap).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 9 2 81 40; diger:yesillik 20 30 77 93; bulgur-pilavi 74 22 100 64; diger:sogan 0 43 30 74; diger:biber 64 60 100 82; lavas 0 0 86 50"
+],
+"fb054807aa.jpg": [
+"File:Kasap k..jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 22 30 74 61; pirinc-pilavi 23 3 46 26; domates 47 6 60 27; us-patates-puresi 53 5 82 30; diger:biber 41 25 71 37"
+],
+"2abb5029f3.jpg": [
+"File:Kuru-pilav ve soğan-biber.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuru-fasulye 20 21 72 75; pirinc-pilavi 77 0 100 11; diger:sogan 18 3 30 14; diger:biber 4 0 45 9"
+],
+"f8281b0150.jpg": [
+"File:Kuru köfte ve pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 12 5 87 61; pirinc-pilavi 2 30 74 95; domates 26 0 60 13; diger:biber 15 9 50 21"
+],
+"93a4ffecaf.jpg": [
+"File:Köfte in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 30 12 73 33; bulgur-pilavi 3 21 39 65; patates-kizartmasi 31 29 87 73; domates 40 37 52 62; acili-ezme 63 45 90 79; diger:biber 32 8 59 20"
+],
+"305fc398e0.jpg": [
+"File:Kuzu şiş kebabı.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 0 22 69 81; diger:yesillik 10 0 53 24; diger:sogan 46 1 90 37; acili-ezme 85 1 100 24"
+],
+"89d5c96a7c.jpg": [
+"File:Hellimli salata.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 6 0 92 94; beyaz-peynir 4 42 45 74"
+],
+"5f4d2c653e.jpg": [
+"File:Haşhaş kebab and frik pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"adana 5 14 78 51; bulgur-pilavi 37 36 78 75; diger:turp 38 44 91 90; diger:yesillik 6 2 70 40; diger:patlican 15 48 40 75; diger:sogan 67 11 90 45"
+],
+"f587e28605.jpg": [
+"File:Kebab connection.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:yesillik 1 14 42 33; mevsim-salata 41 7 82 35; acili-ezme 26 33 80 64; diger:biber 0 38 30 75; diger:sogan 79 27 100 68"
+],
+"519a1a2390.jpg": [
+"File:Lamb brain salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 22 0 62 50; ? 8 44 42 90; ? 54 18 92 48; ? 54 50 97 94; domates 3 27 23 45; domates 47 11 68 28; domates 73 39 100 56; domates 41 65 65 100; diger:misir 37 60 54 74"
+],
+"e1d5cb3e41.jpg": [
+"File:Köfte and a fried egg.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 47 4 86 44; izgara-kofte 10 49 32 73; pirinc-pilavi 20 8 57 58; sahanda-yumurta 30 56 50 78; diger:sogan 22 42 88 97"
+],
+"e1f031194d.jpg": [
+"File:Köfte and turshu.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 30 48 92 100; domates 36 26 80 50; diger:biber 22 30 50 100; diger:biber 60 25 99 98; lavas 0 0 51 36; diger:tursu 50 0 92 18"
+],
+"795f6ce810.jpg": [
+"File:Kalamar tava (fancy).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dy-kalamar 65 11 88 55; diger:sos 28 6 61 41; diger:yesillik 64 51 93 79"
+],
+"5299c04d1b.jpg": [
+"File:Grilled seabass.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"levrek 19 43 76 99; diger:sogan 42 10 75 41; diger:patates 17 10 39 37; ispanak-yemegi 75 14 100 44"
+],
+"fdd530f18a.jpg": [
+"File:Kavurma (veal).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 23 30 75 98; patates-kizartmasi 6 0 45 26; pirinc-pilavi 31 38 64 62; ayran 64 0 93 24; domates 7 30 22 57; domates 65 26 82 50; diger:biber 16 40 30 68; diger:sos 46 9 66 32"
+],
+"3b145e46bb.jpg": [
+"File:Kavurma (Meals in Turkey).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 0 6 62 66; pirinc-pilavi 66 1 98 27; diger:tursu 72 34 100 85"
+],
+"6213bd0932.jpg": [
+"File:Haşhaş kebabı with grilled eggplant and tomato slices.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"adana 16 23 85 56; diger:biber 31 0 56 26; domates 56 2 82 22; diger:patlican 23 54 70 80; diger:yesillik 0 12 99 99"
+],
+"93f2c7deb0.jpg": [
+"File:International food in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 10 40 69 97; dy-ravioli 2 35 99 86; mevsim-salata 12 0 70 23; ayran 79 0 100 29"
+],
+"ddd16e1aa0.jpg": [
+"File:Köfteler.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 17 3 56 50; patates-kizartmasi 36 2 88 43; pirinc-pilavi 31 40 67 87; domates 64 39 82 66; diger:biber 13 41 30 100"
+],
+"4b3da79028.jpg": [
+"File:Köfte ve patates.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 20 36 64 93; diger:patates 16 5 65 38; diger:havuc 3 34 48 69; diger:biber 61 0 82 97"
+],
+"0ebc50c65b.jpg": [
+"File:Kuzu tandır - Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 25 18 75 85; pirinc-pilavi 0 29 33 71; ? 64 22 100 65; domates 77 30 92 47"
+],
+"0bc222c1c1.jpg": [
+"File:Kuzu tandır (Borsa).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 26 18 76 74; pirinc-pilavi 0 27 32 65; ? 66 25 100 60; domates 77 27 91 42"
+],
+"aceb97a848.jpg": [
+"File:Köfte with bulgur pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 53 19 100 93; bulgur-pilavi 28 25 60 65; domates 5 18 42 88; diger:havuc 1 53 24 95; diger:tursu 35 70 57 100; lavas 36 10 99 100; salatalik 14 76 38 97"
+],
+"6e9327da47.jpg": [
+"File:Homemade koftes.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 12 19 86 92; pirinc-pilavi 33 4 67 50; diger:biber 40 47 58 63; diger:sogan 55 20 80 76"
+],
+"dd7718c4ab.jpg": [
+"File:Köfte, fries and cacık.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"cacik 44 3 86 25; izgara-kofte 0 31 54 92; patates-kizartmasi 2 58 100 100; mevsim-salata 55 25 99 62; diger:sos 32 44 60 64; diger:biber 1 45 34 60"
+],
+"d72e99957b.jpg": [
+"File:Köfte ve cacık.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"cacik 47 6 85 27; izgara-kofte 0 33 56 85; patates-kizartmasi 12 58 100 99; mevsim-salata 53 28 99 63; diger:sos 36 49 62 67; diger:biber 14 46 40 65"
+],
+"404a283040.jpg": [
+"File:Kuzu tandir.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 7 41 79 98; pirinc-pilavi 60 10 90 48; domates 7 20 26 43; domates 37 26 57 46; patates-kizartmasi 12 0 44 33; diger:biber 15 3 38 32; diger:biber 41 0 62 29; lavas 0 44 92 100"
+],
+"a866d1b362.jpg": [
+"File:Kuzu tandır (2).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 9 33 81 95; pirinc-pilavi 62 1 94 40; domates 9 10 26 37; domates 39 18 60 40; patates-kizartmasi 12 0 42 36; diger:biber 18 0 40 24; diger:biber 42 0 63 21; lavas 0 30 97 100"
+],
+"43e6e0a9c2.jpg": [
+"File:Beef stew with dried plums.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 10 3 80 62; pirinc-pilavi 19 53 74 96; diger:havuc 15 14 54 40"
+],
+"3c63aca977.jpg": [
+"File:Kuzu şiş kebabı - Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 30 22 93 100; beyaz-ekmek 40 0 98 30; beyaz-ekmek 80 50 100 100; domates 10 0 40 22; diger:biber 21 17 73 34; diger:sogan 0 22 34 66; diger:yesillik 0 55 36 100"
+],
+"624ee71f28.jpg": [
+"File:Annem köfte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 0 1 40 91; acili-ezme 33 0 65 19; cacik 39 20 74 64; mevsim-salata 65 0 99 60; bulgur-pilavi 58 57 94 98; domates 20 74 47 100; diger:biber 43 63 65 100"
+],
+"5ad4c43a95.jpg": [
+"File:Fried köfte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 0 30 98 88; bulgur-pilavi 22 4 67 39; patates-kizartmasi 0 0 30 40; diger:sogan 70 0 100 28; diger:biber 64 0 98 30; lavas 0 36 100 100"
+],
+"85cb5fc445.jpg": [
+"File:Börek from Maraş.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"su-boregi 27 8 90 81; salatalik 1 22 28 41; salatalik 89 56 100 83; domates 0 42 22 75; domates 89 26 100 51"
+],
+"2fdd73d6d9.jpg": [
+"File:Chicken cream in Dalyan, Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-corbasi 50 50 86 85; tavuk-corbasi' 52 6 70 20; lavas 2 14 30 54; siyah-zeytin 69 33 89 45; diger:tereyagi 49 33 66 44"
+],
+"fed1adff31.jpg": [
+"File:Doener.jpg",
+"CC BY-SA 3.0",
+"E4024",
+"et-doner 18 12 67 60; bulgur-pilavi 62 16 90 58; beyaz-ekmek 14 50 37 79; beyaz-ekmek 45 5 70 23; domates 61 43 80 61; diger:sogan 46 51 80 91; diger:yesillik 32 53 52 88; diger:biber 6 20 30 50"
+],
+"4622b35e2d.jpg": [
+"File:Antrikot.jpg",
+"CC BY-SA 3.0",
+"E4024",
+"us-biftek 10 16 70 57; diger:biber 40 28 82 55; diger:biber 28 40 87 72; diger:sogan 57 14 86 33"
+],
+"a053f8bad3.jpg": [
+"File:Tuerkischer Koefte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 30 3 79 61; patates-kizartmasi 18 24 61 71; domates 17 25 30 38"
+],
+"7d60e15b8d.jpg": [
+"File:Ciger tava.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 30 1 78 67; patates-kizartmasi 64 0 100 62; diger:sogan 0 10 44 62; diger:biber 10 7 28 49"
+],
+"997cc2732b.jpg": [
+"File:Çiğ köfte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"cig-kofte 22 3 69 54; diger:yesillik 10 2 74 77; diger:limon 12 14 29 45; diger:limon 67 9 83 44; acili-ezme 32 71 100 100"
+],
+"9fc7588fdd.jpg": [
+"File:Mezes turcos.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 27 18 99 67; ? 0 28 28 66; patlican-salatasi 17 7 50 25; haydari 52 3 88 23"
+],
+"638039424b.jpg": [
+"File:Shish kebap from Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 19 10 68 45; bulgur-pilavi 64 19 93 56; domates 62 41 78 62; diger:biber 27 47 65 64; diger:yesillik 2 28 40 76; diger:sogan 30 42 72 82; ayran 76 0 93 22"
+],
+"6642b900df.jpg": [
+"File:Tavuk haşlama.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 16 29 72 72; yogurt 3 3 37 32; bulgur-pilavi 44 3 80 30; diger:patates 11 33 58 55; diger:havuc 67 43 80 54"
+],
+"3f00e0ee50.jpg": [
+"File:Mixed plate in Trilye, Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:karides 12 32 63 77; ? 57 12 90 45; ?' 11 4 37 28; ?'' 1 47 21 68"
+],
+"f0590fe7a2.jpg": [
+"File:Köfte and cacık.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 20 27 63 60; domates 20 48 60 82; diger:biber 12 26 30 74; diger:biber 58 20 71 79; patlican-salatasi 47 3 73 24; cacik 80 24 100 56; beyaz-ekmek 0 0 45 16"
+],
+"e0ffa13e01.jpg": [
+"File:Tavuk dürüm and ayran.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-doner-durum 4 11 50 44; patates-kizartmasi 2 40 55 87; mevsim-salata 53 25 85 66; domates 62 60 82 74; diger:sos 33 40 50 60; diger:sos 45 50 64 73; ayran 75 0 95 32; salatalik 65 46 85 60"
+],
+"8c689d5f66.jpg": [
+"File:Riceballs with chicken meat and dill inside.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 13 22 78 79; yogurt 32 13 59 48; us-patates-puresi 62 11 91 52; ?' 20 0 45 24"
+],
+"baf5614915.jpg": [
+"File:Köfte and pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 12 28 82 70; pirinc-pilavi 48 5 76 31; domates 16 20 36 36; diger:biber 21 3 60 22"
+],
+"556bf3ead9.jpg": [
+"File:Antrikot, mantar, makarna, köy biberi.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 47 20 83 76; makarna 6 15 53 57; diger:mantar 21 3 62 60; diger:mantar 79 36 93 51; diger:biber 9 42 60 79; diger:biber 47 0 91 29"
+],
+"3d708ff577.jpg": [
+"File:Tavuk, Pilav ve Cacik.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-sote 32 23 72 66; pirinc-pilavi 11 45 56 81; cacik 59 1 82 18; mevsim-salata 18 0 51 18"
+],
+"c6dfaba44b.jpg": [
+"File:Seafood salad from Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:karides 18 9 71 41; domates 9 50 85 80; ? 20 37 80 70"
+],
+"294ef0382c.jpg": [
+"File:Seafood salad with onions and coriander, from Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:karides 19 9 76 40; domates 9 50 90 80; ? 20 37 80 70"
+],
+"8d9f0492ac.jpg": [
+"File:Pirzola.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 43 10 100 66; us-patates-puresi 0 13 23 42; domates 3 39 20 57; diger:sebze 18 5 50 45"
+],
+"758432642e.jpg": [
+"File:Peynirli köfte (meatballs with cheese).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 42 38 90 81; patates-kizartmasi 34 49 90 90; ayran 65 0 79 37; domates 26 28 42 48; beyaz-ekmek 3 19 31 54; diger:tursu 13 43 33 54"
+],
+"e1d25c2f93.jpg": [
+"File:Roasted chicken and Turkish pide.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 30 41 74 85; bulgur-pilavi 18 34 57 74; ayran 73 0 99 45; beyaz-ekmek 34 0 73 22; domates 0 22 16 47; diger:tursu 10 19 30 42"
+],
+"dcc0b2834f.jpg": [
+"File:Roasted chicken with pilav and fries.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 14 3 60 58; pirinc-pilavi 41 10 90 73; diger:havuc 33 57 47 74; diger:havuc 65 8 77 22; diger:patates 71 22 85 42; patates-kizartmasi 52 20 72 50"
+],
+"38fab97f4d.jpg": [
+"File:Türlü and pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"turlu 21 36 73 90; pirinc-pilavi 15 4 41 30; yogurt 45 2 88 24"
+],
+"981761be6a.jpg": [
+"File:Tavuk sarma.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 20 38 76 93; bulgur-pilavi 31 2 67 28; cacik 72 1 100 28; beyaz-ekmek 0 0 20 20"
+],
+"6a3169d5bc.jpg": [
+"File:Sea salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 10 2 86 80; siyah-zeytin 11 50 20 61"
+],
+"a8bc6198fc.jpg": [
+"File:Turkish kebapçı.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"haydari 45 34 73 62; acili-ezme 64 11 92 32; mevsim-salata 0 30 35 67; ayran 72 24 100 86; diger:biber 23 11 50 36; diger:tursu 0 14 20 34; diger:sogan 19 0 43 18; ? 47 0 72 17; kuzu-sis 2 68 40 95"
+],
+"f276e81b25.jpg": [
+"File:Mixed salad, caramelised onions and hot sauce.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 3 18 94 100; diger:sogan 28 0 60 18; diger:sos 63 2 86 20"
+],
+"019e698d39.jpg": [
+"File:Uykuluk ve meze.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 34 28 87 67; acili-ezme 18 4 38 24; haydari 41 4 60 22; humus 62 3 83 22; ?' 31 16 60 50; ?' 28 60 82 95; mevsim-salata 0 2 12 30"
+],
+"2cbd636ce9.jpg": [
+"File:Turshu, ezme, salata, bulgur pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:tursu 0 24 32 58; acili-ezme 46 19 81 33; coban-salatasi 24 26 72 69; bulgur-pilavi 72 37 100 79"
+],
+"18fe1704f6.jpg": [
+"File:Turkish kofte menu.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 40 33 89 88; cacik 37 0 66 22; pirinc-pilavi 42 24 60 48; mevsim-salata 8 22 42 82; domates 71 20 86 34; diger:biber 54 28 72 37; diger:biber 58 45 68 92"
+],
+"c34d9ddf61.jpg": [
+"File:Season's salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 5 0 100 95"
+],
+"02983b9595.jpg": [
+"File:Sebzeli haşhaş kebabı.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"adana 1 26 97 51; diger:yesillik 3 33 57 79; diger:sogan 35 49 92 90; diger:biber 8 5 50 30; haydari 64 5 92 22; acili-ezme 38 1 60 15; patlican-salatasi 14 0 34 18; lavas 27 16 77 36"
+],
+"c21226a4a5.jpg": [
+"File:Tavuk - pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 28 2 87 50; pirinc-pilavi 9 30 80 85; domates 1 9 20 60; domates 24 71 77 97; diger:patates 14 9 32 39; diger:patates 62 45 93 75; diger:havuc 27 47 53 68"
+],
+"632484c854.jpg": [
+"File:Çin yemeği.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-kizarmis-pirinc 3 22 42 78; ? 52 6 74 28; ?' 50 42 90 88"
+],
+"a2347ddea5.jpg": [
+"File:Student meal.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuru-fasulye 59 27 100 86; pirinc-pilavi 3 32 33 70; yogurt 35 2 71 22"
+],
+"f1039676ee.jpg": [
+"File:Sakal.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 13 1 50 40; ? 51 1 86 36; ? 29 32 78 78"
+],
+"18399a2896.jpg": [
+"File:Pink clams in an entree dish.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 38 50 76 72; mevsim-salata 11 2 83 72"
+],
+"d8b8283b0f.jpg": [
+"File:Turkish tarator.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 22 18 77 60; diger:kraker 24 0 63 20; diger:kraker 27 51 71 76; diger:ot 4 22 42 50"
+],
+"524843e060.jpg": [
+"File:Turkish tarator (with walnuts).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 20 22 77 64; diger:kraker 25 0 61 28; diger:kraker 23 59 63 92; diger:ot 5 24 40 55"
+],
+"2e32432a28.jpg": [
+"File:Roasted chicken and kuru fasulye.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 29 1 89 72; pirinc-pilavi 2 27 57 95; kuru-fasulye 5 48 50 76; diger:patates 21 21 49 50; diger:havuc 56 50 73 82"
+],
+"e6ef20d990.jpg": [
+"File:Tavuk, plav ve patates.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 12 1 56 79; pirinc-pilavi 42 8 88 92; kuru-fasulye 58 20 86 72; diger:patates 40 53 69 94; diger:havuc 53 4 62 15"
+],
+"9924c7eb20.jpg": [
+"File:Veal and Turkish pilaf.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 54 0 97 80; pirinc-pilavi 18 10 56 57; diger:havuc 44 50 62 76"
+],
+"6a5b6b009b.jpg": [
+"File:Döner meal.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner 12 42 87 100; patates-kizartmasi 26 5 46 20; ayran 64 6 92 35; pirinc-pilavi 49 25 67 45; domates 65 31 82 46; mevsim-salata 2 22 41 54; diger:biber 0 53 29 67; lavas 0 66 40 100"
+],
+"512e15ac14.jpg": [
+"File:Sandal sefası with rice.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 41 9 90 100; pirinc-pilavi 2 15 55 88; domates 12 0 86 36"
+],
+"3c7bd13afa.jpg": [
+"File:Roasted chicken with pilav and beans.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 37 0 100 62; pirinc-pilavi 5 42 99 100; kuru-fasulye 40 55 92 99; diger:patates 20 25 45 50; diger:havuc 15 50 39 72; diger:havuc 76 60 97 79"
+],
+"00e3cd360c.jpg": [
+"File:Piyaz (details).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 38 18 83 72; diger:havuc 0 3 46 100; diger:sogan 40 32 100 100; diger:limon 47 3 75 38; diger:yesillik 40 0 100 38"
+],
+"53cd52fd26.jpg": [
+"File:Seafood salad in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 37 9 94 62; salatalik 0 30 23 68; diger:pancar 6 60 30 98; diger:yesillik 13 3 53 54; diger:limon 28 0 49 13"
+],
+"d66ff24502.jpg": [
+"File:Meze plate.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 31 37 66 69; humus 3 8 29 30; diger:brokoli 36 0 62 22; ?' 77 42 100 70; ?'' 0 30 24 62; ?''' 67 10 95 32"
+],
+"2b73a22d4a.jpg": [
+"File:Pastirma in a starter dish.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"pastirma 22 45 86 90; mevsim-salata 20 3 83 50; domates 20 33 37 62; kasar 12 30 24 70; siyah-zeytin 36 44 54 61"
+],
+"fc53da8885.jpg": [
+"File:Turkish pastirma starter.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"pastirma 28 46 88 92; mevsim-salata 20 3 85 50; domates 21 33 38 61; kasar 14 30 26 70; siyah-zeytin 37 45 55 62"
+],
+"98077e06a1.jpg": [
+"File:Veal stew with linguini.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"makarna 10 3 83 59; ? 5 48 54 90; diger:havuc 52 45 86 92"
+],
+"2bc8e477ee.jpg": [
+"File:Pirzola and kereviz salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 10 20 90 93; ?' 44 8 70 42; diger:yesillik 24 3 50 44; domates 33 9 43 22"
+],
+"0b9f31ce1a.jpg": [
+"File:Pirzola with kereviz salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 1 17 92 98; ?' 39 2 69 38; diger:yesillik 17 0 44 38; domates 27 2 39 18"
+],
+"df1bf98bce.jpg": [
+"File:Midye tava.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dy-midye 22 12 90 88; diger:sos 72 17 100 52; diger:limon 27 5 50 25; diger:limon 59 5 78 28; diger:yesillik 0 10 41 98"
+],
+"19acb173ef.jpg": [
+"File:Portakal kabuğu reçeli.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"recel 29 34 64 84; recel 13 2 40 46; recel 51 3 83 52"
+],
+"6be6396bc7.jpg": [
+"File:Salep and ekler.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 0 14 42 67; dy-ekler 51 28 67 52; dy-ekler 70 26 87 57"
+],
+"486fe16fd2.jpg": [
+"File:Şiş kebap.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 9 18 62 83; bulgur-pilavi 55 6 90 41; patates-kizartmasi 51 30 90 80; diger:biber 54 57 98 100; lavas 1 43 52 100; diger:sogan 26 1 54 22; domates 48 0 65 14"
+],
+"92d948622b.jpg": [
+"File:Salad in Ankara, Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 12 2 87 97"
+],
+"85de2917ad.jpg": [
+"File:Trabzon hurması.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:meyve 30 9 54 42; diger:meyve 18 40 45 76; diger:meyve 50 27 80 63"
+],
+"794dcfc48a.jpg": [
+"File:Tripe soup and sauces.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 25 30 79 85; diger:tursu 0 5 38 48; diger:limon 59 15 79 32; diger:sos 48 0 68 18; diger:sos 68 0 87 17"
+],
+"2b82386c28.jpg": [
+"File:Turshu and ishkembe soup.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 30 34 85 87; diger:tursu 1 10 43 52; diger:limon 61 21 80 37; diger:sos 51 5 70 24; diger:sos 70 6 89 24"
+],
+"519cab93c5.jpg": [
+"File:Salad, chicken and pilaf of Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 14 0 75 40; pirinc-pilavi 23 36 62 86; coban-salatasi 52 21 90 92"
+],
+"cca1f1b4bf.jpg": [
+"File:Çöp şiş (kuzu).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 30 33 88 98; lavas 0 30 30 97; lavas 70 17 100 89; domates 10 4 30 30; domates 56 0 82 24; diger:sogan 24 17 68 44; diger:yesillik 24 1 56 20"
+],
+"97e69b4671.jpg": [
+"File:Spices of Turkey (liver shish kebab).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 25 31 80 90; bulgur-pilavi 24 14 67 40; domates 27 1 43 14; domates 52 12 68 29; diger:biber 11 13 32 26; lavas 0 37 35 79; diger:sogan 0 22 28 44"
+],
+"4315fcdcfa.jpg": [
+"File:Semsek et al.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"icli-kofte 0 42 41 77; ? 31 29 72 72; ?' 4 22 33 45; ?'' 72 27 100 87"
+],
+"6fdab9bdf5.jpg": [
+"File:Söğüş dil ve salata.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 16 44 86 95; mevsim-salata 19 4 78 60; diger:tursu 66 30 86 63; domates 62 28 77 50"
+],
+"af0a4ec592.jpg": [
+"File:Summer came to the Turkish cuisine.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"karniyarik 1 23 73 50; pirinc-pilavi 44 40 88 71; cacik 62 0 100 21; mevsim-salata 3 1 62 20"
+],
+"575078c7fc.jpg": [
+"File:Ezme, cacık and çoban salata.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"lavas 31 2 71 27; diger:tereyagi 15 26 31 41; acili-ezme 42 30 67 45; cacik 70 33 100 63; coban-salatasi 3 42 47 76"
+],
+"786803dda5.jpg": [
+"File:Ciğer kebab.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 27 25 71 68; coban-salatasi 1 2 32 20; acili-ezme 34 5 56 22; haydari 58 4 80 21; diger:yesillik 79 12 100 42; diger:sogan 0 22 23 50; diger:biber 45 20 73 77; domates 32 24 43 39"
+],
+"0c1a296a00.jpg": [
+"File:Kebab restaurant.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"haydari 0 30 20 60; diger:sogan 19 31 43 54; acili-ezme 47 27 72 53; diger:yesillik 35 10 63 24; lavas 65 8 100 33; diger:sogan' 73 32 100 60"
+],
+"934be5ca7a.jpg": [
+"File:Starter dish in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:fume-balik 10 10 27 32; mevsim-salata 36 3 68 37; ? 74 9 95 33; diger:karides 37 43 62 63; ?' 79 42 98 66; ?'' 0 52 22 84"
+],
+"24bcf88d03.jpg": [
+"File:Salad with pastirma and boiled potatoes.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"pastirma 20 54 90 91; us-patates-salatasi 37 18 77 61; domates 22 10 48 30; domates 22 30 42 48; domates 28 54 43 73; siyah-zeytin 33 46 45 55; siyah-zeytin 69 32 80 50"
+],
+"7706d11cf4.jpg": [
+"File:Salata.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 12 5 92 90; ? 28 72 65 90; domates 13 36 47 73"
+],
+"e377a3909a.jpg": [
+"File:Tavuk kanat or chicken wings.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-kanat 8 23 91 73; bulgur-pilavi 31 0 80 27; yogurt 13 3 36 28; domates 14 71 69 100; diger:biber 60 51 83 98; diger:biber 32 60 43 100; diger:sogan 56 56 92 98"
+],
+"502a20255d.jpg": [
+"File:Steak and maize.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 50 4 94 81; diger:misir 9 6 57 54; diger:biber 9 48 66 97"
+],
+"3df54afa74.jpg": [
+"File:Steak and corn, pepper.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 52 0 99 81; diger:misir 8 3 58 54; diger:biber 10 47 69 97"
+],
+"6005ca56bc.jpg": [
+"File:Zeytinyağlı tabağı.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"yogurt 35 18 69 60; sarma 56 50 99 88; dolma-biber 71 19 99 60; ? 21 0 56 30; taze-fasulye 25 66 85 100; ?' 8 20 36 60"
+],
+"5a390bbb6f.jpg": [
+"File:Tas kebap.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 38 24 74 66; pirinc-pilavi 24 30 61 76"
+],
+"9e1f0069e6.jpg": [
+"File:Bulgur pilavı from Turkey.jpg",
+"CC BY-SA 3.0",
+"E4024",
+"yogurt 4 15 46 72; bulgur-pilavi 50 16 97 75"
+],
+"d2765a91f5.jpg": [
+"File:Kadınbudu köfte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 26 9 67 37; us-patates-puresi 20 33 77 68; diger:biber 17 26 48 45"
+],
+"927817d0e0.jpg": [
+"File:Osobuco con patatas y zanahorias.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"etli-guvec 18 32 81 92"
+],
+"b295e1e33e.jpg": [
+"File:Yuvalama soup.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"yayla 29 29 63 63; haydari 0 0 12 16; acili-ezme 14 2 31 18; mevsim-salata 31 0 64 17; ? 65 0 83 16; ?' 80 0 99 16"
+],
+"28bd753f62.jpg": [
+"File:Hellim.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"beyaz-peynir 25 31 40 64; beyaz-peynir 37 30 51 64; beyaz-peynir 49 24 65 52; domates 17 25 30 42; domates 25 15 39 25; domates 42 9 55 21; domates 55 16 66 34"
+],
+"38298dbd6b.jpg": [
+"File:Dana tandır.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 10 24 75 74; us-patates-puresi 25 5 77 48"
+],
+"98f1442f3a.jpg": [
+"File:Dalyan köfte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 21 3 78 37; us-patates-puresi 16 31 79 77"
+],
+"592855073a.jpg": [
+"File:Ankara tava.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"pirinc-pilavi 8 8 90 85; ? 30 18 60 45; domates 18 6 40 32; diger:biber 64 24 90 47"
+],
+"5c0341c22e.jpg": [
+"File:Tokat keshkek.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 15 3 80 82; yogurt 10 44 44 77; domates 59 30 91 85; domates 18 0 44 28; diger:yesillik 0 12 24 44; diger:yesillik 70 10 95 32"
+],
+"4bba019803.jpg": [
+"File:Turkish çiğ köfte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"cig-kofte 22 3 65 68; diger:yesillik 10 0 90 92; diger:limon 4 23 21 67; acili-ezme 60 82 100 100"
+],
+"379ad9a594.jpg": [
+"File:Filtered lentil soup.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mercimek-corbasi 18 8 81 63; diger:limon 25 65 45 78"
+],
+"fec2296d82.jpg": [
+"File:Sarma, with meat.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"etli-sarma 12 20 78 88; diger:sos 37 27 61 57; yogurt 17 1 33 22"
+],
+"31fe921874.jpg": [
+"File:Enginar.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"enginar 31 19 63 56; domates 24 29 32 54; domates 57 20 70 46; salatalik 35 11 50 24; salatalik 42 55 70 70; diger:limon 21 36 43 65; diger:limon 46 12 66 22"
+],
+"4081a47301.jpg": [
+"File:Kofte, salad and cacık.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 54 30 79 74; patates-kizartmasi 12 24 50 81; diger:biber 44 34 53 68; coban-salatasi 17 0 46 21; cacik 56 0 84 20"
+],
+"6aa5d49ac4.jpg": [
+"File:Karniyarik et al.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"karniyarik 46 19 76 71; pirinc-pilavi 15 28 41 57; cacik 60 0 90 16"
+],
+"dd4aecdefd.jpg": [
+"File:Edirne köfte and fries.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 1 36 81 70; bulgur-pilavi 67 12 100 59; patates-kizartmasi 9 2 70 41; diger:sos 11 6 38 32; diger:biber 43 0 86 45"
+],
+"980840d011.jpg": [
+"File:Tavuk şiş (apanado).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 45 0 76 80; tavuk-izgara 67 0 91 80; bulgur-pilavi 1 0 53 82"
+],
+"07e1cc6b29.jpg": [
+"File:Turlu guvec.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"etli-guvec 45 3 100 68; pirinc-pilavi 3 14 44 64"
+],
+"70ec7e9238.jpg": [
+"File:Köfte and potato wedges.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 3 0 43 84; patates-kizartmasi 58 5 100 86; diger:biber 40 3 61 70"
+],
+"0fe532e6cb.jpg": [
+"File:Bulgur pilavı (sehriyeli) and tas kebap.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 7 18 52 65; bulgur-pilavi 62 4 100 38"
+],
+"7207d84535.jpg": [
+"File:Kuzu fırın (incik).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 18 8 74 31; diger:patates 18 25 58 66; diger:havuc 57 26 80 70; diger:biber 50 12 65 69"
+],
+"d19150086c.jpg": [
+"File:Musakka and pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"musakka 47 4 100 72; pirinc-pilavi 1 9 40 60"
+],
+"0fc5497c43.jpg": [
+"File:Macaroni and şakşuka.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"makarna 0 5 56 90; saksuka 48 4 100 80; yogurt 57 9 89 56"
+],
+"056a1ad63d.jpg": [
+"File:Koftes and pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 1 6 48 58; pirinc-pilavi 57 2 96 45"
+],
+"6d90d6cf55.jpg": [
+"File:Tavuk pirzola.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 40 0 100 60; bulgur-pilavi 0 0 44 80"
+],
+"1d5632aeb9.jpg": [
+"File:Ahtapot ve kalamarlı salata.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 10 10 74 72; domates 15 10 46 40; domates 45 3 64 21"
+],
+"905499db6c.jpg": [
+"File:Saray köftesi.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 0 3 50 76; makarna 47 0 100 76"
+],
+"a3680ae930.jpg": [
+"File:Fast food and ayran.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-cheeseburger 6 16 50 80; patates-kizartmasi 55 30 100 74; ayran 71 0 88 33"
+],
+"98b8bb525b.jpg": [
+"File:Dana haslama.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 12 4 84 62; diger:limon 6 50 31 77"
+],
+"4f7d3e8efa.jpg": [
+"File:Tavuk bulgur ve ayran.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 39 28 78 86; bulgur-pilavi 16 29 45 82; ayran 10 0 32 36"
+],
+"e6a6047827.jpg": [
+"File:Chicken and bulgur p.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 1 9 47 66; bulgur-pilavi 42 8 95 57"
+],
+"3b628c1872.jpg": [
+"File:Chicken and bulgur.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 48 0 90 84; bulgur-pilavi 8 2 54 76"
+],
+"5164085dcf.jpg": [
+"File:Roasted chicken with bulgur.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 7 0 62 77; bulgur-pilavi 50 10 97 68"
+],
+"d568e597f0.jpg": [
+"File:Bulgur and roasted chicken.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 34 0 88 58; bulgur-pilavi 13 24 74 85"
+],
+"9e6c34c51c.jpg": [
+"File:Tavuk (pirzola).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 61 9 93 79; bulgur-pilavi 0 8 43 59; patates-kizartmasi 36 3 69 72"
+],
+"589f43ecf7.jpg": [
+"File:Tavuk, bulgur and ayran.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 44 21 92 67; bulgur-pilavi 10 34 52 74; ayran 61 0 78 25"
+],
+"78e1ede62c.jpg": [
+"File:Tas kebap (half portion).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 6 0 50 70; pirinc-pilavi 48 7 82 54"
+],
+"c0d0120761.jpg": [
+"File:Tas kebap, bulgur pilav and yogurt.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 12 35 62 85; bulgur-pilavi 62 1 96 28; yogurt 21 0 56 20"
+],
+"0137c3f7dc.jpg": [
+"File:Simit in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"simit 20 24 66 71"
+],
+"4d62e4a482.jpg": [
+"File:Puf pide, ezme, butter and tulum cheese.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"lavas 1 0 62 60; acili-ezme 56 44 93 63; beyaz-peynir 44 63 58 88; diger:tereyagi 57 63 71 88"
+],
+"2df0184abd.jpg": [
+"File:Shish kebab (lamb).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 10 4 60 62; bulgur-pilavi 68 7 100 60; lavas 49 16 78 72; diger:yesillik 13 4 51 83; diger:biber 41 58 74 100; domates 0 20 15 50"
+],
+"804cff01b8.jpg": [
+"File:Amanida de palmito amb un ou farcit.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 24 9 66 62; ? 34 37 53 67; domates 27 20 40 35; domates 43 24 55 41"
+],
+"f88a710ffa.jpg": [
+"File:Izmir kofte and cacık.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izmir-kofte 9 16 61 77; cacik 61 0 100 30"
+],
+"62a7b8bc68.jpg": [
+"File:Pirzola, pilav and carrots.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 40 8 87 50; pirinc-pilavi 26 22 61 71; diger:havuc 60 40 72 60"
+],
+"ec8cdc271f.jpg": [
+"File:Bezelye.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"bezelye-yemegi 22 35 79 93; pirinc-pilavi 52 3 85 30; cacik 6 0 48 29"
+],
+"b57eb8ccff.jpg": [
+"File:Fried Turkish koftes.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 66 2 100 74; patates-kizartmasi 0 0 48 80; domates 46 7 62 47; diger:biber 41 8 71 66"
+],
+"b0ed63b255.jpg": [
+"File:Kofte ve patates puresi.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 15 31 42 79; us-patates-puresi 37 17 80 77; diger:sogan 12 15 41 45; diger:biber 26 0 76 27"
+],
+"09d3b61bba.jpg": [
+"File:Hasanpaşa kofte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 2 12 56 62; pirinc-pilavi 56 16 97 62"
+],
+"381c352d64.jpg": [
+"File:Roasted chicken and Turkish pilaf.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 20 1 66 88; pirinc-pilavi 54 2 98 59"
+],
+"91aa81befc.jpg": [
+"File:Domatesli pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 2 19 56 80; pirinc-pilavi 51 6 88 47"
+],
+"a450bccb78.jpg": [
+"File:Kurabiye and Turkish tea.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 15 59 41 90; ? 35 46 59 73; cay 64 0 91 42"
+],
+"19c2a28b68.jpg": [
+"File:Tavuk ve bulgur pilavı.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 14 0 64 65; bulgur-pilavi 49 7 98 87"
+],
+"0471b25139.jpg": [
+"File:Antrikot ve kuşkonmaz.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 43 20 88 82; diger:kuskonmaz 15 6 43 89; diger:biber 43 13 79 32"
+],
+"f6a22d751e.jpg": [
+"File:Kuzu şiş (half a portion).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 23 18 79 52; lavas 22 0 71 50; diger:sogan 28 40 77 92; ? 0 0 15 16; acili-ezme 14 2 27 13"
+],
+"849e58a4ee.jpg": [
+"File:Şehriyeli bulgur and a drumstick.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 61 5 85 62; bulgur-pilavi 17 14 61 66"
+],
+"c09e5edb7a.jpg": [
+"File:Ciğer shish kebab.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 14 30 88 81; diger:sogan 10 0 38 19; mevsim-salata 57 0 100 24"
+],
+"9b4a3f71c4.jpg": [
+"File:Octopus and shrimp salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 12 2 90 72; ? 30 36 80 90"
+],
+"eb59978a66.jpg": [
+"File:Çiğ börek.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 17 7 90 90"
+],
+"c3412f97cc.jpg": [
+"File:Chicken curry in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 16 6 70 72; pirinc-pilavi 42 5 86 72"
+],
+"0f8c1c7bb2.jpg": [
+"File:Hashhash kebab.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"adana 18 5 46 78; diger:sogan 58 12 97 72; diger:yesillik 40 2 84 82; lavas 15 23 30 55"
+],
+"452eb922f3.jpg": [
+"File:Steak and corn.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 40 2 79 78; diger:misir 15 3 40 77"
+],
+"9d483a52b6.jpg": [
+"File:Inegol kofte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 40 36 88 72; lavas 0 0 43 33; diger:biber 27 31 84 76; domates 33 59 84 97; mevsim-salata 47 2 84 32"
+],
+"fe9a440aee.jpg": [
+"File:Dondurmalı irmik.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"irmik-helvasi 31 58 63 91; cay 61 3 81 42; us-vanilyali-dondurma 37 56 60 82"
+],
+"f5956eae1c.jpg": [
+"File:Döner plate in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner 7 29 82 89; lavas 17 2 79 31; domates 60 27 87 80; diger:biber 42 38 72 63"
+],
+"adfb79a207.jpg": [
+"File:Tavuk haşlama (chicken dish).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 20 8 80 76; diger:patates 22 20 40 48; diger:patates 46 22 71 52; diger:havuc 13 0 42 21; diger:havuc 67 27 84 54"
+],
+"bbcfdac331.jpg": [
+"File:Homemade meat dishes.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 17 7 76 61; diger:biber 52 40 79 78; diger:sogan 20 58 60 87"
+],
+"6d3dc9dcb7.jpg": [
+"File:Ankara tava and cacik.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 1 26 60 98; cacik 60 0 98 25"
+],
+"8012f7b739.jpg": [
+"File:Grilled chicken and fries.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 23 3 96 56; patates-kizartmasi 12 15 88 85"
+],
+"9b576ef4bc.jpg": [
+"File:Gül böreği.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kiymali-borek 21 9 75 63; domates 39 2 70 22"
+],
+"089e660933.jpg": [
+"File:Sardine entrante.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 38 0 87 79; domates 17 17 48 50; ? 14 46 47 74"
+],
+"2a9f6bcd02.jpg": [
+"File:Yaprak sarma ve limon.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"sarma 31 21 75 62; diger:limon 37 1 58 29"
+],
+"cccbf50bae.jpg": [
+"File:Kuzu-kuyu.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 16 15 85 80; bulgur-pilavi 58 5 83 38; lavas 18 40 86 92; diger:sogan 14 5 42 32; domates 73 18 94 42"
+],
+"31601ae37e.jpg": [
+"File:Peynir helvası, Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 25 11 52 47; ? 45 34 73 72"
+],
+"f1cffac41a.jpg": [
+"File:Bosphorus kebab.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 11 9 62 73; us-patates-puresi 45 19 83 84"
+],
+"d39aeef01c.jpg": [
+"File:Kesme ve çay.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 10 40 62 82; cay 41 1 63 42"
+],
+"bdb32c29bd.jpg": [
+"File:A serving of various dolmas.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 15 20 41 51; dolma-biber 39 20 67 57; ? 65 17 88 47; ? 33 7 66 24"
+],
+"b9bb7d0559.jpg": [
+"File:Barbunya pilakisi.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"barbunya-pilaki 15 29 67 84; diger:limon 56 3 97 22"
+],
+"8bc1b455ce.jpg": [
+"File:Homemade roast chicken.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 24 9 73 31; ? 19 27 88 84"
+],
+"32c03d60de.jpg": [
+"File:Entrecote and pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 27 7 79 71; pirinc-pilavi 17 7 73 70"
+],
+"36ec72a808.jpg": [
+"File:Tavuk çevirme.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 27 0 100 62; bulgur-pilavi 7 14 72 92"
+],
+"3912f5d07b.jpg": [
+"File:Domates-biber dolma.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dolma-biber 21 24 58 81; dolma-biber 35 2 70 35; ? 60 29 94 72"
+],
+"5fca7681e2.jpg": [
+"File:Sandal sefası.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"makarna 1 16 94 90; ? 18 0 78 22"
+],
+"9ba80671c3.jpg": [
+"File:Bişi-Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 14 20 81 87; cay 77 0 91 30"
+],
+"a0f13c2508.jpg": [
+"File:Tavuk doner.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-doner 9 0 89 73; domates 45 39 88 76; diger:biber 48 64 69 85"
+],
+"751866d100.jpg": [
+"File:Şiş köfte platter.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 12 16 88 91; domates 0 16 23 42; domates 2 66 28 99; diger:biber 69 18 100 43; diger:biber 79 54 100 79"
+],
+"1be697d99c.jpg": [
+"File:Manisa kebap.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 14 27 83 77; pirinc-pilavi 50 62 84 96; yogurt 21 13 48 38; domates 46 12 64 31; diger:biber 21 77 60 97; diger:biber 10 66 29 82"
+],
+"1175354167.jpg": [
+"File:Döner kebap in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner 34 0 99 97; bulgur-pilavi 1 30 38 76; domates 5 13 36 32; diger:biber 1 53 50 92"
+],
+"32031bbebb.jpg": [
+"File:Beef stew and mashed potatoes.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 5 33 97 100; us-patates-puresi 1 1 51 58; diger:havuc 40 2 75 42"
+],
+"90b18aa8b5.jpg": [
+"File:Bazlama tostu, salad, fries.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"patates-kizartmasi 3 0 40 16; mevsim-salata 3 27 59 78; ? 58 44 100 100; diger:sos 51 31 71 43; diger:sos 76 31 97 43"
+],
+"5955764077.jpg": [
+"File:Hamsi-ekmek.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 3 23 98 92; diger:limon 75 74 100 96"
+],
+"0a9dc20002.jpg": [
+"File:Empanadas fritas de pino.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 22 36 58 87; ? 43 39 83 66; diger:yesillik 29 1 72 40; domates 41 16 53 30; domates 57 66 70 84"
+],
+"9ddec2c8ce.jpg": [
+"File:Türlü ve pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"etli-guvec 6 10 83 90; pirinc-pilavi 58 0 97 34; kuru-fasulye 68 0 90 14"
+],
+"14c0a82ad4.jpg": [
+"File:Kuzu haşlama in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 40 1 100 97; diger:patates 11 41 46 82; diger:havuc 16 21 41 46"
+],
+"4fd217b766.jpg": [
+"File:Kayseri yağlaması.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 0 14 48 78; ? 43 2 92 58; diger:yesillik 30 0 53 20; diger:yesillik 34 38 78 97"
+],
+"071ec0e9f3.jpg": [
+"File:Dürüm and pickled vegetables.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner-durum 2 33 99 96; diger:tursu 27 4 73 32"
+],
+"8b9f806c16.jpg": [
+"File:Yaprak sarma, Kayseri style.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"sarma 10 8 98 80; diger:limon 5 18 31 53; diger:limon 51 23 79 51; diger:limon 82 19 100 47; diger:limon 41 0 64 16"
+],
+"02272813f3.jpg": [
+"File:Siron.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 5 23 36 80; yogurt 57 18 99 78"
+],
+"b7765d4691.jpg": [
+"File:Dana haşlama (Black Sea cuisine).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 34 20 90 74; diger:patates 5 6 41 52"
+],
+"db693721b2.jpg": [
+"File:Pirzola ve kereviz salata.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 7 20 87 92; ?' 41 7 67 42; diger:yesillik 22 2 50 41; domates 30 9 41 24"
+],
+"e1c1ba24ad.jpg": [
+"File:Dana haşlama (entrecot).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 25 20 74 74; diger:patates 24 5 52 32"
+],
+"91adab204b.jpg": [
+"File:Guacamole made in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-guacamole 15 42 72 92; us-tortilla-cipsi 11 1 72 35"
+],
+"d32136c688.jpg": [
+"File:Köfte with pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 11 15 77 78; pirinc-pilavi 11 14 85 86; domates 25 0 55 19; domates 77 24 97 61; domates 29 79 64 100"
+],
+"ef727f41af.jpg": [
+"File:Mini pides.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kiymali-pide 25 34 87 97; ? 15 0 88 35"
+],
+"8daa35f39a.jpg": [
+"File:Tomato-onion salad in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"mevsim-salata 7 8 98 86; diger:limon 69 11 88 22"
+],
+"575ff66ce4.jpg": [
+"File:Pazı kavurma.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"ispanak-yemegi 2 2 93 97"
+],
+"2f8cf28447.jpg": [
+"File:Entrecot with sehriye pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 8 9 52 77; ? 43 8 88 84"
+],
+"e2919af943.jpg": [
+"File:Izgara köfte.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 42 14 94 95; pirinc-pilavi 1 4 45 56; domates 38 0 78 26; diger:biber 29 17 64 66; diger:biber 86 24 100 84; diger:sogan 9 53 50 99"
+],
+"b662722129.jpg": [
+"File:Kelle and spices.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 0 48 100 100; lavas 5 37 58 70"
+],
+"3e76514f9f.jpg": [
+"File:Empanadas de queso.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dy-empanada 14 11 50 56; dy-empanada 35 2 77 46; dy-empanada 65 27 92 60; domates 31 44 74 96"
+],
+"e29688bd52.jpg": [
+"File:Köfte ve makarna.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 17 42 96 90; makarna 9 3 82 60"
+],
+"c0f20ad663.jpg": [
+"File:Pazı or pezik kavurma.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"ispanak-yemegi 3 3 90 97"
+],
+"a1389386bf.jpg": [
+"File:Enginar dolma.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 27 13 66 66; ?' 20 58 70 97"
+],
+"72ab145bba.jpg": [
+"File:Mini pideler.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kiymali-pide 23 0 67 51; ? 13 32 56 92; ? 53 28 85 84"
+],
+"b7bb758f80.jpg": [
+"File:Dana şiş (veal shish kebab).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 22 5 78 57; lavas 20 4 72 61; domates 30 60 84 95; diger:biber 13 0 36 90; diger:biber 74 1 98 84"
+],
+"eb580bb767.jpg": [
+"File:Oruk and lemon.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"icli-kofte 51 18 85 81; diger:limon 24 11 53 37"
+],
+"e97a73c551.jpg": [
+"File:Antrekot ve şehriye pilavı.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 21 36 81 88; ? 28 6 72 52; diger:biber 17 3 36 60; diger:biber 62 6 84 38"
+],
+"b15900889e.jpg": [
+"File:Tavuk haşlama (half a portion).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 18 20 71 82; diger:patates 27 1 54 24; diger:patates 56 13 80 41; diger:havuc 40 14 78 48"
+],
+"0ef3881c05.jpg": [
+"File:Mini lahmacun - mini pide.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"lahmacun 0 20 68 94; ? 60 5 94 68"
+],
+"53d3c27565.jpg": [
+"File:Beyin salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 0 2 84 98; domates 0 13 29 30; domates 1 48 37 78; domates 72 55 98 76; diger:yesillik 20 0 90 80; diger:biber 63 84 99 99"
+],
+"5c48ae5524.jpg": [
+"File:Mechada carne.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 36 9 99 90; diger:patates 4 15 50 88; diger:havuc 72 52 100 88"
+],
+"42d415af50.jpg": [
+"File:Bamya and pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 3 18 67 80; pirinc-pilavi 66 0 100 46"
+],
+"7329f42b4c.jpg": [
+"File:Afiyet olsun!.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"cacik 0 14 46 62; pirinc-pilavi 60 11 100 67"
+],
+"12b10424d2.jpg": [
+"File:Coke and chocolate.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kola 42 2 63 50; diger:cikolata 0 37 53 100; diger:cikolata 27 20 58 98; diger:cikolata 58 21 71 94"
+],
+"e7bb904c58.jpg": [
+"File:Half tavuk haşlama.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 53 20 99 56; diger:patates 32 19 54 50; diger:havuc 18 40 34 70; diger:havuc 50 60 75 77"
+],
+"9527194189.jpg": [
+"File:Canned sarma.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"sarma 29 31 64 68; diger:limon 62 20 77 42"
+],
+"8266849062.jpg": [
+"File:Yaprak sarma of a Commoner.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"sarma 27 31 62 70; diger:limon 61 19 74 42"
+],
+"95b30a30b7.jpg": [
+"File:Tavuk2017.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 14 20 73 71; diger:patates 32 1 59 36; diger:patates 57 4 88 45"
+],
+"64b4845836.jpg": [
+"File:Koftes koftes.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 3 27 86 89; diger:patates 23 10 50 43; diger:patates 47 52 79 92; ? 47 9 78 32"
+],
+"35445ac5b0.jpg": [
+"File:Maraş böreği.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"su-boregi 2 19 70 99; domates 12 6 47 24; domates 48 8 76 32; salatalik 67 26 90 88"
+],
+"34b595195d.jpg": [
+"File:Tavuk shish and fries.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 1 24 53 76; patates-kizartmasi 43 27 100 78; diger:biber 53 11 86 32; domates 74 22 94 36"
+],
+"3b3f4e1b0d.jpg": [
+"File:Cooking Turkish food.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dolma-biber 3 15 55 80; diger:biber 60 9 98 62"
+],
+"fd80564f9d.jpg": [
+"File:Amuse bouche in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kiymali-pide 23 29 76 94; ? 18 3 77 29"
+],
+"f70ec98694.jpg": [
+"File:Chicken curry and rice in Turkey.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dy-tavuk-kori 20 16 88 90; pirinc-pilavi 20 8 57 31"
+],
+"7bc3b81dd0.jpg": [
+"File:Steak and rigatoni.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 17 35 77 86; makarna 8 2 82 58; diger:biber 12 8 68 32; diger:sogan 28 28 92 98"
+],
+"dc1d9f0c0f.jpg": [
+"File:Doner on pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-doner 13 9 82 91; domates 0 6 42 54; domates 1 50 28 92; domates 30 76 72 100; diger:biber 62 2 90 58; diger:tursu 76 5 100 100"
+],
+"b2174b4fa8.jpg": [
+"File:Pirzola and onions.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 15 12 78 82; diger:biber 21 9 68 24; diger:sogan 49 37 61 61; diger:sogan 66 48 80 66; diger:sogan 21 57 39 76"
+],
+"28c78f4305.jpg": [
+"File:Ezme in an oval plate.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"acili-ezme 4 12 96 75; diger:limon 2 11 31 40"
+],
+"71778a3acd.jpg": [
+"File:Pastirma and cheese starter.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"pastirma 21 37 57 87; beyaz-peynir 51 54 72 80; mevsim-salata 12 5 76 70; domates 25 43 37 57; domates 48 45 60 57; diger:biber 20 21 30 48; diger:biber 60 36 80 72"
+],
+"406fbbdd4e.jpg": [
+"File:Kuzu karski.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 2 1 100 64; domates 73 27 100 62; diger:biber 14 59 84 83"
+],
+"f47d06851a.jpg": [
+"File:Kuru-pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"etli-kuru-fasulye 0 9 51 70; pirinc-pilavi 58 5 100 62"
+],
+"3bafd2e49c.jpg": [
+"File:Kuru fasulye ve pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"etli-kuru-fasulye 1 14 53 70; pirinc-pilavi 59 11 100 65"
+],
+"029af773ad.jpg": [
+"File:Hurma of Trabzon.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:meyve 32 11 55 42; diger:meyve 21 39 46 72; diger:meyve 51 30 77 60"
+],
+"7ebbee6ef8.jpg": [
+"File:Entrecote with penne.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-biftek 15 32 76 82; makarna 20 2 92 74; diger:biber 14 12 74 45; diger:sogan 30 12 82 90; diger:sos 3 37 16 54"
+],
+"c9bbf2e45b.jpg": [
+"File:Konya style kuzu tandır.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 20 29 86 82; lavas 0 22 100 96; diger:yesillik 18 2 72 31"
+],
+"56f78c51d2.jpg": [
+"File:Soslar.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"diger:sos 15 17 47 48; diger:sos 52 21 84 53"
+],
+"0ba6e33606.jpg": [
+"File:Veal stew with mashed potatos (cubic food).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 14 20 84 88; us-patates-puresi 29 4 68 47"
+],
+"16a7655140.jpg": [
+"File:Veal stew with a block of potato puree.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"et-sote 17 20 83 88; us-patates-puresi 31 8 67 47"
+],
+"c5629af51b.jpg": [
+"File:Oruk and slice of lemon.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"icli-kofte 32 15 54 60; diger:limon 56 17 73 56"
+],
+"dc76f04073.jpg": [
+"File:Kuru fasulye and sesam pilaf.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuru-fasulye 0 31 100 100; pirinc-pilavi 30 2 78 30"
+],
+"781631e0b8.jpg": [
+"File:Kasap köfte in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 2 33 87 92; pirinc-pilavi 20 10 53 42; domates 7 15 20 42; domates 37 0 52 18; domates 76 22 88 49; diger:sogan 50 9 78 40; diger:biber 9 1 62 15; beyaz-ekmek 55 52 97 98"
+],
+"6f9a7640e9.jpg": [
+"File:Manisa kebap in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 15 11 90 89; domates 0 31 21 57; domates 79 31 100 57; diger:biber 38 78 62 89; diger:biber 42 12 62 30"
+],
+"584ba1c3ef.jpg": [
+"File:Half a chicken with salad.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 2 34 91 94; coban-salatasi 23 2 85 50; diger:limon 56 2 75 15"
+],
+"6805d27a8a.jpg": [
+"File:Mutton shish kebab.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 28 19 100 95; bulgur-pilavi 6 41 55 97; lavas 0 0 98 27; diger:sogan 0 19 36 44"
+],
+"abd158f7bd.jpg": [
+"File:Pazı sarma and yogurt.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"etli-sarma 16 27 76 99; yogurt 69 0 100 22"
+],
+"5017274692.jpg": [
+"File:Yaprak sarma (amuse bouche).jpg",
+"CC BY-SA 4.0",
+"E4024",
+"sarma 21 19 76 79; diger:limon 28 2 62 23"
+],
+"590baa323c.jpg": [
+"File:French fries and ketchup.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"patates-kizartmasi 2 13 72 90; diger:sos 68 29 97 61"
+],
+"aac83dfe20.jpg": [
+"File:Pollo escabechado.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 2 3 98 68; diger:havuc 12 32 78 99"
+],
+"d16017284c.jpg": [
+"File:Six-and-a-half koftes.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 48 4 99 86; patates-kizartmasi 2 4 46 90; domates 45 60 68 87; diger:biber 27 36 55 74"
+],
+"7794d7e2ec.jpg": [
+"File:Mısır ekmeği - tereyağı.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-misir-ekmegi 48 15 87 60; diger:tereyagi 20 12 48 50"
+],
+"391db79e5a.jpg": [
+"File:The holy alliance of karnıyarık and pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"karniyarik 4 2 72 51; pirinc-pilavi 50 32 88 83"
+],
+"a1c6bd84b9.jpg": [
+"File:Dana çöp şiş.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kuzu-sis 12 1 96 50; lavas 0 17 100 98; domates 37 45 67 66; diger:biber 1 59 99 86"
+],
+"8eb030c434.jpg": [
+"File:Generous portion of roasted chicken.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 12 2 94 54; diger:patates 53 26 80 60; diger:patates 20 54 45 85; domates 37 40 58 68; diger:havuc 57 43 89 76; diger:biber 33 79 80 98; diger:biber 7 38 31 90"
+],
+"500896c595.jpg": [
+"File:Karni-pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"karniyarik 1 33 88 100; pirinc-pilavi 44 0 83 44"
+],
+"34f2e51524.jpg": [
+"File:Tortellini in Ankara.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"dy-ravioli 12 5 84 88"
+],
+"679b1fcf39.jpg": [
+"File:Patlıcan kebap at an Urfa restaurant.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 7 2 99 72; domates 18 62 75 99; domates 68 50 94 83; diger:yesillik 0 50 20 88"
+],
+"87498c0a9e.jpg": [
+"File:Corn bread and butter.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-misir-ekmegi 18 35 62 98; us-misir-ekmegi 62 19 93 70; diger:tereyagi 29 2 58 34"
+],
+"ae1b1583c7.jpg": [
+"File:Mısır ekmek.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"us-misir-ekmegi 21 32 60 88; us-misir-ekmegi 59 18 86 63; diger:tereyagi 31 3 58 30"
+],
+"a7311c9c94.jpg": [
+"File:Köfte-patates, salad and hot sauce.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"izgara-kofte 1 0 48 78; patates-kizartmasi 16 35 93 100; mevsim-salata 54 1 90 40; diger:sos 36 23 52 37; diger:biber 9 17 40 38"
+],
+"e69ba2c696.jpg": [
+"File:Pollo al chilindrón.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 17 17 86 92; diger:patates 29 1 52 26; diger:patates 59 9 84 43"
+],
+"3dd6f5c0d2.jpg": [
+"File:Hasanpaşa köfte and Turkish pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 32 1 65 37; ? 60 15 96 62; pirinc-pilavi 13 46 57 99"
+],
+"39c2af9a19.jpg": [
+"File:Saksı kebabı.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"? 27 0 79 53; pirinc-pilavi 13 57 64 100"
+],
+"bd9f300650.jpg": [
+"File:Damascos imperiales.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"kiraz 18 6 87 60; diger:meyve 12 36 32 64; diger:meyve 23 54 45 83; diger:meyve 44 55 66 90; diger:meyve 62 40 87 75"
+],
+"544d82c183.jpg": [
+"File:Chicken and bulgur pilav.jpg",
+"CC BY-SA 4.0",
+"E4024",
+"tavuk-izgara 26 38 93 98; bulgur-pilavi 47 5 77 46; patates-kizartmasi 46 2 78 33; mevsim-salata 3 2 54 50; diger:tursu 6 27 24 76; diger:tursu 27 20 46 58; domates 17 40 41 78"
+]
+}
+}

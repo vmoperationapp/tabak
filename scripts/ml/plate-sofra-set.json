@@ -1,0 +1,1292 @@
+{
+ "aciklama": "Dördüncü kör sınama (sofra seti), 1 Ocak 2027: Wikimedia Commons'tan Türk sofraları; ayırıcının eğitildiği fotoğrafları çeken kişi (E4024) dışındaki yazarlar, önceki setlerde ve eğitimde olmayan görseller. Etiketler hiçbir model çalıştırılmadan gözle verildi. \"kabul\", \"belirsiz\" ve \"liste_disi\" öteki setlerdeki gibidir. Kabul koşulu ölçümden önce yazıldı: yeni ayırıcı bu sette (1) sormadan doğru yazılan adı artırmalı, (2) yanlış yazılan adı artırmamalı ya da artış, doğru artışının üçte birini geçmemeli, (3) ekranda doğru adı görünen yiyecek sayısını düşürmemeli; önceki dört setin toplamında da doğru ad ve ekranda görünen sayı gerilememeli. Görseller depoda değildir; ayar için kullanılmaz.",
+ "gorseller": {
+  "03facf11ab.jpg": {
+   "baslik": "TekirdağKofte",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "CeeGee",
+   "url": "https://commons.wikimedia.org/wiki/File:TekirdağKofte.JPG",
+   "yiyecekler": [
+    {
+     "id": "izgara-kofte",
+     "kabul": [
+      "adana"
+     ]
+    },
+    {
+     "id": "acili-ezme"
+    }
+   ],
+   "liste_disi": "közlenmiş biber"
+  },
+  "060cf8726e.jpg": {
+   "baslik": "Turkish Breakfast in Alanya (2003)",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Manfred&amp;Barbara Aulbach",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_Breakfast_in_Alanya_(2003).jpg",
+   "yiyecekler": [
+    {
+     "id": "domates"
+    },
+    {
+     "id": "salatalik"
+    },
+    {
+     "id": "beyaz-peynir"
+    },
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "siyah-zeytin"
+    },
+    {
+     "id": "portakal-suyu"
+    }
+   ],
+   "belirsiz": [
+    "cay",
+    "turk-kahvesi",
+    "recel",
+    "bal",
+    "yumurta-haslama"
+   ],
+   "liste_disi": "tereyağı, küp şeker"
+  },
+  "0f19ff0c92.jpg": {
+   "baslik": "Iskender Kebap in Ankara",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Choi2451",
+   "url": "https://commons.wikimedia.org/wiki/File:Iskender_Kebap_in_Ankara.jpg",
+   "yiyecekler": [
+    {
+     "id": "iskender",
+     "kabul": [
+      "et-doner"
+     ]
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "yogurt",
+    "patlican-salatasi",
+    "saksuka",
+    "hunkar-begendi"
+   ],
+   "liste_disi": "biber"
+  },
+  "1d81bcfc85.jpg": {
+   "baslik": "Turkish Meze Plate",
+   "lisans": "Public domain",
+   "yazar": "No machine-readable author provided. Gokhan assumed (based on copyright claims).",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_Meze_Plate.jpg",
+   "yiyecekler": [
+    {
+     "id": "saksuka",
+     "kabul": [
+      "patlican-salatasi"
+     ]
+    },
+    {
+     "id": "yogurt",
+     "kabul": [
+      "haydari"
+     ]
+    },
+    {
+     "id": "acili-ezme"
+    }
+   ],
+   "belirsiz": [
+    "us-patates-salatasi",
+    "us-coleslaw"
+   ],
+   "liste_disi": "rus salatası"
+  },
+  "1eb9a094e0.jpg": {
+   "baslik": "Lamb skewer on eggplant, Wiesbaden",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Gerda Arendt",
+   "url": "https://commons.wikimedia.org/wiki/File:Lamb_skewer_on_eggplant,_Wiesbaden.jpg",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis",
+     "kabul": [
+      "et-sote",
+      "hunkar-begendi",
+      "etli-guvec"
+     ]
+    },
+    {
+     "id": "yogurt"
+    },
+    {
+     "id": "mevsim-salata"
+    },
+    {
+     "id": "pirinc-pilavi"
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "patlican-salatasi",
+    "iskender"
+   ],
+   "liste_disi": "biber"
+  },
+  "1f604f0c6d.jpg": {
+   "baslik": "Turkish Seasonal Salad 20.11.2026",
+   "lisans": "CC BY 4.0",
+   "yazar": "Wiki leylek",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_Seasonal_Salad_20.11.2026.jpg",
+   "yiyecekler": [
+    {
+     "id": "mevsim-salata"
+    },
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "tam-bugday-ekmegi"
+   ],
+   "liste_disi": "havuç"
+  },
+  "2266082e9c.jpg": {
+   "baslik": "Ordu, Ordu Merkez-Ordu, Turkey - panoramio",
+   "lisans": "CC BY 3.0",
+   "yazar": "Dalibor Z. Chvatal",
+   "url": "https://commons.wikimedia.org/wiki/File:Ordu,_Ordu_Merkez-Ordu,_Turkey_-_panoramio.jpg",
+   "yiyecekler": [
+    {
+     "id": "izgara-kofte"
+    },
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "coban-salatasi",
+     "kabul": [
+      "mevsim-salata"
+     ]
+    },
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "beyaz-ekmek",
+     "kabul": [
+      "tam-bugday-ekmegi"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "kola",
+    "domates"
+   ],
+   "liste_disi": "gazoz"
+  },
+  "273dd05c5e.jpg": {
+   "baslik": "Turkish Eggy Bread",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Noumenon",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_Eggy_Bread.jpg",
+   "yiyecekler": [
+    {
+     "id": "us-yumurtali-ekmek"
+    },
+    {
+     "id": "kasar",
+     "kabul": [
+      "beyaz-peynir"
+     ]
+    },
+    {
+     "id": "yesil-zeytin"
+    }
+   ],
+   "belirsiz": [
+    "beyaz-ekmek"
+   ]
+  },
+  "305abda652.jpg": {
+   "baslik": "Turkish dish in Istanbul",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Archeologo",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_dish_in_Istanbul.jpg",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "izmir-kofte",
+     "kabul": [
+      "izgara-kofte"
+     ]
+    },
+    {
+     "id": "us-patates-puresi"
+    }
+   ],
+   "belirsiz": [
+    "et-sote",
+    "tavuk-sote",
+    "domates",
+    "us-firin-patates",
+    "patates-kizartmasi"
+   ],
+   "liste_disi": "mantar sote"
+  },
+  "386dd211ea.jpg": {
+   "baslik": "Adana kebap",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Maderibeyza",
+   "url": "https://commons.wikimedia.org/wiki/File:Adana_kebap.JPG",
+   "yiyecekler": [
+    {
+     "id": "adana"
+    },
+    {
+     "id": "lavas",
+     "kabul": [
+      "bazlama"
+     ]
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "liste_disi": "soğan"
+  },
+  "3d893598ab.jpg": {
+   "baslik": "Lamb on eggplant, Wiesbaden",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Gerda Arendt",
+   "url": "https://commons.wikimedia.org/wiki/File:Lamb_on_eggplant,_Wiesbaden.jpg",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis",
+     "kabul": [
+      "et-sote",
+      "hunkar-begendi",
+      "iskender"
+     ]
+    },
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "yogurt"
+    },
+    {
+     "id": "lavas"
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "patlican-salatasi"
+   ],
+   "liste_disi": "biber"
+  },
+  "3de0863eb7.jpg": {
+   "baslik": "Iznik Köfte",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Elelicht",
+   "url": "https://commons.wikimedia.org/wiki/File:Iznik_Köfte.JPG",
+   "yiyecekler": [
+    {
+     "id": "izgara-kofte"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "liste_disi": "soğan"
+  },
+  "437f3472b2.jpg": {
+   "baslik": "Turkish sausage & egg - Simit Palace 2024-04-01",
+   "lisans": "CC0",
+   "yazar": "Andy Li",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_sausage_&_egg_-_Simit_Palace_2024-04-01.jpg",
+   "yiyecekler": [
+    {
+     "id": "sucuklu-yumurta",
+     "kabul": [
+      "us-cirpilmis-yumurta",
+      "sahanda-yumurta"
+     ]
+    },
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "menemen",
+    "pastirma",
+    "sucuk"
+   ]
+  },
+  "4697c07a5e.jpg": {
+   "baslik": "Iskender kebab NYC",
+   "lisans": "CC BY 2.0",
+   "yazar": "Jazz Guy",
+   "url": "https://commons.wikimedia.org/wiki/File:Iskender_kebab_NYC.jpg",
+   "yiyecekler": [
+    {
+     "id": "iskender",
+     "kabul": [
+      "et-doner"
+     ]
+    },
+    {
+     "id": "sarma"
+    },
+    {
+     "id": "lavas",
+     "kabul": [
+      "beyaz-ekmek",
+      "bazlama",
+      "dy-naan"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "yogurt"
+   ]
+  },
+  "515e205a55.jpg": {
+   "baslik": "Zonguldak Soslu Kebap",
+   "lisans": "CC BY 4.0",
+   "yazar": "Zafer",
+   "url": "https://commons.wikimedia.org/wiki/File:Zonguldak_Soslu_Kebap.jpg",
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "kabul": [
+      "izgara-kofte"
+     ]
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "lavas",
+    "beyaz-ekmek",
+    "bazlama",
+    "mevsim-salata",
+    "ayran",
+    "iskender"
+   ],
+   "liste_disi": "pide, közlenmiş biber"
+  },
+  "5969a8f749.jpg": {
+   "baslik": "Kebab in Istanbul",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Alberto Garcia",
+   "url": "https://commons.wikimedia.org/wiki/File:Kebab_in_Istanbul.jpg",
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "kabul": [
+      "izgara-kofte"
+     ]
+    },
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "portakal-suyu"
+    }
+   ],
+   "belirsiz": [
+    "mevsim-salata"
+   ],
+   "liste_disi": "közlenmiş biber"
+  },
+  "5f87e95851.jpg": {
+   "baslik": "My breakfast menemen",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Викисамка",
+   "url": "https://commons.wikimedia.org/wiki/File:My_breakfast_menemen.jpg",
+   "yiyecekler": [
+    {
+     "id": "menemen",
+     "kabul": [
+      "us-cirpilmis-yumurta",
+      "sahanda-yumurta"
+     ]
+    },
+    {
+     "id": "pastirma",
+     "kabul": [
+      "sucuk"
+     ]
+    },
+    {
+     "id": "haydari",
+     "kabul": [
+      "cacik",
+      "yogurt"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "humus",
+    "kasar",
+    "us-bacon"
+   ],
+   "liste_disi": "ıspanak yaprağı, jambon"
+  },
+  "5fb669bfb5.jpg": {
+   "baslik": "Food fromTurkey",
+   "lisans": "CC BY 2.0",
+   "yazar": "Banu from TÜRKİYE",
+   "url": "https://commons.wikimedia.org/wiki/File:Food_fromTurkey.jpg",
+   "yiyecekler": [
+    {
+     "id": "sarma",
+     "kabul": [
+      "etli-sarma"
+     ]
+    },
+    {
+     "id": "gozleme",
+     "kabul": [
+      "su-boregi",
+      "kiymali-borek",
+      "ispanakli-borek",
+      "patatesli-borek"
+     ]
+    },
+    {
+     "id": "pirinc-pilavi",
+     "kabul": [
+      "bulgur-pilavi"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "baklava",
+    "sekerpare",
+    "sigara-boregi"
+   ],
+   "liste_disi": "fincan böreği"
+  },
+  "6461b1ec05.jpg": {
+   "baslik": "Tarihi Mavi Dükkan İskender 04",
+   "lisans": "CC BY 4.0",
+   "yazar": "Derbrauni",
+   "url": "https://commons.wikimedia.org/wiki/File:Tarihi_Mavi_Dükkan_İskender_04.jpg",
+   "yiyecekler": [
+    {
+     "id": "et-doner",
+     "kabul": [
+      "iskender"
+     ]
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "yogurt"
+   ],
+   "liste_disi": "biber"
+  },
+  "74d5ee0865.jpg": {
+   "baslik": "Iskender kebab on plate",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Scott Dexter",
+   "url": "https://commons.wikimedia.org/wiki/File:Iskender_kebab_on_plate.jpg",
+   "yiyecekler": [
+    {
+     "id": "iskender",
+     "kabul": [
+      "et-doner"
+     ]
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "yogurt",
+    "patlican-salatasi",
+    "saksuka",
+    "hunkar-begendi",
+    "cay"
+   ],
+   "liste_disi": "biber"
+  },
+  "78e87a0184.jpg": {
+   "baslik": "İskender",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "AxisAce09",
+   "url": "https://commons.wikimedia.org/wiki/File:İskender.jpg",
+   "yiyecekler": [
+    {
+     "id": "iskender",
+     "kabul": [
+      "et-doner"
+     ]
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "mevsim-salata"
+    }
+   ],
+   "belirsiz": [
+    "yogurt"
+   ]
+  },
+  "794b0383f1.jpg": {
+   "baslik": "Meze-Tabağı",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dreamchef",
+   "url": "https://commons.wikimedia.org/wiki/File:Meze-Tabağı.jpg",
+   "yiyecekler": [
+    {
+     "id": "imam-bayildi",
+     "kabul": [
+      "karniyarik"
+     ]
+    },
+    {
+     "id": "acili-ezme"
+    },
+    {
+     "id": "beyaz-peynir"
+    },
+    {
+     "id": "haydari",
+     "kabul": [
+      "humus"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "mevsim-salata"
+   ],
+   "liste_disi": "kabak çiçeği"
+  },
+  "7cbd01fa22.jpg": {
+   "baslik": "Breakfast at a Diner (Unsplash)",
+   "lisans": "CC0",
+   "yazar": "Zhifei Zhou phoebezzf",
+   "url": "https://commons.wikimedia.org/wiki/File:Breakfast_at_a_Diner_(Unsplash).jpg",
+   "yiyecekler": [
+    {
+     "id": "simit"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "salatalik",
+    "beyaz-peynir",
+    "yumurta-haslama",
+    "yesil-zeytin"
+   ]
+  },
+  "8119549276.jpg": {
+   "baslik": "Breakfast with a view (7893802256)",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Henri Bergius from Finland",
+   "url": "https://commons.wikimedia.org/wiki/File:Breakfast_with_a_view_(7893802256).jpg",
+   "yiyecekler": [
+    {
+     "id": "karpuz"
+    },
+    {
+     "id": "portakal-suyu"
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "beyaz-peynir",
+    "siyah-zeytin",
+    "yumurta-haslama",
+    "cay",
+    "turk-kahvesi"
+   ]
+  },
+  "81a17b84b5.jpg": {
+   "baslik": "Delicious dinner",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Merbrandehof",
+   "url": "https://commons.wikimedia.org/wiki/File:Delicious_dinner.JPG",
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "kabul": [
+      "izgara-kofte",
+      "kuzu-sis"
+     ]
+    },
+    {
+     "id": "pirinc-pilavi"
+    }
+   ],
+   "belirsiz": [
+    "domates"
+   ],
+   "liste_disi": "maydanoz, közlenmiş biber"
+  },
+  "83d8cea86b.jpg": {
+   "baslik": "فلافل فلسطينية في تركيا",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Lamya sultanah",
+   "url": "https://commons.wikimedia.org/wiki/File:فلافل_فلسطينية_في_تركيا.jpg",
+   "yiyecekler": [
+    {
+     "id": "dy-falafel"
+    },
+    {
+     "id": "dy-tabbule"
+    }
+   ],
+   "belirsiz": [
+    "humus",
+    "lavas"
+   ],
+   "liste_disi": "turşu, acı sos"
+  },
+  "88360c99d0.jpg": {
+   "baslik": "Akhisar köfte",
+   "lisans": "CC0",
+   "yazar": "Pragdon",
+   "url": "https://commons.wikimedia.org/wiki/File:Akhisar_köfte.jpg",
+   "yiyecekler": [
+    {
+     "id": "izgara-kofte"
+    },
+    {
+     "id": "beyaz-ekmek",
+     "kabul": [
+      "lavas",
+      "bazlama"
+     ]
+    },
+    {
+     "id": "mevsim-salata"
+    }
+   ],
+   "belirsiz": [
+    "acili-ezme",
+    "kola",
+    "domates-corbasi"
+   ],
+   "liste_disi": "pide, biber"
+  },
+  "8a479c2f67.jpg": {
+   "baslik": "Yusufeli Çoruh Döner Salonu - II - panoramio",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "halil.gamsizkan",
+   "url": "https://commons.wikimedia.org/wiki/File:Yusufeli_Çoruh_Döner_Salonu_-_II_-_panoramio.jpg",
+   "yiyecekler": [
+    {
+     "id": "et-doner"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "beyaz-peynir"
+    }
+   ],
+   "belirsiz": [
+    "kola",
+    "beyaz-ekmek",
+    "yogurt"
+   ],
+   "liste_disi": "maydanoz"
+  },
+  "8e1530f5a3.jpg": {
+   "baslik": "Ev yapımı sarma fotoğrafı",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "İncelemeelemani",
+   "url": "https://commons.wikimedia.org/wiki/File:Ev_yapımı_sarma_fotoğrafı.jpg",
+   "yiyecekler": [
+    {
+     "id": "sarma",
+     "kabul": [
+      "etli-sarma"
+     ]
+    },
+    {
+     "id": "yogurt"
+    }
+   ]
+  },
+  "8e839ba259.jpg": {
+   "baslik": "Adana köfte at restaurant Halikarnas (bright)",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "JIP (original image), reprocessed by Off-shell",
+   "url": "https://commons.wikimedia.org/wiki/File:Adana_köfte_at_restaurant_Halikarnas_(bright).jpg",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "izgara-kofte",
+     "kabul": [
+      "adana"
+     ]
+    },
+    {
+     "id": "haydari",
+     "kabul": [
+      "yogurt",
+      "cacik"
+     ]
+    },
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "mevsim-salata",
+    "domates",
+    "salatalik",
+    "turlu"
+   ],
+   "liste_disi": "havuç, kabak, soğan"
+  },
+  "add949cf92.jpg": {
+   "baslik": "Tarihi Mavi Dükkan İskender 05",
+   "lisans": "CC BY 4.0",
+   "yazar": "Derbrauni",
+   "url": "https://commons.wikimedia.org/wiki/File:Tarihi_Mavi_Dükkan_İskender_05.jpg",
+   "yiyecekler": [
+    {
+     "id": "et-doner",
+     "kabul": [
+      "iskender"
+     ]
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "yogurt",
+    "kola"
+   ],
+   "liste_disi": "şerbet"
+  },
+  "b1a7d7c6bc.jpg": {
+   "baslik": "PXL 20241209 183140381 Istanbul Roads and shops Turkey 13 Breakfast by Bosphorus Straight",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Sourabh.biswas003",
+   "url": "https://commons.wikimedia.org/wiki/File:PXL_20241209_183140381_Istanbul_Roads_and_shops_Turkey_13_Breakfast_by_Bosphorus_Straight.jpg",
+   "yiyecekler": [
+    {
+     "id": "kisir",
+     "kabul": [
+      "bulgur-pilavi",
+      "dy-tabbule"
+     ]
+    },
+    {
+     "id": "salatalik"
+    },
+    {
+     "id": "beyaz-peynir",
+     "kabul": [
+      "kasar"
+     ]
+    },
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "yumurta-haslama"
+    }
+   ],
+   "belirsiz": [
+    "siyah-zeytin",
+    "cay",
+    "turk-kahvesi",
+    "us-latte",
+    "tam-bugday-ekmegi"
+   ]
+  },
+  "b671496ae1.jpg": {
+   "baslik": "Iskender Kebap 2",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "August.Kollmann",
+   "url": "https://commons.wikimedia.org/wiki/File:Iskender_Kebap_2.jpg",
+   "yiyecekler": [
+    {
+     "id": "iskender",
+     "kabul": [
+      "et-doner"
+     ]
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "ayran"
+    }
+   ],
+   "belirsiz": [
+    "yogurt",
+    "sut"
+   ],
+   "liste_disi": "biber"
+  },
+  "b8ce7cb578.jpg": {
+   "baslik": "Çiğ köfte in Fatih",
+   "lisans": "CC BY 4.0",
+   "yazar": "Kadı",
+   "url": "https://commons.wikimedia.org/wiki/File:Çiğ_köfte_in_Fatih.jpg",
+   "yiyecekler": [
+    {
+     "id": "cig-kofte-durum"
+    },
+    {
+     "id": "cig-kofte"
+    }
+   ],
+   "belirsiz": [
+    "lavas",
+    "mevsim-salata"
+   ],
+   "liste_disi": "turşu, yeşillik"
+  },
+  "c286f2339a.jpg": {
+   "baslik": "Et - Yoğurt - Tereyağı = İskender - panoramio",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Aziz Akbiyik",
+   "url": "https://commons.wikimedia.org/wiki/File:Et_-_Yoğurt_-_Tereyağı_=_İskender_-_panoramio.jpg",
+   "yiyecekler": [
+    {
+     "id": "et-doner",
+     "kabul": [
+      "iskender"
+     ]
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "yogurt",
+    "ayran",
+    "kola"
+   ],
+   "liste_disi": "şerbet, közlenmiş biber"
+  },
+  "c6ea6bee1b.jpg": {
+   "baslik": "Turkish breakfast (20658662572)",
+   "lisans": "CC BY 2.0",
+   "yazar": "Jorge Franganillo",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_breakfast_(20658662572).jpg",
+   "yiyecekler": [
+    {
+     "id": "gozleme"
+    },
+    {
+     "id": "mevsim-salata",
+     "kabul": [
+      "coban-salatasi"
+     ]
+    },
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "portakal-suyu"
+    },
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "siyah-zeytin"
+    },
+    {
+     "id": "beyaz-peynir"
+    }
+   ],
+   "belirsiz": [
+    "pastirma",
+    "sucuk",
+    "kasar",
+    "tahin",
+    "pekmez",
+    "recel",
+    "bal",
+    "pogaca",
+    "salatalik",
+    "sarma",
+    "patlican-salatasi",
+    "yesil-zeytin"
+   ],
+   "liste_disi": "tereyağı, salam"
+  },
+  "cb2849778e.jpg": {
+   "baslik": "Porsiyon iskender modeli",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Satirdan kahraman",
+   "url": "https://commons.wikimedia.org/wiki/File:Porsiyon_iskender_modeli.jpg",
+   "yiyecekler": [
+    {
+     "id": "et-doner",
+     "kabul": [
+      "iskender"
+     ]
+    },
+    {
+     "id": "mevsim-salata"
+    }
+   ],
+   "belirsiz": [
+    "yogurt",
+    "domates"
+   ],
+   "liste_disi": "közlenmiş biber"
+  },
+  "cbc66a9911.jpg": {
+   "baslik": "Cola Turka (3155300723)",
+   "lisans": "CC BY 2.0",
+   "yazar": "Iker Merodio from Bilbao, Basque Country",
+   "url": "https://commons.wikimedia.org/wiki/File:Cola_Turka_(3155300723).jpg",
+   "yiyecekler": [
+    {
+     "id": "kola"
+    },
+    {
+     "id": "portakal-suyu"
+    }
+   ],
+   "belirsiz": [
+    "tavuk-doner-durum",
+    "et-doner-durum",
+    "kofte-ekmek",
+    "us-tavuk-burger",
+    "us-cheeseburger",
+    "balik-ekmek"
+   ],
+   "liste_disi": "sandviç"
+  },
+  "cdbe2ae8aa.jpg": {
+   "baslik": "Karışık et tabak (1632881091)",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Ali Utku Selen from Lund, Sweden",
+   "url": "https://commons.wikimedia.org/wiki/File:Karışık_et_tabak_(1632881091).jpg",
+   "yiyecekler": [
+    {
+     "id": "ayran"
+    },
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "izgara-kofte",
+     "kabul": [
+      "adana",
+      "kuzu-sis",
+      "tavuk-izgara"
+     ]
+    },
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "mevsim-salata"
+    }
+   ],
+   "belirsiz": [
+    "cacik",
+    "kola",
+    "yogurt"
+   ],
+   "liste_disi": "su"
+  },
+  "db80c33d2e.jpg": {
+   "baslik": "Türk kahvaltısı",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Scott Dexter from Brooklyn, US",
+   "url": "https://commons.wikimedia.org/wiki/File:Türk_kahvaltısı.jpg",
+   "yiyecekler": [
+    {
+     "id": "simit"
+    },
+    {
+     "id": "siyah-zeytin"
+    },
+    {
+     "id": "yesil-zeytin"
+    },
+    {
+     "id": "salatalik"
+    },
+    {
+     "id": "coban-salatasi",
+     "kabul": [
+      "mevsim-salata"
+     ]
+    },
+    {
+     "id": "beyaz-peynir",
+     "kabul": [
+      "kasar"
+     ]
+    },
+    {
+     "id": "beyaz-ekmek",
+     "kabul": [
+      "tam-bugday-ekmegi"
+     ]
+    },
+    {
+     "id": "recel"
+    }
+   ],
+   "belirsiz": [
+    "pogaca",
+    "acma",
+    "bal",
+    "tahin",
+    "pekmez",
+    "domates",
+    "acili-ezme"
+   ],
+   "liste_disi": "tereyağı"
+  },
+  "ddaf44850f.jpg": {
+   "baslik": "2023-01-20 Lamb Shish Kebab",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Maksym Kozlenko",
+   "url": "https://commons.wikimedia.org/wiki/File:2023-01-20_Lamb_Shish_Kebab.jpg",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis",
+     "kabul": [
+      "tavuk-izgara"
+     ]
+    },
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "lavas",
+     "kabul": [
+      "bazlama",
+      "dy-naan",
+      "beyaz-ekmek"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "adana",
+    "tavuk-kanat"
+   ],
+   "liste_disi": "sumaklı soğan, közlenmiş biber"
+  },
+  "e3db164a31.jpg": {
+   "baslik": "Doner",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Blackspect",
+   "url": "https://commons.wikimedia.org/wiki/File:Doner.jpg",
+   "yiyecekler": [
+    {
+     "id": "iskender",
+     "kabul": [
+      "et-doner"
+     ]
+    },
+    {
+     "id": "ayran"
+    }
+   ],
+   "belirsiz": [
+    "yogurt",
+    "domates",
+    "mevsim-salata"
+   ],
+   "liste_disi": "biber"
+  },
+  "ecd25b4f35.jpg": {
+   "baslik": "Düğün pilavı",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Satirdan kahraman",
+   "url": "https://commons.wikimedia.org/wiki/File:Düğün_pilavı.jpg",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "bulgur-pilavi"
+    },
+    {
+     "id": "domates-corbasi",
+     "kabul": [
+      "ezogelin",
+      "tarhana",
+      "mercimek-corbasi"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "et-sote",
+    "et-doner",
+    "etli-guvec",
+    "kuzu-sis"
+   ],
+   "liste_disi": "kavurma"
+  },
+  "f42f3a4362.jpg": {
+   "baslik": "Lamb stew, Wiesbaden",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Gerda Arendt",
+   "url": "https://commons.wikimedia.org/wiki/File:Lamb_stew,_Wiesbaden.jpg",
+   "yiyecekler": [
+    {
+     "id": "etli-guvec",
+     "kabul": [
+      "et-sote"
+     ]
+    },
+    {
+     "id": "mevsim-salata"
+    }
+   ],
+   "belirsiz": [
+    "lavas",
+    "bazlama"
+   ],
+   "liste_disi": "biber"
+  },
+  "f5a0f506af.jpg": {
+   "baslik": "Turkisch breakfast kappadokien-scaled-e1633535669330",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Magnificient",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkisch_breakfast_kappadokien-scaled-e1633535669330.jpg",
+   "yiyecekler": [
+    {
+     "id": "cay"
+    },
+    {
+     "id": "salatalik"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "gozleme",
+     "kabul": [
+      "kiymali-borek",
+      "patatesli-borek",
+      "lavas",
+      "bazlama"
+     ]
+    },
+    {
+     "id": "karpuz"
+    },
+    {
+     "id": "kasar"
+    },
+    {
+     "id": "yesil-zeytin",
+     "kabul": [
+      "siyah-zeytin"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "bal",
+    "pekmez",
+    "tahin",
+    "yogurt",
+    "recel",
+    "beyaz-ekmek",
+    "tam-bugday-ekmegi",
+    "simit",
+    "pogaca",
+    "acma",
+    "beyaz-peynir",
+    "us-brownie"
+   ],
+   "liste_disi": "üzüm, kek"
+  },
+  "f76377f8af.jpg": {
+   "baslik": "53270 Uzundere-Çayeli-Rize, Turkey - panoramio",
+   "lisans": "CC BY 3.0",
+   "yazar": "Koliva",
+   "url": "https://commons.wikimedia.org/wiki/File:53270_Uzundere-Çayeli-Rize,_Turkey_-_panoramio.jpg",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "ayran",
+     "kabul": [
+      "yogurt",
+      "yayla",
+      "sut"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "kuymak",
+    "mercimek-corbasi",
+    "sahanda-yumurta"
+   ]
+  },
+  "fd1f385401.jpg": {
+   "baslik": "AdanaKebap",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Negendank at German Wikipedia",
+   "url": "https://commons.wikimedia.org/wiki/File:AdanaKebap.jpg",
+   "yiyecekler": [
+    {
+     "id": "adana"
+    },
+    {
+     "id": "lavas"
+    },
+    {
+     "id": "mevsim-salata",
+     "kabul": [
+      "coban-salatasi"
+     ]
+    },
+    {
+     "id": "ayran",
+     "kabul": [
+      "yogurt",
+      "cacik",
+      "haydari"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "domates"
+   ],
+   "liste_disi": "sumaklı soğan, roka"
+  }
+ }
+}

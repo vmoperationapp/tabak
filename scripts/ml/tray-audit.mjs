@@ -1,9 +1,10 @@
 // Local-only evaluation. From the project root run node scripts/ml/tray-audit.mjs hard <folder>
 // Results are written under .vitest, never to the release bundle.
-// --score reuses cached crops; --labels <file> scores the same crops with another label file, --list prints each miss.
+// --splitter <file> measures another splitter (its own cache); --score reuses cached crops; --labels <file> scores the same crops with another label file, --list prints each miss.
 // named: foods named without asking; shown: named or among the choices; namedWrong: names written for nothing on the plate.
 import fs from 'node:fs';
-import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { basename, join } from 'node:path';
 import { Embedder, openSession, loadRGBA, PREP } from './head-lib.mjs';
 import { toSiglipCHW } from '../../src/lib/resize.ts';
 import { pickParts, nameParts, openChoices } from '../../src/lib/visionParts.ts';
@@ -15,23 +16,34 @@ import { scoreOne } from '../../dev/ai-lab/score.ts';
 const [set, dir] = process.argv.slice(2);
 const flag = process.argv.includes('--score') ? '--score' : '';
 const labelFile = process.argv.includes('--labels') ? process.argv[process.argv.indexOf('--labels') + 1] : 'public/models/tabak-labels-4.json';
+const splitter = process.argv.includes('--splitter') ? process.argv[process.argv.indexOf('--splitter') + 1] : 'public/models/tabak-ayir-2.onnx';
 const pack = v => Buffer.from(Float32Array.from(v).buffer).toString('base64');
 const unpack = s => new Float32Array(new Uint8Array(Buffer.from(s, 'base64')).buffer);
-if (!['dev','blind','hard','fresh'].includes(set) || !dir) throw Error('Expected dev|blind|hard|fresh and input folder');
+if (!['dev','blind','hard','fresh','sofra'].includes(set) || !dir) throw Error('Expected dev|blind|hard|fresh|sofra and input folder');
 const read = path => JSON.parse(fs.readFileSync(path, 'utf8'));
 const truth = read('scripts/ml/plate' + (set === 'dev' ? '' : '-' + set) + '-set.json').gorseller;
 const files = fs.readdirSync(dir).filter(f => Object.hasOwn(truth, f)).sort();
 if (!files.length) throw Error('No annotated files');
 fs.mkdirSync('.vitest/tray', {recursive:true});
-const cache = '.vitest/tray/' + set + '-cache.json';
+const cache = '.vitest/tray/' + set + (splitter.endsWith('tabak-ayir-2.onnx') ? '' : '-' + basename(splitter, '.onnx')) + '-cache.json';
 const rows = flag === '--score' ? read(cache) : [];
-if (flag !== '--score') {
+// Reading the photos is slow: six processes share them, each keeps its own part until all are done
+const SHARE = 6;
+const part = process.env.TRAY_PART;
+if (flag !== '--score' && !part) {
+  await Promise.all(Array.from({length:SHARE}, (_, i) => new Promise((ok, fail) =>
+    spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], {stdio:'inherit', env:{...process.env, TRAY_PART:String(i)}})
+      .on('exit', code => code ? fail(Error('Part ' + i + ' failed')) : ok()))));
+  for (let i = 0; i < SHARE; i++) { rows.push(...read(cache + '.' + i)); fs.rmSync(cache + '.' + i); }
+  rows.sort((a, b) => a.file < b.file ? -1 : 1);
+  fs.writeFileSync(cache, JSON.stringify(rows));
+}
+if (part) {
   // pickParts drops the names added after the splitter was exported (they are last in the file)
   const splitterIds = decodeLabels(read(labelFile)).map(l=>l.id);
-
   const e = await Embedder.open();
-  const s = await openSession('public/models/tabak-ayir-1.onnx');
-  for (const file of files) {
+  const s = await openSession(splitter);
+  for (const file of files.filter((_, i) => i % SHARE === Number(part))) {
     const img = await loadRGBA(join(dir, file));
     const out = await e.session.run({ pixel_values: new e.ort.Tensor('float32', toSiglipCHW(PREP.aa(img),224), [1,3,224,224]) });
     const {obj,mask,prob} = await s.session.run({tokens:new e.ort.Tensor('float32',out.last_hidden_state.data,[196,768])});
@@ -43,8 +55,9 @@ if (flag !== '--score') {
       row.parts.push({part:{...part,outline:undefined},emb:pack(await e.embed(crop)),prob:pack(probs[i])});
     }
     rows.push(row);
-    fs.writeFileSync(cache, JSON.stringify(rows));
   }
+  fs.writeFileSync(cache + '.' + part, JSON.stringify(rows));
+  process.exit(0);
 }
 if (rows.length !== files.length || new Set(rows.map(r=>r.file)).size !== files.length ||
     rows.some(r=>!files.includes(r.file))) throw Error('Incomplete or stale cache');

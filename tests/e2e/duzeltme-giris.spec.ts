@@ -12,7 +12,7 @@ onmessage = (e) => {
       done.onmessage = null;
       done.postMessage('alindi');
       const c = await caches.open('tabak-gorsel-siglip2');
-      for (const f of ['model.json', 'tabak-ayir-1.onnx']) await c.put('/sahte/' + f, new Response('{}'));
+      for (const f of ['model.json', 'tabak-ayir-2.onnx']) await c.put('/sahte/' + f, new Response('{}'));
       postMessage({ type: 'ready', ms: 1 });
     };
   }

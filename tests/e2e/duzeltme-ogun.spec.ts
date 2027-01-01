@@ -242,7 +242,7 @@ test('fotoğraf, yapay zekâ kapalıyken: kart, hemen altında arama, yalnız fo
 test('fotoğraf ekranında yapay zekâ inince aynı fotoğraf hemen incelenir', async ({ page }) => {
   // Sahte worker: indirme biter, tek öneri gelir (tests/e2e/photo-flow.spec.ts ile aynı düzen; ikinci ad geliştirme sunucusu içindir)
   const body = `onmessage = (e) => {
-    if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => Promise.all(['model.json', 'tabak-ayir-1.onnx'].map((f) => c.put('/sahte/' + f, new Response('{}'))))).then(() => postMessage({ type: 'ready', ms: 1 }));
+    if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => Promise.all(['model.json', 'tabak-ayir-2.onnx'].map((f) => c.put('/sahte/' + f, new Response('{}'))))).then(() => postMessage({ type: 'ready', ms: 1 }));
     if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [{ id: 'kuru-fasulye', score: 0.09 }] });
   };`;
   await page.route(/vision\.worker[-.][^/]*$/, (r) => r.fulfill({ contentType: 'text/javascript', body }));

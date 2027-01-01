@@ -6,7 +6,7 @@ import { heroNumber, startWithoutProfile } from './helpers';
 test.use({ serviceWorkers: 'block' });
 const WORKER = `onmessage = (e) => {
   // Gerçek worker gibi indirmenin bittiğini önbelleğe yazar (src/lib/visionDownload.ts)
-  if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => Promise.all(['model.json', 'tabak-ayir-1.onnx'].map((f) => c.put('/sahte/' + f, new Response('{}'))))).then(() => postMessage({ type: 'ready', ms: 1 }));
+  if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => Promise.all(['model.json', 'tabak-ayir-2.onnx'].map((f) => c.put('/sahte/' + f, new Response('{}'))))).then(() => postMessage({ type: 'ready', ms: 1 }));
   // Dokunulan yer kare ve küçük gelir: ona başka yanıt ver
   if (e.data.type === 'classify' && e.data.width === 70 && e.data.height === 70) postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [{ id: 'cacik', score: 0.09 }] });
   else if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [

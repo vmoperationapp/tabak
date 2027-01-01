@@ -11,7 +11,7 @@ export const VISION_MODEL = {
   /** public/models altındaki klasör; model değişirse numarayı artır */
   dir: 'siglip2-1',
   /** Tabaktaki yiyecekleri ayıran ek model (scripts/ml/ayir/disa_aktar.py); değişirse adındaki numarayı artır */
-  splitter: 'tabak-ayir-1.onnx',
+  splitter: 'tabak-ayir-2.onnx',
   splitterBytes: 19_821_766,
   /** Modelin parçaları (model.json ile aynı, tests/unit/duzeltme-giris.test.ts): inmeden önce kalan boyutu yazabilmek için */
   partBytes: [20_000_000, 20_000_000, 20_000_000, 20_000_000, 17_479_574],

@@ -72,7 +72,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('fotoğraf analizi, arama ve açılan sayfalar', async ({ page }) => {
       const outline = 'M250 300L480 280L520 520L300 560Z';
       const body = `onmessage = (e) => {
-        if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => Promise.all(['model.json', 'tabak-ayir-1.onnx'].map((f) => c.put('/sahte/' + f, new Response('{}'))))).then(() => postMessage({ type: 'ready', ms: 1 }));
+        if (e.data.type === 'init') caches.open('tabak-gorsel-siglip2').then((c) => Promise.all(['model.json', 'tabak-ayir-2.onnx'].map((f) => c.put('/sahte/' + f, new Response('{}'))))).then(() => postMessage({ type: 'ready', ms: 1 }));
         if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 900, guesses: [{ id: 'kuru-fasulye', score: 0.09 }, { id: 'nohut', score: 0.07 }],
           parts: [{ id: 'kuru-fasulye', x: 0.38, y: 0.42, outline: '${outline}' }, { id: 'cacik', choices: ['cacik', 'yogurt', 'ayran'], x: 0.75, y: 0.2 }] });
       };`;
