@@ -4,9 +4,9 @@
 import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
 import { INPUT_SIZE, LABELS_CACHE, LABELS_FILE, MIN_BEST, MIN_SCORE, RUNTIME, RUNTIME_CACHE, TOP_K, VISION_MODEL } from '../lib/visionConfig';
 import { keepOffline, loadModel, loadRuntime, loadSplitter, missingVision, readBytes } from '../lib/visionDownload';
-import { decodeLabels, rankLabels, type LabelVector } from '../lib/visionScore';
+import { decodeLabels, labelScores, rankLabels, type LabelVector } from '../lib/visionScore';
 import { isolateFood } from '../lib/visionCrop';
-import { refinePart, pickParts, type Part } from '../lib/visionParts';
+import { nameParts, pickParts, type Part } from '../lib/visionParts';
 import { resizeBicubicRGB, toSiglipCHW } from '../lib/resize';
 
 type InMsg = { type: 'init'; base: string } | { type: 'classify'; id: number; pixels: ArrayBuffer; width: number; height: number; parts: boolean };
@@ -62,26 +62,27 @@ function init(base: string) {
   return ready;
 }
 
-async function findParts(tokens: Float32Array, masks: Float32Array[]): Promise<Part[]> {
+async function findParts(tokens: Float32Array, masks: Float32Array[], probs: Float32Array[]): Promise<Part[]> {
   if (!splitter) return [];
   const { obj, mask, prob } = await splitter.run({ tokens: new Tensor('float32', tokens, [196, 768]) });
-  return pickParts({ obj: obj.data as Float32Array, mask: mask.data as Float32Array, prob: prob.data as Float32Array }, labels.map((l) => l.id), masks);
+  return pickParts({ obj: obj.data as Float32Array, mask: mask.data as Float32Array, prob: prob.data as Float32Array }, labels.map((l) => l.id), masks, probs);
 }
 
-async function reviewParts(parts: Part[], masks: Float32Array[], pixels: Uint8ClampedArray, width: number, height: number) {
-  if (parts.length < 2) return;
+/** Her bölgeye bir kez de yakından bakılır; ad iki bilgiden birlikte çıkar (nameParts) */
+async function reviewParts(parts: Part[], masks: Float32Array[], probs: Float32Array[], pixels: Uint8ClampedArray, width: number, height: number): Promise<Part[]> {
+  const near: (Float32Array | null)[] = [];
   // Keep only one crop and inference in memory. Failure of one region must not skip the rest.
-  for (const [i, part] of parts.entries()) {
+  for (const i of parts.keys()) {
     try {
       const crop = isolateFood(pixels, width, height, masks, i);
       const rgb = resizeBicubicRGB(crop.data, crop.width, crop.height, INPUT_SIZE, INPUT_SIZE);
       const out = await model.run({ pixel_values: new Tensor('float32', toSiglipCHW(rgb, INPUT_SIZE), [1, 3, INPUT_SIZE, INPUT_SIZE]) });
-      const ranked = rankLabels(out.pooler_output.data as Float32Array, labels, 2, MIN_SCORE, MIN_BEST);
-      parts[i] = refinePart(part, ranked);
+      near.push(labelScores(out.pooler_output.data as Float32Array, labels));
     } catch {
-      continue;
+      near.push(null);
     }
   }
+  return nameParts(parts, probs, near, labels.map((l) => l.id));
 }
 
 self.onmessage = async (ev: MessageEvent<InMsg>) => {
@@ -101,10 +102,9 @@ self.onmessage = async (ev: MessageEvent<InMsg>) => {
       const out = await model.run({ pixel_values: new Tensor('float32', toSiglipCHW(rgb, INPUT_SIZE), [1, 3, INPUT_SIZE, INPUT_SIZE]) });
       const guesses = rankLabels(out.pooler_output.data as Float32Array, labels, TOP_K, MIN_SCORE, MIN_BEST);
       const masks: Float32Array[] = [];
-      const parts = msg.parts ? await findParts(out.last_hidden_state.data as Float32Array, masks).catch(() => []) : [];
-      if (parts.length > 1) {
-        await reviewParts(parts, masks, new Uint8ClampedArray(msg.pixels), msg.width, msg.height).catch(() => undefined);
-      }
+      const probs: Float32Array[] = [];
+      let parts = msg.parts ? await findParts(out.last_hidden_state.data as Float32Array, masks, probs).catch(() => []) : [];
+      if (parts.length > 1) parts = await reviewParts(parts, masks, probs, new Uint8ClampedArray(msg.pixels), msg.width, msg.height);
       post({ type: 'result', id: msg.id, guesses, parts, ms: Math.round(performance.now() - t0) });
     } catch (e) {
       post({ type: 'result', id: msg.id, error: String((e as Error)?.message ?? e) });

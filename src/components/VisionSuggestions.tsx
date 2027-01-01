@@ -2,7 +2,7 @@ import { t } from '../lib/i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Food } from '../lib/types';
 import type { VisionGuess } from '../lib/visionScore';
-import { contextualParts, openChoices, type Part } from '../lib/visionParts';
+import { openChoices, type Part } from '../lib/visionParts';
 import { classifyPhoto, visionMissing } from '../lib/vision';
 import { useVisionSetup } from '../lib/visionSetup';
 import type { Spot } from '../lib/visionCrop';
@@ -172,7 +172,7 @@ export function VisionSuggestions({
           return;
         }
         // Tek yiyecek görülüyorsa bütün fotoğrafın önerileri yeterli
-        const parts = r.parts.length > 1 ? contextualParts(r.parts, foods) : [];
+        const parts = r.parts.length > 1 ? r.parts : [];
         const isPart = (id: string) => parts.some((p) => p.id === id || p.twins?.includes(id) || p.choices?.includes(id));
         // Tek yemek de parçalara ayrılmış olabilir (imam bayıldının üstündeki domates gibi): bütün fotoğrafın ilk tahmini katlanmaz
         const whole = parts.length === 2 && r.guesses[0] && !isPart(r.guesses[0].id) ? r.guesses[0] : undefined;

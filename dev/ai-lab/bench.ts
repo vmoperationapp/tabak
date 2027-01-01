@@ -8,7 +8,8 @@ import { ask, codexQuota, Stop } from './providers.ts';
 import { PROVIDERS, type Answer, type LabFood, type ProviderId } from './shared.ts';
 import { mean, median, pairedCI, scoreOne, type Truth } from './score.ts';
 
-const DIR = 'eval/ai-lab';
+/** Başka bir set: AI_LAB_SET=taze → eval/ai-lab/taze/ (set.json, foto/) */
+const DIR = 'eval/ai-lab' + (process.env.AI_LAB_SET ? '/' + process.env.AI_LAB_SET.replace(/[^a-z0-9-]/g, '') : '');
 const SET = JSON.parse(readFileSync(`${DIR}/set.json`, 'utf8')) as Record<string, Truth>;
 const [cmd, id, model] = process.argv.slice(2);
 type Result = { model: string; photos: Record<string, Answer & { offered?: string[] }> ; bad?: Record<string, string> };

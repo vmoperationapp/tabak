@@ -203,6 +203,29 @@ sıra bir miktar geriledi; doğru yemek dört öneri içinde kalıyor.
 - Bağımsız sette yeni yemeklerin yalnız 9'u var; kalanların oranı bilinmiyor.
 - Fotoğraflar çoğunlukla temiz ve tek yemekli. Telefonda çekilmiş sofra fotoğrafı ve gerçek telefonda süre **ölçülmedi**.
 
+## 5. Eksik Türk yemekleri ve ortak eğitim (`tabak-labels-4`, 1 Ocak 2027)
+
+TurkishFoods-25'in 25 sınıfından dördü listemizde yoktu: **zeytinyağlı enginar** ve **İzmir köfte** eklendi (274 ad). "Börek" ve "kebap" tek yemek değildir; eğitimde ilgili
+etiketlerimizin herhangi biri doğru sayıldı. Yeni adlar etiket dosyasının sonundadır: ayırıcı (`tabak-ayir-1.onnx`) ilk 272 adın sırasıyla eğitildi.
+
+30 Aralık'ta eklenen `tabak-labels-3` yalnız TurkishFoods-25 ile ince ayarlanmıştı; 21 yemeği iyileştirirken benzerlerini ve dünya yemeklerini bozmuştu. `joint-train.py` Commons ve
+TurkishFoods-25 fotoğraflarını birlikte görür, `tabak-labels-2`den başlar ve yalnız 36 vektörü değiştirir.
+
+İlk sırada doğru (parantezde ilk dört öneride). Sınama fotoğrafları eğitimde yoktur; eğitimdekilerin yakın kopyaları atıldı.
+
+| Sınama | labels-2 (1.9.0) | labels-3 (30 Aralık) | **labels-4** |
+|---|---|---|---|
+| Türk, eski set, 105 | 77 (102) | 76 (104) | **77 (103)** |
+| Türk, ek set, 38 | 31 (37) | 31 (36) | **31 (37)** |
+| ABD, iki set, 112 | 94 (109) | 94 (108) | **94 (108)** |
+| Dünya, ek set, 163 | 138 (158) | 129 (158) | **140 (158)** |
+| TurkishFoods-25, 21 yemek, 898 | 712 (834) | 795 (869) | **846 (888)** |
+| Enginar ve İzmir köfte, 88 | 0 (0) | 0 (0) | **81 (88)** |
+| Börek ve kebap grubu, 161 | 124 (157) | 114 (157) | **142 (160)** |
+| Yemek olmayan 12 fotoğrafta yanlış öneri | 0 | 0 | **0** |
+
+TurkishFoods-25'in sınaması, eğitimiyle aynı kaynaktan gelir; başka kameralarda kazanç daha küçük olabilir. Veri kümesinin lisansı Apache-2.0'dır, görsellerin tek tek hakları doğrulanmadı.
+
 ## Komutlar
 
 `W` geçici çalışma klasörüdür. Adımlar yarıda kalırsa sürer. Commons içeriği değişebilir; birebir aynı küme için `train-set.json` başlıkları esastır.
@@ -216,6 +239,8 @@ node scripts/ml/head-manifest.mjs W                  # train-set.json
 node scripts/ml/head-embed.mjs W/photos/train W/train.bin        # holdout, neg-train, neg-test, eval/photos → eval-wasm.bin için de
 python scripts/ml/head-hash.py W/hash.json eval/photos W/photos/train W/photos/holdout
 python scripts/ml/head-train.py W cv | cv-dunya | cv-yeni | cv-esik | final | eval
+python scripts/ml/joint-train.py egit --commons W --tf T    # son adım: public/models/tabak-labels-4.json
+python scripts/ml/joint-train.py olc --commons W --tf T --etiket A.json B.json
 node scripts/ml/segment-embed.mjs W --part 0/1 --auto
 python scripts/ml/segment-score.py W [etiket_dosyası]
 node scripts/ml/segment-time.mjs W

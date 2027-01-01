@@ -24,20 +24,26 @@ export function decodeLabels(json: { dim: number; labels: { id: string; emb: str
   });
 }
 
+/** Görüntünün her etikete kosinüs benzerliği, `labels` sırasıyla */
+export function labelScores(image: ArrayLike<number>, labels: LabelVector[]): Float32Array {
+  let norm = 0;
+  for (let i = 0; i < image.length; i++) norm += image[i] * image[i];
+  norm = Math.sqrt(norm) || 1;
+  return Float32Array.from(labels, (l) => {
+    let s = 0;
+    for (let i = 0; i < l.v.length; i++) s += l.v[i] * image[i];
+    return s / norm;
+  });
+}
+
 /**
  * En yüksek k etiketi döndürür. En iyi skor minBest'in altındaysa boş dizi döner
  * ("tanınamadı"); sonrakilerden minScore altındakiler atılır.
  * Birbirinden ayrılamayan yemekler tek öneri sayılır, yerlerine sıradaki yemek gelir.
  */
 export function rankLabels(image: ArrayLike<number>, labels: LabelVector[], k: number, minScore: number, minBest = minScore): VisionGuess[] {
-  let norm = 0;
-  for (let i = 0; i < image.length; i++) norm += image[i] * image[i];
-  norm = Math.sqrt(norm) || 1;
-  const scores = labels.map((l) => {
-    let s = 0;
-    for (let i = 0; i < l.v.length; i++) s += l.v[i] * image[i];
-    return { id: l.id, score: s / norm };
-  });
+  const near = labelScores(image, labels);
+  const scores = labels.map((l, i) => ({ id: l.id, score: near[i] }));
   scores.sort((a, b) => b.score - a.score);
   if (!scores.length || scores[0].score < minBest) return [];
   const out: VisionGuess[] = [];

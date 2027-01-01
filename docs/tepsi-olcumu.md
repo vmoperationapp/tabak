@@ -1,6 +1,6 @@
 # Tepsi ölçümü ve porsiyon denetimi
 
-30 Aralık 2026 · Cihaz modeli tabak-labels-3 ve tabak-ayir-1.
+30 Aralık 2026 · Cihaz modeli tabak-labels-3 ve tabak-ayir-1. Güncel kural ve sonuçlar: [tabak-analizi.md](tabak-analizi.md), "Ocak 2027".
 
 ## İlk bölge etiketleri
 

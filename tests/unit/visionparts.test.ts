@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MASK, MAX_PARTS, outlineOf, pickParts, QUERIES, type Regions } from '../../src/lib/visionParts';
+import { MASK, MAX_PARTS, nameParts, outlineOf, pickParts, QUERIES, type Part, type Regions } from '../../src/lib/visionParts';
 
 const ids = ['pilav', 'kuru-fasulye', 'etli-kuru-fasulye', 'cacik', 'simit', 'ayran', 'baklava', 'elma', 'muz', 'nar', 'incir', 'mevsim-salata'];
 type Box = [x0: number, y0: number, x1: number, y1: number];
@@ -74,6 +74,68 @@ describe('tabaktaki yiyecekleri ayırma', () => {
     for (let r = 0; r < MASK; r++) for (let c = 0; c < MASK; c++) if (r > MASK * 0.25 && c > MASK * 0.25) s.mask[r * MASK + c] = 0;
     const [p] = pickParts(s, ids);
     expect(s.mask[Math.floor(p.y * MASK) * MASK + Math.floor(p.x * MASK)]).toBeGreaterThan(0.5);
+  });
+});
+
+describe('ayırıcı ile yakın planın ortak adı', () => {
+  const all = [...ids, 'enginar'];
+  /** Ayırıcının olasılıkları (yalnız `ids`) ve yakın planın benzerlikleri (bütün adlar); yazılmayan ad 0 */
+  const prob = (p: Record<string, number>) => Float32Array.from(ids, (id) => p[id] ?? 0);
+  const near = (p: Record<string, number>) => Float32Array.from(all, (id) => p[id] ?? 0);
+  const part = (x: number): Part => ({ id: 'pilav', choices: ['pilav', 'nar'], x, y: 0.5, outline: `M${x}` });
+  const sure = { p: prob({ cacik: 0.95 }), c: near({ cacik: 0.2 }) };
+  const name = (...r: { p: Float32Array; c: Float32Array | null }[]) => nameParts(r.map((_, i) => part(i / 10)), r.map((v) => v.p), r.map((v) => v.c), all);
+
+  it('ikisi aynı adı söylüyorsa, tek başına emin olmasa da sormadan yazar', () => {
+    const got = name(sure, { p: prob({ elma: 0.5, nar: 0.2 }), c: near({ elma: 0.16, nar: 0.06 }) });
+    expect(got.map((p) => [p.id, p.choices, p.x])).toEqual([['cacik', undefined, 0], ['elma', undefined, 0.1]]);
+    expect(got[1].outline).toBe('M0.1');
+  });
+  it('iki bilgi bir adda birleşmiyorsa en yakın adları seçenek olarak sorar', () => {
+    const got = name(sure, { p: prob({ elma: 0.4, pilav: 0.3, nar: 0.2 }), c: near({ nar: 0.16, pilav: 0.13, elma: 0.12 }) })[1];
+    expect(got.choices!.slice(0, 3).sort()).toEqual(['elma', 'nar', 'pilav']);
+    expect(got.choices).toHaveLength(4);
+    expect(got.id).toBe(got.choices![0]);
+  });
+  it('ayırıcının bilmediği yeni yemeği yakın plan bulabilir', () => {
+    expect(name(sure, { p: prob({}), c: near({ enginar: 0.22 }) })[1]).toMatchObject({ id: 'enginar' });
+  });
+  it('hiçbir ada benzemeyen bölgeyi sormaz; geriye tek bölge kalacaksa bırakır', () => {
+    const vague = { p: prob({}), c: near({}) };
+    expect(name(sure, { p: prob({ elma: 0.9 }), c: near({ elma: 0.2 }) }, vague).map((p) => p.id)).toEqual(['cacik', 'elma']);
+    expect(name(sure, vague)).toHaveLength(2);
+  });
+  it('aynı yemeği iki kez adıyla yazmaz: az emin olunan sorulur', () => {
+    const got = name({ p: prob({ cacik: 0.7 }), c: near({ cacik: 0.16 }) }, sure);
+    expect(got.map((p) => [p.x, !!p.choices])).toEqual([[0.1, false], [0, true]]);
+    expect(got[1].choices).not.toContain('cacik');
+  });
+  it('başka yerde adı yazılan yemek seçeneklerden çıkınca yerine sıradaki gelir: hep dört seçenek kalır', () => {
+    const got = name(sure, { p: prob({ cacik: 0.3, elma: 0.25, pilav: 0.2, nar: 0.15 }), c: near({ cacik: 0.12, elma: 0.12, pilav: 0.12, nar: 0.12, enginar: 0.1 }) })[1];
+    expect(got.choices).toHaveLength(4);
+    expect(got.choices).not.toContain('cacik');
+    expect(got.id).toBe(got.choices![0]);
+  });
+  it('ayırıcının ve yakın planın kendi ilk adı, birleşik puanda geride kalsa da seçenekler arasındadır', () => {
+    const got = name(sure, { p: prob({ nar: 0.3, elma: 0.22, pilav: 0.22, 'kuru-fasulye': 0.22 }), c: near({ nar: 0, elma: 0.1, pilav: 0.1, 'kuru-fasulye': 0.1, enginar: 0.2 }) })[1];
+    expect(got.choices).toHaveLength(4);
+    expect(got.choices).toEqual(expect.arrayContaining(['nar', 'enginar']));
+  });
+  it('sık karıştırılan yemeği emin görünse de sorar', () => {
+    expect(name(sure, { p: prob({ 'mevsim-salata': 0.97 }), c: near({ 'mevsim-salata': 0.2 }) }).find((p) => p.x === 0.1)?.choices?.[0]).toBe('mevsim-salata');
+  });
+  it('aynı görünen yemeklerin payı toplanır, ikisi birden sunulur', () => {
+    const got = name(sure, { p: prob({ 'kuru-fasulye': 0.45, 'etli-kuru-fasulye': 0.45 }), c: near({ 'kuru-fasulye': 0.15, 'etli-kuru-fasulye': 0.15 }) })[1];
+    expect(got).toMatchObject({ id: 'kuru-fasulye', twins: ['etli-kuru-fasulye'] });
+    expect(got.choices).toBeUndefined();
+  });
+  it('yakın plan çıkarılamadıysa ayırıcının kararı kalır', () => {
+    expect(name(sure, { p: prob({ elma: 0.5 }), c: null }).find((p) => p.x === 0.1)).toEqual(part(0.1));
+  });
+  it('bölgelerin olasılığını pickParts verir', () => {
+    const probs: Float32Array[] = [];
+    pickParts(scene([{ box: LEFT, names: { pilav: 0.9 } }, { box: RIGHT, names: { cacik: 0.95 } }]), all, [], probs);
+    expect(probs.map((p) => [p.length, p.indexOf(Math.max(...p))])).toEqual([[ids.length, 3], [ids.length, 0]]);
   });
 });
 

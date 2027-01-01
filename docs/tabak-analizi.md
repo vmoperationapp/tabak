@@ -1,6 +1,45 @@
 # Tabaktaki yiyecekleri kendiliğinden ayırma
 
-Son güncelleme: 2026-12-26 (sürüm 1.6.0). Soru: telefonda çalışacak bir yöntem tabaktaki farklı yiyecekleri kendiliğinden bulup sınırını çizebilir mi?
+Son güncelleme: 2027-01-01. Soru: telefonda çalışacak bir yöntem tabaktaki farklı yiyecekleri kendiliğinden bulup sınırını çizebilir mi?
+
+## Ocak 2027: adı iki bilgi birlikte veriyor
+
+Ayırıcı her bölge için bir olasılık, yakın plan da bir benzerlik puanı verir. 30 Aralık'tan beri ayırıcı karar veriyor, yakın plan yalnız sırayı değiştiriyordu. Artık ikisi tek puanda
+birleşiyor (`nameParts`, `src/lib/visionParts.ts`): `20 × benzerlik + 0,7 × ln(olasılık)`. Payı %50'yi geçen ad yazılır, geçmeyen sorulur; ilk üç adın toplam payı %35'in altındaysa bölge
+sorulmaz. Dört seçenekte ayırıcının ilk iki, yakın planın ilk adına da yer ayrılır.
+
+| Set (yiyecek) | Doğru yazılan ad | Yanlış yazılan ad | Soru | Ekranda (ad ya da seçenek) |
+|---|---|---|---|---|
+| **Taze set, 42 fotoğraf (166)** | 62 → **78** [+6 … +25] | 14 → **9** [−11 … 0] | 129 → **96** [−48 … −18] | 134 → 134 [−8 … +7] |
+| Zor set, 81 fotoğraf (157) | 72 → **82** [+3 … +17] | 11 → 8 [−8 … +2] | 146 → **119** [−41 … −14] | 140 → 136 [−10 … +2] |
+| Kör set, 28 fotoğraf (88) | 47 → 49 [−4 … +8] | 17 → 17 [−5 … +5] | 73 → **59** [−23 … −6] | 78 → 76 [−8 … +4] |
+| Geliştirme seti, 24 fotoğraf (80) | 45 → 49 [0 … +9] | 10 → 8 [−8 … +4] | 66 → 59 [−15 … +1] | 75 → **69** [−10 … −2] |
+| **Toplam (491)** | 226 → **258** | 52 → **42** | 414 → **333** | 427 → 415 |
+
+Soldaki sayı yayındaki kural ve `tabak-labels-3`, sağdaki yeni kural ve `tabak-labels-4`. Köşeli ayraç, farkın fotoğraflar yeniden örneklenerek bulunan %95 aralığıdır.
+
+**Dürüst okuma**
+
+- Kazanç daha çok adı doğru yazmak ve daha az sormaktır; **bulunan yiyecek sayısı artmadı**, üç eski sette biraz azaldı.
+- Ayarlar, eğitimde kullanılmamış 2.687 etiketli fotoğraf ve geliştirme setiyle seçildi. Ondan önce bir kez kör ve zor setin toplamına bakılarak başka bir ayar denenmişti; büyük geliştirme verisinde
+  yanlışı 146'dan 233'e çıkardığı görülünce bırakıldı. Kör ve zor set bu yüzden bağımsız kanıt sayılmaz.
+- Taze set (`scripts/ml/plate-fresh-set.json`) model çalıştırılmadan etiketlendi. Bu kural için kabul şartı ölçümden önce yazıldı. Set daha önce bir kez etiket dosyalarını karşılaştırmak için
+  kullanılmıştı; ölçümden sonra seçeneklerin sırası geliştirme setine bakılarak değişti (taze sette ekranda 131 → 134; yazılan adlar aynı). **Bundan sonraki iddia yeni fotoğraf ister.**
+- Büyük geliştirme verisinde yeni kural eskisinden iyi değil (doğru 1.557 → 1.650, yanlış 146 → 191). O fotoğraflar ayırıcının eğitimiyle aynı kaynaklardan geldiği için ayırıcı orada zaten
+  güçlü; kazanç yabancı fotoğraflarda çıkıyor.
+
+Bu turda denenip **alınmayanlar**:
+
+| Deneme | Sonuç |
+|---|---|
+| Görsel modeli 143.513 yiyecek parçasıyla yeniden eğitmek (LoRA, 3.000 adım, 30 dk, yerel ekran kartı) | Eğitime benzeyen görülmemiş parçada 81,6 → %86,0; ama üç tabak setinde ilk ad 258 → 255 / 328. 97 MB'ı yeniden indirtmeye değmez |
+| Etiketleri ve birleşimi gerçek bölgelerle eğitmek | Parçada %60 → %84; tabaklarda 250–258 / 328, kazanç yok |
+| Yazılan ada ayrı bir güven hesabı (lojistik, 9 girdi) | Düz puandan iyi değil (AUC 0,778 / 0,799) |
+| Yalnız etiketleri değiştirmek (`tabak-labels-4`) | Tek yemekte belirgin kazanç ([kendi-model.md](kendi-model.md)), tabakta ilk ad 116 → 113 / 166 |
+
+Yeniden ölçme: `node scripts/ml/tray-audit.mjs dev|blind|hard|fresh <fotoğraf klasörü>` (ikinci kez `--score` eklenince fotoğraflar yeniden okunmaz).
+
+## 1.6.0'daki sonuç
 
 **Kısa sonuç:** 1.6.0'da pencere taramasının yerini, kendi eğittiğimiz küçük bir **segmentasyon** ağı aldı (19 MB, SigLIP 2'nin üstünde). Yiyeceğin çevresini
 çiziyor; emin olduğu yiyeceğin adını yazıyor, emin olmadığında "Bu hangisi olabilir?" diye en çok üç ad soruyor.

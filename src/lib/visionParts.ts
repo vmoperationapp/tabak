@@ -22,6 +22,15 @@ const MIN_CHOICES = 0.35;
 const MAX_OVERLAP = 0.5;
 const CHOICES = 3;
 export const MAX_PARTS = 8;
+/**
+ * Bölgenin adı iki bilgiden çıkar: ayırıcının olasılığı p ve yakın planın etiketlere benzerliği s. Puan NEAR·s + SPLIT·ln p, payı softmax'tır.
+ * NAMED'i geçen ad sorulmadan yazılır; ilk üç adın payı ASKED'in altındaysa bölge sorulmaz. Seçimi ve ölçümü: docs/tabak-analizi.md
+ */
+const SPLIT = 0.7;
+const NEAR = 20;
+const NAMED = 0.5;
+const ASKED = 0.35;
+const NEAR_CHOICES = 4;
 
 export interface Part {
   /** En olası yemek */
@@ -35,7 +44,6 @@ export interface Part {
   y: number;
   /** Yiyeceğin çevresi: 1000×1000 birimlik SVG yolu */
   outline?: string;
-  closeUp?: string[];
 }
 
 /** Sorulan yiyeceğin seçenekleri: tabakta başka bir yerde zaten adıyla bulunan yemek yeniden sorulmaz (hepsi öyleyse hepsi kalır) */
@@ -57,39 +65,56 @@ export function openChoices(part: Part, parts: Part[]): string[] {
   return options.sort((a,b) => Number(earlier.has(a)) - Number(earlier.has(b)));
 }
 
-// Keep the region model's leading option when the close-up is ambiguous.
-// Similarity scores are not probabilities. Never promote a question to a confirmed food.
-export function refinePart(part: Part, ranked: { id: string; score: number }[]): Part {
-  const [best, next] = ranked;
-  if (!best || best.score < 0.10) return part;
-  const clear = next && best.score - next.score > 0.025;
-  if (!part.choices) {
-    if (!clear || best.id === part.id || part.twins?.includes(best.id)) return part;
-    return { ...part, choices: [part.id, best.id, ...(part.twins ?? [])], closeUp: [best.id] };
-  }
-  const nearby = ranked.slice(0, 2).filter(g => best.score - g.score <= 0.02).map(g => g.id);
-  const order = clear || part.choices.includes(best.id)
-    ? [best.id, ...part.choices, ...nearby]
-    : [part.id, ...nearby, ...part.choices];
-  const choices = [...new Set(order)].slice(0, 4);
-  return { ...part, id: choices[0], choices, closeUp: nearby };
+/**
+ * Ayırıcının kararını yakın planla birleştirir. `probs`: pickParts'ın verdiği ad olasılıkları; `near`: bölgenin yakın planının her etikete benzerliği
+ * (çıkarılamadıysa null, o bölgede ayırıcının kararı kalır). Ayırıcının bilmediği yeni yemekler (`ids`in sonu) yalnız yakın plandan gelir.
+ */
+export function nameParts(parts: Part[], probs: Float32Array[], near: (Float32Array | null)[], ids: string[]): Part[] {
+  const { twins, main } = twinGroups(ids);
+  const seen = parts.map((part, i) => {
+    const s = near[i];
+    if (!s) return { part, share: null, order: [], own: [], top: 0 };
+    const z = ids.map((_, l) => NEAR * s[l] + SPLIT * Math.log((probs[i][l] ?? 0) + 1e-3));
+    const max = Math.max(...z);
+    const e = z.map((v) => Math.exp(v - max));
+    const all = e.reduce((a, v) => a + v, 0);
+    const share = new Float64Array(ids.length);
+    e.forEach((v, l) => (share[main[l]] += v / all));
+    const order = [...share.keys()].sort((a, b) => share[b] - share[a]);
+    // İki bilginin kendi ilk adları: birleşik puanda geride kalsalar da seçeneklerde yer bulur
+    const alone = new Float64Array(ids.length);
+    probs[i].forEach((p, l) => (alone[main[l]] += p));
+    const [first, second] = [...alone.keys()].sort((a, b) => alone[b] - alone[a]);
+    const own = [first, main[s.indexOf(Math.max(...s))], second];
+    return { part, share, order, own, top: share[order[0]] };
+  });
+  seen.sort((a, b) => b.top - a.top);
+
+  const named = new Set<number>();
+  const sure = seen.map(({ share, order: [l] }) => {
+    if (!share || share[l] < NAMED || ASK_ONLY.has(ids[l]) || named.has(l)) return false;
+    named.add(l);
+    return true;
+  });
+  const out = seen.map(({ part, share, order, own }, i) => {
+    if (!share) return { part, vague: false };
+    const { x, y, outline } = part;
+    const [l] = order;
+    if (sure[i]) return { part: { id: ids[l], ...(twins[l].length ? { twins: twins[l] } : {}), x, y, outline }, vague: false };
+    // Adı başka yerde yazılan yemek yeniden sorulmaz; yerine sıradaki gelir
+    const choices = [...new Set([...order.slice(0, 2), ...own, ...order])].filter((k) => !named.has(k) && main[k] === k).slice(0, NEAR_CHOICES).map((k) => ids[k]);
+    return { part: { id: choices[0], choices, x, y, outline }, vague: order.slice(0, 3).reduce((a, k) => a + share[k], 0) < ASKED };
+  });
+  // Ekran bölgeleri ancak en az iki tane varsa gösterir: eleme, bulunanları da gizlemesin
+  const clear = out.filter((o) => !o.vague);
+  return (clear.length > 1 ? clear : out).map((o) => o.part);
 }
 
-// When the two passes agree on a drink or soup, put the close-up's
-// matching options first. Leave other choices available for correction.
-export function contextualParts(parts: Part[], foods: ReadonlyMap<string, { category: string }>): Part[] {
-  const local = parts.filter(p => !/^(us|dy)-/.test(p.id)).length >= 3;
-  return parts.map(p => {
-    if (!p.choices || !p.closeUp) return p;
-    const group = foods.get(p.id)?.category;
-    if (group !== 'icecek' && group !== 'corba') return p;
-    const same = (id: string) => foods.get(id)?.category === group;
-    const matches = p.closeUp.filter(same);
-    if (!matches.length) return p;
-    if (local) matches.sort((a,b) => Number(/^(us|dy)-/.test(a)) - Number(/^(us|dy)-/.test(b)));
-    const choices = [...new Set([...matches, ...p.choices.filter(same), ...p.choices])].slice(0, 3);
-    return { ...p, id: choices[0], choices };
-  });
+/** Fotoğrafta aynı görünen yemeklerin olasılığı bölünmesin: hepsi listede önce gelenin (`main`) hesabına yazılır */
+function twinGroups(ids: string[]) {
+  const at = new Map(ids.map((id, i) => [id, i]));
+  const twins = ids.map((id) => twinsOf(id).filter((x) => at.has(x)));
+  return { twins, main: twins.map((g, i) => Math.min(i, ...g.map((id) => at.get(id)!))) };
 }
 
 export interface Regions {
@@ -102,14 +127,11 @@ export interface Regions {
 }
 
 /** `labels` ayırıcının bildiğinden uzun olabilir: sonradan eklenen yemekler listenin sonundadır (VISION_LABELS_ADDED) */
-export function pickParts({ obj, mask, prob }: Regions, labels: string[], masks?: Float32Array[]): Part[] {
+export function pickParts({ obj, mask, prob }: Regions, labels: string[], masks?: Float32Array[], probs?: Float32Array[]): Part[] {
   const L = prob.length / QUERIES;
   const ids = labels.slice(0, L);
   const AREA = MASK * MASK;
-  // Aynı görünen yemeklerin olasılığı bölünmesin: hepsi listede önce gelenin hesabına yazılır
-  const at = new Map(ids.map((id, i) => [id, i]));
-  const twins = ids.map((id) => twinsOf(id).filter((x) => at.has(x)));
-  const main = twins.map((g, i) => Math.min(i, ...g.map((id) => at.get(id)!)));
+  const { twins, main } = twinGroups(ids);
 
   const seen: { q: number; top: number[]; p: number[] }[] = [];
   for (let q = 0; q < QUERIES; q++) {
@@ -135,6 +157,7 @@ export function pickParts({ obj, mask, prob }: Regions, labels: string[], masks?
     used.push({ q, top: top[0] });
     const same = twins[top[0]];
     masks?.push(mine.slice());
+    probs?.push(prob.slice(q * L, (q + 1) * L));
     out.push({
       id: ids[top[0]],
       ...(sure && same.length ? { twins: same } : {}),

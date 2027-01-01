@@ -23,8 +23,8 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
 - **Hatırlatıcılar:** öğün ve su saatleri telefonun takvimine eklenir; telefon uygulamasında bildirim olarak gelir.
 - **Dil ve tema:** Türkçe ve İngilizce; açık, koyu veya cihaz ayarı.
 - **Fotoğraf:** kamera veya galeri; fotoğraf cihazda 1024 px'e küçültülür ve öğünle saklanır.
-- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model 272 yemek arasından önerir (doğru yemek Türk mutfağı
-  fotoğraflarının %97'sinde, ABD ve dünya mutfağının %98'inde önerilerin içinde; bağımsız Türk yemeği setinde %89–95). Çok yiyecekli tabakta yiyeceklerin çevresini çizer: 88 yiyeceklik sınamada 47'sinin adını yazdı (19 yanlışla), sorduğu seçeneklerle birlikte 68'ini (%77) buldu; kalanlara dokunulur ([docs/tabak-analizi.md](docs/tabak-analizi.md)). Gram fotoğraftan tahmin edilmez; tipik porsiyon olası kalori aralığıyla gelir, “Az, Orta, Bol” ile düzeltilir,
+- **Fotoğraftan öneri (deneysel, isteğe bağlı):** cihazda çalışan görsel model 274 yemek arasından önerir (doğru yemek Türk mutfağı
+  fotoğraflarının %97'sinde, ABD ve dünya mutfağının %98'inde önerilerin içinde; bağımsız Türk yemeği setinde %89–95). Çok yiyecekli tabakta yiyeceklerin çevresini çizer: 42 Türk tabağındaki 166 yiyecekten 78'inin adını yazdı (9 yanlışla), sorduğu seçeneklerle birlikte 134'ünü (%81) buldu; kalanlara dokunulur ([docs/tabak-analizi.md](docs/tabak-analizi.md)). Gram fotoğraftan tahmin edilmez; tipik porsiyon olası kalori aralığıyla gelir, “Az, Orta, Bol” ile düzeltilir,
   kullanıcı düzeltir. Ayrıntı: [docs/kendi-model.md](docs/kendi-model.md).
 - **Besin etiketi okuma (deneysel, isteğe bağlı):** cihazda çalışır; gerçek ambalaj fotoğraflarının yaklaşık üçte ikisini tam okur
   ([docs/etiket-okuma.md](docs/etiket-okuma.md)). Emin olunamayan sonuç forma yazılmaz, ikinci fotoğraf istenir.

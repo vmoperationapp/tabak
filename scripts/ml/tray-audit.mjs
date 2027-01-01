@@ -1,14 +1,15 @@
 // Local-only evaluation. From the project root run node scripts/ml/tray-audit.mjs hard <folder>
 // Results are written under .vitest, never to the release bundle.
 // --score reuses cached crops; --labels <file> scores the same crops with another label file, --list prints each miss.
+// named: foods named without asking; shown: named or among the choices; namedWrong: names written for nothing on the plate.
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { Embedder, openSession, loadRGBA, PREP } from './head-lib.mjs';
 import { toSiglipCHW } from '../../src/lib/resize.ts';
-import { pickParts, refinePart, contextualParts, openChoices } from '../../src/lib/visionParts.ts';
-import { decodeLabels, rankLabels } from '../../src/lib/visionScore.ts';
+import { pickParts, nameParts, openChoices } from '../../src/lib/visionParts.ts';
+import { decodeLabels, labelScores } from '../../src/lib/visionScore.ts';
 import { isolateFood } from '../../src/lib/visionCrop.ts';
-import { CATALOG_BY_ID } from '../../src/data/catalog.ts';
+import { twinsOf } from '../../src/data/visionTwins.ts';
 import { scoreOne } from '../../dev/ai-lab/score.ts';
 
 const [set, dir] = process.argv.slice(2);
@@ -34,12 +35,12 @@ if (flag !== '--score') {
     const img = await loadRGBA(join(dir, file));
     const out = await e.session.run({ pixel_values: new e.ort.Tensor('float32', toSiglipCHW(PREP.aa(img),224), [1,3,224,224]) });
     const {obj,mask,prob} = await s.session.run({tokens:new e.ort.Tensor('float32',out.last_hidden_state.data,[196,768])});
-    const masks = [];
-    const parts = pickParts({obj:obj.data,mask:mask.data,prob:prob.data},splitterIds,masks);
+    const masks = [], probs = [];
+    const parts = pickParts({obj:obj.data,mask:mask.data,prob:prob.data},splitterIds,masks,probs);
     const row = {file, parts:[], whole:pack(out.pooler_output.data)};
     for (const [i, part] of parts.entries()) {
       const crop = isolateFood(img.data,img.width,img.height,masks,i);
-      row.parts.push({part:{...part,outline:undefined},emb:pack(await e.embed(crop))});
+      row.parts.push({part:{...part,outline:undefined},emb:pack(await e.embed(crop)),prob:pack(probs[i])});
     }
     rows.push(row);
     fs.writeFileSync(cache, JSON.stringify(rows));
@@ -47,14 +48,16 @@ if (flag !== '--score') {
 }
 if (rows.length !== files.length || new Set(rows.map(r=>r.file)).size !== files.length ||
     rows.some(r=>!files.includes(r.file))) throw Error('Incomplete or stale cache');
+if (rows.some(r=>r.parts.some(p=>!p.prob))) throw Error('Cache has no splitter probabilities; run without --score');
 const scoring = decodeLabels(read(labelFile));
-for (const row of rows) for (const r of row.parts) r.scores = rankLabels(unpack(r.emb),scoring,6,.04,.07);
+const kin = ids => new Set(ids.flatMap(id=>[id,...twinsOf(id)]));
 for (const mode of ['regions','crops']) {
-  let hit=0, want=0, extra=0, guessed=0, duplicate=0, fallback=0;
+  let hit=0, want=0, extra=0, guessed=0, duplicate=0, fallback=0, named=0, shown=0, namedWrong=0, questions=0;
   for (const row of rows) {
     const t = truth[row.file];
     const parts = mode==='regions' ? row.parts.map(r=>r.part) :
-      contextualParts(row.parts.map(r=>refinePart(r.part,r.scores.slice(0,2))),CATALOG_BY_ID);
+      row.parts.length < 2 ? row.parts.map(r=>r.part) :
+      nameParts(row.parts.map(r=>r.part),row.parts.map(r=>unpack(r.prob)),row.parts.map(r=>labelScores(unpack(r.emb),scoring)),scoring.map(l=>l.id));
     // Evaluate region labels alone, including single detections. No whole-image guesses.
     if (parts.length < 2) fallback++;
     const ids = parts.map(p=>p.choices ? openChoices(p,parts)[0] : p.id).filter(Boolean);
@@ -62,8 +65,12 @@ for (const mode of ['regions','crops']) {
       ids.map(id=>({id,name:'',g:0,kcal:0})));
     hit+=score.hit; want+=score.want; extra+=score.wrong; guessed+=ids.length;
     duplicate+=ids.length-new Set(ids).size;
+    const foods = t.yiyecekler.map(f=>kin([f.id,...(f.kabul??[])])), fine = new Set([...foods.flatMap(s=>[...s]),...kin(t.belirsiz??[])]);
+    const sure = parts.filter(p=>!p.choices).map(p=>p.id), asked = parts.filter(p=>p.choices).flatMap(p=>openChoices(p,parts));
+    named+=foods.filter(s=>sure.some(id=>s.has(id))).length; shown+=foods.filter(s=>[...sure,...asked].some(id=>s.has(id))).length;
+    namedWrong+=sure.filter(id=>!fine.has(id)).length; questions+=parts.length-sure.length;
     if (mode==='crops' && process.argv.includes('--list')) console.log(row.file, 'truth:', t.yiyecekler.map(f=>f.id).join(','), '| shown:', ids.join(','), `| ${score.hit}/${score.want}`);
   }
   console.log({set,mode,files:files.length,missing:Object.keys(truth).length-files.length,
-    hit,want,guessed,extra,duplicate,fallback});
+    hit,want,guessed,extra,duplicate,fallback,named,shown,namedWrong,questions});
 }

@@ -32,7 +32,8 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 ## Ad ve adres (1.8.0, `docs/yemilo-gecisi.md`)
 
 - Yeni adres Cloudflare'de durağan dosya (`wrangler.jsonc`, `site/`, `npm run deploy:site`), yalnız `/yemilo` yolu. Zift Base'in ana sayfasına (`ziftbase` Pages) ve aynı Cloudflare
-  hesabındaki öteki projelere DOKUNMA. Eski adres (GitHub Pages, `/tabak/`) kayıtlar taşınana kadar açık kalır: `main`e gönderim onu günceller; kapatma, yönlendirme koyma.
+  hesabındaki öteki projelere DOKUNMA. Eski adres (GitHub Pages, `/tabak/`) kayıtlar taşınana kadar açık kalır; kapatma, yönlendirme koyma.
+  **`main`e gönderim İKİ canlı adresi de kendiliğinden günceller** (`.github/workflows/`: önce Pages, sonra `yemilo-cloudflare.yml`); kullanıcı onayı olmadan `main`e gönderme.
 - Kayıtlar adrese bağlıdır. Taşıma `src/lib/move.ts`, `src/lib/site.ts`, `#/tasi` (`src/screens/Move.tsx`): eskisi silinmez, birleştirilir, her satır yeniden okunup karşılaştırılır. Taşınan satırların özeti
   `movedIn`/`movedOut` ayarlarında durur (burada silinen geri gelmesin); profiller farklıysa sorulur. İki sürüm birbiriyle konuşur: ileti biçimini 1.8.0 ile uyumlu tut.
 - İçeride `tabak` kalan adlar (veritabanı, `tabak-*` anahtar ve önbellekler, `tabak-yedek` biçimi, .ics kimlikleri, depo adı) bilerek duruyor; DEĞİŞTİRME, kayıtlar ve eski yedekler açılmaz.
@@ -160,7 +161,8 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   modeliyle anlamlıdır ve eski dosya service worker önbelleğinde kalabilir.
 - Sonuç (uygulama içi, gösterilen 4 öneride): Türk 102/105, ABD 59/59, dünya 159/163, yeni Türk yemekleri 52/53; dokunarak 69/80. Telefonda süre
   ÖLÇÜLMEDİ; Chromium'un işlemci yavaşlatması worker'ı etkilemez, onunla telefon hızı iddiasında bulunma.
-- Aday 272: 135 katalog + 73 ABD (`us-`) + 64 dünya mutfağı (`dy-`). Metin gömmeleri (`npm run vision:embeddings` → `scripts/ml/text-labels.json`; Python ve
+- Aday 274: 137 katalog + 73 ABD (`us-`) + 64 dünya mutfağı (`dy-`). Dosya `tabak-labels-4.json`; sonradan eklenen adlar (`VISION_LABELS_ADDED`) hep SONDADIR, çünkü ayırıcı ilk 272 adın
+  sırasıyla eğitildi. Son adım `scripts/ml/joint-train.py` (Commons + TurkishFoods-25 birlikte, `tabak-labels-2`den başlar). Metin gömmeleri (`npm run vision:embeddings` → `scripts/ml/text-labels.json`; Python ve
   torch ister) 1.152 Commons fotoğrafıyla düzeltildi (`scripts/ml/head-train.py`, rapor `docs/kendi-model.md`). Eğitim üç aşamalıdır: ilk Türk ve ABD, sonra
   yeni Türk (çarpan 0,95), en son dünya (0,9); birlikte eğitilince Türk yemekleri geriliyor. Ekranda 4 öneri var (`TOP_K`). Elle değiştirme. Etiket
   tanımları `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`. Katalog veya etiket değişirse önce metin gömmeleri, sonra başlık
@@ -168,9 +170,9 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 - Fotoğrafta ayırt edilemeyen yemekler (`src/data/visionTwins.ts`) tek öneride çıkar, türünü kullanıcı seçer.
 - `scripts/eval-set.json` ve sınama fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
 - Tabak: `src/lib/visionParts.ts` + `public/models/tabak-ayir-1.onnx` (19 MB, kendi eğittiğimiz segmentasyon ağı, SigLIP 2'nin 196 parçasını okur; eğitim
-  `scripts/ml/ayir/`). Emin olunan ad yazılır (`SURE = 0.85`), ötekiler en çok üç seçenekle sorulur; `ASK_ONLY` adları hep sorulur. Uygulama içinde 88 yiyecekte
-  47 ad (+19 yanlış), seçeneklerle 68; zor sette 160'ta 67 (+10), ekranda 144. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
-- `plate-blind-set.json` ve `plate-hard-set.json` artık birkaç kez ölçüldü; sonraki iddia için YENİ fotoğraf seti kur. Bunlarla ayar YAPILMAZ. Etiketler değişirse ayırıcı
+  `scripts/ml/ayir/`). Her bölgeye bir de yakından bakılır; adı ikisinin ortak puanı verir (`nameParts`): emin olunan yazılır, öteki dört seçenekle sorulur,
+  `ASK_ONLY` adları hep sorulur. Taze sette 166 yiyecekte 78 ad (+9 yanlış), 96 soru, ekranda 134; ölçüm `scripts/ml/tray-audit.mjs`, sonuçlar `docs/tabak-analizi.md`. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
+- `plate-blind-set.json`, `plate-hard-set.json` ve `plate-fresh-set.json` artık birkaç kez ölçüldü; sonraki iddia için YENİ fotoğraf seti kur. Bunlarla ayar YAPILMAZ. Etiketler değişirse ayırıcı
   da yeniden dışa aktarılır (içinde etiket vektörleri var) ve dosya numarası artar.
 - Denenip eklenmeyenler: SlimSAM, Grounding DINO, OWLv2, Qwen3-VL, RF-DETR-seg (`docs/tabak-analizi.md`); Whisper, Moonshine-tr (`docs/konusma.md`); CalorieK, calorie-lens ve
   Nutrition5k ile gram/kalori (`docs/porsiyon.md`, `docs/nutrition5k.md`).
