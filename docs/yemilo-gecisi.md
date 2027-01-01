@@ -96,6 +96,8 @@ Testleri o adrese ya da canlıya karşı koşmak için:
 $env:YEMILO_URL = 'https://ziftbase.com/yemilo/'; npx playwright test
 ```
 
+Canlı taşıma testleri iki siteyi birlikte açar: eski adres de (`main`e gönderim, yaklaşık 10 dakika) aynı sürüme gelmeden koşulursa kalır. Önce `main`i gönder.
+
 Yayın bitince bu bilgisayardaki Cloudflare girişini kapat (sonraki yayında yeniden giriş istenir):
 
 ```powershell

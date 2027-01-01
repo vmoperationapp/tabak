@@ -79,8 +79,8 @@ yaptı. Dışarıdan kod alınmadı.
 | Kayıt taşıma ve yedek | ✅ Tamam | Farklı profilde hangisinin kalacağı sorulur; burada silinen geri gelmez; fotoğraflar parça parça; sorunlu kaydın adı yazılır | `duzeltme-kayit`, `move`; 1.8.0 ile yeni sürüm arasında 99 öğün iki yönde aynı geldi | Gerçek telefonda denenmedi; 150 MB üstü fotoğraf yalnız sahte boyutla |
 | Yazarak ekleme, arama, barkod | ✅ Tamam | Sonradan yazılan miktar, aralık, az/bol, su; 14 günlük yiyecek; elle girilen barkod hatırlanır | `duzeltme-yiyecek` | Virgülsüz "yumurta ekmek" hâlâ yumurtalı ekmek çıkıyor |
 | Yarım öğün ve tarif | ✅ Tamam | Geri tuşu ve kamera düğmesi yarım işi sormadan silmiyor | `duzeltme-ogun`, `duzeltme-altyapi` | — |
-| Güvenlik ve dayanıklılık | ✅ Tamam | İçerik kuralı (CSP), kayıt hatasında uyarı, veritabanı açılmazsa beyaz ekran yerine ileti, ilk açılıştan çevrimdışı çalışma | `duzeltme-altyapi`, `offline` | Başlıkların canlıda geldiği yayından sonra görülür. Dolu depolama gerçek cihazda denenmedi |
-| Yayın adımları | ✅ Tamam | `deploy:site` ve GitHub yayını testler geçmeden başlamıyor | Kirli klasörde durduğu denendi | Baştan sona ilk kez bu sürümle koşacak |
+| Güvenlik ve dayanıklılık | ✅ Tamam | İçerik kuralı (CSP), kayıt hatasında uyarı, veritabanı açılmazsa beyaz ekran yerine ileti, ilk açılıştan çevrimdışı çalışma | `duzeltme-altyapi`, `offline` | Dolu depolama gerçek cihazda denenmedi |
+| Yayın adımları | ✅ Tamam | `deploy:site` ve GitHub yayını testler geçmeden başlamıyor | Kirli klasörde durduğu denendi | 1.9.0'da adımlar elle, yan yana koşuldu; `deploy:site` komutu baştan sona henüz koşmadı |
 
 Son testte bulunan: iPhone motorunda indirme kartı geç çizilip "Profilsiz başla" düğmesini 70 piksel kaydırıyordu; dokunuş boşa gidebiliyordu. Ekran artık kart belli
 olmadan çizilmiyor, testi eski derlemede kaldı, yenisinde geçti.
@@ -90,6 +90,17 @@ Son koşu: 633 birim testi; Chromium 124, WebKit 120 akış testi; görünüm ve
 ve o motorda çalışmayan testler.
 
 Düzeltilmeyenler: çok büyük yazıda makroların ve 320 piksellik telefonda bazı satırların taşması; hedef 3.000 kcal iken otomatik planın ortalama 2.680 kcal çıkması.
+
+**Yayın (2026-12-27, onayla):** ziftbase.com/yemilo ve eski Tabak adresi 1.9.0'da. Canlıda Chromium 114 akış testi ve iki motorda görünüm testi geçti; taşıma iki gerçek site
+arasında Chromium 11, WebKit 13 testle geçti. İçerik kuralı sunucudan geliyor, analiz betiği yok. Zift Base ana sayfası, www, zunocheck.com, mockplacer.com ve
+son-kale.pages.dev yayından önceki kopyalarıyla bire bir aynı.
+
+Canlıda yoğun koşuda WebKit'te iki test kaldı, tek başına tekrarda geçti (etiket dosyası 6/6, görünüm 8/8): 4 MB'lık okuyucu dosyası 7 saniyede inmedi, bir ekranda da fotoğraflar
+inmiş olduğu hâlde çizilmedi. İkincisinin nedeni kanıtlanamadı; olağan yükte 177 açılışın hiçbirinde görülmedi.
+
+**Telefon uygulaması (mağaza için, yayında değil):** iOS derlemesi ve simülatör denemesi geçti. Android denemesinde 12 adımın 6'sı kaldı: betik 1.9.0'ın "Kaydetmeden çıkılsın mı?" sorusunu
+tanımıyordu, uygulama doğru davrandı. Bakarken gerçek bir eksik bulundu: Android'de geri tuşunu karşılayan kod yoktu. `MainActivity.java` düzeltildi (açık pencereyi kapatır, önceki ekrana döner,
+ilk ekranda çıkar), denemeye geri tuşu adımı eklendi. Son deneme (GitHub 52155227421, Android 15 öykünücü): 13/13 adım geçti. Sağlık uygulamasından kilo, izin verilince boş kayıtla denendi; gerçek kilo verisiyle ve gerçek telefonda denenmedi. Bilinen küçük durum: "Vazgeç"ten sonraki 0,1 saniye içinde yeniden çıkılırsa soru kendiliğinden kapanıyor; ekran ve kayıt duruyor.
 
 ## Önceki istek (2026-12-27): 1.8.0, Yemilo
 

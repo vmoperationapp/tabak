@@ -96,7 +96,14 @@ function tapOn(pattern) {
   sh('input', 'tap', String((b[0] + b[2]) >> 1), String((b[1] + b[3]) >> 1));
   return true;
 }
-const go = (hash) => page.evaluate((h) => void (location.hash = h), hash);
+const LEAVE = 'Kaydetmeden çık';
+/** Kaydedilmemiş öğün varken uygulama çıkışı sorar; soru çıkarsa kişi gibi onaylanır */
+async function go(hash) {
+  await page.evaluate((h) => void (location.hash = h), hash);
+  const yes = page.getByRole('button', { name: LEAVE });
+  if (await yes.waitFor({ timeout: 1500 }).then(() => true, () => false)) await yes.click();
+  await page.waitForFunction((h) => location.hash === h && !document.querySelector('dialog[open]'), hash);
+}
 /** Başka uygulama (kamera, dosya seçici, paylaşım) öne geldi mi; geldiyse geri dön */
 async function opens(what, pattern) {
   const a = await until(what, () => (pattern.test(top()) ? top() : ''), 20_000);
@@ -168,6 +175,15 @@ await step('Kamera düğmesi telefonun kamerasını açıyor, çekilen fotoğraf
   await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).waitFor({ timeout: 15_000 });
   return app;
 });
+await step('Geri tuşu kaydedilmemiş öğünü kapatmıyor, soruyor', async () => {
+  sh('input', 'keyevent', '4');
+  await page.getByRole('button', { name: LEAVE }).waitFor({ timeout: 10_000 });
+  sh('input', 'keyevent', '4'); // ikinci basış yalnız soruyu kapatır
+  await page.getByRole('button', { name: LEAVE }).waitFor({ state: 'detached', timeout: 10_000 });
+  await wait(500); // pencerenin kapanış olayı da bitsin; hemen ardından yeni soru açılırsa onu da kapatıyor
+  await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).waitFor();
+  if (!top().includes(PKG)) throw new Error('uygulama kapandı');
+});
 await step('Galeri düğmesi fotoğraf seçiciyi açıyor', async () => {
   await go('#/');
   await go('#/ekle?ogun=ogle');
@@ -222,7 +238,7 @@ await step('Health Connect’ten kilo: izin ekranı açılıyor, izin yoksa veri
   const app = await opens('izin ekranı', /healthconnect|health\.connect|permission/i);
   await wait(1500);
   await back();
-  await page.getByText(/izin verilmedi|bulunamadı|yeni ölçüm/).waitFor();
+  await page.getByText('Sağlık uygulamasına ulaşılamadı. İzni telefonun ayarlarından açın.').waitFor();
   // İzin verilince sorgu çalışmalı; öykünücüde kayıt olmadığı için boş dönmesi beklenir
   sh('pm', 'grant', PKG, 'android.permission.health.READ_WEIGHT');
   await open();
