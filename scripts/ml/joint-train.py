@@ -1,4 +1,4 @@
-"""Etiket vektörlerinin son eğitimi: Commons fotoğrafları + TurkishFoods-25 birlikte (public/models/tabak-labels-4.json).
+"""Etiket vektörlerinin son eğitimi: Commons fotoğrafları + TurkishFoods-25 birlikte (public/models/tabak-labels-5.json içindeki `labels`).
 
 Neden: ayrı eğitilen önceki sürüm (fit-candidate.py, tabak-labels-3) 21 yemeği iyileştirirken benzerlerini bozmuştu
 (mercimek köftesi, kıymalı pide, imam bayıldı, künefe, su böreği ve dünya yemekleri). Burada iki veri aynı anda görülür, başlangıç
@@ -10,7 +10,8 @@ Girdiler depo dışındadır (fotoğraf ve gömmeler depoya girmez):
   --commons  head-embed.mjs çıktısı: train.bin(.json), neg-train.bin(.json), sınama için holdout / neg-test / eval-wasm
   --tf       turkish-foods.py çıktısından gömmeler: train.npz, eval.npz, test.npz (x: [n, 768], y: sınıf adı)
 Kullanım:
-  python scripts/ml/joint-train.py egit  --commons K --tf T [--cikti public/models/tabak-labels-4.json]
+  python scripts/ml/joint-train.py egit  --commons K --tf T [--cikti .vitest/etiketler.json]
+      (uygulama dosyasında yakın plan vektörleri de var: ardından ETIKET=.vitest/etiketler.json ile ayir/yakin.py yaz)
   python scripts/ml/joint-train.py olc   --commons K --tf T --etiket A.json [B.json ...]     # sınama fotoğraflarında, eğitimsiz
 """
 import argparse, base64, json, sys
@@ -70,7 +71,7 @@ def train(a):
         l = ((torch.logsumexp(L, 1) - torch.logsumexp(L[:, :-1] + M, 1)) * w).sum() + NEG * (torch.logsumexp(LN, 1) - LN[:, -1]).mean() + LAM * (D ** 2).sum(); l.backward(); return l
     opt.step(loss); W = W0.index_add(0, fr, D).detach().cpu().numpy()
     out = {**{k: v for k, v in text.items() if k not in ('labels', 'prompts')}, 'prompts': 'scripts/ml/joint-train.py', 'labels': [{'id': k, 'emb': base64.b64encode(W[i].astype('<f4').tobytes()).decode()} for i, k in enumerate(ids)]}
-    Path(a.cikti).write_text(json.dumps(out, separators=(',', ':')), encoding='utf8'); print(a.cikti, len(ids), 'etiket,', int(free.sum()), 'vektör değişti')
+    Path(a.cikti).parent.mkdir(parents=True, exist_ok=True); Path(a.cikti).write_text(json.dumps(out, separators=(',', ':')), encoding='utf8'); print(a.cikti, len(ids), 'etiket,', int(free.sum()), 'vektör değişti')
 
 
 def measure(a):
@@ -92,4 +93,4 @@ def measure(a):
 
 
 p = argparse.ArgumentParser(); p.add_argument('kip', choices=['egit', 'olc']); p.add_argument('--commons', type=Path, required=True); p.add_argument('--tf', type=Path, required=True); p.add_argument('--etiket', nargs='+', default=[])
-p.add_argument('--cikti', default=str(R / 'public/models/tabak-labels-4.json')); a = p.parse_args(); (train if a.kip == 'egit' else measure)(a)
+p.add_argument('--cikti', default=str(R / '.vitest/etiketler.json')); a = p.parse_args(); (train if a.kip == 'egit' else measure)(a)

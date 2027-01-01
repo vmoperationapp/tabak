@@ -4,7 +4,7 @@
 import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
 import { INPUT_SIZE, LABELS_CACHE, LABELS_FILE, MIN_BEST, MIN_SCORE, RUNTIME, RUNTIME_CACHE, TOP_K, VISION_MODEL } from '../lib/visionConfig';
 import { keepOffline, loadModel, loadRuntime, loadSplitter, missingVision, readBytes } from '../lib/visionDownload';
-import { decodeLabels, labelScores, rankLabels, type LabelVector } from '../lib/visionScore';
+import { decodeLabels, decodeNear, labelScores, rankRequest, type LabelVector } from '../lib/visionScore';
 import { isolateFood } from '../lib/visionCrop';
 import { nameParts, pickParts, type Part } from '../lib/visionParts';
 import { resizeBicubicRGB, toSiglipCHW } from '../lib/resize';
@@ -14,6 +14,8 @@ type InMsg = { type: 'init'; base: string } | { type: 'classify'; id: number; pi
 let ready: Promise<void> | null = null;
 let model: InferenceSession;
 let labels: LabelVector[];
+/** Dokunulan yerin (yakın plan) etiketleri: `labels` ile aynı yemekler, ardından uygulamada adı olmayan yiyecekler */
+let near: LabelVector[];
 /** Tabaktaki yiyecekleri ayıran ek model; indirilemezse öneriler onsuz çalışır */
 let splitter: InferenceSession | null = null;
 
@@ -42,7 +44,9 @@ function init(base: string) {
       loadRuntime(ort, (n) => report('runtime', RUNTIME.download - n)),
       loadModel(`${base}models/${VISION_MODEL.dir}/`, (loaded, bytes) => report('model', bytes - loaded)),
     ]);
-    labels = decodeLabels(JSON.parse(new TextDecoder().decode(labelBytes)));
+    const file = JSON.parse(new TextDecoder().decode(labelBytes));
+    labels = decodeLabels(file);
+    near = decodeNear(file);
     env.wasm.wasmBinary = runtime;
     model = await session(modelBytes);
     splitter = await loadSplitter(`${base}models/${VISION_MODEL.splitter}`, (n) => report('splitter', VISION_MODEL.splitterBytes - n))
@@ -52,7 +56,7 @@ function init(base: string) {
     env.wasm.wasmBinary = undefined;
     post({ type: 'ready', ms: Math.round(performance.now() - t0) });
     void keepOffline(RUNTIME_CACHE, [`${ort}ort-wasm-simd-threaded.mjs`, `${ort}ort-wasm-simd-threaded.wasm`, self.location.href])
-      .then(() => keepOffline(LABELS_CACHE, [labelsUrl]))
+      .then(() => keepOffline(LABELS_CACHE, [labelsUrl], '/tabak-labels-'))
       .catch(() => undefined);
   })();
   ready.catch((e) => {
@@ -70,19 +74,19 @@ async function findParts(tokens: Float32Array, masks: Float32Array[], probs: Flo
 
 /** Her bölgeye bir kez de yakından bakılır; ad iki bilgiden birlikte çıkar (nameParts) */
 async function reviewParts(parts: Part[], masks: Float32Array[], probs: Float32Array[], pixels: Uint8ClampedArray, width: number, height: number): Promise<Part[]> {
-  const near: (Float32Array | null)[] = [];
+  const crops: (Float32Array | null)[] = [];
   // Keep only one crop and inference in memory. Failure of one region must not skip the rest.
   for (const i of parts.keys()) {
     try {
       const crop = isolateFood(pixels, width, height, masks, i);
       const rgb = resizeBicubicRGB(crop.data, crop.width, crop.height, INPUT_SIZE, INPUT_SIZE);
       const out = await model.run({ pixel_values: new Tensor('float32', toSiglipCHW(rgb, INPUT_SIZE), [1, 3, INPUT_SIZE, INPUT_SIZE]) });
-      near.push(labelScores(out.pooler_output.data as Float32Array, labels));
+      crops.push(labelScores(out.pooler_output.data as Float32Array, labels));
     } catch {
-      near.push(null);
+      crops.push(null);
     }
   }
-  return nameParts(parts, probs, near, labels.map((l) => l.id));
+  return nameParts(parts, probs, crops, labels.map((l) => l.id));
 }
 
 self.onmessage = async (ev: MessageEvent<InMsg>) => {
@@ -100,7 +104,9 @@ self.onmessage = async (ev: MessageEvent<InMsg>) => {
       // korunmadan 224×224'e antialias bicubic küçültme, ardından (x/255 − 0,5) / 0,5.
       const rgb = resizeBicubicRGB(new Uint8ClampedArray(msg.pixels), msg.width, msg.height, INPUT_SIZE, INPUT_SIZE);
       const out = await model.run({ pixel_values: new Tensor('float32', toSiglipCHW(rgb, INPUT_SIZE), [1, 3, INPUT_SIZE, INPUT_SIZE]) });
-      const guesses = rankLabels(out.pooler_output.data as Float32Array, labels, TOP_K, MIN_SCORE, MIN_BEST);
+      const image = out.pooler_output.data as Float32Array;
+      // parts yalnız dokunulan yer sorulurken istenmez (src/lib/vision.ts)
+      const guesses = rankRequest(!msg.parts, image, labels, near, TOP_K, MIN_SCORE, MIN_BEST);
       const masks: Float32Array[] = [];
       const probs: Float32Array[] = [];
       let parts = msg.parts ? await findParts(out.last_hidden_state.data as Float32Array, masks, probs).catch(() => []) : [];

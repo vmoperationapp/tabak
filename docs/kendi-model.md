@@ -226,6 +226,36 @@ TurkishFoods-25 fotoğraflarını birlikte görür, `tabak-labels-2`den başlar 
 
 TurkishFoods-25'in sınaması, eğitimiyle aynı kaynaktan gelir; başka kameralarda kazanç daha küçük olabilir. Veri kümesinin lisansı Apache-2.0'dır, görsellerin tek tek hakları doğrulanmadı.
 
+## 6. Dokunulan yer için yakın plan etiketleri (`tabak-labels-5`, 1 Ocak 2027)
+
+Dokununca modele verilen kare, yemeği çok yakından gösterir; etiketler ise bütün tabak fotoğraflarıyla eğitilmişti. Aynı dosyaya, aynı 274 yemeğin yakın planla düzeltilmiş ikinci vektörleri eklendi (`near`, 8 bit;
+dosya 1,12 → 1,50 MB). Orada yemek olup olmadığına eski etiketler karar verir, hangi yemek olduğuna yenileri (`rankTap`, `src/lib/visionScore.ts`). Kod denetçisi, yeni etiketlerin yemek olmayan
+yerde de öneri çıkarabileceğini bildirdi; ölçünce 24 dokunuşta 14 öneri çıktı. Eşik bu yüzden eski etiketlerde kaldı.
+
+Eğitim verisi: 330 + 196 sofradan elle işaretli yiyecekler, Food Recognition 2022, CAFSD ve kendi tek yemekli eğitim fotoğraflarımızdan kesilen parçalar (`scripts/ml/ayir/yakin.py`, `README.md`).
+
+Sınama, koşulu önceden yazılmış yeni bir sette bir kez yapıldı (`scripts/ml/plate-sofra2-set.json`). Dokunma noktalarını iki ajan işaretledi, başka iki ajan denetleyip 4'ünü düzeltti.
+
+| Dokununca | Önce | **Şimdi** | Artışın %95 aralığı |
+|---|---|---|---|
+| Ana küme (35 fotoğraf, 135 yiyecek): doğru yemek ilk sırada | 58 (%43) | **84 (%62)** | +11 … +41 |
+| Ana küme: doğru yemek dört öneri içinde | 93 (%69) | **121 (%90)** | +13 … +46 |
+| Bütün set (46 fotoğraf, 167 yiyecek): ilk sırada | 71 | **104** | +19 … +50 |
+| Bütün set: dört öneri içinde | 110 | **147** | +21 … +58 |
+| Yemek olmayan 12 fotoğrafta 24 dokunuş: öneri çıkan | 0 | **0** | |
+
+Ana küme, fotoğrafçısının başka bir fotoğrafı bile etiket eğitiminde olmayanlardır. Noktaları yapay zekâ ajanları işaretledi; gerçek parmak daha kaba dokunabilir.
+
+Uygulamanın içinde, gerçek modelle (fotoğraf galeriden seçilir, noktaya dokunulur):
+
+| | Yiyecek | İlk sırada | Dört öneri içinde |
+|---|---|---|---|
+| Yeni set, ana küme (Chromium) | 135 | 83 | **121** |
+| Yeni set, bütünü (Chromium) | 167 | 103 | **148** |
+| Geliştirme seti (Chromium / WebKit) | 77 | 62 / 64 | **75 / 75** |
+
+Bu ölçüm bir hata da buldu: köşedeki yiyeceğe dokunan kişi "Fotoğrafı kaldır" düğmesine basıyordu. Dokunarak seçerken köşe düğmeleri artık gizlenir.
+
 ## Komutlar
 
 `W` geçici çalışma klasörüdür. Adımlar yarıda kalırsa sürer. Commons içeriği değişebilir; birebir aynı küme için `train-set.json` başlıkları esastır.
@@ -239,7 +269,7 @@ node scripts/ml/head-manifest.mjs W                  # train-set.json
 node scripts/ml/head-embed.mjs W/photos/train W/train.bin        # holdout, neg-train, neg-test, eval/photos → eval-wasm.bin için de
 python scripts/ml/head-hash.py W/hash.json eval/photos W/photos/train W/photos/holdout
 python scripts/ml/head-train.py W cv | cv-dunya | cv-yeni | cv-esik | final | eval
-python scripts/ml/joint-train.py egit --commons W --tf T    # son adım: public/models/tabak-labels-4.json
+python scripts/ml/joint-train.py egit --commons W --tf T    # .vitest/etiketler.json (labels); yakın plan için sonra ayir/yakin.py
 python scripts/ml/joint-train.py olc --commons W --tf T --etiket A.json B.json
 node scripts/ml/segment-embed.mjs W --part 0/1 --auto
 python scripts/ml/segment-score.py W [etiket_dosyası]

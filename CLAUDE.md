@@ -159,22 +159,26 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   inmez, SHA-256 denetlenir). Ayarlar `src/lib/visionConfig.ts`. Daha küçük 4 bit dosya doğruluğu düşürüyor (`docs/gorsel-model.md`, "Sıkıştırma").
 - Dosya adındaki numara: model değişirse klasör, `tabak-labels-N.json` ve `tabak-ayir-N.onnx` BİRLİKTE yeni numara alır; etiketler yalnız kendi
   modeliyle anlamlıdır ve eski dosya service worker önbelleğinde kalabilir.
-- Sonuç (uygulama içi, gösterilen 4 öneride): Türk 102/105, ABD 59/59, dünya 159/163, yeni Türk yemekleri 52/53; dokunarak 69/80. Telefonda süre
+- Sonuç (uygulama içi, gösterilen 4 öneride): Türk 102/105, ABD 59/59, dünya 159/163, yeni Türk yemekleri 52/53; dokunarak 75/77. Telefonda süre
   ÖLÇÜLMEDİ; Chromium'un işlemci yavaşlatması worker'ı etkilemez, onunla telefon hızı iddiasında bulunma.
-- Aday 274: 137 katalog + 73 ABD (`us-`) + 64 dünya mutfağı (`dy-`). Dosya `tabak-labels-4.json`; sonradan eklenen adlar (`VISION_LABELS_ADDED`) hep SONDADIR, çünkü ayırıcı ilk 272 adın
+- Aday 274: 137 katalog + 73 ABD (`us-`) + 64 dünya mutfağı (`dy-`). Dosya `tabak-labels-5.json`; sonradan eklenen adlar (`VISION_LABELS_ADDED`) hep SONDADIR, çünkü ayırıcı ilk 272 adın
   sırasıyla eğitildi. Son adım `scripts/ml/joint-train.py` (Commons + TurkishFoods-25 birlikte, `tabak-labels-2`den başlar). Metin gömmeleri (`npm run vision:embeddings` → `scripts/ml/text-labels.json`; Python ve
   torch ister) 1.152 Commons fotoğrafıyla düzeltildi (`scripts/ml/head-train.py`, rapor `docs/kendi-model.md`). Eğitim üç aşamalıdır: ilk Türk ve ABD, sonra
   yeni Türk (çarpan 0,95), en son dünya (0,9); birlikte eğitilince Türk yemekleri geriliyor. Ekranda 4 öneri var (`TOP_K`). Elle değiştirme. Etiket
   tanımları `src/data/visionLabels.ts`, istemler `scripts/vision-labels.mjs`. Katalog veya etiket değişirse önce metin gömmeleri, sonra başlık
   yeniden üretilir; `tests/unit/vision.test.ts` tutarlılığı denetler.
+- Aynı dosyadaki `near` (8 bit, `scripts/ml/ayir/yakin.py`): dokunulan yerin yakın planına göre düzeltilmiş vektörler, aynı sırada; sonundaki `diger:` adları uygulamada yoktur ve ekrana çıkmaz. Dokununca
+  orada yemek olup olmadığına `labels`, adına `near` karar verir (`rankTap`, `src/lib/visionScore.ts`). `joint-train.py` yalnız `labels` üretir; ardından `yakin.py yaz` çalışmazsa `near` kaybolur.
+- Yayındaki 1.9.0 için `public/models/tabak-labels-3.json` durur; 1.10.0 yayınlanıp eski sürüm kalmayana kadar SİLME.
 - Fotoğrafta ayırt edilemeyen yemekler (`src/data/visionTwins.ts`) tek öneride çıkar, türünü kullanıcı seçer.
 - `scripts/eval-set.json` ve sınama fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
 - Tabak: `src/lib/visionParts.ts` + `public/models/tabak-ayir-2.onnx` (19 MB, kendi eğittiğimiz segmentasyon ağı, SigLIP 2'nin 196 parçasını okur; eğitim
   `scripts/ml/ayir/`). Her bölgeye bir de yakından bakılır; adı ikisinin ortak puanı verir (`nameParts`): emin olunan yazılır, öteki dört seçenekle sorulur,
-  `ASK_ONLY` adları hep sorulur. Yeni sofra setinde 151 yiyecekte 73 ad (+6 yanlış), 105 soru, ekranda 126; ölçüm `scripts/ml/tray-audit.mjs`, sonuçlar `docs/tabak-analizi.md`. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
-- `plate-blind-set.json`, `plate-hard-set.json`, `plate-fresh-set.json` ve `plate-sofra-set.json` artık birkaç kez ölçüldü; sonraki iddia için YENİ fotoğraf seti kur. Bunlarla ayar YAPILMAZ. Etiketler değişirse ayırıcı
+  `ASK_ONLY` adları hep sorulur. Sofra setinde 132 yiyecekte 64 ad (+6 yanlış), 91 soru, ekranda 109; ölçüm `scripts/ml/tray-audit.mjs`, sonuçlar `docs/tabak-analizi.md`. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
+- `plate-blind`, `-hard`, `-fresh`, `-sofra`, `-sofra2` ve `-sofra3` setleri artık ölçüldü; sonraki iddia için YENİ fotoğraf seti kur. `egitimde_esi_var` işaretliler (aynısı ya da aynı sofrası eğitimde) ölçülmez. Bunlarla ayar YAPILMAZ. Etiketler değişirse ayırıcı
   da yeniden dışa aktarılır (içinde etiket vektörleri var) ve dosya numarası artar.
 - Ayırıcının Türk sofraları: `scripts/ml/ayir/sofra-egitim.json` (330 fotoğraf, hepsi tek kişiden: E4024). Bu kişinin fotoğrafı sınama setine ALINMAZ; adlandırma eşiği bu fotoğraflarla seçilmez (denendi, başka fotoğrafa taşınmadı).
+  `sofra2-egitim.json` (180 kişi, 196 fotoğraf) yalnız `near` içindir; fotoğrafçıları sınama setine alınmaz. Onunla yeniden eğitilen ayırıcı ve yeni adlandırma kuralı koşulu geçmedi, alınmadı (`docs/tabak-analizi.md`).
 - Denenip eklenmeyenler: SlimSAM, Grounding DINO, OWLv2, Qwen3-VL, RF-DETR-seg (`docs/tabak-analizi.md`); Whisper, Moonshine-tr (`docs/konusma.md`); CalorieK, calorie-lens ve
   Nutrition5k ile gram/kalori (`docs/porsiyon.md`, `docs/nutrition5k.md`).
 - Etiket okuma (Ayarlar > Fotoğraftan öneri ve etiket okuma, varsayılan kapalı): PaddleOCR modelleri `public/ocr/ppocr-1/` (depoda, 4,5 MB;

@@ -1,7 +1,7 @@
 # Eğitilmiş ayırıcıyı (b1 ya da c1) Türk sofralarıyla sürdürür. python egit3.py out=b2 ck=b1 [m=3] ep=3 n=20000 lr=5e-5 pay=.3 [ayri=1]
-# ayri=1: fotoğrafların beşte biri (aynı gün çekilenler birlikte) eğitime girmez, ölçüm onlarda yapılır. Son ağ ayri=0 ile eğitilir.
+# ayri=1: fotoğrafların beşte biri (aynı gün ya da aynı kişinin çektikleri birlikte) eğitime girmez, ölçüm onlarda yapılır. Son ağ ayri=0 ile eğitilir.
 import zlib; from egit2 import *; from egit2 import _A
-z3=dict(np.load(O+'sofra.npz')); F3=z3['f']; A3={x['f']:x for x in json.load(open(DEPO+'eval/sofra/egitim.json',encoding='utf8'))}; gun=np.array([zlib.crc32((A3.get(f,{}).get('tarih') or f)[:10].encode())%5 for f in F3]); SK=len(CL)
+z3=dict(np.load(O+'sofra.npz')); F3=z3['f']; from sofra import gruplar; GR,_=gruplar(); gun=np.array([zlib.crc32(GR[f].encode())%5 for f in F3]); SK=len(CL)
 NS=NB+len(kz['off'])-1+len(ke['f']); KB3=np.r_[KB,np.ones((1,len(IDS)),bool)]
 class D3(D2):
     def __getitem__(s,j):

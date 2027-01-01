@@ -1,11 +1,15 @@
 # Elle kutulanmış Türk sofrası fotoğrafları -> parçalar: kutudan maske (SAM), çoğaltma (kırpma, ayna, renk), SigLIP 2 parçaları
-# python sofra.py <çoğaltma sayısı> sofra-egitim.json | etiket.txt ...   girdi: AYIR_KLASOR/sofra (-> eval/sofra) ; çıktı: tab/tok-s.npy, tab/sofra.npz
+# python sofra.py <çoğaltma sayısı> sofra-egitim.json sofra2-egitim.json | etiket.txt ...   girdi: eval/sofra/egitim ve eval/sofra2/egitim fotoğrafları ; çıktı: tab/tok-s.npy, tab/sofra.npz
 # etiket satırı: dosya: kimlik x0 y0 x1 y1; ...  (fotoğraf kenarının yüzdesi). "?" yiyecek var ama uygulamada adı yok. Aynı ad tek bölgedir; ' eklenirse ayrı bölge.
 from yol import KOK,DEPO
 import sys,os,json,numpy as np,torch
 from PIL import Image,ImageOps,ImageEnhance,ImageFilter
 from concurrent.futures import ThreadPoolExecutor
 E=DEPO+'eval/sofra/'; O=KOK+'tab/'; N=224; G=56; SAM=os.environ.get('SAM','facebook/sam-vit-large')
+def gruplar():
+    """fotoğraf -> birlikte ayrılacak grup: çekim günü, yoksa fotoğrafı çeken"""
+    import glob; Y={f:v[2] for p in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sofra*-egitim.json')) for f,v in json.load(open(p,encoding='utf8'))['gorseller'].items()}
+    T={x['f']:(x.get('tarih') or '')[:10] for x in json.load(open(E+'egitim.json',encoding='utf8'))}; return {f:T.get(f) or y for f,y in Y.items()},Y
 def oku(p):
     R={}; L=(f'{f[:-4]}: {v[3]}' for f,v in json.load(open(p,encoding='utf8'))['gorseller'].items()) if p.endswith('.json') else open(p,encoding='utf8')
     for l in L:
@@ -13,7 +17,9 @@ def oku(p):
         if not l: continue
         f,r=l.split(':',1); R[f+'.jpg']=[(a[0],[float(v)/100 for v in a[1:]]) for a in (x.split() for x in r.split(';')) if len(a)==5]
     return R
-ac=lambda f: ImageOps.exif_transpose(Image.open(E+'egitim/'+f)).convert('RGB')
+yer=lambda f: next(p for p in (E+'egitim/'+f,DEPO+'eval/sofra2/egitim/'+f) if os.path.exists(p))
+ac=lambda f: ImageOps.exif_transpose(Image.open(yer(f))).convert('RGB')
+liste=lambda p: next(q for q in (os.path.join(os.path.dirname(os.path.abspath(__file__)),p),E+p,p) if os.path.exists(q))
 def maskeler(R):
     """Her kutunun maskesi 224x224; hesaplananlar dosyada kalır"""
     Z=E+'maske.npz'; C={}
@@ -63,7 +69,7 @@ def cogalt(a):
     return f,out
 def bilinen(f): return f
 if __name__=='__main__':
-    n=int(sys.argv[1]); R={}; [R.update(oku(E+p)) for p in sys.argv[2:]]; X=maskeler({f:L for f,L in R.items() if L}); IDS=list(np.load(O+'ad-a1.npz')['ids']); kot={y for L in X.values() for y,_ in L if y!='?' and y not in IDS}
+    n=int(sys.argv[1]); R={}; [R.update(oku(liste(p))) for p in sys.argv[2:]]; X=maskeler({f:L for f,L in R.items() if L}); IDS=list(np.load(O+'ad-a1.npz')['ids']); kot={y for L in X.values() for y,_ in L if y!='?' and y not in IDS}
     if kot: print('ayırıcıda adı olmayan (? sayılır):',kot)
     from transformers import SiglipVisionModel
     with ThreadPoolExecutor(8) as ex: P=list(ex.map(cogalt,[(f,L,n,i) for i,(f,L) in enumerate(X.items())]))

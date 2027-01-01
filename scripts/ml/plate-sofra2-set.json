@@ -1,0 +1,1562 @@
+{
+ "aciklama": "İkinci sofra seti, 1 Ocak 2027: Wikimedia Commons ve Flickr'dan (Open Images künyesiyle) Türk kahvaltısı, meze ve kebap sofraları. Etiketleri iki ajan birbirini görmeden, hiçbir model çalıştırmadan gözle verdi, üçüncüsü ayrıştıkları yerlerde karar verdi; ayrı bir denetçi 16 fotoğrafı yeniden etiketledi, kesin hata bulmadı. \"kabul\", \"belirsiz\" ve \"liste_disi\" öteki setlerdeki gibidir. Bağımsızlık: fotoğrafların hiçbiri eğitimde ve önceki setlerde yok. Denetçi, aynı sahnesi eğitimde olan iki fotoğrafı buldu; ölçümden önce çıkarıldılar. Sofra eğitiminin fotoğrafçılarından hiçbiri burada yok, ama `yazar_etiket_egitiminde` işaretli fotoğrafları çekenlerin başka, tek yemekli fotoğrafları etiket eğitiminde (train-set.json) var. Ana sonuç bu işareti taşımayan fotoğraflardır; bütün set yanında yazılır. Kabul koşulu, hiçbir ölçüm yapılmadan yazıldı. Karşılaştırma: 90b61e9 kaydındaki sürüm (tabak-ayir-2.onnx, tabak-labels-4.json, o günkü visionParts.ts) ile TEK aday, tek ölçüm; tray-audit.mjs, `crops`. Ana kümede: (1) sormadan doğru yazılan ad (named) artmalı ve artışın fotoğraflar yeniden örneklenerek bulunan %95 aralığının alt ucu 0'dan büyük olmalı; (2) yanlış yazılan ad (namedWrong) artmamalı ya da artışı doğru artışının üçte birini geçmemeli; (3) ekranda doğru adı görünen yiyecek (shown) azalmamalı. Önceki beş setin (plate, plate-blind, plate-hard, plate-fresh, plate-sofra) toplamında named ve shown azalmamalı, namedWrong artışı named artışının üçte birini geçmemeli. Sonuç: ilk aday (yeni ayırıcı ve yeni kural birlikte) bu koşulu GEÇMEDİ ve alınmadı (docs/tabak-analizi.md). Dokunma (x, y: yiyeceğin üstünde bir nokta, genişliğe ve yüksekliğe oran): iki ajan işaretledi, iki ayrı ajan denetleyip 4 noktayı düzeltti; model çalıştırılmadı. Koşul, dokunma hiç ölçülmeden yazıldı: bugünkü etiketler (rankLabels, tabak-labels-4) ile rankTap karşılaştırılır, TEK ölçüm. Ana kümede doğru yemeğin dört öneri arasında olduğu dokunuş artmalı ve artışın %95 aralığının alt ucu 0'dan büyük olmalı; ilk öneri azalmamalı; yemek olmayan 12 sınama fotoğrafında (train-set.json sinama_yemek_olmayan, 24 dokunuş) öneri çıkan dokunuş artmamalı. Sonuç: dört öneride 93 → 121 / 135 [+13 … +46], ilk sırada 58 → 84 [+11 … +41], yemek olmayanda 0 → 0; koşul tuttu. Görseller depoda değildir; ayar için kullanılmaz.",
+ "gorseller": {
+  "01638a8e59b62cce.jpg": {
+   "baslik": "Dinner at Kosk, Kalkan",
+   "lisans": "CC BY 2.0",
+   "yazar": "Dan Taylor-Watt",
+   "url": "https://www.flickr.com/photos/dantaylor/3538314078",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis",
+     "x": 0.567,
+     "y": 0.458
+    },
+    {
+     "id": "domates",
+     "x": 0.75,
+     "y": 0.5
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.517,
+     "y": 0.277
+    },
+    {
+     "id": "lavas",
+     "kabul": [
+      "bazlama"
+     ],
+     "x": 0.44,
+     "y": 0.575
+    }
+   ],
+   "liste_disi": "közlenmiş yeşil biber, kızarmış ince patates teli, havuç ve yeşil fasulye, dereotu"
+  },
+  "019701d533aa4e88.jpg": {
+   "baslik": "Post climb adana",
+   "lisans": "CC BY 2.0",
+   "yazar": "Tim Lucas",
+   "url": "https://www.flickr.com/photos/toolmantim/15140609418",
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "x": 0.66,
+     "y": 0.605
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.36,
+     "y": 0.6
+    },
+    {
+     "id": "domates",
+     "x": 0.52,
+     "y": 0.725
+    },
+    {
+     "id": "acili-ezme",
+     "x": 0.305,
+     "y": 0.705
+    },
+    {
+     "id": "lavas",
+     "kabul": [
+      "bazlama"
+     ],
+     "x": 0.46,
+     "y": 0.315
+    }
+   ],
+   "belirsiz": [
+    "lahmacun",
+    "mevsim-salata",
+    "turk-kahvesi"
+   ],
+   "liste_disi": "mor lahana, sumaklı soğan, marul, rendelenmiş havuç, maden suyu"
+  },
+  "030174682c.jpg": {
+   "baslik": "Meze as a side dish",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "JIP",
+   "url": "https://commons.wikimedia.org/wiki/File:Meze_as_a_side_dish.jpg",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "siyah-zeytin",
+     "x": 0.402,
+     "y": 0.56
+    },
+    {
+     "id": "sarma",
+     "kabul": [
+      "etli-sarma"
+     ],
+     "x": 0.62,
+     "y": 0.565
+    },
+    {
+     "id": "bazlama",
+     "x": 0.68,
+     "y": 0.345
+    }
+   ],
+   "belirsiz": [
+    "beyaz-ekmek",
+    "lavas",
+    "pogaca",
+    "mevsim-salata",
+    "kiymali-pide",
+    "us-peynirli-pizza"
+   ],
+   "liste_disi": "ananas, biber turşusu, havuç, marul, kırmızı soğan"
+  },
+  "06f1422ed59ff8c9.jpg": {
+   "baslik": "kofte",
+   "lisans": "CC BY 2.0",
+   "yazar": "Turc Olive",
+   "url": "https://www.flickr.com/photos/25921232@N02/3468671528",
+   "yiyecekler": [
+    {
+     "id": "izgara-kofte",
+     "kabul": [
+      "kuzu-sis"
+     ],
+     "x": 0.49,
+     "y": 0.51
+    },
+    {
+     "id": "bazlama",
+     "kabul": [
+      "beyaz-ekmek"
+     ],
+     "x": 0.385,
+     "y": 0.62
+    },
+    {
+     "id": "domates",
+     "x": 0.69,
+     "y": 0.175
+    }
+   ],
+   "belirsiz": [
+    "acili-ezme"
+   ],
+   "liste_disi": "közlenmiş yeşil biber, domates sosu"
+  },
+  "081b19106fa80d69.jpg": {
+   "baslik": "Adana Kebab",
+   "lisans": "CC BY 2.0",
+   "yazar": "mihir samel",
+   "url": "https://www.flickr.com/photos/mihir_behind_the_lens/8751146837",
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "x": 0.508,
+     "y": 0.65
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.165,
+     "y": 0.545
+    },
+    {
+     "id": "mevsim-salata",
+     "x": 0.485,
+     "y": 0.31
+    },
+    {
+     "id": "lavas",
+     "kabul": [
+      "bazlama",
+      "dy-naan"
+     ],
+     "x": 0.8,
+     "y": 0.125
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "cay"
+   ],
+   "liste_disi": "kırmızı soğan, sumak, limonlu soğuk içecek"
+  },
+  "134b26b1313b958a.jpg": {
+   "baslik": "This is simit",
+   "lisans": "CC BY 2.0",
+   "yazar": "Matt Krause",
+   "url": "https://www.flickr.com/photos/mattkrause/7934922336",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "simit",
+     "x": 0.82,
+     "y": 0.33
+    },
+    {
+     "id": "cay",
+     "x": 0.215,
+     "y": 0.46
+    }
+   ]
+  },
+  "1cc5e7e0a235a800.jpg": {
+   "baslik": "Bulgar Meze at Ciya Sofrasi  Istanbul",
+   "lisans": "CC BY 2.0",
+   "yazar": "smayda",
+   "url": "https://www.flickr.com/photos/smayda/5809680065",
+   "yiyecekler": [
+    {
+     "id": "kisir",
+     "x": 0.56,
+     "y": 0.68
+    },
+    {
+     "id": "haydari",
+     "kabul": [
+      "cacik",
+      "yogurt"
+     ],
+     "x": 0.06,
+     "y": 0.62
+    }
+   ],
+   "belirsiz": [
+    "acili-ezme",
+    "ispanak-yemegi",
+    "dy-tabbule"
+   ],
+   "liste_disi": "koyu yeşil otlu meze, kırmızı biberli meze"
+  },
+  "1e33d6a1ad.jpg": {
+   "baslik": "Zucchini Fritters - Lunch at Yanyali Fehmi Lokantasi (6421047753)",
+   "lisans": "CC BY 2.0",
+   "yazar": "William Neuheisel from DC, US",
+   "url": "https://commons.wikimedia.org/wiki/File:Zucchini_Fritters_-_Lunch_at_Yanyali_Fehmi_Lokantasi_(6421047753).jpg",
+   "yiyecekler": [
+    {
+     "id": "mucver",
+     "x": 0.81,
+     "y": 0.555
+    }
+   ]
+  },
+  "1f9f26a140775c6c.jpg": {
+   "baslik": "homemade Turkish feast",
+   "lisans": "CC BY 2.0",
+   "yazar": "Brian Wanamaker",
+   "url": "https://www.flickr.com/photos/chronovore/6658786305",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi",
+     "kabul": [
+      "us-patates-puresi"
+     ],
+     "x": 0.288,
+     "y": 0.638
+    },
+    {
+     "id": "mevsim-salata",
+     "x": 0.845,
+     "y": 0.54
+    }
+   ],
+   "belirsiz": [
+    "tavuk-izgara",
+    "us-somon",
+    "levrek",
+    "us-patates-salatasi",
+    "us-firin-patates",
+    "haydari",
+    "yogurt",
+    "ispanak-yemegi",
+    "domates",
+    "cay"
+   ],
+   "liste_disi": "haşlanmış patates, brokoli, havuç çubukları, yoğurtlu ya da mayonezli salata, koyu yeşil sebze"
+  },
+  "21da5bc855.jpg": {
+   "baslik": "Kiremitte Kaşarlı Tavuk",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Apallosa1986",
+   "url": "https://commons.wikimedia.org/wiki/File:Kiremitte_Kaşarlı_Tavuk.jpg",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "tavuk-sote",
+     "x": 0.46,
+     "y": 0.48
+    }
+   ],
+   "belirsiz": [
+    "etli-guvec",
+    "kasar",
+    "et-sote"
+   ],
+   "liste_disi": "kiremitte kaşarlı tavuk, mantar, biber, mayonez"
+  },
+  "23a5e3c7ec981ec5.jpg": {
+   "baslik": "Menemen breakfast at Simitditchi",
+   "lisans": "CC BY 2.0",
+   "yazar": "Kars Alfrink",
+   "url": "https://www.flickr.com/photos/kaeru/14594757195",
+   "yiyecekler": [
+    {
+     "id": "menemen",
+     "x": 0.66,
+     "y": 0.78
+    },
+    {
+     "id": "simit",
+     "x": 0.296,
+     "y": 0.51
+    },
+    {
+     "id": "cay",
+     "x": 0.88,
+     "y": 0.39
+    },
+    {
+     "id": "salatalik",
+     "x": 0.332,
+     "y": 0.733
+    }
+   ],
+   "belirsiz": [
+    "us-cirpilmis-yumurta",
+    "sucuklu-yumurta",
+    "sucuk"
+   ],
+   "liste_disi": "roka, rendelenmiş havuç, yeşil sos (pesto)"
+  },
+  "24b56b897b30992b.jpg": {
+   "baslik": "Etli yaprak sarma",
+   "lisans": "CC BY 2.0",
+   "yazar": "Elimali",
+   "url": "https://www.flickr.com/photos/elimali/13305631275",
+   "yiyecekler": [
+    {
+     "id": "etli-sarma",
+     "kabul": [
+      "sarma"
+     ],
+     "x": 0.475,
+     "y": 0.585
+    },
+    {
+     "id": "yogurt",
+     "x": 0.765,
+     "y": 0.5
+    }
+   ],
+   "liste_disi": "kırmızı turp, taze soğan, yeşillik"
+  },
+  "306a55f48f0810f3.jpg": {
+   "baslik": "Iskender with that ayran",
+   "lisans": "CC BY 2.0",
+   "yazar": "Matt Krause",
+   "url": "https://www.flickr.com/photos/mattkrause/7837755990",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "iskender",
+     "x": 0.395,
+     "y": 0.61
+    },
+    {
+     "id": "domates",
+     "x": 0.7,
+     "y": 0.83
+    }
+   ],
+   "belirsiz": [
+    "et-doner",
+    "yogurt",
+    "bazlama",
+    "beyaz-ekmek"
+   ],
+   "liste_disi": "yeşil biber"
+  },
+  "3fab145684.jpg": {
+   "baslik": "29 Haziran 2013 Ferit-Ceyla Odman Nikah Kokteyli - panoramio (21)",
+   "lisans": "CC BY 3.0",
+   "yazar": "ILIE TROHIN",
+   "url": "https://commons.wikimedia.org/wiki/File:29_Haziran_2013_Ferit-Ceyla_Odman_Nikah_Kokteyli_-_panoramio_(21).jpg",
+   "yiyecekler": [
+    {
+     "id": "findik",
+     "x": 0.345,
+     "y": 0.845
+    }
+   ],
+   "belirsiz": [
+    "haydari",
+    "humus",
+    "patlican-salatasi",
+    "kisir",
+    "mercimek-koftesi",
+    "us-muffin"
+   ],
+   "liste_disi": "mezeli tartolet, kavrulmuş mısır, kremalı kek"
+  },
+  "42e2643b7ba1c43c.jpg": {
+   "baslik": "Turkish Breakfast",
+   "lisans": "CC BY 2.0",
+   "yazar": "Bit Boy",
+   "url": "https://www.flickr.com/photos/bitboy/7634957734",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.73,
+     "y": 0.28
+    },
+    {
+     "id": "domates",
+     "x": 0.665,
+     "y": 0.62
+    },
+    {
+     "id": "salatalik",
+     "x": 0.315,
+     "y": 0.6
+    }
+   ],
+   "belirsiz": [
+    "beyaz-peynir",
+    "siyah-zeytin"
+   ],
+   "liste_disi": "maydanoz"
+  },
+  "484ee3d92d68791e.jpg": {
+   "baslik": "Bursa",
+   "lisans": "CC BY 2.0",
+   "yazar": "kennejima",
+   "url": "https://www.flickr.com/photos/kennejima/9145510315",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis",
+     "x": 0.595,
+     "y": 0.685
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.72,
+     "y": 0.905
+    },
+    {
+     "id": "mevsim-salata",
+     "x": 0.5,
+     "y": 0.32
+    },
+    {
+     "id": "cacik",
+     "kabul": [
+      "haydari",
+      "yogurt"
+     ],
+     "x": 0.925,
+     "y": 0.3
+    }
+   ],
+   "belirsiz": [
+    "coban-salatasi",
+    "domates",
+    "salatalik",
+    "bazlama",
+    "beyaz-ekmek"
+   ],
+   "liste_disi": "közlenmiş kırmızı biber ve soğan, yeşil otlu sos"
+  },
+  "4a88148a7d.jpg": {
+   "baslik": "20240810 Sürmene Kuymak Restaurant La Femme Berlin anagoria",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Anagoria",
+   "url": "https://commons.wikimedia.org/wiki/File:20240810_Sürmene_Kuymak_Restaurant_La_Femme_Berlin_anagoria.jpg",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "kuymak",
+     "x": 0.505,
+     "y": 0.385
+    },
+    {
+     "id": "simit",
+     "x": 0.825,
+     "y": 0.67
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.877,
+     "y": 0.446
+    },
+    {
+     "id": "domates",
+     "x": 0.725,
+     "y": 0.255
+    },
+    {
+     "id": "salatalik",
+     "x": 0.53,
+     "y": 0.275
+    }
+   ],
+   "belirsiz": [
+    "mevsim-salata"
+   ],
+   "liste_disi": "mısır, marul, sos, tereyağlı yufka"
+  },
+  "4cd5e30e55.jpg": {
+   "baslik": "Lunch in Bodrum, Turkey (5654353584)",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Michal Osmenda from Brussels, Belgium",
+   "url": "https://commons.wikimedia.org/wiki/File:Lunch_in_Bodrum,_Turkey_(5654353584).jpg",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.135,
+     "y": 0.555
+    }
+   ],
+   "liste_disi": "su"
+  },
+  "4d4a67f1bd.jpg": {
+   "baslik": "Turkish meze plate",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Paasikivi",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_meze_plate.jpg",
+   "yiyecekler": [
+    {
+     "id": "sarma",
+     "kabul": [
+      "etli-sarma"
+     ],
+     "x": 0.504,
+     "y": 0.225
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.175,
+     "y": 0.475
+    },
+    {
+     "id": "humus",
+     "x": 0.2,
+     "y": 0.68
+    },
+    {
+     "id": "haydari",
+     "kabul": [
+      "cacik",
+      "yogurt"
+     ],
+     "x": 0.455,
+     "y": 0.51
+    },
+    {
+     "id": "patlican-salatasi",
+     "x": 0.655,
+     "y": 0.275
+    },
+    {
+     "id": "acili-ezme",
+     "x": 0.71,
+     "y": 0.58
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.545,
+     "y": 0.548
+    },
+    {
+     "id": "domates",
+     "x": 0.5,
+     "y": 0.71
+    }
+   ],
+   "belirsiz": [
+    "kola"
+   ],
+   "liste_disi": "acuka, marul, maydanoz"
+  },
+  "4f2f9c5bb7.jpg": {
+   "baslik": "Salata (62961)",
+   "lisans": "CC0",
+   "yazar": "Belenois",
+   "url": "https://commons.wikimedia.org/wiki/File:Salata_(62961).jpg",
+   "yiyecekler": [
+    {
+     "id": "kasar",
+     "x": 0.13,
+     "y": 0.61
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.553,
+     "y": 0.645
+    }
+   ],
+   "belirsiz": [
+    "beyaz-peynir"
+   ],
+   "liste_disi": "yeşil biber"
+  },
+  "505015b1a4b05e34.jpg": {
+   "baslik": "Meze Sampler",
+   "lisans": "CC BY 2.0",
+   "yazar": "Jun Seita",
+   "url": "https://www.flickr.com/photos/jseita/5917213739",
+   "yiyecekler": [
+    {
+     "id": "dy-falafel",
+     "x": 0.255,
+     "y": 0.6
+    },
+    {
+     "id": "dy-tabbule",
+     "x": 0.52,
+     "y": 0.675
+    },
+    {
+     "id": "sarma",
+     "kabul": [
+      "etli-sarma"
+     ],
+     "x": 0.69,
+     "y": 0.505
+    },
+    {
+     "id": "domates",
+     "x": 0.415,
+     "y": 0.7
+    },
+    {
+     "id": "beyaz-peynir",
+     "kabul": [
+      "haydari"
+     ],
+     "x": 0.776,
+     "y": 0.388
+    }
+   ],
+   "belirsiz": [
+    "humus",
+    "acili-ezme",
+    "patlican-salatasi",
+    "yogurt",
+    "icli-kofte"
+   ],
+   "liste_disi": "pembemsi kahverengi ezme"
+  },
+  "543cce6df3.jpg": {
+   "baslik": "Buffet lunch at restaurant Halikarnas",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "JIP",
+   "url": "https://commons.wikimedia.org/wiki/File:Buffet_lunch_at_restaurant_Halikarnas.jpg",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "et-doner",
+     "x": 0.737,
+     "y": 0.275
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.785,
+     "y": 0.395
+    },
+    {
+     "id": "us-pepperoni-pizza",
+     "kabul": [
+      "us-peynirli-pizza"
+     ],
+     "x": 0.325,
+     "y": 0.235
+    },
+    {
+     "id": "bazlama",
+     "x": 0.25,
+     "y": 0.66
+    }
+   ],
+   "belirsiz": [
+    "tavuk-izgara",
+    "tavuk-kanat",
+    "us-barbeku-tavuk",
+    "us-kizarmis-but",
+    "iskender",
+    "patates-kizartmasi",
+    "dy-plantain",
+    "sigara-boregi",
+    "us-egg-roll",
+    "beyaz-ekmek",
+    "lavas",
+    "pogaca"
+   ],
+   "liste_disi": "ızgara tavuk baget, közlenmiş soğan, közlenmiş yeşil biber, kızarmış sarı parça"
+  },
+  "5a10b84d68.jpg": {
+   "baslik": "An Example of Turkish Cuisine",
+   "lisans": "CC0",
+   "yazar": "Nadiredg",
+   "url": "https://commons.wikimedia.org/wiki/File:An_Example_of_Turkish_Cuisine.jpg",
+   "yiyecekler": [
+    {
+     "id": "su-boregi",
+     "kabul": [
+      "patatesli-borek",
+      "kiymali-borek"
+     ],
+     "x": 0.37,
+     "y": 0.058
+    },
+    {
+     "id": "mercimek-koftesi",
+     "kabul": [
+      "cig-kofte"
+     ],
+     "x": 0.55,
+     "y": 0.195
+    },
+    {
+     "id": "haydari",
+     "kabul": [
+      "cacik",
+      "yogurt"
+     ],
+     "x": 0.955,
+     "y": 0.653
+    }
+   ],
+   "belirsiz": [
+    "ispanakli-borek",
+    "icli-kofte",
+    "makarna",
+    "dy-kremali-makarna",
+    "dy-kuskus",
+    "kisir",
+    "ceviz",
+    "coban-salatasi",
+    "us-elmali-turta",
+    "dy-elmali-strudel"
+   ],
+   "liste_disi": "makarna salatası, kuskus salatası, pudra şekerli elmalı kurabiye, pembe içecek, turşu ya da salata kâsesi"
+  },
+  "5a5551ad5a.jpg": {
+   "baslik": "Istanbul 90 (25932252117)",
+   "lisans": "CC0",
+   "yazar": "Jess Stubenbord",
+   "url": "https://commons.wikimedia.org/wiki/File:Istanbul_90_(25932252117).jpg",
+   "yiyecekler": [
+    {
+     "id": "menemen",
+     "x": 0.36,
+     "y": 0.555
+    },
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.63,
+     "y": 0.345
+    },
+    {
+     "id": "turk-kahvesi",
+     "x": 0.764,
+     "y": 0.442
+    }
+   ]
+  },
+  "5ce37222a7.jpg": {
+   "baslik": "Iftar in Turkey 6643120",
+   "lisans": "Public domain",
+   "yazar": "Staff Sgt. Alexander Cook",
+   "url": "https://commons.wikimedia.org/wiki/File:Iftar_in_Turkey_6643120.jpg",
+   "yiyecekler": [
+    {
+     "id": "pogaca",
+     "x": 0.487,
+     "y": 0.585
+    },
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.94,
+     "y": 0.8
+    },
+    {
+     "id": "bazlama",
+     "x": 0.63,
+     "y": 0.565
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.69,
+     "y": 0.512
+    },
+    {
+     "id": "kasar",
+     "x": 0.668,
+     "y": 0.466
+    },
+    {
+     "id": "domates",
+     "x": 0.752,
+     "y": 0.83
+    },
+    {
+     "id": "salatalik",
+     "x": 0.673,
+     "y": 0.95
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.765,
+     "y": 0.945
+    },
+    {
+     "id": "yesil-zeytin",
+     "x": 0.817,
+     "y": 0.964
+    },
+    {
+     "id": "yumurta-haslama",
+     "x": 0.934,
+     "y": 0.652
+    },
+    {
+     "id": "bal",
+     "x": 0.545,
+     "y": 0.8
+    },
+    {
+     "id": "cay",
+     "x": 0.826,
+     "y": 0.445
+    }
+   ],
+   "belirsiz": [
+    "recel",
+    "pekmez",
+    "tam-bugday-ekmegi",
+    "us-cirpilmis-yumurta",
+    "sahanda-yumurta",
+    "erik"
+   ],
+   "liste_disi": "salam, toz şeker, sosisli poğaça, hurma ya da kuru meyve"
+  },
+  "6876bdb471.jpg": {
+   "baslik": "Haşlanmış yumurta",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Apallosa1986",
+   "url": "https://commons.wikimedia.org/wiki/File:Haşlanmış_yumurta.jpg",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "yumurta-haslama",
+     "x": 0.655,
+     "y": 0.565
+    }
+   ]
+  },
+  "6b1e17186bcbb748.jpg": {
+   "baslik": "Adana Kebab @ Grand Sultan",
+   "lisans": "CC BY 2.0",
+   "yazar": "Alper Çuğun",
+   "url": "https://www.flickr.com/photos/alper/5594525397",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "x": 0.47,
+     "y": 0.62
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.235,
+     "y": 0.66
+    },
+    {
+     "id": "patates-kizartmasi",
+     "x": 0.57,
+     "y": 0.245
+    },
+    {
+     "id": "coban-salatasi",
+     "x": 0.105,
+     "y": 0.37
+    },
+    {
+     "id": "lavas",
+     "x": 0.64,
+     "y": 0.415
+    },
+    {
+     "id": "domates",
+     "x": 0.38,
+     "y": 0.39
+    }
+   ],
+   "belirsiz": [
+    "mevsim-salata",
+    "acili-ezme",
+    "saksuka",
+    "et-sote"
+   ],
+   "liste_disi": "közlenmiş yeşil biber, biber turşusu, semizotu"
+  },
+  "715a212c64.jpg": {
+   "baslik": "Desayuno turco 20260407 095810",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Josefito123",
+   "url": "https://commons.wikimedia.org/wiki/File:Desayuno_turco_20260407_095810.jpg",
+   "yiyecekler": [
+    {
+     "id": "domates",
+     "x": 0.465,
+     "y": 0.2
+    },
+    {
+     "id": "salatalik",
+     "x": 0.3,
+     "y": 0.265
+    },
+    {
+     "id": "yumurta-haslama",
+     "x": 0.535,
+     "y": 0.285
+    },
+    {
+     "id": "sigara-boregi",
+     "x": 0.695,
+     "y": 0.28
+    },
+    {
+     "id": "yesil-zeytin",
+     "x": 0.382,
+     "y": 0.51
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.405,
+     "y": 0.7
+    }
+   ],
+   "belirsiz": [
+    "kasar"
+   ],
+   "liste_disi": "salam, sosis, kızarmış patlıcan, kızarmış yeşil biber"
+  },
+  "779c7a7491acd2a0.jpg": {
+   "baslik": "Kazan Turkish Restaurant",
+   "lisans": "CC BY 2.0",
+   "yazar": "brownpau",
+   "url": "https://www.flickr.com/photos/brownpau/14290172618",
+   "yiyecekler": [
+    {
+     "id": "sigara-boregi",
+     "x": 0.33,
+     "y": 0.56
+    },
+    {
+     "id": "sarma",
+     "kabul": [
+      "etli-sarma"
+     ],
+     "x": 0.4,
+     "y": 0.368
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.3,
+     "y": 0.755
+    },
+    {
+     "id": "humus",
+     "x": 0.235,
+     "y": 0.495
+    },
+    {
+     "id": "haydari",
+     "kabul": [
+      "cacik",
+      "yogurt"
+     ],
+     "x": 0.82,
+     "y": 0.53
+    },
+    {
+     "id": "domates",
+     "x": 0.6,
+     "y": 0.35
+    }
+   ],
+   "belirsiz": [
+    "siyah-zeytin",
+    "tavuk-izgara",
+    "tavuk-sote",
+    "tavuk-doner"
+   ],
+   "liste_disi": "çerkez tavuğu, limon, marul, kırmızı biber"
+  },
+  "7d107014f6.jpg": {
+   "baslik": "İftar Table in Turkey 6.03.2025",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Wiki leylek",
+   "url": "https://commons.wikimedia.org/wiki/File:İftar_Table_in_Turkey_6.03.2025.jpg",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "bulgur-pilavi",
+     "x": 0.2,
+     "y": 0.655
+    },
+    {
+     "id": "bazlama",
+     "x": 0.355,
+     "y": 0.455
+    }
+   ],
+   "belirsiz": [
+    "beyaz-ekmek",
+    "mevsim-salata",
+    "etli-guvec",
+    "tavuk-sote",
+    "et-sote",
+    "turlu"
+   ],
+   "liste_disi": "tavuklu patates yemeği, kabak tatlısı, hurma, turplu doğranmış yeşillik, mor lahana ve havuç salatası, su"
+  },
+  "7d1e11bcd4.jpg": {
+   "baslik": "Uzbek Pilav - Lunch at Yanyali Fehmi Lokantasi (6421048759)",
+   "lisans": "CC BY 2.0",
+   "yazar": "William Neuheisel from DC, US",
+   "url": "https://commons.wikimedia.org/wiki/File:Uzbek_Pilav_-_Lunch_at_Yanyali_Fehmi_Lokantasi_(6421048759).jpg",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.585,
+     "y": 0.47
+    }
+   ],
+   "belirsiz": [
+    "us-kizarmis-pirinc",
+    "tavuklu-pilav",
+    "dy-biryani"
+   ],
+   "liste_disi": "bezelyeli, havuçlu, mantarlı ve etli pilav (Özbek pilavı)"
+  },
+  "7fdee3cce2aaf97c.jpg": {
+   "baslik": "Turkish is the new Mexican",
+   "lisans": "CC BY 2.0",
+   "yazar": "Tim Lucas",
+   "url": "https://www.flickr.com/photos/toolmantim/5919098986",
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "x": 0.41,
+     "y": 0.595
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.405,
+     "y": 0.42
+    },
+    {
+     "id": "domates",
+     "x": 0.685,
+     "y": 0.545
+    },
+    {
+     "id": "bazlama",
+     "x": 0.9,
+     "y": 0.165
+    }
+   ],
+   "belirsiz": [
+    "izgara-kofte",
+    "mevsim-salata",
+    "beyaz-ekmek"
+   ],
+   "liste_disi": "marul, sumaklı kırmızı soğan, közlenmiş yeşil biber"
+  },
+  "8f28f108e2.jpg": {
+   "baslik": "20240810 Simit Toast Restaurant La Femme Berlin anagoria",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Anagoria",
+   "url": "https://commons.wikimedia.org/wiki/File:20240810_Simit_Toast_Restaurant_La_Femme_Berlin_anagoria.jpg",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "simit",
+     "x": 0.86,
+     "y": 0.32
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.205,
+     "y": 0.41
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.68,
+     "y": 0.855
+    },
+    {
+     "id": "domates",
+     "x": 0.475,
+     "y": 0.775
+    },
+    {
+     "id": "salatalik",
+     "x": 0.565,
+     "y": 0.69
+    }
+   ],
+   "belirsiz": [
+    "kasarli-tost",
+    "kasar",
+    "sucuk",
+    "pastirma",
+    "mevsim-salata"
+   ],
+   "liste_disi": "marul, mısır"
+  },
+  "a07d5c6903.jpg": {
+   "baslik": "Kinds from the Turkish cuisine",
+   "lisans": "CC BY 2.0",
+   "yazar": "flowcomm",
+   "url": "https://commons.wikimedia.org/wiki/File:Kinds_from_the_Turkish_cuisine.jpg",
+   "yiyecekler": [
+    {
+     "id": "yesil-zeytin",
+     "x": 0.325,
+     "y": 0.4
+    },
+    {
+     "id": "mevsim-salata",
+     "x": 0.069,
+     "y": 0.522
+    },
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.896,
+     "y": 0.355
+    }
+   ],
+   "belirsiz": [
+    "tam-bugday-ekmegi",
+    "yogurt",
+    "haydari",
+    "acili-ezme",
+    "cig-kofte",
+    "dy-falafel",
+    "elma",
+    "lavas"
+   ],
+   "liste_disi": "yoğurt üstünde kızarmış kırmızı toplar, çörek otlu yeşil elmalı meze, koyu kırmızı ezme"
+  },
+  "a932127a3a50cfa4.jpg": {
+   "baslik": "Meze at Karia Pension in Kapıkırı near Bafa Gölü",
+   "lisans": "CC BY 2.0",
+   "yazar": "smayda",
+   "url": "https://www.flickr.com/photos/smayda/5810253646",
+   "yiyecekler": [
+    {
+     "id": "ispanakli-borek",
+     "kabul": [
+      "su-boregi",
+      "dy-spanakopita"
+     ],
+     "x": 0.35,
+     "y": 0.5
+    }
+   ],
+   "belirsiz": [
+    "gozleme",
+    "patatesli-borek"
+   ]
+  },
+  "acf2bf390f929b3c.jpg": {
+   "baslik": "Turkish Pizza",
+   "lisans": "CC BY 2.0",
+   "yazar": "Tracy Hunter",
+   "url": "https://www.flickr.com/photos/tracyhunter/5357428770",
+   "yiyecekler": [
+    {
+     "id": "kola",
+     "x": 0.117,
+     "y": 0.36
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.445,
+     "y": 0.345
+    },
+    {
+     "id": "coban-salatasi",
+     "x": 0.735,
+     "y": 0.4
+    },
+    {
+     "id": "mevsim-salata",
+     "x": 0.33,
+     "y": 0.31
+    }
+   ],
+   "belirsiz": [
+    "kiymali-pide",
+    "domates",
+    "salatalik",
+    "siyah-zeytin"
+   ],
+   "liste_disi": "kaşarlı karışık pide, limon, salatalık ve biber turşusu"
+  },
+  "af73066bf2.jpg": {
+   "baslik": "Turkish Egg with hung card",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Sayantan Sarkar",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_Egg_with_hung_card.jpg",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.4,
+     "y": 0.335
+    },
+    {
+     "id": "yogurt",
+     "kabul": [
+      "haydari",
+      "beyaz-peynir"
+     ],
+     "x": 0.425,
+     "y": 0.645
+    }
+   ],
+   "belirsiz": [
+    "yumurta-haslama",
+    "sahanda-yumurta",
+    "us-latte",
+    "cay"
+   ],
+   "liste_disi": "çılbır (poşe yumurta, otlu süzme yoğurt), kırmızı biberli yağ"
+  },
+  "b460ef9f1078bf37.jpg": {
+   "baslik": "Kofte",
+   "lisans": "CC BY 2.0",
+   "yazar": "momo",
+   "url": "https://www.flickr.com/photos/kudumomo/17901248816",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis",
+     "x": 0.515,
+     "y": 0.58
+    },
+    {
+     "id": "izgara-kofte",
+     "x": 0.5,
+     "y": 0.362
+    },
+    {
+     "id": "acili-ezme",
+     "x": 0.865,
+     "y": 0.49
+    }
+   ],
+   "belirsiz": [
+    "mevsim-salata",
+    "patates-kizartmasi"
+   ],
+   "liste_disi": "sarı biber turşusu"
+  },
+  "c0fcc5c66f7536f2.jpg": {
+   "baslik": "Cacik",
+   "lisans": "CC BY 2.0",
+   "yazar": "Matt Krause",
+   "url": "https://www.flickr.com/photos/mattkrause/7863060698",
+   "yazar_etiket_egitiminde": true,
+   "yiyecekler": [
+    {
+     "id": "cacik",
+     "x": 0.48,
+     "y": 0.53
+    }
+   ],
+   "belirsiz": [
+    "yayla"
+   ]
+  },
+  "c2a3b6c970fbea6c.jpg": {
+   "baslik": "#Simit , #Menemen and #tea for #breakfast thanks to my parents :)",
+   "lisans": "CC BY 2.0",
+   "yazar": "Ayca Wilson",
+   "url": "https://www.flickr.com/photos/ayca13/14777450356",
+   "yiyecekler": [
+    {
+     "id": "simit",
+     "x": 0.13,
+     "y": 0.56
+    },
+    {
+     "id": "cay",
+     "x": 0.62,
+     "y": 0.25
+    },
+    {
+     "id": "menemen",
+     "x": 0.6,
+     "y": 0.76
+    }
+   ],
+   "belirsiz": [
+    "sahanda-yumurta",
+    "beyaz-ekmek",
+    "yesil-zeytin",
+    "siyah-zeytin",
+    "recel"
+   ]
+  },
+  "c466091775b1f185.jpg": {
+   "baslik": "Common Man Turkish breakfast which isn't quite common. Lol #breakfast",
+   "lisans": "CC BY 2.0",
+   "yazar": "Walter Lim",
+   "url": "https://www.flickr.com/photos/coolinsights/12844702524",
+   "yiyecekler": [
+    {
+     "id": "lavas",
+     "kabul": [
+      "bazlama",
+      "dy-naan"
+     ],
+     "x": 0.53,
+     "y": 0.13
+    },
+    {
+     "id": "domates",
+     "x": 0.77,
+     "y": 0.68
+    },
+    {
+     "id": "salatalik",
+     "x": 0.37,
+     "y": 0.765
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.557,
+     "y": 0.775
+    }
+   ],
+   "belirsiz": [
+    "beyaz-peynir",
+    "yogurt",
+    "haydari",
+    "humus",
+    "kadayif",
+    "us-nugget",
+    "yumurta-haslama"
+   ],
+   "liste_disi": "panelenmiş kızarmış toplar, kızarmış tel kadayıf, roka"
+  },
+  "d02459d189.jpg": {
+   "baslik": "Turkish Kitchen (4052385390)",
+   "lisans": "CC BY 2.0",
+   "yazar": "Leslie Seaton from Seattle, WA, USA",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_Kitchen_(4052385390).jpg",
+   "yiyecekler": [
+    {
+     "id": "tavuk-izgara",
+     "x": 0.58,
+     "y": 0.585
+    },
+    {
+     "id": "pirinc-pilavi",
+     "x": 0.47,
+     "y": 0.72
+    },
+    {
+     "id": "humus",
+     "x": 0.86,
+     "y": 0.36
+    },
+    {
+     "id": "acili-ezme",
+     "x": 0.7,
+     "y": 0.23
+    },
+    {
+     "id": "patlican-salatasi",
+     "x": 0.435,
+     "y": 0.14
+    },
+    {
+     "id": "lavas",
+     "kabul": [
+      "bazlama",
+      "dy-naan"
+     ],
+     "x": 0.18,
+     "y": 0.37
+    },
+    {
+     "id": "mevsim-salata",
+     "x": 0.325,
+     "y": 0.625
+    }
+   ]
+  },
+  "d518e4813d.jpg": {
+   "baslik": "Turkish tea and simit",
+   "lisans": "CC BY 4.0",
+   "yazar": "TorbeyCharbel",
+   "url": "https://commons.wikimedia.org/wiki/File:Turkish_tea_and_simit.jpg",
+   "yiyecekler": [
+    {
+     "id": "simit",
+     "x": 0.33,
+     "y": 0.67
+    },
+    {
+     "id": "cay",
+     "x": 0.77,
+     "y": 0.65
+    }
+   ]
+  },
+  "e0e7b2c412.jpg": {
+   "baslik": "Desayuno turco 20260408 060450",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Josefito123",
+   "url": "https://commons.wikimedia.org/wiki/File:Desayuno_turco_20260408_060450.jpg",
+   "yiyecekler": [
+    {
+     "id": "gozleme",
+     "x": 0.625,
+     "y": 0.4
+    },
+    {
+     "id": "domates",
+     "x": 0.44,
+     "y": 0.475
+    },
+    {
+     "id": "yesil-zeytin",
+     "x": 0.2,
+     "y": 0.22
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.2,
+     "y": 0.462
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.92,
+     "y": 0.155
+    },
+    {
+     "id": "bal",
+     "x": 0.27,
+     "y": 0.82
+    },
+    {
+     "id": "recel",
+     "x": 0.87,
+     "y": 0.61
+    }
+   ],
+   "belirsiz": [
+    "kuymak",
+    "menemen",
+    "us-cirpilmis-yumurta",
+    "sahanda-yumurta",
+    "lokum",
+    "bazlama",
+    "beyaz-ekmek"
+   ],
+   "liste_disi": "tereyağı ya da kaymak, limon, saydam şekerleme ya da reçel"
+  },
+  "edf758cdbd03e8bd.jpg": {
+   "baslik": "Turkish breakfast in Besiktas Istanbul",
+   "lisans": "CC BY 2.0",
+   "yazar": "Danwithnoname",
+   "url": "https://www.flickr.com/photos/93459902@N07/10025990343",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek",
+     "x": 0.118,
+     "y": 0.155
+    },
+    {
+     "id": "simit",
+     "x": 0.127,
+     "y": 0.455
+    },
+    {
+     "id": "domates",
+     "x": 0.445,
+     "y": 0.675
+    },
+    {
+     "id": "salatalik",
+     "x": 0.532,
+     "y": 0.8
+    },
+    {
+     "id": "siyah-zeytin",
+     "x": 0.872,
+     "y": 0.525
+    },
+    {
+     "id": "yesil-zeytin",
+     "x": 0.929,
+     "y": 0.597
+    },
+    {
+     "id": "kasar",
+     "x": 0.62,
+     "y": 0.558
+    },
+    {
+     "id": "beyaz-peynir",
+     "x": 0.687,
+     "y": 0.648
+    },
+    {
+     "id": "bal",
+     "x": 0.799,
+     "y": 0.395
+    },
+    {
+     "id": "recel",
+     "x": 0.727,
+     "y": 0.404
+    },
+    {
+     "id": "pastirma",
+     "x": 0.475,
+     "y": 0.447
+    }
+   ],
+   "belirsiz": [
+    "acili-ezme"
+   ],
+   "liste_disi": "salam, hindi füme, üçgen peynir, tereyağı, kaymak, kakaolu krem, acuka, zeytin ezmesi, yeşil biber"
+  },
+  "fe514e6f72c21505.jpg": {
+   "baslik": "sevenlerine gitsin",
+   "lisans": "CC BY 2.0",
+   "yazar": "elif ayse",
+   "url": "https://www.flickr.com/photos/elifayse/88183450",
+   "yiyecekler": [
+    {
+     "id": "cig-kofte",
+     "x": 0.74,
+     "y": 0.77
+    },
+    {
+     "id": "domates",
+     "x": 0.2,
+     "y": 0.9
+    }
+   ],
+   "liste_disi": "marul, limon"
+  }
+ }
+}

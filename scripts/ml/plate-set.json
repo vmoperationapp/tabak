@@ -1,5 +1,5 @@
 {
- "aciklama": "Çok yiyecekli tabak sınaması: her yiyecek için dokunulan nokta (görselin genişlik/yükseklik oranı) ve katalog kimliği. Etiketler model sonucu görülmeden, gözle verildi; katalogda karşılığı olmayan ya da emin olunamayan yiyecekler yazılmadı. Görseller depoda değildir.",
+ "aciklama": "Çok yiyecekli tabak sınaması: her yiyecek için dokunulan nokta (görselin genişlik/yükseklik oranı) ve katalog kimliği. Etiketler model sonucu görülmeden, gözle verildi; katalogda karşılığı olmayan ya da emin olunamayan yiyecekler yazılmadı. Görseller depoda değildir. \"egitimde_esi_var\": 1 Ocak 2027 denetiminde bulunan, aynı fotoğrafı ya da aynı sofrası etiket eğitiminde (train-set.json) olan 1 görsel; ölçümde atlanır.",
  "gorseller": {
   "bacon-and-eggs_00.jpg": {
    "baslik": "File:Big brekkie at La Cachette cafe December 2022.jpg",
@@ -127,7 +127,8 @@
      "x": 0.62,
      "y": 0.8
     }
-   ]
+   ],
+   "egitimde_esi_var": true
   },
   "bacon-and-eggs_22.jpg": {
    "baslik": "File:9853Cuisine of the Philippines in Poblacion, Baliuag 02.jpg",

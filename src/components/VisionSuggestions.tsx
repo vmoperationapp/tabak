@@ -235,8 +235,7 @@ export function VisionSuggestions({
             </p>
           </>
         ))}
-      {state.kind !== 'error' &&
-        state.kind !== 'missing' &&
+      {(picking || (state.kind !== 'error' && state.kind !== 'missing')) &&
         (picking ? (
           <>
             {!spot && <p style={{ marginTop: 10 }}>{t('Yukarıdaki fotoğrafta bir yiyeceğin ortasına dokunun.')}</p>}

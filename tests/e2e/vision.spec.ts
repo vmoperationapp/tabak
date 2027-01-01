@@ -20,7 +20,8 @@ const PHOTOS = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.jpg
 
 test.use({ serviceWorkers: 'block' });
 test.skip(!process.env.VISION_E2E, 'VISION_E2E=1 ile çalışır');
-test.setTimeout(600_000);
+// Bilgisayar meşgulken VISION_TIMEOUT (ms) ile uzatın
+test.setTimeout(Number(process.env.VISION_TIMEOUT ?? 600_000));
 
 /** Özelliği açar (model önizleme sunucusundan iner); yükleme süresini döndürür. */
 async function enableVision(page: Page): Promise<number> {
@@ -80,19 +81,26 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
   });
 }
 
-// Çok yiyecekli tabaklar: işaretli her yiyeceğe dokunulur (scripts/ml/plate-set.json, fotoğraflar eval/plates)
-const PLATES = 'eval/plates';
+/** Aynısı ya da aynı sofrası eğitimde olan fotoğraf ölçülmez (scripts/ml/tray-audit.mjs ile aynı) */
+const TWIN = (v: object) => 'egitimde_esi_var' in v;
+
+// Çok yiyecekli tabaklar: işaretli her yiyeceğe dokunulur. Başka set için VISION_TAPS=<json> VISION_TAP_DIR=<klasör>
+const PLATES = process.env.VISION_TAP_DIR ?? 'eval/plates';
+const TAP_SET = process.env.VISION_TAPS ?? 'scripts/ml/plate-set.json';
 for (let part = 0; part < 2; part++) {
   test(`dokunarak tanıma, parça ${part + 1}/2`, async ({ page, browserName }) => {
-    test.skip(!existsSync(PLATES), 'eval/plates yok');
-    const set = JSON.parse(readFileSync('scripts/ml/plate-set.json', 'utf8')).gorseller as Record<string, { yiyecekler: { id: string; x: number; y: number }[] }>;
-    const plates = Object.entries(set).filter((_, i) => i % 2 === part);
+    test.skip(!existsSync(PLATES), 'tabak fotoğrafları yok');
+    const set = JSON.parse(readFileSync(TAP_SET, 'utf8')).gorseller as Record<string, { yiyecekler: { id: string; kabul?: string[]; x: number; y: number }[] }>;
+    const plates = Object.entries(set).filter(([, v]) => !TWIN(v)).filter((_, i) => i % 2 === part);
     await enableVision(page);
     await page.goto('./#/');
     await openAddMeal(page);
     const results: { file: string; id: string; whole: number; tap: number }[] = [];
     for (const [i, [file, { yiyecekler }]] of plates.entries()) {
-      if (i) await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
+      if (i) {
+        await page.getByRole('button', { name: 'Bütün fotoğrafa dön' }).click();
+        await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
+      }
       await page.getByLabel('Galeriden fotoğraf seç').setInputFiles({ name: file, mimeType: 'image/jpeg', buffer: readFileSync(join(PLATES, file)) });
       const whole = (await readPanel(page)).guesses;
       await page.getByRole('button', { name: 'Fotoğrafa dokunarak seç' }).click();
@@ -102,7 +110,8 @@ for (let part = 0; part < 2; part++) {
         await layer.click({ position: { x: f.x * box.width, y: f.y * box.height } });
         await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerde görünenler' })).toBeVisible();
         const { guesses } = await readPanel(page);
-        results.push({ file, id: f.id, whole: rankOf(whole, f.id), tap: rankOf(guesses, f.id) });
+        const rank = (list: string[]) => Math.min(...[f.id, ...(f.kabul ?? [])].map((id) => rankOf(list, id) || Infinity));
+        results.push({ file, id: f.id, whole: Number.isFinite(rank(whole)) ? rank(whole) : 0, tap: Number.isFinite(rank(guesses)) ? rank(guesses) : 0 });
       }
     }
     console.log(`TABAK ${JSON.stringify({ browserName, results })}`);
@@ -120,7 +129,7 @@ for (let part = 0; part < 2; part++) {
     await page.goto('./#/');
     await openAddMeal(page);
     const c = { browserName, total: 0, parts: 0, partsWrong: 0, partsOrAsked: 0, questions: 0, shown: 0, ms: [] as number[], groups: {} as Record<string, number[]>, photos: {} as Record<string, unknown> };
-    for (const [i, [file, { yiyecekler, belirsiz = [], grup = '' }]] of Object.entries(set).filter((_, k) => k % 2 === part).entries()) {
+    for (const [i, [file, { yiyecekler, belirsiz = [], grup = '' }]] of Object.entries(set).filter(([, v]) => !TWIN(v)).filter((_, k) => k % 2 === part).entries()) {
       if (i) await page.getByRole('button', { name: 'Fotoğrafı kaldır' }).click();
       await page.getByLabel('Galeriden fotoğraf seç').setInputFiles({ name: file, mimeType: 'image/jpeg', buffer: readFileSync(join(BLIND, file)) });
       const { guesses, parts, asked, questions, ms } = await readPanel(page);

@@ -48,4 +48,19 @@ Fotoğraflar `eval/sofra/egitim/` altında durur (depoda değil). Çekim tarihle
 | Tek dosyada birleştir | `python disa_aktar.py b2 c2 tabak-ayir-2.onnx` |
 | Uygulamadaki kuralla ölç (depo kökünden) | `node scripts/ml/tray-audit.mjs dev <fotoğraf klasörü> --splitter tabak-ayir-2.onnx` |
 
+### Yakın plan etiketleri (`tabak-labels-5` içindeki `near`)
+
+Dokunulan yerin karesi tek yemek fotoğrafına benzemez; aynı 274 yemeğin bu görüntülere göre düzeltilmiş ikinci bir vektörü vardır. Sonunda, uygulamada adı olmayan yiyeceklerin (biber, sos,
+yeşillik...) 67 vektörü durur (`diger:`). Uygulama `near`ın yalnız yemek bölümünü, yalnız dokununca kullanır; kendiliğinden bulunan bölgelerde kullanmak denendi, kabul koşulunu geçmedi. Fotoğraflar: 330 sofra (`sofra-egitim.json`, tek kişi) ve 180 kişinin 196 sofrası
+(`sofra2-egitim.json`, `eval/sofra2/egitim/`, depoda değil); ayrıca Food Recognition 2022, CAFSD ve kendi tek yemekli eğitim fotoğraflarımızdan kesilen parçalar. Ayrım hep kişiye ya da güne göredir.
+
+| Adım | Komut |
+|---|---|
+| Örnekler | `python yakin.py hazirla sofra-egitim.json sofra2-egitim.json`, `python yakin.py hazirla2` |
+| Ayarları karşılaştır (5 katlı) | `python yakin.py dene .03,30,.3,.2 <başka ayar>...` |
+| Yaz | `python yakin.py yaz .03,30,.3,.2 ../../../public/models/tabak-labels-5.json` |
+
+Aynı 196 sofrayla ayırıcı da yeniden eğitildi (`python sofra.py 24 sofra-egitim.json sofra2-egitim.json`, sonra `egit3.py` ile `n=18000 pay=.35`, `b3` ve `c3`); ölçümde işe yaramadı, uygulamaya alınmadı
+([docs/tabak-analizi.md](../../../docs/tabak-analizi.md)).
+
 `rfdetr*.py`: karşılaştırma için denenen RF-DETR-seg-nano; uygulamada yok.

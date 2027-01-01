@@ -1,5 +1,5 @@
 {
- "aciklama": "İkinci kör sınama (zor set): 26 Aralık 2026. Türk yemekleri, karışık tepsiler, çorbalar, salatalar ve ev tabakları. Etiketler hiçbir model çalıştırılmadan gözle verildi. \"kabul\": gözle ayırt edilemeyen, doğru sayılan adlar. \"belirsiz\": fotoğrafta olabilecek ya da emin olunamayan yiyecekler; önerilirse ne doğru ne yanlış sayılır. \"liste_disi\": uygulamanın tanımadığı yiyecekler. Görseller depoda değildir; ayar için kullanılmaz.",
+ "aciklama": "İkinci kör sınama (zor set): 26 Aralık 2026. Türk yemekleri, karışık tepsiler, çorbalar, salatalar ve ev tabakları. Etiketler hiçbir model çalıştırılmadan gözle verildi. \"kabul\": gözle ayırt edilemeyen, doğru sayılan adlar. \"belirsiz\": fotoğrafta olabilecek ya da emin olunamayan yiyecekler; önerilirse ne doğru ne yanlış sayılır. \"liste_disi\": uygulamanın tanımadığı yiyecekler. Görseller depoda değildir; ayar için kullanılmaz. \"egitimde_esi_var\": 1 Ocak 2027 denetiminde bulunan, aynı fotoğrafı ya da aynı sofrası etiket eğitiminde (train-set.json) olan 1 görsel; ölçümde atlanır.",
  "gorseller": {
   "k000.jpg": {
    "grup": "turk",
@@ -256,7 +256,8 @@
    "belirsiz": [
     "pirinc-pilavi"
    ],
-   "liste_disi": "turşu"
+   "liste_disi": "turşu",
+   "egitimde_esi_var": true
   },
   "m006.jpg": {
    "grup": "turk",

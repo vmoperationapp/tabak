@@ -1,5 +1,5 @@
 {
- "aciklama": "Otomatik tabak analizinin kör sınaması: 26 Aralık 2026, etiketler model çalıştırılmadan önce gözle verildi; ayar yapılmadan bir kez ölçüldü. Kurallar plate-set.json ile aynı. Görseller depoda değildir.",
+ "aciklama": "Otomatik tabak analizinin kör sınaması: 26 Aralık 2026, etiketler model çalıştırılmadan önce gözle verildi; ayar yapılmadan bir kez ölçüldü. Kurallar plate-set.json ile aynı. Görseller depoda değildir. \"egitimde_esi_var\": 1 Ocak 2027 denetiminde bulunan, aynı fotoğrafı ya da aynı sofrası etiket eğitiminde (train-set.json) olan 2 görsel; ölçümde atlanır.",
  "gorseller": {
   "101.jpg": {
    "baslik": "File:Steak frites at Bistro du Coin - Sarah Stierch.jpg",
@@ -155,7 +155,8 @@
      "x": 0.41,
      "y": 0.28
     }
-   ]
+   ],
+   "egitimde_esi_var": true
   },
   "004.jpg": {
    "baslik": "File:Breakfast (5798987309).jpg",
@@ -586,7 +587,8 @@
      "x": 0.6,
      "y": 0.3
     }
-   ]
+   ],
+   "egitimde_esi_var": true
   },
   "069.jpg": {
    "baslik": "File:Carbonara Biggs diner meal.jpg",

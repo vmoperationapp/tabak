@@ -1,6 +1,27 @@
 # Tabaktaki yiyecekleri kendiliğinden ayırma
 
-Son güncelleme: 2027-01-01. Soru: telefonda çalışacak bir yöntem tabaktaki farklı yiyecekleri kendiliğinden bulup sınırını çizebilir mi?
+Son güncelleme: 2027-01-02. Soru: telefonda çalışacak bir yöntem tabaktaki farklı yiyecekleri kendiliğinden bulup sınırını çizebilir mi?
+
+## 2 Ocak 2027: iki aday daha denendi, ikisi de alınmadı
+
+Uygulamadaki tabak analizi 1.10.0'daki gibi kaldı (`tabak-ayir-2`, adlandırma kuralı aynı). Aynı çalışmanın dokunarak tanımaya yararı ise kanıtlandı ve alındı: [kendi-model.md](kendi-model.md), bölüm 6.
+
+Hazırlık: 180 başka kişinin 196 sofrası (Commons ve Flickr) ajanlarca kutuyla işaretlendi, başka ajanlarca denetlendi (`scripts/ml/ayir/sofra2-egitim.json`). Kabul koşulları ölçümden önce setlerin içine yazıldı.
+
+| Aday | Sınama | Doğru yazılan ad | Yanlış yazılan ad | Soru | Ekranda | Karar |
+|---|---|---|---|---|---|---|
+| A: ayırıcı 526 sofrayla yeniden eğitildi, yakın plan etiketleri ve yeni kural | sofra2 ana küme, 35 fotoğraf (135) | 55 → 60 [−3 … +15] | 2 → 4 | 85 → 82 | 106 → 113 | Koşul tutmadı |
+| B: eski ayırıcı, yakın plan etiketleri ve yeni kural | **sofra3, 83 fotoğraf (226)** | 121 → 122 [−9 … +12] | 11 → **3** [−15 … −3] | 164 → **174** [−5 … +27] | 196 → **205** [+3 … +17] | Soru arttı, koşul tutmadı |
+| B | ayarda kullanılmamış altı set, 317 fotoğraf (927) | 480 → **501** [+5 … +39] | 51 → **33** [−32 … −9] | 648 → 633 [−43 … +14] | 794 → **824** [+17 … +48] | |
+
+- **Ayırıcıyı daha çok sofrayla eğitmek işe yaramadı:** kural aynı kalınca önceki beş sette doğru 336 → 345, yanlış 50 → 53, soru 433 → 474.
+- **B toplamda daha iyi görünüyor** ama iki çekince var: sofra2 sonucu görüldükten sonra seçildi ve onun için kurulan yeni sette "soru artmasın" koşulunu tutturamadı. Koşul sonradan gevşetilmedi. Yanlış yazılan ad
+  azalırken o yiyeceklerin bir bölümü soruya dönüşüyor. Kural: `30 × yakın plan benzerliği + 0,35 × ln(olasılık)`, yazma payı %60, sorma payı %25, mevsim salata hep sorulanlardan çıkar; uygulamada adı olmayan
+  yiyecekler de paydan alır.
+- sofra3'ün 18 fotoğrafı Türk ve komşu mutfaktan; kalanı Batı kahvaltısı ve öğün tabağı. Türk sofrası için tek başına kanıt değildir.
+- Setleri kim kurdu: seçen, iki kör etiketleyici, hakem ve bağımsız denetçi ayrı ajanlardı. Denetçi sofra3'te kesin yanlış etiket bulmadı, 17 etiketi tartışılabilir saydı, eğitimde başka fotoğrafı olan bir kişiyi buldu (çıkarıldı).
+  Food Recognition 2022, CAFSD ve TurkishFoods-25'in fotoğrafçıları bilinmediği için orada yalnız görüntü benzerliğine bakılabildi.
+- sofra2 ve sofra3 de artık ölçüldü; sonraki iddia yine yeni fotoğraf ister.
 
 ## Ocak 2027: ayırıcı gerçek Türk sofralarıyla yeniden eğitildi (`tabak-ayir-2`)
 
@@ -10,24 +31,27 @@ adlandırma kuralı aynı kaldı.
 
 | Set (yiyecek) | Doğru yazılan ad | Yanlış yazılan ad | Soru | Ekranda (ad ya da seçenek) |
 |---|---|---|---|---|
-| **Yeni sofra seti, 47 fotoğraf (151)** | 56 → **73** [+8 … +26] | 5 → 6 [−3 … +5] | 95 → 105 [−10 … +31] | 109 → **126** [+8 … +27] |
-| Taze set, 42 fotoğraf (166) | 78 → **94** [+6 … +26] | 9 → 6 [−7 … 0] | 96 → 90 [−20 … +8] | 134 → **145** [+1 … +22] |
-| Zor set, 82 fotoğraf (160) | 84 → 85 [−8 … +9] | 8 → 9 [−3 … +5] | 120 → 137 [+1 … +33] | 139 → **148** [+3 … +16] |
-| Kör set, 28 fotoğraf (88) | 49 → 51 [−3 … +8] | 17 → 18 [−6 … +9] | 59 → 64 [−4 … +14] | 76 → 76 [−7 … +7] |
-| Geliştirme seti, 24 fotoğraf (80) | 49 → 49 [−4 … +4] | 8 → 12 [−1 … +9] | 59 → 61 [−9 … +13] | 69 → 74 [+2 … +9] |
-| **Toplam (645)** | 316 → **352** | 47 → 51 | 429 → 457 | 527 → **569** |
+| **Yeni sofra seti, 39 fotoğraf (132)** | 50 → **64** [+6 … +22] | 5 → 6 [−3 … +5] | 86 → 91 [−14 … +24] | 98 → **109** [+3 … +20] |
+| Taze set, 42 fotoğraf (166) | 78 → **94** [+6 … +27] | 9 → 6 [−7 … 0] | 96 → 90 [−19 … +8] | 134 → **145** [+2 … +24] |
+| Zor set, 81 fotoğraf (158) | 83 → 84 | 8 → 9 | 119 → 135 | 137 → **146** |
+| Kör set, 26 fotoğraf (78) | 46 → 47 | 17 → 17 | 52 → 58 | 67 → 69 |
+| Geliştirme seti, 23 fotoğraf (77) | 47 → 47 | 8 → 12 | 57 → 59 | 66 → 71 |
+| **Toplam, 211 fotoğraf (611)** | 304 → **336** [+14 … +52] | 47 → 50 [−6 … +14] | 410 → 433 [−7 … +52] | 502 → **540** [+25 … +55] |
 
 Soldaki sayı `tabak-ayir-1`, sağdaki `tabak-ayir-2`; kural ve etiketler aynı. Köşeli ayraç %95 aralığıdır (fotoğraflar yeniden örneklenerek).
+
+**Düzeltme (1 Ocak 2027).** Bu tablo ilk yazıldığında 645 yiyecekte 316 → 352 diyordu ve "eğitim ve sınama arasında ortak fotoğraf yok" deniyordu; ikincisi yanlıştı. Bağımsız denetçi, 12 sınama
+fotoğrafının kendisini ya da aynı sofrasını etiket eğitiminde (`scripts/ml/train-set.json`) buldu (sofra 8, kör 2, zor 1, geliştirme 1). Artık işaretliler (`egitimde_esi_var`) ve ölçülmüyorlar; yukarıdaki sayılar onlarsızdır.
+Kazanç duruyor, biraz küçüldü.
 
 **Dürüst okuma**
 
 - Kazanç Türk sofralarında; karışık ve yabancı tabaklarda yazılan ad değişmedi. Daha çok yiyecek bulunduğu için **toplam soru da biraz arttı**.
 - Sofra seti (`scripts/ml/plate-sofra-set.json`) hiçbir model çalıştırılmadan etiketlendi ve kabul koşulu ölçümden önce dosyanın içine yazıldı. **Sete iki kez bakıldı:** ilk bakışta yeni ayırıcıyla birlikte
   yeni eşikler denendi ve koşul tutmadı (aşağıda). İkincisinde yalnız ayırıcı değişti, kural 1.10.0'ın önceki hâliydi; koşulların hepsi tuttu. Arada hiçbir ayar yapılmadı.
-- Eğitim fotoğraflarının hepsi tek kişiden. Sofra setinde bu kişinin fotoğrafı yok. Öteki dört setteki 16 fotoğrafı çıkarılınca sonuç değişmiyor: 207 fotoğraf, 598 yiyecek, ad 292 → 326 [+17 … +51],
-  ekranda 490 → 529 [+22 … +56]. Eğitim ve sınama arasında ortak fotoğraf yok.
+- Ayırıcının yeni eğitim fotoğraflarının hepsi tek kişiden. Sofra setinde bu kişinin fotoğrafı yok; öteki dört setteki 16 fotoğrafı çıkarılınca da kazanç duruyordu (ad 292 → 326 / 598).
 - Eğitime katılmayan doğrulama fotoğraflarında (Food Recognition 2022) bölge kalitesi aynı: maske AP50 0,661 → 0,650 ve 0,660 → 0,655.
-- Gerçek uygulamanın içinde (Chromium, 1024 piksele küçülen fotoğraf) sofra seti: 75 doğru, 7 yanlış, 105 soru, seçeneklerle 126, ekranda 129 / 151.
+- Gerçek uygulamanın içinde (Chromium, 1024 piksele küçülen fotoğraf; işaretli 8 fotoğraf dahil) sofra seti: 75 doğru, 7 yanlış, 105 soru, seçeneklerle 126, ekranda 129 / 151.
 - Tek yemekli 164 fotoğrafta gerileme yok: doğru adın liste açılmadan göründüğü fotoğraf 155 → 156.
 - Etiketleri ve kutuları tek kişi (Claude) yazdı; küçük etiket hataları olabilir.
 
@@ -74,7 +98,7 @@ Bu turda denenip **alınmayanlar**:
 | Yazılan ada ayrı bir güven hesabı (lojistik, 9 girdi) | Düz puandan iyi değil (AUC 0,778 / 0,799) |
 | Yalnız etiketleri değiştirmek (`tabak-labels-4`) | Tek yemekte belirgin kazanç ([kendi-model.md](kendi-model.md)), tabakta ilk ad 116 → 113 / 166 |
 
-Yeniden ölçme: `node scripts/ml/tray-audit.mjs dev|blind|hard|fresh|sofra <fotoğraf klasörü>` (ikinci kez `--score` eklenince fotoğraflar yeniden okunmaz).
+Yeniden ölçme: `node scripts/ml/tray-audit.mjs dev|blind|hard|fresh|sofra|sofra2|sofra3 <fotoğraf klasörü>` (ikinci kez `--score` eklenince fotoğraflar yeniden okunmaz).
 
 ## 1.6.0'daki sonuç
 
@@ -116,7 +140,8 @@ Yeni sürüm daha az iddia ediyor: ev yemeklerinde 16 doğru adı artık yazmıy
 - Görsel model fotoğrafı 14×14 parçaya bölerek **bir kez** okur. `public/models/tabak-ayir-2.onnx` bu parçaları alır; 24 sorguyla her yiyecek için bir puan,
   56×56'lık bir maske ve 272 yemeğe dağılmış ad olasılığı verir. Masaüstünde tek çekirdekte 38 ms sürer.
 - Dosya iki ağın ortak oyudur: bölgeleri birincisi çizer; ikincisi aynı bölgeyi bulduysa ad oyunun yarısı onundur. Eski etiketlerimiz de oya katılır.
-- Ad olasılığı 0,85 ve üstüyse yazılır, altındaysa üç seçenekle sorulur, üçünün toplamı 0,35'in altındaysa gösterilmez.
+- Her bölge bir de yakından okunur; adı ayırıcının olasılığı ile yakın planın benzerliği birlikte verir (`20 × benzerlik + 0,7 × ln(olasılık)`, `nameParts`). Payı %50 ve üstü olan ad yazılır, %35 ve üstü dört
+  seçenekle sorulur, altı gösterilmez. Yakın plan okunamazsa eski kural geçerlidir: olasılık 0,85 ve üstüyse yazılır, altındaysa üç seçenekle sorulur, üçünün toplamı 0,35'in altındaysa gösterilmez.
 - Beş ad **her zaman sorulur**, çünkü geliştirme setlerinde model emin görünürken bu adların en az yarısı yanlıştı: lavaş, mevsim salata, bratwurst, sahanda
   yumurta, vanilyalı dondurma.
 - Tek yemek de parçalara ayrılabildiği için bütün fotoğrafın ilk tahmini "Hepsi tek yemekse" satırında ayrıca durur. Tek yemekli 471 fotoğrafta doğru ad

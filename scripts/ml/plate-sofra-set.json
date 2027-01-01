@@ -1,5 +1,5 @@
 {
- "aciklama": "Dördüncü kör sınama (sofra seti), 1 Ocak 2027: Wikimedia Commons'tan Türk sofraları; ayırıcının eğitildiği fotoğrafları çeken kişi (E4024) dışındaki yazarlar, önceki setlerde ve eğitimde olmayan görseller. Etiketler hiçbir model çalıştırılmadan gözle verildi. \"kabul\", \"belirsiz\" ve \"liste_disi\" öteki setlerdeki gibidir. Kabul koşulu ölçümden önce yazıldı: yeni ayırıcı bu sette (1) sormadan doğru yazılan adı artırmalı, (2) yanlış yazılan adı artırmamalı ya da artış, doğru artışının üçte birini geçmemeli, (3) ekranda doğru adı görünen yiyecek sayısını düşürmemeli; önceki dört setin toplamında da doğru ad ve ekranda görünen sayı gerilememeli. Görseller depoda değildir; ayar için kullanılmaz.",
+ "aciklama": "Dördüncü kör sınama (sofra seti), 1 Ocak 2027: Wikimedia Commons'tan Türk sofraları; ayırıcının eğitildiği fotoğrafları çeken kişi (E4024) dışındaki yazarlar, önceki setlerde olmayan görseller. Etiketler hiçbir model çalıştırılmadan gözle verildi. \"kabul\", \"belirsiz\" ve \"liste_disi\" öteki setlerdeki gibidir. Kabul koşulu ölçümden önce yazıldı: yeni ayırıcı bu sette (1) sormadan doğru yazılan adı artırmalı, (2) yanlış yazılan adı artırmamalı ya da artış, doğru artışının üçte birini geçmemeli, (3) ekranda doğru adı görünen yiyecek sayısını düşürmemeli; önceki dört setin toplamında da doğru ad ve ekranda görünen sayı gerilememeli. Görseller depoda değildir; ayar için kullanılmaz. \"egitimde_esi_var\": 1 Ocak 2027 denetiminde bulunan, aynı fotoğrafı ya da aynı sofrası etiket eğitiminde (train-set.json) olan 8 görsel; ölçümde atlanır.",
  "gorseller": {
   "03facf11ab.jpg": {
    "baslik": "TekirdağKofte",
@@ -153,7 +153,8 @@
     "domates",
     "tam-bugday-ekmegi"
    ],
-   "liste_disi": "havuç"
+   "liste_disi": "havuç",
+   "egitimde_esi_var": true
   },
   "2266082e9c.jpg": {
    "baslik": "Ordu, Ordu Merkez-Ordu, Turkey - panoramio",
@@ -477,7 +478,8 @@
     "sekerpare",
     "sigara-boregi"
    ],
-   "liste_disi": "fincan böreği"
+   "liste_disi": "fincan böreği",
+   "egitimde_esi_var": true
   },
   "6461b1ec05.jpg": {
    "baslik": "Tarihi Mavi Dükkan İskender 04",
@@ -498,7 +500,8 @@
    "belirsiz": [
     "yogurt"
    ],
-   "liste_disi": "biber"
+   "liste_disi": "biber",
+   "egitimde_esi_var": true
   },
   "74d5ee0865.jpg": {
    "baslik": "Iskender kebab on plate",
@@ -523,7 +526,8 @@
     "hunkar-begendi",
     "cay"
    ],
-   "liste_disi": "biber"
+   "liste_disi": "biber",
+   "egitimde_esi_var": true
   },
   "78e87a0184.jpg": {
    "baslik": "İskender",
@@ -546,7 +550,8 @@
    ],
    "belirsiz": [
     "yogurt"
-   ]
+   ],
+   "egitimde_esi_var": true
   },
   "794b0383f1.jpg": {
    "baslik": "Meze-Tabağı",
@@ -726,7 +731,8 @@
     {
      "id": "yogurt"
     }
-   ]
+   ],
+   "egitimde_esi_var": true
   },
   "8e839ba259.jpg": {
    "baslik": "Adana köfte at restaurant Halikarnas (bright)",
@@ -782,7 +788,8 @@
     "yogurt",
     "kola"
    ],
-   "liste_disi": "şerbet"
+   "liste_disi": "şerbet",
+   "egitimde_esi_var": true
   },
   "b1a7d7c6bc.jpg": {
    "baslik": "PXL 20241209 183140381 Istanbul Roads and shops Turkey 13 Breakfast by Bosphorus Straight",
@@ -847,7 +854,8 @@
     "yogurt",
     "sut"
    ],
-   "liste_disi": "biber"
+   "liste_disi": "biber",
+   "egitimde_esi_var": true
   },
   "b8ce7cb578.jpg": {
    "baslik": "Çiğ köfte in Fatih",

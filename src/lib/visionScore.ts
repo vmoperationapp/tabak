@@ -24,6 +24,18 @@ export function decodeLabels(json: { dim: number; labels: { id: string; emb: str
   });
 }
 
+/**
+ * Yakın plan etiketleri (`near`): tabaktan kesilen parça tek yemek fotoğrafına benzemediği için ayrı eğitildi (scripts/ml/ayir/yakin.py).
+ * Önce `labels` ile aynı sırada uygulamanın yemekleri, sonra uygulamada adı olmayan yiyecekler (biber, sos, yeşillik...) gelir. 8 bittir.
+ */
+export function decodeNear(json: { dim: number; near: { id: string; scale: number; emb: string }[] }): LabelVector[] {
+  return json.near.map(({ id, scale, emb }) => {
+    const bytes = Int8Array.from(atob(emb), (c) => c.charCodeAt(0));
+    if (bytes.length !== json.dim) throw new Error(`Etiket boyutu hatalı: ${id}`);
+    return { id, v: Float32Array.from(bytes, (b) => b * scale) };
+  });
+}
+
 /** Görüntünün her etikete kosinüs benzerliği, `labels` sırasıyla */
 export function labelScores(image: ArrayLike<number>, labels: LabelVector[]): Float32Array {
   let norm = 0;
@@ -35,6 +47,19 @@ export function labelScores(image: ArrayLike<number>, labels: LabelVector[]): Fl
     return s / norm;
   });
 }
+
+/**
+ * Dokunulan yerin önerileri. Orada yemek olup olmadığına `labels` karar verir (yemek olmayan fotoğraflarla birlikte eğitildi), hangi yemek olduğuna `near`:
+ * dokunulan kare tek yemek fotoğrafından çok yakın plana benzer. Uygulamada adı olmayan yiyecekler önerilmez.
+ */
+export function rankTap(image: ArrayLike<number>, labels: LabelVector[], near: LabelVector[], k: number, minScore: number, minBest: number): VisionGuess[] {
+  const food = labelScores(image, labels).some((s) => s >= minBest);
+  return food ? rankLabels(image, near.slice(0, labels.length), k, minScore) : [];
+}
+
+/** Worker'ın her isteği: dokunulan yer ya da fotoğrafın bütünü */
+export const rankRequest = (tapped: boolean, image: ArrayLike<number>, labels: LabelVector[], near: LabelVector[], k: number, minScore: number, minBest: number): VisionGuess[] =>
+  tapped ? rankTap(image, labels, near, k, minScore, minBest) : rankLabels(image, labels, k, minScore, minBest);
 
 /**
  * En yüksek k etiketi döndürür. En iyi skor minBest'in altındaysa boş dizi döner

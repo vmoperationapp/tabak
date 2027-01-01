@@ -15,18 +15,20 @@ import { scoreOne } from '../../dev/ai-lab/score.ts';
 
 const [set, dir] = process.argv.slice(2);
 const flag = process.argv.includes('--score') ? '--score' : '';
-const labelFile = process.argv.includes('--labels') ? process.argv[process.argv.indexOf('--labels') + 1] : 'public/models/tabak-labels-4.json';
+const labelFile = process.argv.includes('--labels') ? process.argv[process.argv.indexOf('--labels') + 1] : 'public/models/tabak-labels-5.json';
 const splitter = process.argv.includes('--splitter') ? process.argv[process.argv.indexOf('--splitter') + 1] : 'public/models/tabak-ayir-2.onnx';
 const pack = v => Buffer.from(Float32Array.from(v).buffer).toString('base64');
 const unpack = s => new Float32Array(new Uint8Array(Buffer.from(s, 'base64')).buffer);
-if (!['dev','blind','hard','fresh','sofra'].includes(set) || !dir) throw Error('Expected dev|blind|hard|fresh|sofra and input folder');
+if (!['dev','blind','hard','fresh','sofra','sofra2','sofra3'].includes(set) || !dir) throw Error('Expected dev|blind|hard|fresh|sofra|sofra2|sofra3 and input folder');
 const read = path => JSON.parse(fs.readFileSync(path, 'utf8'));
 const truth = read('scripts/ml/plate' + (set === 'dev' ? '' : '-' + set) + '-set.json').gorseller;
+// Photos whose twin was used in training say nothing about new photos
+for (const f of Object.keys(truth)) if (truth[f].egitimde_esi_var) delete truth[f];
 const files = fs.readdirSync(dir).filter(f => Object.hasOwn(truth, f)).sort();
 if (!files.length) throw Error('No annotated files');
 fs.mkdirSync('.vitest/tray', {recursive:true});
-const cache = '.vitest/tray/' + set + (splitter.endsWith('tabak-ayir-2.onnx') ? '' : '-' + basename(splitter, '.onnx')) + '-cache.json';
-const rows = flag === '--score' ? read(cache) : [];
+const cache = '.vitest/tray/' + set + '-' + basename(splitter, '.onnx') + '-cache.json';
+const rows = flag === '--score' ? read(cache).filter(r => files.includes(r.file)) : [];
 // Reading the photos is slow: six processes share them, each keeps its own part until all are done
 const SHARE = 6;
 const part = process.env.TRAY_PART;

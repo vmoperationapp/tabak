@@ -1,0 +1,1937 @@
+{
+ "aciklama": "Üçüncü sofra seti, 1 Ocak 2027: Flickr'dan (Open Images künyesiyle) kahvaltı, meze, kebap ve karışık öğün tabakları. Etiketleri ikişer ajan birbirini görmeden, hiçbir model çalıştırmadan gözle verdi, bir hakem ayrıştıkları yerlerde karar verdi, ayrı bir denetçi 20 fotoğrafı kör etiketledi ve bağımsızlığı yokladı: kesin yanlış etiket bulmadı, 17 etiketi tartışılabilir saydı. \"kabul\", \"belirsiz\" ve \"liste_disi\" öteki setlerdeki gibidir. Fotoğrafların 18'i Türk ve komşu mutfak, çoğu Batı kahvaltısı ve öğün tabağı: tek başına Türk sofrası başarısını göstermez. Bağımsızlık: fotoğrafçısı bilinen kaynaklarda buradaki kişilerin fotoğrafı ne eğitimde ne önceki sınama setlerinde var; bir kişi başka adla eğitimde bulundu ve fotoğrafı ölçümden önce çıkarıldı. Fotoğrafçısı bilinmeyen üç kaynakta (Food Recognition 2022, CAFSD, TurkishFoods-25) yalnız görüntü benzerliğine bakıldı, eş çıkmadı. Kabul koşulu, bu sette hiçbir ölçüm yapılmadan yazıldı. Ölçülen: 90b61e9 kaydındaki sürüm (tabak-ayir-2.onnx, tabak-labels-4.json, o günkü visionParts.ts) ile aynı ayırıcıyı kullanan TEK aday (tabak-labels-5.json içindeki yakın plan etiketleri ve yeni adlandırma kuralı), tek ölçüm. Bu aday, plate-sofra2 setinin sonucu görüldükten SONRA seçildiği için o setle kanıtlanmış sayılmaz; bu set onun içindir. Bu sette: (1) sormadan doğru yazılan ad (named) artmalı; (2) yanlış yazılan ad (namedWrong) artarsa artışı named artışının üçte birini geçmemeli; (3) soru sayısı artmamalı, ekranda doğru adı görünen yiyecek (shown) azalmamalı. Ayar için hiç kullanılmamış altı setin (blind, hard, fresh, sofra, sofra2, sofra3; eğitimde eşi bulunan fotoğraflar çıkarılarak) toplamında: named artışının, fotoğraflar yeniden örneklenerek bulunan %95 aralığının alt ucu 0'dan büyük olmalı ve namedWrong artmamalı. Biri tutmazsa aday alınmaz. Sonuç (2 Ocak 2027): named 121 → 122, namedWrong 11 → 3, shown 196 → 205, soru 164 → 174; altı setin toplamında named 480 → 501 [+5 … +39], namedWrong 51 → 33. Soru arttığı için koşul TUTMADI, aday alınmadı. Görseller depoda değildir; ayar için kullanılmaz.",
+ "gorseller": {
+  "00030b70a3abfcea.jpg": {
+   "baslik": "Cream Tea",
+   "lisans": "CC BY 2.0",
+   "yazar": "Garry Knight",
+   "url": "https://www.flickr.com/photos/garryknight/15002922572",
+   "yiyecekler": [
+    {
+     "id": "dy-scone"
+    },
+    {
+     "id": "us-cilek"
+    },
+    {
+     "id": "recel"
+    },
+    {
+     "id": "cay"
+    }
+   ],
+   "liste_disi": "kaymak (clotted cream)"
+  },
+  "00059157cde838d2.jpg": {
+   "baslik": "Kabab",
+   "lisans": "CC BY 2.0",
+   "yazar": "Jamie",
+   "url": "https://www.flickr.com/photos/jbcurio/2395092658",
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "kabul": [
+      "izgara-kofte"
+     ]
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "kuzu-sis",
+    "us-biftek"
+   ],
+   "liste_disi": "barg kebap (ince dilim ızgara et), paket tereyağı, su"
+  },
+  "000ab7bec71cc50a.jpg": {
+   "baslik": "V for Vanilla",
+   "lisans": "CC BY 2.0",
+   "yazar": "insatiablemunch",
+   "url": "https://www.flickr.com/photos/insatiablemunchies/8181832135",
+   "yiyecekler": [
+    {
+     "id": "tam-bugday-ekmegi"
+    },
+    {
+     "id": "us-vanilyali-dondurma"
+    }
+   ],
+   "belirsiz": [
+    "beyaz-ekmek"
+   ],
+   "liste_disi": "vegemite, tereyağı"
+  },
+  "001bab35db5d2e38.jpg": {
+   "baslik": "plato tipico colombiano \"paisa\"",
+   "lisans": "CC BY 2.0",
+   "yazar": "oscar zambrano",
+   "url": "https://www.flickr.com/photos/comanche1/4125820009",
+   "yiyecekler": [
+    {
+     "id": "barbunya-pilaki",
+     "kabul": [
+      "kuru-fasulye",
+      "etli-kuru-fasulye"
+     ]
+    },
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "us-avokado"
+    },
+    {
+     "id": "dy-plantain"
+    },
+    {
+     "id": "pirinc-pilavi"
+    }
+   ],
+   "belirsiz": [
+    "us-chili"
+   ],
+   "liste_disi": "arepa (mısır ekmeği), kavrulmuş kıyma"
+  },
+  "00764d102099c268.jpg": {
+   "baslik": "Tribute to Tudev Nemkhu",
+   "lisans": "CC BY 2.0",
+   "yazar": "eileenmak",
+   "url": "https://www.flickr.com/photos/eileenmak/4465536181",
+   "yiyecekler": [
+    {
+     "id": "us-cheeseburger"
+    },
+    {
+     "id": "us-tatli-patates",
+     "kabul": [
+      "patates-kizartmasi"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "portakal"
+   ],
+   "liste_disi": "tatlı patates kızartması, bira, salatalık turşusu, marul, kırmızı soğan, iki sos"
+  },
+  "00f8a30851457a88.jpg": {
+   "baslik": "Chips and Mushy Peas",
+   "lisans": "CC BY 2.0",
+   "yazar": "Mark Hillary",
+   "url": "https://www.flickr.com/photos/markhillary/4069056159",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "dy-kizarmis-balik"
+    }
+   ],
+   "belirsiz": [
+    "bezelye-yemegi",
+    "dy-empanada",
+    "mevsim-salata"
+   ],
+   "liste_disi": "bezelye ezmesi (mushy peas), hamurlu etli börek, tartar sos, ketçap, bira, yeşillik"
+  },
+  "01038888ba2452b9.jpg": {
+   "baslik": "Breakfast",
+   "lisans": "CC BY 2.0",
+   "yazar": "Nana B Agyei",
+   "url": "https://www.flickr.com/photos/nanagyei/9904030576",
+   "yiyecekler": [
+    {
+     "id": "us-bacon"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "yumurta-haslama",
+    "beyaz-peynir",
+    "us-firin-patates"
+   ],
+   "liste_disi": "beyaz yarım parça (yumurta, taze peynir ya da patates, anlaşılmıyor)"
+  },
+  "01500331ba9cabf7.jpg": {
+   "baslik": "IL Miraggio Buffet Lunch / イルミラジオ・ランチビュッフェ",
+   "lisans": "CC BY 2.0",
+   "yazar": "Yusuke Kawasaki",
+   "url": "https://www.flickr.com/photos/u-suke/3432330181",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "dy-bruschetta",
+    "us-biftek",
+    "us-coleslaw",
+    "dy-kimchi",
+    "us-sushi",
+    "dy-edamame",
+    "mevsim-salata"
+   ],
+   "liste_disi": "rozbif dilimi, çiğ balık ve karides (sashimi), ahtapotlu yosun salatası, domates soslu parça, jambonlu ekmek, havuç, bakla"
+  },
+  "01708b393d5ac52c.jpg": {
+   "baslik": "Untitled",
+   "lisans": "CC BY 2.0",
+   "yazar": "bizmac",
+   "url": "https://www.flickr.com/photos/bizmac/16195852902",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "salatalik"
+    }
+   ],
+   "belirsiz": [
+    "cay",
+    "turk-kahvesi",
+    "mevsim-salata"
+   ],
+   "liste_disi": "sade filtre kahve, yeşil çay, acı sos, marul"
+  },
+  "01753207d3fd157e.jpg": {
+   "baslik": "Good Morning from The Sunraysia Farmers Market :) Great job by the volunteers! It was delicious as always #Mildura",
+   "lisans": "CC BY 2.0",
+   "yazar": "Your Mildura",
+   "url": "https://www.flickr.com/photos/yourmildura/16295272672",
+   "yiyecekler": [
+    {
+     "id": "yogurt"
+    },
+    {
+     "id": "us-granola"
+    },
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "beyaz-ekmek",
+     "kabul": [
+      "us-yumurtali-ekmek"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "recel",
+    "kuru-fasulye",
+    "etli-kuru-fasulye",
+    "us-patates-salatasi",
+    "yumurta-haslama"
+   ],
+   "liste_disi": "meyve kompostosu, biberli domates soslu fasulye, mantar, yeşil sebze, sağ kenarda kesik karışık yiyecek"
+  },
+  "017cde163b490314.jpg": {
+   "baslik": "#100tacodays #19-20 - Soccer Taco, Knoxville TN",
+   "lisans": "CC BY 2.0",
+   "yazar": "Cynthinee",
+   "url": "https://www.flickr.com/photos/cynthinee/16733517954",
+   "yiyecekler": [
+    {
+     "id": "us-taco"
+    },
+    {
+     "id": "us-tortilla-cipsi"
+    },
+    {
+     "id": "us-avokado"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "us-nachos",
+    "acili-ezme",
+    "mevsim-salata"
+   ],
+   "liste_disi": "salsa sos, marul, soğan, kişniş, soslu et, peynir"
+  },
+  "019215316132bbe1.jpg": {
+   "baslik": "Haunted Cheese & Grapes",
+   "lisans": "CC BY 2.0",
+   "yazar": "BUGS Communications",
+   "url": "https://www.flickr.com/photos/bugs_mcgill/16182803479",
+   "yiyecekler": [
+    {
+     "id": "uzum"
+    },
+    {
+     "id": "kasar"
+    }
+   ],
+   "belirsiz": [
+    "beyaz-peynir"
+   ],
+   "liste_disi": "kamamber (kabuklu yumuşak peynir), salam"
+  },
+  "0205ecf5c89e9d0f.jpg": {
+   "baslik": "IMG_9506",
+   "lisans": "CC BY 2.0",
+   "yazar": "JBLM  MWR",
+   "url": "https://www.flickr.com/photos/jblmmwr/14106517629",
+   "yiyecekler": [
+    {
+     "id": "us-cheeseburger"
+    },
+    {
+     "id": "makarna"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "kasar",
+    "beyaz-ekmek",
+    "dy-bratwurst",
+    "siyah-zeytin"
+   ],
+   "liste_disi": "sosisli sandviç, ızgara sosis, makarna salatası, marul, soğan, ketçap"
+  },
+  "024c478eae78d487.jpg": {
+   "baslik": "Pancakes with blueberries and bananas",
+   "lisans": "CC BY 2.0",
+   "yazar": "Richard Smith",
+   "url": "https://www.flickr.com/photos/smith/4548169203",
+   "yiyecekler": [
+    {
+     "id": "us-pancake"
+    },
+    {
+     "id": "us-yaban-mersini"
+    },
+    {
+     "id": "muz"
+    }
+   ],
+   "belirsiz": [
+    "cay",
+    "us-latte",
+    "beyaz-peynir",
+    "dy-bratwurst"
+   ],
+   "liste_disi": "kahvaltı sosisi, sütlü kahve ya da çay, tereyağı ya da krem peynir"
+  },
+  "025c839d25a07ba7.jpg": {
+   "baslik": "Breakfast",
+   "lisans": "CC BY 2.0",
+   "yazar": "helen",
+   "url": "https://www.flickr.com/photos/afeitar/8109724707",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "us-cirpilmis-yumurta"
+    },
+    {
+     "id": "beyaz-ekmek",
+     "kabul": [
+      "tam-bugday-ekmegi"
+     ]
+    },
+    {
+     "id": "us-bacon"
+    }
+   ],
+   "belirsiz": [
+    "us-pancake",
+    "dy-krep",
+    "yulaf",
+    "patates-kizartmasi",
+    "us-latte",
+    "dy-bratwurst"
+   ],
+   "liste_disi": "önde kesik koyu kızarmış yuvarlak parça, sosis, sote patates, ketçap, sandviç"
+  },
+  "027c65ce0ab6aeee.jpg": {
+   "baslik": "Now this is take-out.....",
+   "lisans": "CC BY 2.0",
+   "yazar": "Gloria Bell",
+   "url": "https://www.flickr.com/photos/glokbell/2317032345",
+   "yiyecekler": [
+    {
+     "id": "mevsim-salata",
+     "kabul": [
+      "dy-yunan-salatasi"
+     ]
+    },
+    {
+     "id": "makarna",
+     "kabul": [
+      "dy-kremali-makarna"
+     ]
+    },
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "beyaz-peynir",
+    "domates",
+    "salatalik",
+    "us-cilek",
+    "dy-krep",
+    "dy-ekler",
+    "us-domatesli-makarna"
+   ],
+   "liste_disi": "karides (makarnada), çikolata soslu rulo tatlı, koyu sos"
+  },
+  "04ec4683543324e2.jpg": {
+   "baslik": "Meals at The Kiln, Newcastle-under-Lyme, Dec 2014",
+   "lisans": "CC BY 2.0",
+   "yazar": "Futurilla",
+   "url": "https://www.flickr.com/photos/futurilla/15906871396",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "us-patates-puresi"
+    }
+   ],
+   "belirsiz": [
+    "bezelye-yemegi",
+    "us-nugget",
+    "dy-kizarmis-balik",
+    "dy-bratwurst",
+    "us-latte",
+    "cay",
+    "turk-kahvesi",
+    "sut"
+   ],
+   "liste_disi": "haşlanmış bezelye, kaplamalı karides (scampi), soslu sosis, sade kahve, tartar sos, limon"
+  },
+  "0571c0e8f543e16d.jpg": {
+   "baslik": "Lunch",
+   "lisans": "CC BY 2.0",
+   "yazar": "ami harikoshi",
+   "url": "https://www.flickr.com/photos/ami_harikoshi/2464459474",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis"
+    },
+    {
+     "id": "pirinc-pilavi"
+    }
+   ],
+   "belirsiz": [
+    "us-firin-patates"
+   ],
+   "liste_disi": "pul biberli haşlanmış patates"
+  },
+  "0592d8874bd9be83.jpg": {
+   "baslik": "Proper fish and chips and mushy peas, courtesy of the Coal Hole.",
+   "lisans": "CC BY 2.0",
+   "yazar": "jensorensen23",
+   "url": "https://www.flickr.com/photos/jennifersorensen23/9089462777",
+   "yiyecekler": [
+    {
+     "id": "dy-kizarmis-balik"
+    },
+    {
+     "id": "patates-kizartmasi"
+    }
+   ],
+   "belirsiz": [
+    "bezelye-yemegi"
+   ],
+   "liste_disi": "bezelye ezmesi (mushy peas), tartar sos, bira"
+  },
+  "05b2c0304e2c42ef.jpg": {
+   "baslik": "Mission Ranch, Carmel",
+   "lisans": "CC BY 2.0",
+   "yazar": "Jay Cross",
+   "url": "https://www.flickr.com/photos/jaycross/14414036478/",
+   "yiyecekler": [
+    {
+     "id": "uzum"
+    },
+    {
+     "id": "kasar"
+    },
+    {
+     "id": "mevsim-salata"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "ceviz",
+    "kuru-kayisi",
+    "findik",
+    "us-badem",
+    "us-trail-mix"
+   ],
+   "liste_disi": "küflü peynir, kurutulmuş jambon (prosciutto), salam, kornişon turşusu, biber turşusu, tereyağı, yer fıstığı, kuru üzüm"
+  },
+  "06065d2d3b4578ad.jpg": {
+   "baslik": "12oz Hawaiian burger at Revolution bar, Edinburgh",
+   "lisans": "CC BY 2.0",
+   "yazar": "Edinburgh Blog",
+   "url": "https://www.flickr.com/photos/theedinburghblog/754978219",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "us-coleslaw"
+    }
+   ],
+   "belirsiz": [
+    "us-cheeseburger",
+    "us-bacon",
+    "domates",
+    "izgara-kofte"
+   ],
+   "liste_disi": "ananaslı pastırmalı hamburger (peynir görünmüyor), bira"
+  },
+  "0728125e6d0c440c.jpg": {
+   "baslik": "Welsch avec Frites",
+   "lisans": "CC BY 2.0",
+   "yazar": "heartbeaz",
+   "url": "https://www.flickr.com/photos/martl/2689162577",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "sahanda-yumurta"
+    }
+   ],
+   "belirsiz": [
+    "kuymak",
+    "kasar",
+    "beyaz-ekmek"
+   ],
+   "liste_disi": "welsh (fırında erimiş peynirli ekmek)"
+  },
+  "0787fce4001e2497.jpg": {
+   "baslik": "キハダマグロのトルティーヤ @ Thunder Grill",
+   "lisans": "CC BY 2.0",
+   "yazar": "Masahiro Ihara",
+   "url": "https://www.flickr.com/photos/forever5yearsold/2801810624",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "us-coleslaw"
+    },
+    {
+     "id": "us-burrito"
+    }
+   ],
+   "belirsiz": [
+    "tavuk-doner-durum",
+    "et-doner-durum",
+    "cig-kofte-durum",
+    "domates",
+    "lavas"
+   ],
+   "liste_disi": "ton balıklı tortilla dürümü"
+  },
+  "0978433136545d87.jpg": {
+   "baslik": "Breakfast, Eggs Benedict with hash brown potatoes, wedges of watermelon and apple, square plate, cup of coffee and cream, maple table top, West Olympia, Washington, USA",
+   "lisans": "CC BY 2.0",
+   "yazar": "Wonderlane",
+   "url": "https://www.flickr.com/photos/wonderlane/16077383915",
+   "yiyecekler": [
+    {
+     "id": "us-egg-benedict"
+    },
+    {
+     "id": "karpuz"
+    },
+    {
+     "id": "elma"
+    },
+    {
+     "id": "patates-kizartmasi"
+    }
+   ],
+   "belirsiz": [
+    "turk-kahvesi",
+    "sut",
+    "us-firin-patates"
+   ],
+   "liste_disi": "küp kavrulmuş patates, sade filtre kahve, kahve kreması"
+  },
+  "09bec5879dc835fc.jpg": {
+   "baslik": "IMG_5737",
+   "lisans": "CC BY 2.0",
+   "yazar": "Kevin Krejci",
+   "url": "https://www.flickr.com/photos/kevinkrejci/16946528561",
+   "yiyecekler": [
+    {
+     "id": "us-taco"
+    },
+    {
+     "id": "us-guacamole"
+    },
+    {
+     "id": "pirinc-pilavi"
+    }
+   ],
+   "belirsiz": [
+    "us-quesadilla",
+    "salatalik",
+    "yogurt",
+    "kuru-fasulye",
+    "ispanak-yemegi"
+   ],
+   "liste_disi": "siyah fasulye, haşlanmış kara lahana, salatalık ve havuç turşusu, beyaz krema, taneli sos, yeşil sos"
+  },
+  "0c448bf2dcb54e20.jpg": {
+   "baslik": "Schnitzel Tomate-Mozarella",
+   "lisans": "CC BY 2.0",
+   "yazar": "Christian Allinger",
+   "url": "https://www.flickr.com/photos/oberau-online/4743481682",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi"
+    }
+   ],
+   "belirsiz": [
+    "us-kizarmis-tavuk-gogsu",
+    "domates"
+   ],
+   "liste_disi": "domatesli ve mozzarellalı şnitzel"
+  },
+  "0cb0a0be650361e0.jpg": {
+   "baslik": "Wangsa Walk",
+   "lisans": "CC BY 2.0",
+   "yazar": "Phalinn Ooi",
+   "url": "https://www.flickr.com/photos/phalinn/5647921645",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "dy-kizarmis-balik"
+    }
+   ],
+   "belirsiz": [
+    "us-kizarmis-tavuk-gogsu"
+   ],
+   "liste_disi": "tartar sos, limon"
+  },
+  "0d90d53caeef06b3.jpg": {
+   "baslik": "Comida Peregrina",
+   "lisans": "CC BY 2.0",
+   "yazar": "Javier Majan",
+   "url": "https://www.flickr.com/photos/alostreinta/1064359797",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "pastirma",
+    "domates",
+    "mevsim-salata",
+    "coban-salatasi"
+   ],
+   "liste_disi": "ton balıklı mısırlı domates salatası, kurutulmuş sığır eti (cecina), kırmızı şarap"
+  },
+  "0dfb28f43cd622b6.jpg": {
+   "baslik": "The Night Before the Fast",
+   "lisans": "CC BY 2.0",
+   "yazar": "Chris Potako",
+   "url": "https://www.flickr.com/photos/chrispotako/5509963601",
+   "yiyecekler": [
+    {
+     "id": "us-donut"
+    },
+    {
+     "id": "sut"
+    }
+   ]
+  },
+  "12143206c81290c7.jpg": {
+   "baslik": "EBCB",
+   "lisans": "CC BY 2.0",
+   "yazar": "Paul Downey",
+   "url": "https://www.flickr.com/photos/psd/15144672164",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "kuru-fasulye"
+    },
+    {
+     "id": "us-bacon"
+    }
+   ],
+   "belirsiz": [
+    "etli-kuru-fasulye",
+    "us-latte",
+    "cay"
+   ],
+   "liste_disi": "sütlü çay ya da kahve"
+  },
+  "128f455c92f47875.jpg": {
+   "baslik": "breakfastsea",
+   "lisans": "CC BY 2.0",
+   "yazar": "Malta Girl",
+   "url": "https://www.flickr.com/photos/21749115@N00/4710800397",
+   "yiyecekler": [
+    {
+     "id": "us-pancake"
+    },
+    {
+     "id": "recel"
+    }
+   ],
+   "belirsiz": [
+    "dy-krep"
+   ]
+  },
+  "13193136e9345579.jpg": {
+   "baslik": "P9242352",
+   "lisans": "CC BY 2.0",
+   "yazar": "CCFoodTravel.com",
+   "url": "https://www.flickr.com/photos/cumidanciki/15159535550",
+   "yiyecekler": [
+    {
+     "id": "dy-pretzel"
+    },
+    {
+     "id": "dy-bratwurst"
+    }
+   ],
+   "belirsiz": [
+    "us-biftek",
+    "dy-gnocchi",
+    "makarna"
+   ],
+   "liste_disi": "sosis (frankfurter), spätzle, ekmek köftesi dilimi, soslu kızarmış et, kıvırcık marul, bira"
+  },
+  "139f304a1890593c.jpg": {
+   "baslik": "Thanksgiving Dinner 2006 at my Parent's House",
+   "lisans": "CC BY 2.0",
+   "yazar": "Purple Slog",
+   "url": "https://www.flickr.com/photos/purpleslog/310810098",
+   "yiyecekler": [
+    {
+     "id": "us-patates-puresi"
+    },
+    {
+     "id": "us-stuffing"
+    }
+   ],
+   "belirsiz": [
+    "us-nachos",
+    "us-tortilla-cipsi",
+    "recel",
+    "taze-fasulye",
+    "us-tatli-patates",
+    "cay",
+    "domates"
+   ],
+   "liste_disi": "fırında hindi, kızılcık sosu, kızılcık jölesi ya da pancar, mısır, brüksel lahanası, et suyu sosu, kırmızı içecek"
+  },
+  "13a54a460400aafb.jpg": {
+   "baslik": "Dinner",
+   "lisans": "CC BY 2.0",
+   "yazar": "Nathan",
+   "url": "https://www.flickr.com/photos/gemsling/8762725131",
+   "yiyecekler": [
+    {
+     "id": "levrek"
+    },
+    {
+     "id": "dy-kalamar",
+     "kabul": [
+      "us-sogan-halkasi"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "dy-patates-mucveri",
+    "dy-tempura",
+    "dy-kizarmis-balik"
+   ],
+   "liste_disi": "kaplamalı patates dilimi (potato cake), limon"
+  },
+  "14d80ff1b1e594a5.jpg": {
+   "baslik": "Indian Curry @ SHIVA",
+   "lisans": "CC BY 2.0",
+   "yazar": "kobakou",
+   "url": "https://www.flickr.com/photos/kobakou/4215117171",
+   "yiyecekler": [
+    {
+     "id": "dy-naan"
+    },
+    {
+     "id": "us-coleslaw",
+     "kabul": [
+      "mevsim-salata"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "dy-tavuk-kori",
+    "dy-dal",
+    "mercimek-corbasi"
+   ],
+   "liste_disi": "sarı köri ve turuncu köri (içindekiler görünmüyor)"
+  },
+  "1be3eb8630194283.jpg": {
+   "baslik": "Bangers and Mash",
+   "lisans": "CC BY 2.0",
+   "yazar": "Andy Bullock",
+   "url": "https://www.flickr.com/photos/andybullock77/3451014214",
+   "yiyecekler": [
+    {
+     "id": "us-patates-puresi"
+    },
+    {
+     "id": "kuru-fasulye"
+    }
+   ],
+   "belirsiz": [
+    "etli-kuru-fasulye",
+    "dy-bratwurst"
+   ],
+   "liste_disi": "ızgara sosis (İngiliz usulü)"
+  },
+  "1f7502272eb5fa2a.jpg": {
+   "baslik": "pizza",
+   "lisans": "CC BY 2.0",
+   "yazar": "xxHxx",
+   "url": "https://www.flickr.com/photos/43572617@N05/4014291448",
+   "yiyecekler": [
+    {
+     "id": "us-peynirli-pizza"
+    },
+    {
+     "id": "mevsim-salata"
+    }
+   ],
+   "belirsiz": [
+    "salatalik",
+    "domates",
+    "cay"
+   ],
+   "liste_disi": "pesto sos, limon, fincanda et suyu ya da çay"
+  },
+  "223b3944bc7872c9.jpg": {
+   "baslik": "Smoked Salmon Guacamole",
+   "lisans": "CC BY 2.0",
+   "yazar": "Foodista",
+   "url": "https://www.flickr.com/photos/foodista/8403836302",
+   "yiyecekler": [
+    {
+     "id": "us-guacamole"
+    },
+    {
+     "id": "us-avokado"
+    },
+    {
+     "id": "us-tortilla-cipsi"
+    }
+   ],
+   "belirsiz": [
+    "us-somon"
+   ],
+   "liste_disi": "füme somon (guacamole içinde), misket limonu"
+  },
+  "280f8e312f26181c.jpg": {
+   "baslik": "Poached Eggs, Hash & Bacon Cakes",
+   "lisans": "CC BY 2.0",
+   "yazar": "Morgan Davis",
+   "url": "https://www.flickr.com/photos/morgandavis/2962905643",
+   "yiyecekler": [
+    {
+     "id": "us-pancake"
+    },
+    {
+     "id": "yumurta-haslama"
+    },
+    {
+     "id": "tam-bugday-ekmegi"
+    },
+    {
+     "id": "recel"
+    },
+    {
+     "id": "kola"
+    }
+   ],
+   "belirsiz": [
+    "sahanda-yumurta",
+    "us-bacon"
+   ],
+   "liste_disi": "konserve et kavurması (corned beef hash), tereyağı"
+  },
+  "2926864444d76c41.jpg": {
+   "baslik": "Watermelon and feta salad",
+   "lisans": "CC BY 2.0",
+   "yazar": "Fiona Henderson",
+   "url": "https://www.flickr.com/photos/fifikins/2250588188",
+   "yiyecekler": [
+    {
+     "id": "karpuz"
+    },
+    {
+     "id": "beyaz-peynir"
+    }
+   ],
+   "belirsiz": [
+    "siyah-zeytin",
+    "dy-yunan-salatasi"
+   ],
+   "liste_disi": "karpuzlu feta salatası, maydanoz, kırmızı soğan"
+  },
+  "29f90c9be2448ab6.jpg": {
+   "baslik": "poached eggs on toast with mushrooms",
+   "lisans": "CC BY 2.0",
+   "yazar": "Dani Lurie",
+   "url": "https://www.flickr.com/photos/slushpup/3370370690",
+   "yiyecekler": [
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "yumurta-haslama"
+    },
+    {
+     "id": "us-latte"
+    }
+   ],
+   "belirsiz": [
+    "sahanda-yumurta",
+    "us-egg-benedict",
+    "us-bacon",
+    "kuru-fasulye"
+   ],
+   "liste_disi": "sote mantar"
+  },
+  "2ad35f1b0495100c.jpg": {
+   "baslik": "Vegan French Toast",
+   "lisans": "CC BY 2.0",
+   "yazar": "Kari Sullivan",
+   "url": "https://www.flickr.com/photos/ilovemypit/2373856803",
+   "yiyecekler": [
+    {
+     "id": "us-yumurtali-ekmek"
+    },
+    {
+     "id": "us-cilek"
+    },
+    {
+     "id": "us-yaban-mersini"
+    }
+   ],
+   "liste_disi": "krem şanti, akçaağaç şurubu"
+  },
+  "2d5f0f4c3af0ad32.jpg": {
+   "baslik": "Shish-kebab",
+   "lisans": "CC BY 2.0",
+   "yazar": "Erich Ferdinand",
+   "url": "https://www.flickr.com/photos/erix/4435262927",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis"
+    },
+    {
+     "id": "bazlama",
+     "kabul": [
+      "dy-naan"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "kola"
+   ],
+   "liste_disi": "koyu renkli şişe içecek"
+  },
+  "2dfaea9b417045a3.jpg": {
+   "baslik": "Tag 1 – Abends Iranische Cola mit ungünstigem Namen Gute Nacht und bis morgen! #perselicious",
+   "lisans": "CC BY 2.0",
+   "yazar": "Reishunger",
+   "url": "https://flickr.com/124537328@N07/20131663598",
+   "yiyecekler": [
+    {
+     "id": "kola"
+    },
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "cacik",
+     "kabul": [
+      "haydari",
+      "yogurt"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "et-sote",
+    "tavuk-sote",
+    "tavuklu-pilav"
+   ],
+   "liste_disi": "kahverengi et ya da tavuk yemeği"
+  },
+  "3e14a87fa2257100.jpg": {
+   "baslik": "Specijaliteti s roštilja i ražnja kod Dene! Juhe, janjetina i grill ostalo meso",
+   "lisans": "CC BY 2.0",
+   "yazar": "Bistro DENO",
+   "url": "https://www.flickr.com/photos/125067432@N03/14366586217",
+   "yiyecekler": [
+    {
+     "id": "izgara-kofte",
+     "kabul": [
+      "adana"
+     ]
+    },
+    {
+     "id": "kuzu-sis"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "beyaz-peynir"
+   ],
+   "liste_disi": "kızarmış mantar, soğan, marul, maydanoz, kaymak"
+  },
+  "3e1c0d1859a07508.jpg": {
+   "baslik": "mini-huevos con jamón",
+   "lisans": "CC BY 2.0",
+   "yazar": "Ana María Guardia",
+   "url": "https://www.flickr.com/photos/palabrerio/455632601",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "kasar",
+    "us-bacon"
+   ],
+   "liste_disi": "jambon (serrano), zeytinyağı"
+  },
+  "3e24e024f03583ed.jpg": {
+   "baslik": "Turkish Kebab Sandwich",
+   "lisans": "CC BY 2.0",
+   "yazar": "Christopher",
+   "url": "https://www.flickr.com/photos/qilin/4120515087",
+   "yiyecekler": [
+    {
+     "id": "tavuk-doner",
+     "kabul": [
+      "tavuk-doner-durum"
+     ]
+    },
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "ayran"
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "et-doner",
+    "dy-gyro"
+   ],
+   "liste_disi": "yeşillik, havuç, acı sos"
+  },
+  "44ace526cc8d292e.jpg": {
+   "baslik": "IMG_6876",
+   "lisans": "CC BY 2.0",
+   "yazar": "Ed Vill",
+   "url": "https://www.flickr.com/photos/edvill/12599582203/",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "dy-bratwurst"
+   ],
+   "liste_disi": "sosis, kızarmış mantar"
+  },
+  "453e93923f45dce3.jpg": {
+   "baslik": "Birthday breakfast",
+   "lisans": "CC BY 2.0",
+   "yazar": "Phil Whitehouse",
+   "url": "https://www.flickr.com/photos/philliecasablanca/7410943982",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    },
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "acili-ezme",
+    "recel"
+   ],
+   "liste_disi": "mantar, domates sosu"
+  },
+  "49c8f3356d4be6f8.jpg": {
+   "baslik": "Fried eggs with ...",
+   "lisans": "CC BY 2.0",
+   "yazar": "Theerawat Sangprakarn",
+   "url": "https://www.flickr.com/photos/theerawat/10505020354",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "us-yumurtali-ekmek",
+    "sucuk"
+   ],
+   "liste_disi": "sosis dilimleri, kavrulmuş kıyma, jambon ya da salam çubukları, Çin sosisi, taze soğan"
+  },
+  "4cdf8c803039c25c.jpg": {
+   "baslik": "Moby Dick breaking baked bread",
+   "lisans": "CC BY 2.0",
+   "yazar": "ShashiBellamkonda",
+   "url": "https://www.flickr.com/photos/drbeachvacation/3404256927",
+   "yiyecekler": [
+    {
+     "id": "bazlama",
+     "kabul": [
+      "lavas",
+      "dy-naan"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "cacik",
+    "haydari",
+    "yogurt"
+   ],
+   "liste_disi": "otlu beyaz sos, acı sos"
+  },
+  "5014730d97059df5.jpg": {
+   "baslik": "IMGP6993",
+   "lisans": "CC BY 2.0",
+   "yazar": "Marko Kudjerski",
+   "url": "https://www.flickr.com/photos/marko8904/312950983",
+   "yiyecekler": [
+    {
+     "id": "adana",
+     "kabul": [
+      "izgara-kofte"
+     ]
+    },
+    {
+     "id": "pirinc-pilavi"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "yogurt",
+     "kabul": [
+      "cacik",
+      "haydari"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "ayran",
+    "cay",
+    "kola"
+   ],
+   "liste_disi": "sumak, pilav dibi (tahdig)"
+  },
+  "5239aae3753de39b.jpg": {
+   "baslik": "Breakfast, not at tiffany's.",
+   "lisans": "CC BY 2.0",
+   "yazar": "ashton",
+   "url": "https://www.flickr.com/photos/8364994@N02/4261687487",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    },
+    {
+     "id": "tam-bugday-ekmegi",
+     "kabul": [
+      "beyaz-ekmek"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "dy-patates-mucveri"
+   ],
+   "liste_disi": "hash brown (patates köftesi)"
+  },
+  "559f869547b80d0e.jpg": {
+   "baslik": "El Festín del Mesón",
+   "lisans": "CC BY 2.0",
+   "yazar": "Max Bosio",
+   "url": "https://www.flickr.com/photos/mbosio/4643984013",
+   "yiyecekler": [
+    {
+     "id": "kasar"
+    },
+    {
+     "id": "kuru-kayisi"
+    },
+    {
+     "id": "us-cilek"
+    }
+   ],
+   "belirsiz": [
+    "us-yaban-mersini",
+    "uzum",
+    "muz",
+    "armut"
+   ],
+   "liste_disi": "hurma, siyah kuru üzüm ya da kuru yaban mersini, sarı meyve (kesik)"
+  },
+  "5b8ae83da5ba01bd.jpg": {
+   "baslik": "Desayuno Denny's",
+   "lisans": "CC BY 2.0",
+   "yazar": "Reynosa Blogs",
+   "url": "https://www.flickr.com/photos/bloggers/11606425955",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    }
+   ],
+   "belirsiz": [
+    "dy-patates-mucveri",
+    "dy-bratwurst",
+    "pekmez",
+    "kola"
+   ],
+   "liste_disi": "hash brown (rende patates), sosis, akçaağaç şurubu"
+  },
+  "5e4105cf65570bad.jpg": {
+   "baslik": "the national breakfast",
+   "lisans": "CC BY 2.0",
+   "yazar": "James Creegan",
+   "url": "https://www.flickr.com/photos/lostseouls/132726324",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "kuru-fasulye"
+    }
+   ],
+   "belirsiz": [
+    "etli-kuru-fasulye",
+    "dy-bratwurst",
+    "beyaz-ekmek"
+   ],
+   "liste_disi": "sosis, mantar"
+  },
+  "63530d015b38dc8e.jpg": {
+   "baslik": "ANTIPASTA MISTA",
+   "lisans": "CC BY 2.0",
+   "yazar": "rayb777",
+   "url": "https://www.flickr.com/photos/rayb777/3655789990",
+   "yiyecekler": [
+    {
+     "id": "siyah-zeytin"
+    },
+    {
+     "id": "yesil-zeytin"
+    },
+    {
+     "id": "kasar",
+     "kabul": [
+      "beyaz-peynir"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "pastirma"
+   ],
+   "liste_disi": "salam, jambon, füme et, parmesan, marul, roka, balzamik"
+  },
+  "6510e769b77a51fa.jpg": {
+   "baslik": "お楽しみ献立のノリで作ったドライカレーが美味かったな、昨日。 #jisui",
+   "lisans": "CC BY 2.0",
+   "yazar": "kimishowota",
+   "url": "https://www.flickr.com/photos/kimishowota/5203475793",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi"
+    }
+   ],
+   "belirsiz": [
+    "us-coleslaw",
+    "us-chili",
+    "dy-miso",
+    "us-kizarmis-but",
+    "us-kizarmis-tavuk-gogsu"
+   ],
+   "liste_disi": "kıymalı kuru köri, rendelenmiş çiğ lahana, kızarmış tavuk ya da et parçası, yumurtalı yosun çorbası"
+  },
+  "721cf4957c4f81ce.jpg": {
+   "baslik": "English Breakfast",
+   "lisans": "CC BY 2.0",
+   "yazar": "homard.net",
+   "url": "https://www.flickr.com/photos/homard/1428338197",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    },
+    {
+     "id": "kuru-fasulye"
+    },
+    {
+     "id": "portakal-suyu"
+    }
+   ],
+   "belirsiz": [
+    "etli-kuru-fasulye",
+    "dy-bratwurst",
+    "cay",
+    "turk-kahvesi",
+    "beyaz-ekmek",
+    "tam-bugday-ekmegi"
+   ],
+   "liste_disi": "sosis, mantar, filtre kahve, tereyağı"
+  },
+  "7470ef128c0fe24c.jpg": {
+   "baslik": "Vegetarisk \"köttfärslimpa\"",
+   "lisans": "CC BY 2.0",
+   "yazar": "Andreas Ivarsson",
+   "url": "https://www.flickr.com/photos/andreasivarsson/8420027485",
+   "yiyecekler": [
+    {
+     "id": "us-patates-puresi"
+    },
+    {
+     "id": "us-meatloaf",
+     "kabul": [
+      "izgara-kofte"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "adana"
+   ],
+   "liste_disi": "brokoli"
+  },
+  "78db46088002daa2.jpg": {
+   "baslik": "breakfast!",
+   "lisans": "CC BY 2.0",
+   "yazar": "Janine",
+   "url": "https://www.flickr.com/photos/geishabot/3203363010",
+   "yiyecekler": [
+    {
+     "id": "us-pancake"
+    },
+    {
+     "id": "us-waffle"
+    },
+    {
+     "id": "us-cilek"
+    },
+    {
+     "id": "us-cirpilmis-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    }
+   ],
+   "belirsiz": [
+    "sucuk",
+    "dy-bratwurst",
+    "recel"
+   ],
+   "liste_disi": "sosis dilimleri, krem şanti, tereyağı, çikolata"
+  },
+  "821e3b730da5aa3f.jpg": {
+   "baslik": "Untitled",
+   "lisans": "CC BY 2.0",
+   "yazar": "Rick McCharles",
+   "url": "https://www.flickr.com/photos/rickmccharles/16545004406",
+   "yiyecekler": [
+    {
+     "id": "et-doner",
+     "kabul": [
+      "dy-gyro"
+     ]
+    },
+    {
+     "id": "dy-yunan-salatasi",
+     "kabul": [
+      "mevsim-salata"
+     ]
+    },
+    {
+     "id": "cacik",
+     "kabul": [
+      "haydari"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "beyaz-peynir",
+    "siyah-zeytin",
+    "domates",
+    "salatalik",
+    "yogurt"
+   ],
+   "liste_disi": "ızgara kabak, kırmızı soğan, marul"
+  },
+  "8533054428041048.jpg": {
+   "baslik": "Delicious #baconslamburger #foodporn #androidonly #androidnesia #samsung #galaxys4 #gs4 #indonesian #lakewood #denver #indonesia #indo #kaskus #likeforlike #like4like",
+   "lisans": "CC BY 2.0",
+   "yazar": "DavidKaunang88",
+   "url": "https://www.flickr.com/photos/11233725@N06/8955272339",
+   "yiyecekler": [
+    {
+     "id": "us-cheeseburger"
+    },
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "us-domatesli-makarna",
+     "kabul": [
+      "dy-bolonez"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "us-bacon",
+    "izgara-kofte",
+    "dy-patates-mucveri"
+   ],
+   "liste_disi": "hash brown (rende patates), domates soslu köfte"
+  },
+  "89ced76b3e419702.jpg": {
+   "baslik": "Simple, healthy, and delicious pancakes for dinner thanks to @theellenshow recipe by way of @walterparenteau. Thanks, Walter!",
+   "lisans": "CC BY 2.0",
+   "yazar": "Tradlands",
+   "url": "https://www.flickr.com/photos/tradlands/14264686726",
+   "yiyecekler": [
+    {
+     "id": "us-pancake"
+    },
+    {
+     "id": "us-yaban-mersini"
+    }
+   ],
+   "belirsiz": [
+    "bal"
+   ],
+   "liste_disi": "akçaağaç şurubu"
+  },
+  "917b7e1c34bcabc0.jpg": {
+   "baslik": "Bife a la Lindström",
+   "lisans": "CC BY 2.0",
+   "yazar": "Sebastian Bassi",
+   "url": "https://www.flickr.com/photos/sbassi/3334552514",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "izgara-kofte"
+    }
+   ]
+  },
+  "9352a031f670f0ca.jpg": {
+   "baslik": "vanilla french bread, bacon, Canadian maple syrup",
+   "lisans": "CC BY 2.0",
+   "yazar": "Martin Duggan",
+   "url": "https://www.flickr.com/photos/martinduggandesign/15739786252",
+   "yiyecekler": [
+    {
+     "id": "us-yumurtali-ekmek"
+    },
+    {
+     "id": "us-bacon"
+    }
+   ],
+   "belirsiz": [
+    "pekmez"
+   ],
+   "liste_disi": "akçaağaç şurubu"
+  },
+  "9a3a69f7b2068322.jpg": {
+   "baslik": "Lazy",
+   "lisans": "CC BY 2.0",
+   "yazar": "Tilo Erwin",
+   "url": "https://www.flickr.com/photos/t-loe/270407382",
+   "yiyecekler": [
+    {
+     "id": "domates"
+    },
+    {
+     "id": "yesil-zeytin"
+    }
+   ],
+   "belirsiz": [
+    "beyaz-peynir"
+   ],
+   "liste_disi": "mozzarella, fesleğen, beyaz şarap, zeytinyağı"
+  },
+  "a4bfb8b41dbb13ee.jpg": {
+   "baslik": "dolma",
+   "lisans": "CC BY 2.0",
+   "yazar": "Carnivore Locavore",
+   "url": "https://www.flickr.com/photos/46722918@N08/7465004696",
+   "yiyecekler": [
+    {
+     "id": "sarma",
+     "kabul": [
+      "etli-sarma"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "yogurt",
+    "cacik",
+    "haydari",
+    "beyaz-peynir"
+   ],
+   "liste_disi": "ortadaki beyaz sos ya da peynir (bulanık)"
+  },
+  "ab3e8626949b018d.jpg": {
+   "baslik": "IMG_6624",
+   "lisans": "CC BY 2.0",
+   "yazar": "Serene Vannoy",
+   "url": "https://www.flickr.com/photos/serenejournal/15194232687",
+   "yiyecekler": [
+    {
+     "id": "beyaz-peynir"
+    },
+    {
+     "id": "siyah-zeytin"
+    }
+   ],
+   "belirsiz": [
+    "dy-yunan-salatasi",
+    "mevsim-salata"
+   ],
+   "liste_disi": "limon, marul, maydanoz"
+  },
+  "ab924daf6efd40c7.jpg": {
+   "baslik": "upload",
+   "lisans": "CC BY 2.0",
+   "yazar": "Kai Chan Vong",
+   "url": "https://www.flickr.com/photos/kaichanvong/16880990951/",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "dy-patates-mucveri",
+    "dy-bratwurst",
+    "kuru-fasulye"
+   ],
+   "liste_disi": "hash brown (üçgen patates), sosis, mantar, kavanozda sos"
+  },
+  "b506a0c37249b713.jpg": {
+   "baslik": "Lanxang Kingdom at Turtle Tower - Som Khay Paa Lao Caviar",
+   "lisans": "CC BY 2.0",
+   "yazar": "Gary Stevens",
+   "url": "https://www.flickr.com/photos/garysoup/17093358142",
+   "yiyecekler": [
+    {
+     "id": "salatalik"
+    },
+    {
+     "id": "portakal"
+    }
+   ],
+   "belirsiz": [
+    "domates",
+    "kola",
+    "us-somon",
+    "tavuk-izgara",
+    "mevsim-salata"
+   ],
+   "liste_disi": "pembe ızgara parça (başlığa göre balık yumurtası), marul, lahana, taze soğan, biber, bira"
+  },
+  "ba7bff795f6e34d3.jpg": {
+   "baslik": "The Bell Pool Villa Resort Phuket (LR)",
+   "lisans": "CC BY 2.0",
+   "yazar": "Roderick Eime",
+   "url": "https://www.flickr.com/photos/rodeime/11319399094",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "us-latte"
+    },
+    {
+     "id": "portakal-suyu"
+    },
+    {
+     "id": "dy-kruvasan"
+    },
+    {
+     "id": "us-pancake"
+    },
+    {
+     "id": "us-cilek"
+    }
+   ],
+   "belirsiz": [
+    "us-waffle",
+    "recel",
+    "bal",
+    "elma",
+    "sut",
+    "cay",
+    "turk-kahvesi"
+   ],
+   "liste_disi": "mango, gül elması, mısır gevreği, tereyağı, küçük kâselerde soslar"
+  },
+  "bddde26a986f04bd.jpg": {
+   "baslik": "K brunch English breakfast with scrapple",
+   "lisans": "CC BY 2.0",
+   "yazar": "Dana McMahan",
+   "url": "https://www.flickr.com/photos/travelingmcmahans/8559720164",
+   "yiyecekler": [
+    {
+     "id": "sahanda-yumurta"
+    },
+    {
+     "id": "us-bacon"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "dy-bratwurst"
+   ],
+   "liste_disi": "sosis, frenk soğanı"
+  },
+  "c1274e4ca07f2382.jpg": {
+   "baslik": "Lunch at Tiffany's",
+   "lisans": "CC BY 2.0",
+   "yazar": "AngryJulieMonday",
+   "url": "https://www.flickr.com/photos/angryjuliemonday/6852400427",
+   "yiyecekler": [
+    {
+     "id": "tam-bugday-ekmegi",
+     "kabul": [
+      "beyaz-ekmek"
+     ]
+    },
+    {
+     "id": "uzum"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "us-tortilla-cipsi",
+    "us-nachos",
+    "us-patates-cipsi",
+    "us-muffin",
+    "beyaz-peynir"
+   ],
+   "liste_disi": "kraker, salam, havuç, kapkek, şekerleme, mozzarella, beyaz sos"
+  },
+  "c13c55fb739e2ccc.jpg": {
+   "baslik": "Yemeni food is delicious",
+   "lisans": "CC BY 2.0",
+   "yazar": "Evan Bench",
+   "url": "https://www.flickr.com/photos/austinevan/5529999374",
+   "yiyecekler": [
+    {
+     "id": "pirinc-pilavi",
+     "kabul": [
+      "dy-biryani",
+      "tavuklu-pilav"
+     ]
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "salatalik"
+    }
+   ],
+   "belirsiz": [
+    "tavuk-izgara",
+    "us-barbeku-tavuk",
+    "acili-ezme",
+    "mevsim-salata",
+    "mercimek-corbasi",
+    "tavuk-corbasi",
+    "sebze-corbasi"
+   ],
+   "liste_disi": "soslu bütün tavuk, domates sosu, berrak çorba, marul, limon, kaju, kuru üzüm"
+  },
+  "d2642856e2f8548c.jpg": {
+   "baslik": "Comfort Food:D",
+   "lisans": "CC BY 2.0",
+   "yazar": "cookiegirl565",
+   "url": "https://www.flickr.com/photos/42310825@N03/4220480663",
+   "yiyecekler": [
+    {
+     "id": "sut"
+    }
+   ],
+   "belirsiz": [
+    "us-cikolatali-kurabiye"
+   ],
+   "liste_disi": "üzümlü kurabiye, misket limonu"
+  },
+  "d63732747b9ae110.jpg": {
+   "baslik": "What I had for lunch......  :)",
+   "lisans": "CC BY 2.0",
+   "yazar": "Alon",
+   "url": "https://www.flickr.com/photos/photoloni/8409060816",
+   "yiyecekler": [
+    {
+     "id": "patates-kizartmasi"
+    }
+   ],
+   "belirsiz": [
+    "dy-bratwurst",
+    "us-firin-patates",
+    "us-tatli-patates"
+   ],
+   "liste_disi": "uzun ızgara sosis, hardal"
+  },
+  "d67046eb636411e9.jpg": {
+   "baslik": "Dinner Club Chris Korean theme",
+   "lisans": "CC BY 2.0",
+   "yazar": "mrwynd",
+   "url": "https://www.flickr.com/photos/mrwynd/14775456209",
+   "yiyecekler": [
+    {
+     "id": "dy-kimchi"
+    },
+    {
+     "id": "pirinc-pilavi"
+    }
+   ],
+   "belirsiz": [
+    "et-sote",
+    "tavuk-sote",
+    "us-cirpilmis-yumurta",
+    "dy-krep",
+    "gozleme",
+    "patlican-salatasi",
+    "mucver",
+    "dy-kizarmis-balik",
+    "levrek"
+   ],
+   "liste_disi": "bulgogi, yosun salatası, siyah yosun, patlıcan mezesi, taze soğanlı Kore krepi, turp turşusu, kurutulmuş balık, sebzeli omlet"
+  },
+  "e2ffb29d70834a0e.jpg": {
+   "baslik": "Florentine Eggs Benney presentation",
+   "lisans": "CC BY 2.0",
+   "yazar": "waferboard",
+   "url": "https://www.flickr.com/photos/waferboard/4688138350",
+   "yiyecekler": [
+    {
+     "id": "us-egg-benedict"
+    },
+    {
+     "id": "patates-kizartmasi"
+    },
+    {
+     "id": "mevsim-salata"
+    }
+   ],
+   "belirsiz": [
+    "mandalina",
+    "domates",
+    "beyaz-ekmek"
+   ],
+   "liste_disi": "hollandez sos, ıspanak yaprağı"
+  },
+  "edc83bfbe18071bc.jpg": {
+   "baslik": "Meze, Amman",
+   "lisans": "CC BY 2.0",
+   "yazar": "Luigi Guarino",
+   "url": "https://www.flickr.com/photos/luigi_and_linda/4339888167",
+   "yiyecekler": [
+    {
+     "id": "siyah-zeytin"
+    },
+    {
+     "id": "humus"
+    },
+    {
+     "id": "bazlama",
+     "kabul": [
+      "lavas"
+     ]
+    },
+    {
+     "id": "sigara-boregi"
+    },
+    {
+     "id": "sarma",
+     "kabul": [
+      "etli-sarma"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "patlican-salatasi",
+    "tavuk-kanat",
+    "yesil-zeytin",
+    "beyaz-peynir",
+    "yogurt",
+    "haydari",
+    "domates",
+    "sucuk",
+    "kuru-kayisi",
+    "coban-salatasi",
+    "mevsim-salata",
+    "acili-ezme",
+    "icli-kofte",
+    "saksuka",
+    "dy-tabbule",
+    "us-egg-roll",
+    "dy-naan"
+   ],
+   "liste_disi": "biber turşusu, havuç turşusu, turp turşusu, zeytinyağı, kırmızı şarap, naneli limonata, labne"
+  },
+  "f6ceb3e4e8b7c9ba.jpg": {
+   "baslik": "Truita gruixuda de la Iona amb torrada i tomata",
+   "lisans": "CC BY 2.0",
+   "yazar": "demi",
+   "url": "https://www.flickr.com/photos/vaionnoth/6945328772",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta"
+    },
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "dy-patatesli-omlet",
+    "tam-bugday-ekmegi"
+   ]
+  },
+  "f86486f7c9ae197e.jpg": {
+   "baslik": "shish kebab",
+   "lisans": "CC BY 2.0",
+   "yazar": "Martin",
+   "url": "https://www.flickr.com/photos/ugod/4813001005",
+   "yiyecekler": [
+    {
+     "id": "kuzu-sis"
+    },
+    {
+     "id": "humus"
+    },
+    {
+     "id": "cacik",
+     "kabul": [
+      "yogurt",
+      "haydari"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "acili-ezme",
+    "coban-salatasi"
+   ],
+   "liste_disi": "közlenmiş yeşil biber, domatesli soğanlı salsa, limon"
+  },
+  "fd0eca8699f7fc2c.jpg": {
+   "baslik": "Baked beans scrambled egg",
+   "lisans": "CC BY 2.0",
+   "yazar": "David Martyn Hunt",
+   "url": "https://www.flickr.com/photos/davidchief/3007279369",
+   "yiyecekler": [
+    {
+     "id": "us-cirpilmis-yumurta"
+    },
+    {
+     "id": "beyaz-ekmek"
+    },
+    {
+     "id": "kuru-fasulye"
+    }
+   ],
+   "belirsiz": [
+    "etli-kuru-fasulye"
+   ],
+   "liste_disi": "domates soslu fasulye (baked beans)"
+  }
+ }
+}

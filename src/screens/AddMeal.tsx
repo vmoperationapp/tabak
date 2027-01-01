@@ -579,20 +579,25 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
           )}
         </div>
       </div>
-      <button type="button" className="icon-btn stage-back" onClick={leave} aria-label={t('Geri')}>
-        <IconChevronLeft />
-      </button>
-      <button
-        type="button"
-        className="icon-btn stage-remove"
-        aria-label={t('Fotoğrafı kaldır')}
-        onClick={() => {
-          setPhoto(null);
-          setDirty(true);
-        }}
-      >
-        <IconTrash />
-      </button>
+      {/* Dokunarak seçerken köşedeki yiyeceğe dokunan kişi fotoğrafı silmesin */}
+      {!picking && (
+        <>
+          <button type="button" className="icon-btn stage-back" onClick={leave} aria-label={t('Geri')}>
+            <IconChevronLeft />
+          </button>
+          <button
+            type="button"
+            className="icon-btn stage-remove"
+            aria-label={t('Fotoğrafı kaldır')}
+            onClick={() => {
+              setPhoto(null);
+              setDirty(true);
+            }}
+          >
+            <IconTrash />
+          </button>
+        </>
+      )}
     </section>
   );
   const vision = photo && visionEnabled && (

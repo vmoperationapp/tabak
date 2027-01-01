@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { TAP_SQUARE, tapSquare, isolateFood } from '../../src/lib/visionCrop';
-import { decodeLabels, rankLabels } from '../../src/lib/visionScore';
+import { decodeLabels, decodeNear, labelScores, rankLabels, rankRequest } from '../../src/lib/visionScore';
 import { resizeBicubicRGB, toSiglipCHW } from '../../src/lib/resize';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
 import { USDA_BY_ID } from '../../src/data/usda';
 import { VISION_LABELS, VISION_LABELS_ADDED, VISION_LABELS_US, VISION_LABELS_WORLD } from '../../src/data/visionLabels';
 import { LABELS_FILE, MODEL_CACHE, VISION_MODEL } from '../../src/lib/visionConfig';
-import { isVisionModelCached, loadModel } from '../../src/lib/visionDownload';
+import { isVisionModelCached, keepOffline, loadModel } from '../../src/lib/visionDownload';
 
 const enc = (v: number[]) => Buffer.from(Float32Array.from(v).buffer).toString('base64');
 
@@ -46,6 +46,27 @@ describe('görsel puanlama', () => {
   it('boyutu tutmayan gömme reddedilir', () => {
     expect(() => decodeLabels({ dim: 4, labels: [{ id: 'x', emb: enc([1, 2, 3]) }] })).toThrow();
   });
+
+  it('yakın planın 8 bitlik vektörlerini eksi değerleriyle açar', () => {
+    const q = (v: number[]) => Buffer.from(Int8Array.from(v).buffer).toString('base64');
+    const near = decodeNear({ dim: 3, near: [{ id: 'a', scale: 0.01, emb: q([100, -50, 0]) }, { id: 'diger:biber', scale: 0.02, emb: q([0, 0, -127]) }] });
+    expect(near.map((l) => l.id)).toEqual(['a', 'diger:biber']);
+    expect([...near[0].v].map((v) => +v.toFixed(4))).toEqual([1, -0.5, 0]);
+    expect(labelScores([0, 0, 2], near)[1]).toBeCloseTo(-2.54, 4);
+    expect(() => decodeNear({ dim: 4, near: [{ id: 'x', scale: 1, emb: q([1, 2, 3]) }] })).toThrow();
+  });
+
+  it('dokunulan yerde yemek olup olmadığına genel etiketler, adına yakın plan karar verir', () => {
+    const v = (...x: number[]) => Float32Array.from(x);
+    const general = [{ id: 'simit', v: v(1, 0, 0) }, { id: 'muz', v: v(0, 1, 0) }];
+    const near = [{ id: 'simit', v: v(0, 1, 0.9) }, { id: 'muz', v: v(1, 0, 0) }, { id: 'diger:biber', v: v(2, 2, 2) }];
+    const tap = (image: number[], tapped = true) => rankRequest(tapped, image, general, near, 4, 0.04, 0.07).map((g) => g.id);
+    expect(tap([1, 0.1, 0])).toEqual(['muz', 'simit']);
+    // Fotoğrafın bütününde yakın plan kullanılmaz
+    expect(tap([1, 0.1, 0], false)).toEqual(['simit', 'muz']);
+    // Yakın planın puanı yüksek ama genel etiketler yemek görmüyor: öneri çıkmaz
+    expect(tap([0.01, 0.01, 1])).toEqual([]);
+  });
 });
 
 describe('fotoğrafta ayırt edilemeyen yemekler', () => {
@@ -75,6 +96,8 @@ describe('model indirme', () => {
       match: async (u: string) => (store.has(u) ? new Response(store.get(u) as BodyInit) : undefined),
       put: async (u: string, r: Response) => void store.set(u, new Uint8Array(await r.arrayBuffer())),
       keys: async () => [...store.keys()].map((url) => ({ url })),
+      add: async (u: string) => void store.set(u, 'yeni'),
+      delete: async (r: { url: string }) => store.delete(r.url),
     };
     vi.stubGlobal('caches', { open: async () => cache, delete: async (n: string) => (n === MODEL_CACHE && store.clear(), true) });
     vi.stubGlobal('fetch', async (u: string) => {
@@ -110,6 +133,16 @@ describe('model indirme', () => {
     asked = [];
     await loadModel('/m/', () => {});
     expect(asked).toEqual([]); // çevrimdışı
+  });
+
+  it('yeni etiket dosyası saklanınca eskisi silinir, başka dosyaya dokunulmaz', async () => {
+    store.set('http://x/models/tabak-labels-4.json', 'eski');
+    store.set('http://x/models/baska.json', 'kalsın');
+    await keepOffline('o', ['http://x/models/tabak-labels-5.json'], '/tabak-labels-');
+    expect([...store.keys()].sort()).toEqual(['http://x/models/baska.json', 'http://x/models/tabak-labels-5.json']);
+    // Adı verilmeyen çağrı hiçbir şey silmez
+    await keepOffline('o', ['http://x/models/tabak-labels-6.json']);
+    expect(store.size).toBe(3);
   });
 
   it('bozuk inen model saklanmaz', async () => {
@@ -187,6 +220,17 @@ describe('SigLIP ön işleme', () => {
 
 describe('etiket dosyası', () => {
   const json = JSON.parse(readFileSync(`public/models/${LABELS_FILE}`, 'utf8'));
+
+  it('yakın planın etiketleri aynı yemeklerle, aynı sırada başlar; sonrası uygulamada adı olmayan yiyeceklerdir', () => {
+    const near = decodeNear(json);
+    const ids = json.labels.map((l: { id: string }) => l.id);
+    expect(near.slice(0, ids.length).map((l) => l.id)).toEqual(ids);
+    const other = near.slice(ids.length);
+    expect(other.length).toBeGreaterThan(40);
+    expect(other.every((l) => l.id.startsWith('diger:'))).toBe(true);
+    // Yerinde eğitilen vektörler başlangıcından kopmamalı: boyu çok büyüyen bir ad bütün bölgeleri kendine çeker
+    for (const l of near) expect(Math.hypot(...l.v), l.id).toBeLessThan(1.6);
+  });
 
   it('yapılandırılmış modelle ve katalogla tutarlıdır', () => {
     expect(json.model).toBe(VISION_MODEL.id);

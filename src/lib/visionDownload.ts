@@ -72,12 +72,13 @@ export async function loadRuntime(ortDir: string, onLoaded: (bytes: number) => v
 
 /**
  * İlk açılışta service worker daha devrede olmayabilir; çevrimdışı gereken dosyaları onun önbelleğine biz yazarız.
- * Dosyalar az önce indiği için tarayıcının kendi belleğinden gelir.
+ * Dosyalar az önce indiği için tarayıcının kendi belleğinden gelir. `family` adında geçen eski sürümlerin dosyaları silinir.
  */
-export async function keepOffline(cacheName: string, urls: string[]): Promise<void> {
+export async function keepOffline(cacheName: string, urls: string[], family?: string): Promise<void> {
   if (__NATIVE__ || !('caches' in globalThis)) return;
   const cache = await caches.open(cacheName);
   for (const url of urls) if (!(await cache.match(url))) await cache.add(url);
+  if (family) for (const r of await cache.keys()) if (r.url.includes(family) && !urls.some((u) => r.url.endsWith(u))) await cache.delete(r);
 }
 
 /** Parçaları sırayla `out` içine yazar; `onProgress` hazır olan toplam baytı bildirir (önceden inmiş parçalar dahil). */

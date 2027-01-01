@@ -135,6 +135,10 @@ test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim kor
   const layer = page.getByRole('button', { name: 'Fotoğraf: tanınacak yiyeceğe dokunun' });
   const box = (await layer.boundingBox())!;
   expect(box.height / box.width).toBeCloseTo(2, 1);
+  // Köşedeki yiyeceğe de dokunulabilir: orada "Fotoğrafı kaldır" düğmesi durmaz
+  await expect(page.getByRole('button', { name: 'Fotoğrafı kaldır' })).toHaveCount(0);
+  await layer.click({ position: { x: box.width - 30, y: 30 } });
+  await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerde görünenler' })).toBeVisible();
   await layer.click({ position: { x: box.width * 0.5, y: box.height * 0.75 } });
   await expect(page.getByRole('heading', { name: 'Dokunduğunuz yerde görünenler' })).toBeVisible();
   await expect(guesses.getByRole('button')).toHaveText([/^Cacık/]);
@@ -157,6 +161,7 @@ test('tabaktaki yiyeceğe dokununca yalnız orası incelenir; önceki seçim kor
 
   await page.getByRole('button', { name: 'Bütün fotoğrafa dön' }).click();
   await expect(guesses.getByRole('button')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'Fotoğrafı kaldır' })).toBeVisible();
 });
 
 test('tabakta ayrı ayrı görünen yiyecekler numarayla gösterilir; dokunmadan hiçbiri eklenmez', async ({ page }) => {
