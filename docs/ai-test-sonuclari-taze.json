@@ -1,0 +1,173 @@
+{
+ "aciklama": "docs/ai-test-modu.md, \"Taze Türk tabakları\" ölçümünün yanıtları (1 Ocak 2027). Doğru cevaplar, kaynak ve lisans: scripts/ml/plate-fresh-set.json. \"?\" emin olunmayan ad. Fotoğraflar depoda yoktur.",
+ "fotograflar": {
+  "005.jpg": {
+   "yerel": "salatalik; ?sahanda-yumurta; domates; yumurta-haslama",
+   "gpt-6.2-sol": "Poached eggs; Sautéed mushrooms; domates; salatalik; Carrot slices"
+  },
+  "011.jpg": {
+   "yerel": "siyah-zeytin; portakal-suyu; menemen; ?recel; ?lavas; ?domates; ?beyaz-ekmek",
+   "gpt-6.2-sol": "menemen; ?gozleme; beyaz-ekmek; beyaz-peynir; ?kasar; siyah-zeytin; yesil-zeytin; bal; Butter; ?recel; ?acili-ezme; ?Brown breakfast spread; domates; salatalik; portakal-suyu; cay"
+  },
+  "012.jpg": {
+   "yerel": "portakal-suyu; elma; salatalik; domates; ?sucuk; ?cay; ?us-cheesecake; ?ceviz",
+   "gpt-6.2-sol": "?revani; ?us-brownie; beyaz-peynir; kasar; Sliced salami; salatalik; domates; Raisins; elma; ?portakal-suyu; ?Black coffee"
+  },
+  "031.jpg": {
+   "yerel": "?sahanda-yumurta; ?kola; ?beyaz-ekmek; ?bezelye-yemegi",
+   "gpt-6.2-sol": "dy-ravioli; Bean and vegetable salad; ?Glazed cake slice; ?kola"
+  },
+  "033.jpg": {
+   "yerel": "us-kizarmis-tavuk-gogsu; us-patates-puresi; ?us-patates-salatasi",
+   "gpt-6.2-sol": "us-kizarmis-tavuk-gogsu; us-patates-puresi; ?Shredded beet salad; Cauliflower florets"
+  },
+  "038.jpg": {
+   "yerel": "cacik; ?mevsim-salata; bulgur-pilavi; ?turlu; ?lavas",
+   "gpt-6.2-sol": "Chicken drumsticks with potatoes and tomatoes; bulgur-pilavi; ?cacik; mevsim-salata; ?bazlama"
+  },
+  "040.jpg": {
+   "yerel": "pirinc-pilavi; yogurt; ?turlu",
+   "gpt-6.2-sol": "?turlu; pirinc-pilavi; yogurt"
+  },
+  "049.jpg": {
+   "yerel": "izgara-kofte; bulgur-pilavi; ?domates",
+   "gpt-6.2-sol": "izgara-kofte; bulgur-pilavi; domates; Grilled green pepper; Sliced onion salad"
+  },
+  "050.jpg": {
+   "yerel": "?mevsim-salata; iskender; ?patates-kizartmasi",
+   "gpt-6.2-sol": "et-sote; patates-kizartmasi; ?Beef with melted cheese, tomato sauce, and yogurt; mevsim-salata"
+  },
+  "051.jpg": {
+   "yerel": "bulgur-pilavi; ?domates; ?tavuk-izgara; ?mevsim-salata",
+   "gpt-6.2-sol": "?tavuk-izgara; bulgur-pilavi; ?yogurt; Onion and parsley salad; domates; Whole green pepper; mevsim-salata; ?ayran"
+  },
+  "052.jpg": {
+   "yerel": "?mevsim-salata; ?us-patates-puresi",
+   "gpt-6.2-sol": "lahmacun; ?icli-kofte; Parsley and red onion salad; ?patlican-salatasi; Water"
+  },
+  "056.jpg": {
+   "yerel": "?pirinc-pilavi; ?kola; ?sarma",
+   "gpt-6.2-sol": "Rice-stuffed eggplant; ?pirinc-pilavi"
+  },
+  "058.jpg": {
+   "yerel": "levrek; sut; ?mevsim-salata",
+   "gpt-6.2-sol": "levrek; coban-salatasi; ?Diluted rakı"
+  },
+  "078.jpg": {
+   "yerel": "us-egg-roll; sigara-boregi; humus; ?haydari; ?saksuka",
+   "gpt-6.2-sol": "sigara-boregi; sarma; Fried eggplant with yogurt and tomato sauce; ?Pink creamy dip; ?haydari; ?acili-ezme; ?humus; ?Chopped vegetable relish; ?Pale yellow creamy dip; ?Amber-colored drink"
+  },
+  "127.jpg": {
+   "yerel": "portakal-suyu; dy-elmali-strudel; ?baklava; ?beyaz-ekmek",
+   "gpt-6.2-sol": "pogaca; su-boregi; Powdered-sugar börek; ?Lemonade"
+  },
+  "128.jpg": {
+   "yerel": "recel; salatalik; ?siyah-zeytin; ?domates; ?kola; ?cay; ?beyaz-ekmek",
+   "gpt-6.2-sol": "beyaz-peynir; kasar; Butter; siyah-zeytin; yesil-zeytin; salatalik; domates; beyaz-ekmek; recel; recel; ?bal; ?tahin; ?pekmez; cay; Water"
+  },
+  "130.jpg": {
+   "yerel": "siyah-zeytin; beyaz-ekmek; kasar; ?coban-salatasi; ?bal",
+   "gpt-6.2-sol": "kasar; ?Kaymak (clotted cream); siyah-zeytin; bal; beyaz-ekmek; domates; salatalik"
+  },
+  "133.jpg": {
+   "yerel": "?mevsim-salata; us-latte; sarma; ?domates; ?pirinc-pilavi; ?dy-krep",
+   "gpt-6.2-sol": "su-boregi; sarma; beyaz-peynir; mevsim-salata; ?Sliced deli meat; ?yogurt; ?us-latte"
+  },
+  "135.jpg": {
+   "yerel": "cay; beyaz-ekmek; yumurta-haslama; ?mevsim-salata; ?domates",
+   "gpt-6.2-sol": "beyaz-ekmek; cay; yumurta-haslama; domates; Potato salad with herbs; Lettuce; Sliced luncheon meat"
+  },
+  "139.jpg": {
+   "yerel": "cay; yumurta-haslama; ?pogaca; ?tam-bugday-ekmegi; ?us-muffin",
+   "gpt-6.2-sol": "cay; yumurta-haslama; ?pogaca; Flaky round pastries"
+  },
+  "501.jpg": {
+   "yerel": "beyaz-peynir; recel; yumurta-haslama; salatalik; ?beyaz-ekmek; ?karpuz; ?cay; ?sarma",
+   "gpt-6.2-sol": "beyaz-peynir; kasar; siyah-zeytin; yesil-zeytin; yumurta-haslama; sarma; salatalik; domates; beyaz-ekmek; ?dy-kruvasan; recel; Butter"
+  },
+  "504.jpg": {
+   "yerel": "beyaz-peynir; cay; kasar; siyah-zeytin; ?sucuk; ?us-firin-patates; ?salatalik; ?domates",
+   "gpt-6.2-sol": "pogaca; domates; salatalik; Deli luncheon meat slice; beyaz-peynir; kasar; Crumbled curd cheese; siyah-zeytin; yesil-zeytin; Seasoned potato chunks; bal; recel; Single-serve tahini and molasses spread; cay"
+  },
+  "505.jpg": {
+   "yerel": "yumurta-haslama; sut; beyaz-ekmek; cay",
+   "gpt-6.2-sol": "beyaz-ekmek; yumurta-haslama; ?recel; Butter; ?Coffee; ?sut"
+  },
+  "506.jpg": {
+   "yerel": "kasar; siyah-zeytin; yesil-zeytin; ?mevsim-salata; recel; ?cay",
+   "gpt-6.2-sol": "menemen; beyaz-peynir; kasar; siyah-zeytin; yesil-zeytin; ?acili-ezme; domates; salatalik; Fresh green peppers; recel; ?bal; Water"
+  },
+  "509.jpg": {
+   "yerel": "us-cheesecake; cay; kasar; ?siyah-zeytin; ?kavun; ?domates",
+   "gpt-6.2-sol": "cay; us-cheesecake; Blue cheese; Orange cheese; Soft white-rind cheese; yesil-zeytin; siyah-zeytin; kavun; us-cilek; Kiwi; Pineapple"
+  },
+  "510.jpg": {
+   "yerel": "turk-kahvesi; simit; ?beyaz-ekmek",
+   "gpt-6.2-sol": "simit; domates; ?beyaz-peynir; turk-kahvesi"
+  },
+  "516.jpg": {
+   "yerel": "portakal-suyu; beyaz-peynir; siyah-zeytin; ?cay; ?us-cirpilmis-yumurta; ?us-sushi; ?sarma",
+   "gpt-6.2-sol": "beyaz-peynir; ?String cheese; siyah-zeytin; yesil-zeytin; kuru-kayisi; salatalik; ?domates; ?pastirma; us-cirpilmis-yumurta; ?Butter; ?beyaz-ekmek; ?tam-bugday-ekmegi; ?bal; ?recel; portakal-suyu"
+  },
+  "518.jpg": {
+   "yerel": "yumurta-haslama; cay; ?domates; ?beyaz-ekmek; ?pirinc-pilavi; ?yesil-zeytin; ?beyaz-peynir",
+   "gpt-6.2-sol": "beyaz-peynir; kasar; ?Crumbly white curd cheese; siyah-zeytin; yesil-zeytin; yumurta-haslama; beyaz-ekmek; ?tam-bugday-ekmegi; ?su-boregi; domates; ?bal; ?Clotted cream; sucuk; ?Pan-fried halloumi; ?acili-ezme; ?cay"
+  },
+  "521.jpg": {
+   "yerel": "?sahanda-yumurta; menemen; cay; beyaz-ekmek",
+   "gpt-6.2-sol": "sahanda-yumurta; menemen; beyaz-ekmek; cay"
+  },
+  "524.jpg": {
+   "yerel": "recel; us-latte; cay; ?sahanda-yumurta; ?yumurta-haslama; ?us-pancake; ?us-yaban-mersini; ?us-cirpilmis-yumurta",
+   "gpt-6.2-sol": "us-pancake; ?us-yaban-mersini; us-egg-benedict; Hash browns; us-cirpilmis-yumurta; us-cirpilmis-yumurta; beyaz-ekmek; ?recel; ?Black tea; ?Milky tea"
+  },
+  "525.jpg": {
+   "yerel": "us-cirpilmis-yumurta; domates; beyaz-ekmek; ?dy-pretzel; ?tam-bugday-ekmegi; ?turk-kahvesi; ?yumurta-haslama",
+   "gpt-6.2-sol": "us-cirpilmis-yumurta; simit; ?tam-bugday-ekmegi; domates; kasar; ?siyah-zeytin; Water"
+  },
+  "528.jpg": {
+   "yerel": "?mevsim-salata; ?sahanda-yumurta; domates; beyaz-ekmek; recel; ?gozleme; ?beyaz-peynir; ?yumurta-haslama",
+   "gpt-6.2-sol": "gozleme; mevsim-salata; sahanda-yumurta; portakal-suyu; beyaz-ekmek; ?pogaca; beyaz-peynir; ?kasar; siyah-zeytin; yesil-zeytin; domates; sarma; pastirma; ?sucuk; Butter; ?tahin; ?pekmez"
+  },
+  "529.jpg": {
+   "yerel": "sarma; salatalik; domates; ?yogurt",
+   "gpt-6.2-sol": "sarma; ?yogurt; domates; salatalik"
+  },
+  "530.jpg": {
+   "yerel": "pirinc-pilavi; ?dy-tavuk-kori",
+   "gpt-6.2-sol": "pirinc-pilavi; Shredded chicken with thick sauce"
+  },
+  "532.jpg": {
+   "yerel": "?adana",
+   "gpt-6.2-sol": "adana; pirinc-pilavi; mevsim-salata"
+  },
+  "533.jpg": {
+   "yerel": "barbunya-pilaki; pirinc-pilavi",
+   "gpt-6.2-sol": "pirinc-pilavi; kuru-fasulye; ?coban-salatasi"
+  },
+  "534.jpg": {
+   "yerel": "sarma; pirinc-pilavi; ?dolma-biber; ?dy-spanakopita",
+   "gpt-6.2-sol": "pirinc-pilavi; ?et-sote; dolma-biber; sarma; ?ispanakli-borek; ?Broad beans with yogurt"
+  },
+  "539.jpg": {
+   "yerel": "kiymali-pide; ?adana",
+   "gpt-6.2-sol": "kiymali-pide; Tomato, pepper and cheese pide; kola"
+  },
+  "541.jpg": {
+   "yerel": "?izgara-kofte; ?bulgur-pilavi; ?domates",
+   "gpt-6.2-sol": "izgara-kofte; bulgur-pilavi; Cooked eggplant, zucchini and peppers; Water"
+  },
+  "543.jpg": {
+   "yerel": "hamsi; domates; ?mevsim-salata",
+   "gpt-6.2-sol": "Cooked whole small fish; Arugula"
+  },
+  "547.jpg": {
+   "yerel": "?adana; ?kiymali-pide; ?kuzu-sis",
+   "gpt-6.2-sol": "?Grilled kebab over yogurt and eggplant; Turkish pide bread"
+  },
+  "551.jpg": {
+   "yerel": "turk-kahvesi; dy-gnocchi; taze-fasulye",
+   "gpt-6.2-sol": "kuru-fasulye; Cooked greens; turk-kahvesi"
+  }
+ }
+}

@@ -72,6 +72,29 @@ node dev/ai-lab/bench.ts puanla
 
 Kota dolarsa durur; aynı komut kaldığı fotoğraftan sürdürür.
 
+# Ölçüm: 1 Ocak 2027, taze Türk tabakları
+
+Türkiye'den 42 sofra, kahvaltı ve ev/lokanta tabağı, listemizde olan 166 yiyecek (`scripts/ml/plate-fresh-set.json`). Doğru cevaplar hiçbir modele sorulmadan yazıldı ve sonra
+değiştirilmedi. ChatGPT Plus üyeliğiyle, yukarıdaki kota korumasıyla soruldu; ek ücret yok. Uygulama gerçek tarayıcıda, aynı 1024 piksellik dosyalarla çalıştı. Yanıtlar: `docs/ai-test-sonuclari-taze.json`.
+
+| Yöntem | Doğru ad | Yanlış ad | Süre (ortanca) |
+|---|---|---|---|
+| ChatGPT Plus, `gpt-6.2-sol`, bütün adlar | **156 (%94)** | 16 | 10,8 sn (ortalama) |
+| aynısı, yalnız emin oldukları | 132 (%80) | 6 | |
+| **Uygulama 1.10.0**, sormadan yazdığı | 75 (%45) | 6 | 5,2 sn, bu bilgisayarda |
+| aynısı, sorularda ilk seçenek de sayılırsa | 114 (%69) | 43 | |
+| aynısı, ekrandaki bütün seçeneklerle | 138 (%83) | | |
+| Yayındaki sürüm, sormadan yazdığı ¹ | 59 (%36) | 14 | |
+
+¹ Kayıtlı model çıktılarından aynı kodla hesaplandı.
+
+**GPT düzeyine ulaşılmadı.** Fark 42 yiyecek (%95 aralık 24–61) ve şans değil. Uygulama emin olduğunda GPT kadar az yanılıyor (ikisi de 6 yanlış), ama yiyeceklerin yarısından azında emin
+oluyor. Doğru cevapları da bir yapay zekâ (Claude) gözle yazdı; GPT ile aynı yönde yanılmış olabilir.
+
+Tartılı 48 tabakta (aşağıdaki set) 1.10.0: 58 / 90 doğru ad, 47 yanlış, kalori hatası 177 kcal. 1.6.0'da 58, 49 ve 193'tü; bu fark kesin değil.
+
+Başka bir setle ölçmek: fotoğrafları ve `set.json`'ı `eval/ai-lab/<ad>/` altına koyun, `$env:AI_LAB_SET = '<ad>'` verin.
+
 # Ölçüm: 26–27 Aralık 2026
 
 ## Set ve kurallar

@@ -25,6 +25,8 @@ Soldaki sayı yayındaki kural ve `tabak-labels-3`, sağdaki yeni kural ve `taba
   yanlışı 146'dan 233'e çıkardığı görülünce bırakıldı. Kör ve zor set bu yüzden bağımsız kanıt sayılmaz.
 - Taze set (`scripts/ml/plate-fresh-set.json`) model çalıştırılmadan etiketlendi. Bu kural için kabul şartı ölçümden önce yazıldı. Set daha önce bir kez etiket dosyalarını karşılaştırmak için
   kullanılmıştı; ölçümden sonra seçeneklerin sırası geliştirme setine bakılarak değişti (taze sette ekranda 131 → 134; yazılan adlar aynı). **Bundan sonraki iddia yeni fotoğraf ister.**
+- Uygulama fotoğrafı 1024 piksele küçültür; aynı ölçüm küçültülmüş taze fotoğraflarla yinelendi: doğru 60 → 75, yanlış 14 → 8, soru 126 → 99, ekranda 134 → 131. Gerçek tarayıcıda: 75 doğru, 6 yanlış, 101 soru. Sıkıştırmadaki küçük
+  farklar sınırdaki kararları değiştirebiliyor: aynı fotoğrafın iki kopyası her zaman aynı cevabı vermez, toplamlar tutar.
 - Büyük geliştirme verisinde yeni kural eskisinden iyi değil (doğru 1.557 → 1.650, yanlış 146 → 191). O fotoğraflar ayırıcının eğitimiyle aynı kaynaklardan geldiği için ayırıcı orada zaten
   güçlü; kazanç yabancı fotoğraflarda çıkıyor.
 
@@ -175,7 +177,7 @@ setinin yeniden dağıtım izni belirsiz olduğu için yalnız ölçümde kullan
 ## Sınırlar
 
 - Üst üste binen, sosa gömülü ve küçük yiyecekleri (garnitür, zeytin) kaçırabilir.
-- Yalnız tanıdığı 272 yemeği sorar. Listede olmayan bir yiyeceğe benzer bir ad yakıştırabilir; kalan yanlışların çoğu budur.
+- Yalnız tanıdığı 274 yemeği sorar. Listede olmayan bir yiyeceğe benzer bir ad yakıştırabilir; kalan yanlışların çoğu budur.
 - **Dokunarak tanıtma** 80 yiyeceğin 69'unu (%86) öneriler arasına getiriyor; 1.5.0'da 68'di, yani değişmedi.
 - Süre gerçek telefonda **ölçülmedi**; Android öykünücüsünde bütün inceleme 5–10 sn sürdü.
 - Eğitim verisinden CAFSD'nin görselleri webden toplanmış; lisansı CC BY 4.0 yazıyor ama görsellerin tek tek hakları doğrulanmadı. Görseller dağıtılmıyor.
