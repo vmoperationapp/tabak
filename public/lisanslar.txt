@@ -30,6 +30,9 @@ workbox-window 7.4.1: MIT
 SigLIP 2 base patch16-224 (Google), onnx-community ONNX dönüşümü: Apache-2.0
   https://huggingface.co/google/siglip2-base-patch16-224
   public/models/siglip2-1 bu modelin görüntü kodlayıcısının 8 bite indirilmiş kopyasıdır (scripts/ml/model-export.py); tabak-ayir-1.onnx (tabaktaki yiyecekleri ayıran küçük ağ) bizim eğittiğimiz ağırlıklardır ve bu modelin son katmanını da içerir (scripts/ml/ayir/disa_aktar.py). Eğitim verisi: Food Recognition 2022 (CC0 1.0), Central Asian Food Scenes Dataset (ISSAI, CC BY 4.0, https://huggingface.co/datasets/issai/Central_Asian_Food_Scenes_Dataset) ve scripts/ml/train-set.json içindeki Commons fotoğrafları; görseller dağıtılmaz.
+TurkishFoods-25 (yunusserhat): Apache-2.0
+  https://huggingface.co/datasets/yunusserhat/TurkishFoods-25
+  public/models/tabak-labels-4.json içindeki 36 yemek vektörünün eğitiminde kullanıldı (scripts/ml/joint-train.py); görseller dağıtılmaz. Lisans veri kümesi sayfasının beyanıdır, tek tek görsellerin hakları doğrulanmadı.
 PaddleOCR PP-OCRv5 ve PP-OCRv6 (PaddlePaddle Authors): Apache-2.0
   https://github.com/PaddlePaddle/PaddleOCR
   Değiştirilmiş kopyalar; ayrıntı ocr/ppocr-1/NOTICE.txt içinde.
@@ -288,6 +291,8 @@ CSIRO ScienceImage 3512 Pistachio nuts.jpg: Carl Davies, CSIRO, CC BY 3.0
   https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_3512_Pistachio_nuts.jpg
 2020-06-10 16 36 27 Roasted salted sunflower seeds from Giant in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg: Famartin, CC BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:2020-06-10_16_36_27_Roasted_salted_sunflower_seeds_from_Giant_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg
+Izmir köfte (meatballs).jpg: E4024, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Izmir_k%C3%B6fte_(meatballs).jpg
 
 ==============================================================================
 @fontsource-variable/manrope
