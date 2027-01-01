@@ -42,6 +42,11 @@ describe('tabaktaki yiyecekleri ayırma', () => {
     expect(p).toMatchObject({ id: 'mevsim-salata', choices: ['mevsim-salata', 'cacik'] });
   });
 
+  it('etiket listesi ayırıcının bildiğinden uzunsa adlar kaymaz', () => {
+    const s = scene([{ box: LEFT, names: { pilav: 0.9 } }, { box: RIGHT, names: { cacik: 0.95 } }]);
+    expect(pickParts(s, [...ids, 'enginar', 'izmir-kofte']).map((p) => p.id)).toEqual(['cacik', 'pilav']);
+  });
+
   it('bilinen yemeklere benzemeyen bölgeyi ve yiyecek olmayanı göstermez', () => {
     expect(pickParts(scene([{ box: LEFT, names: { elma: 0.15, nar: 0.1 } }]), ids)).toEqual([]);
     expect(pickParts(scene([{ box: LEFT, names: { elma: 0.95 }, obj: 0.05 }]), ids)).toEqual([]);

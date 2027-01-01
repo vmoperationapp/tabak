@@ -49,3 +49,13 @@ gönüllüyle doğrulanmalı.
 ## Eksik
 
 Tartılmış Türk tabağı yok. 10–20 tabak tartılıp fotoğraflanırsa hem aralık hem tipik porsiyonlar Türk mutfağına göre düzeltilebilir.
+
+## Denendi, eklenmedi: tabakta çok yiyecek varsa porsiyonu küçültmek (1 Ocak 2027)
+
+Fikir: tabakta üç yemek varsa her biri tek başına yenenden az olmalı; tipik porsiyon buna göre kısılırsa kalori düzelir.
+
+- NutriMass, 171 tartılı kalem: gerçek/tipik ortancası 3 yiyecekli tabakta 0,80, daha kalabalıkta 0,65. Ama çarpan, ölçülen yiyecek dışarıda bırakılarak seçilince kazanç
+  kayboluyor: kalem başına 68,7 kcal'ye karşı 68,8. Fark yemek sayısından değil, o setteki 15 yiyeceğin küçük porsiyonlarından geliyor.
+- Nutrition5k, 5 bin tartılı tabak, 41 yiyecek: aynı yiyeceğin gramı tabaktaki yiyecek sayısıyla değişmiyor (1 yiyecek 1,01; 2: 1,04; 3: 1,00; 4: 1,01; 5 ve üstü 0,95).
+
+Karar: tipik porsiyon olduğu gibi kaldı.

@@ -79,7 +79,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   açık ≤ TEH'nin %25'i, alt sınır K 1200 / E 1500 / belirtilmemiş 1350, VKİ < 18,5 ise açık yok.
   Makro: protein 1,0–1,2 g/kg (%15–30 sınırı), yağ %30, kalan karbonhidrat. Kaynaklar
   `SOURCES` (`src/lib/nutrition.ts`) ve Ayarlar > Yöntem ekranında.
-- Katalog (`src/data/catalog.ts`): 158 Türk yemeği, 100 g için YAKLAŞIK değerler (doğrulanmış
+- Katalog (`src/data/catalog.ts`): 160 Türk yemeği, 100 g için YAKLAŞIK değerler (doğrulanmış
   laboratuvar değeri değil). TürKomp değerleri izinsiz KOPYALANMAZ. Karbonhidrat lif hariç. Dosyanın sonundaki yemekler USDA malzeme
   karışımından hesaplandı (`MIXES`, `scripts/build-micros.mjs`; enerji %15'ten, makro 4 g'dan fazla saparsa betik durur). USDA'nın hazır yemek
   kayıtlarıyla karşılaştırma: `scripts/compare-fndds.mjs` → `docs/katalog-usda.json`; Almanya ve İngiltere resmî tablolarıyla `scripts/compare-official.py` → `docs/katalog-resmi.json`.

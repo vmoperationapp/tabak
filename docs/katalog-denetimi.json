@@ -118,7 +118,9 @@
   {"id":"tahin-helvasi","mix":{"kcal":495,"protein":9.2,"carb":51.4,"fat":29.1},"catalog":{"kcal":495,"protein":9.2,"carb":51.5,"fat":29}},
   {"id":"lokum","mix":{"kcal":344,"protein":0,"carb":87.9,"fat":0},"catalog":{"kcal":345,"protein":0,"carb":88,"fat":0}},
   {"id":"muhallebi","mix":{"kcal":127,"protein":2.8,"carb":22.7,"fat":2.9},"catalog":{"kcal":125,"protein":2.8,"carb":22.5,"fat":2.9}},
-  {"id":"asure","mix":{"kcal":156,"protein":3.1,"carb":31,"fat":2},"catalog":{"kcal":155,"protein":3.1,"carb":31,"fat":2}}
+  {"id":"asure","mix":{"kcal":156,"protein":3.1,"carb":31,"fat":2},"catalog":{"kcal":155,"protein":3.1,"carb":31,"fat":2}},
+  {"id":"enginar","mix":{"kcal":113,"protein":2.3,"carb":7.6,"fat":7.2},"catalog":{"kcal":113,"protein":2.3,"carb":7.6,"fat":7.2}},
+  {"id":"izmir-kofte","mix":{"kcal":162,"protein":7.1,"carb":8.3,"fat":10.7},"catalog":{"kcal":162,"protein":7.1,"carb":8.3,"fat":10.7}}
  ],
  "recipes": [
   {"id":"mercimek-corbasi","recipe":{"kcal":71,"protein":3.4,"carb":9.6,"fat":1.5},"catalog":{"kcal":70,"protein":3.5,"carb":9.5,"fat":2}},

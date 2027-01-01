@@ -158,6 +158,8 @@ export const FOOD_NAMES_EN: Record<string, string> = {
   biskuvi: 'Biscuit, plain',
   'dana-cigeri': 'Beef liver, cooked',
   'kuzu-pirzola': 'Lamb chop',
+  enginar: 'Artichoke hearts in olive oil',
+  'izmir-kofte': 'İzmir meatballs with potatoes',
 };
 
 export const FOOD_NOTES_EN: Record<string, string> = {
@@ -211,6 +213,7 @@ export const MEASURES_EN: Record<string, string> = {
   'şişe (200 ml)': 'bottle (200 ml)',
   'şişe (500 ml)': 'bottle (500 ml)',
   kadeh: 'glass (150 ml)',
+  'adet (garnitürlü)': 'piece, with vegetables',
   'orta boy': 'medium',
   'orta boy (soyulmuş)': 'medium, peeled',
 };

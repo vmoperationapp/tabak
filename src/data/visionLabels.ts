@@ -290,3 +290,12 @@ export const VISION_LABELS_WORLD: Record<string, string> = {
   'dy-kalamar': 'fried calamari rings',
   'dy-midye': 'cooked mussels',
 };
+
+/**
+ * Sonradan eklenen Türk yemekleri. Etiket dosyasında hep en sonda durur: tabak ayırıcı (tabak-ayir-N.onnx) ilk 272 adın sırasına
+ * göre eğitildi, araya yeni ad girerse bütün adlar kayar. Ayırıcı bunları bilmez; bölgenin yakın planından tanınırlar.
+ */
+export const VISION_LABELS_ADDED: Record<string, string> = {
+  enginar: 'enginar, artichoke hearts with carrots, potatoes and peas in olive oil',
+  'izmir-kofte': 'izmir kofte, meatballs baked with potatoes and peppers in tomato sauce',
+};

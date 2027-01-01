@@ -6,8 +6,8 @@ import { decodeLabels, rankLabels } from '../../src/lib/visionScore';
 import { resizeBicubicRGB, toSiglipCHW } from '../../src/lib/resize';
 import { CATALOG_BY_ID } from '../../src/data/catalog';
 import { USDA_BY_ID } from '../../src/data/usda';
-import { VISION_LABELS, VISION_LABELS_US, VISION_LABELS_WORLD } from '../../src/data/visionLabels';
-import { MODEL_CACHE, VISION_MODEL } from '../../src/lib/visionConfig';
+import { VISION_LABELS, VISION_LABELS_ADDED, VISION_LABELS_US, VISION_LABELS_WORLD } from '../../src/data/visionLabels';
+import { LABELS_FILE, MODEL_CACHE, VISION_MODEL } from '../../src/lib/visionConfig';
 import { isVisionModelCached, loadModel } from '../../src/lib/visionDownload';
 
 const enc = (v: number[]) => Buffer.from(Float32Array.from(v).buffer).toString('base64');
@@ -186,12 +186,12 @@ describe('SigLIP ön işleme', () => {
 });
 
 describe('etiket dosyası', () => {
-  const json = JSON.parse(readFileSync('public/models/tabak-labels-3.json', 'utf8'));
+  const json = JSON.parse(readFileSync(`public/models/${LABELS_FILE}`, 'utf8'));
 
   it('yapılandırılmış modelle ve katalogla tutarlıdır', () => {
     expect(json.model).toBe(VISION_MODEL.id);
     const ids = json.labels.map((l: { id: string }) => l.id);
-    expect(ids).toEqual([...Object.keys(VISION_LABELS), ...Object.keys(VISION_LABELS_US), ...Object.keys(VISION_LABELS_WORLD)]);
+    expect(ids).toEqual([...Object.keys(VISION_LABELS), ...Object.keys(VISION_LABELS_US), ...Object.keys(VISION_LABELS_WORLD), ...Object.keys(VISION_LABELS_ADDED)]);
     for (const id of ids) expect(CATALOG_BY_ID.has(id) || USDA_BY_ID.has(id), id).toBe(true);
   });
 
@@ -199,8 +199,8 @@ describe('etiket dosyası', () => {
     const turkish = Object.keys(VISION_LABELS);
     for (const l of decodeLabels(json)) {
       const n = Math.hypot(...l.v);
-      // Dünya mutfağının skoru bilerek 0,9, yeni Türk yemeklerininki 0,95 ile çarpılır (scripts/ml/fit-candidate.py)
-      const k = l.id.startsWith('dy-') ? 0.9 : l.id.startsWith('us-') || turkish.indexOf(l.id) <= turkish.indexOf('leblebi') ? 1 : 0.95;
+      // Dünya mutfağının skoru bilerek 0,9, yeni Türk yemeklerininki 0,95 ile çarpılır (scripts/ml/head-train.py)
+      const k = l.id.startsWith('dy-') ? 0.9 : l.id.startsWith('us-') || l.id in VISION_LABELS_ADDED || turkish.indexOf(l.id) <= turkish.indexOf('leblebi') ? 1 : 0.95;
       expect(n / k, l.id).toBeGreaterThan(0.95);
       expect(n / k, l.id).toBeLessThan(1.05);
     }

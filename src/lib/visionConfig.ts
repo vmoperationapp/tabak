@@ -4,7 +4,7 @@
  * Model: Google SigLIP 2 base patch16-224 (Apache-2.0), 8 bit (scripts/ml/model-export.py). Uygulamayla aynı adresten, kullanıcı
  * isterse bir kez indirilir. Yöntem: fotoğraf özeti yemek etiketleriyle karşılaştırılır. Etiketler yemek tanımlarının metin
  * gömmelerinden başlar (scripts/ml/text-embed.py → scripts/ml/text-labels.json), sonra fotoğraflarla düzeltilir
- * (scripts/ml/fit-candidate.py → public/models/tabak-labels-3.json). Fotoğraf cihazdan çıkmaz. Değerlendirme: docs/gorsel-model.md
+ * (scripts/ml/joint-train.py → public/models/tabak-labels-4.json). Fotoğraf cihazdan çıkmaz. Değerlendirme: docs/gorsel-model.md
  */
 export const VISION_MODEL = {
   id: 'google/siglip2-base-patch16-224',
@@ -26,7 +26,7 @@ export const VISION_MB = Math.round((VISION_MODEL.partBytes.reduce((a: number, b
 export const OCR_BYTES = 4_602_085;
 
 /** Yemek etiketleri. Yalnız kendi modeliyle anlamlıdır: model değişirse adı da değişir, yoksa önbellekteki eski etiketler yeni modelle çalışır. */
-export const LABELS_FILE = 'tabak-labels-3.json';
+export const LABELS_FILE = 'tabak-labels-4.json';
 
 /** En iyi öneri bu benzerliğin altındaysa "tanınamadı" denir. Yalnız eğitim fotoğraflarıyla seçildi (head-train.py cv-esik). */
 export const MIN_BEST = 0.07;

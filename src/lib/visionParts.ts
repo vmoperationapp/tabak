@@ -101,8 +101,10 @@ export interface Regions {
   prob: Float32Array;
 }
 
-export function pickParts({ obj, mask, prob }: Regions, ids: string[], masks?: Float32Array[]): Part[] {
-  const L = ids.length;
+/** `labels` ayırıcının bildiğinden uzun olabilir: sonradan eklenen yemekler listenin sonundadır (VISION_LABELS_ADDED) */
+export function pickParts({ obj, mask, prob }: Regions, labels: string[], masks?: Float32Array[]): Part[] {
+  const L = prob.length / QUERIES;
+  const ids = labels.slice(0, L);
   const AREA = MASK * MASK;
   // Aynı görünen yemeklerin olasılığı bölünmesin: hepsi listede önce gelenin hesabına yazılır
   const at = new Map(ids.map((id, i) => [id, i]));

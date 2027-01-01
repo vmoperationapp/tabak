@@ -333,6 +333,9 @@ const BASE: Food[] = [
   f('biskuvi', 'Bisküvi (sade)', 'tatli', [446, 6.9, 73, 13.8], [m('adet', 6)], { allergens: ['gluten', 'sut', 'yumurta', 'soya'] }),
   f('dana-cigeri', 'Dana ciğeri (pişmiş)', 'et_balik', [174, 26.3, 5.1, 4.6], [m('dilim', 85)], { veg: false, aliases: ['ciger'] }),
   f('kuzu-pirzola', 'Kuzu pirzola', 'et_balik', [264, 27.4, 0, 16.3], [m('adet', 40), m('porsiyon (3 adet)', 120)], { veg: false, aliases: ['pirzola'] }),
+  // USDA malzeme karışımından (MIXES, scripts/build-micros.mjs)
+  f('enginar', 'Zeytinyağlı enginar', 'sebze', [113, 2.3, 7.6, 7.2], [m('adet (garnitürlü)', 150)]),
+  f('izmir-kofte', 'İzmir köfte (patatesli)', 'ana_yemek', [162, 7.1, 8.3, 10.7], [m('porsiyon', 250)], { veg: false, allergens: ['gluten', 'yumurta'], aliases: ['kofte', 'firinda kofte'] }),
 ];
 
 export const CATALOG: Food[] = BASE.map((f) => localizeFood(f));

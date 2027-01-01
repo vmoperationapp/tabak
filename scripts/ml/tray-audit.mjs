@@ -13,7 +13,7 @@ import { scoreOne } from '../../dev/ai-lab/score.ts';
 
 const [set, dir] = process.argv.slice(2);
 const flag = process.argv.includes('--score') ? '--score' : '';
-const labelFile = process.argv.includes('--labels') ? process.argv[process.argv.indexOf('--labels') + 1] : 'public/models/tabak-labels-3.json';
+const labelFile = process.argv.includes('--labels') ? process.argv[process.argv.indexOf('--labels') + 1] : 'public/models/tabak-labels-4.json';
 const pack = v => Buffer.from(Float32Array.from(v).buffer).toString('base64');
 const unpack = s => new Float32Array(new Uint8Array(Buffer.from(s, 'base64')).buffer);
 if (!['dev','blind','hard','fresh'].includes(set) || !dir) throw Error('Expected dev|blind|hard|fresh and input folder');
@@ -25,8 +25,9 @@ fs.mkdirSync('.vitest/tray', {recursive:true});
 const cache = '.vitest/tray/' + set + '-cache.json';
 const rows = flag === '--score' ? read(cache) : [];
 if (flag !== '--score') {
-  // The splitter predicts the 272 names it was exported with, whatever label file is scored later
-  const splitterIds = decodeLabels(read('public/models/tabak-labels-3.json')).map(l=>l.id);
+  // pickParts drops the names added after the splitter was exported (they are last in the file)
+  const splitterIds = decodeLabels(read(labelFile)).map(l=>l.id);
+
   const e = await Embedder.open();
   const s = await openSession('public/models/tabak-ayir-1.onnx');
   for (const file of files) {
