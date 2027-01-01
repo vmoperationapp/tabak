@@ -1002,6 +1002,236 @@
     "hamsi"
    ],
    "liste_disi": "rakı"
+  },
+  "078.jpg": {
+   "baslik": "Karisik Meze Tabagi - Vorspeisen.JPG",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Dr. Bernd Gross",
+   "url": "https://commons.wikimedia.org/wiki/File:Karisik_Meze_Tabagi_-_Vorspeisen.JPG",
+   "yiyecekler": [
+    {
+     "id": "sigara-boregi"
+    },
+    {
+     "id": "sarma"
+    },
+    {
+     "id": "acili-ezme"
+    },
+    {
+     "id": "haydari",
+     "kabul": [
+      "cacik"
+     ]
+    },
+    {
+     "id": "humus"
+    }
+   ],
+   "belirsiz": [
+    "saksuka",
+    "imam-bayildi",
+    "karniyarik",
+    "patlican-salatasi",
+    "yogurt",
+    "mevsim-salata",
+    "cay"
+   ]
+  },
+  "127.jpg": {
+   "baslik": "Borek 4.jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Sadrettin",
+   "url": "https://commons.wikimedia.org/wiki/File:Borek_4.jpg",
+   "yiyecekler": [
+    {
+     "id": "su-boregi",
+     "kabul": [
+      "ispanakli-borek",
+      "patatesli-borek",
+      "kiymali-borek"
+     ]
+    },
+    {
+     "id": "pogaca",
+     "kabul": [
+      "acma"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "portakal-suyu",
+    "limonata",
+    "gozleme"
+   ],
+   "liste_disi": "kürt böreği"
+  },
+  "128.jpg": {
+   "baslik": "Breakfast 1240766 cr.jpg",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Nevit",
+   "url": "https://commons.wikimedia.org/wiki/File:Breakfast_1240766_cr.jpg",
+   "yiyecekler": [
+    {
+     "id": "recel"
+    },
+    {
+     "id": "siyah-zeytin"
+    },
+    {
+     "id": "salatalik"
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "kasar",
+     "kabul": [
+      "beyaz-peynir"
+     ]
+    },
+    {
+     "id": "pekmez"
+    },
+    {
+     "id": "tahin"
+    }
+   ],
+   "belirsiz": [
+    "cay",
+    "bal",
+    "yesil-zeytin",
+    "beyaz-ekmek",
+    "tereyagi",
+    "beyaz-peynir",
+    "turk-kahvesi"
+   ]
+  },
+  "130.jpg": {
+   "baslik": "Breakfast in Turkey5.jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Sadrettin",
+   "url": "https://commons.wikimedia.org/wiki/File:Breakfast_in_Turkey5.jpg",
+   "yiyecekler": [
+    {
+     "id": "siyah-zeytin"
+    },
+    {
+     "id": "beyaz-peynir",
+     "kabul": [
+      "kasar"
+     ]
+    },
+    {
+     "id": "domates"
+    },
+    {
+     "id": "salatalik"
+    },
+    {
+     "id": "bal"
+    },
+    {
+     "id": "beyaz-ekmek"
+    }
+   ],
+   "belirsiz": [
+    "lor",
+    "kasar",
+    "tereyagi",
+    "coban-salatasi",
+    "mevsim-salata",
+    "recel"
+   ]
+  },
+  "133.jpg": {
+   "baslik": "Buffet breakfast, Antalya, Turkey.jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Infrogmation",
+   "url": "https://commons.wikimedia.org/wiki/File:Buffet_breakfast,_Antalya,_Turkey.jpg",
+   "yiyecekler": [
+    {
+     "id": "sarma"
+    },
+    {
+     "id": "su-boregi",
+     "kabul": [
+      "ispanakli-borek",
+      "patatesli-borek",
+      "kiymali-borek"
+     ]
+    },
+    {
+     "id": "beyaz-peynir"
+    }
+   ],
+   "belirsiz": [
+    "us-latte",
+    "domates",
+    "mevsim-salata",
+    "karpuz",
+    "turk-kahvesi",
+    "kasar"
+   ]
+  },
+  "135.jpg": {
+   "baslik": "Dalyan, Turkey March 2022 - Fireside Breakfast.jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Infrogmation",
+   "url": "https://commons.wikimedia.org/wiki/File:Dalyan,_Turkey_March_2022_-_Fireside_Breakfast.jpg",
+   "yiyecekler": [
+    {
+     "id": "cay"
+    },
+    {
+     "id": "beyaz-ekmek",
+     "kabul": [
+      "tam-bugday-ekmegi"
+     ]
+    },
+    {
+     "id": "yumurta-haslama"
+    },
+    {
+     "id": "domates"
+    }
+   ],
+   "belirsiz": [
+    "us-patates-salatasi",
+    "patates-kizartmasi",
+    "mevsim-salata",
+    "coban-salatasi",
+    "us-firin-patates",
+    "salatalik"
+   ],
+   "liste_disi": "salam"
+  },
+  "139.jpg": {
+   "baslik": "الإفطار الشعبي في إزمير.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Roaa amer zatari",
+   "url": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%A5%D9%81%D8%B7%D8%A7%D8%B1_%D8%A7%D9%84%D8%B4%D8%B9%D8%A8%D9%8A_%D9%81%D9%8A_%D8%A5%D8%B2%D9%85%D9%8A%D8%B1.jpg",
+   "yiyecekler": [
+    {
+     "id": "cay"
+    },
+    {
+     "id": "yumurta-haslama"
+    },
+    {
+     "id": "pogaca",
+     "kabul": [
+      "acma"
+     ]
+    }
+   ],
+   "belirsiz": [
+    "kola",
+    "simit",
+    "gozleme",
+    "ispanakli-borek",
+    "su-boregi"
+   ]
   }
  }
 }
