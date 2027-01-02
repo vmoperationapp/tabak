@@ -86,7 +86,7 @@ async function reviewParts(parts: Part[], masks: Float32Array[], probs: Float32A
       crops.push(null);
     }
   }
-  return nameParts(parts, probs, crops, labels.map((l) => l.id));
+  return nameParts(parts, probs, crops, labels.map((l) => l.id), masks);
 }
 
 self.onmessage = async (ev: MessageEvent<InMsg>) => {

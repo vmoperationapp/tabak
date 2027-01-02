@@ -2,6 +2,21 @@
 
 Son güncelleme: 2027-01-02. Soru: telefonda çalışacak bir yöntem tabaktaki farklı yiyecekleri kendiliğinden bulup sınırını çizebilir mi?
 
+## 2 Ocak 2027: gerçek bir lokanta tepsisinden çıkan iki kural
+
+Kullanıcının iPhone'undaki ilk tepside iki açık hata vardı: mercimek çorbasının üstündeki biber ve nane ayrı yemek diye soruldu, közlenmiş domatese domuz sosisi önerildi.
+
+Dört setle bakıldı (dev, fresh, sofra, sofra3: 187 fotoğraf, 404 soru). Setler daha önce ölçüldüğü için bu, başarı kanıtı değil, zarar denetimidir.
+
+| Kural | Soru | Seçeneklerde bulunan gerçek yiyecek | Karar |
+|---|---|---|---|
+| Adından emin olunmayan bölge, daha büyük **herhangi bir** yemeğin içindeyse sorulmaz | 404 → 374 | 521 → **515** | Alınmadı: bulgurun üstündeki tavuk gibi gerçek yiyecekler kayboldu |
+| Aynısı, yalnız **çorba ve içecek** içinde (`LIQUID`) | 404 → 404 | 521 → 521 | Alındı; bu setlerde böyle bir durum yok, yararı ölçülmedi |
+| Domuzlu yemek yalnız en olası adsa seçenek olur | 404 → 404 | 521 → 521 | Alındı: 49 domuzlu seçenek elendi, hiçbiri tabaktaki yemek değildi |
+
+Fotoğrafın aslı elde olmadığı için düzeltme o tepside birebir denenmedi; ekran görüntüsünden kesilen kopyada model o bölgeyi hiç çıkarmadı. Durum birim testinde taklit ediliyor (`visionparts.test.ts`).
+Bu iki kural tanıma oranını yükseltmez.
+
 ## 2 Ocak 2027: iki aday daha denendi, ikisi de alınmadı
 
 Uygulamadaki tabak analizi 1.10.0'daki gibi kaldı (`tabak-ayir-2`, adlandırma kuralı aynı). Aynı çalışmanın dokunarak tanımaya yararı ise kanıtlandı ve alındı: [kendi-model.md](kendi-model.md), bölüm 6.
@@ -98,7 +113,7 @@ Bu turda denenip **alınmayanlar**:
 | Yazılan ada ayrı bir güven hesabı (lojistik, 9 girdi) | Düz puandan iyi değil (AUC 0,778 / 0,799) |
 | Yalnız etiketleri değiştirmek (`tabak-labels-4`) | Tek yemekte belirgin kazanç ([kendi-model.md](kendi-model.md)), tabakta ilk ad 116 → 113 / 166 |
 
-Yeniden ölçme: `node scripts/ml/tray-audit.mjs dev|blind|hard|fresh|sofra|sofra2|sofra3 <fotoğraf klasörü>` (ikinci kez `--score` eklenince fotoğraflar yeniden okunmaz).
+Yeniden ölçme: `node scripts/ml/tray-audit.mjs dev|blind|hard|fresh|sofra|sofra2|sofra3 <fotoğraf klasörü>` (ikinci kez `--score` eklenince fotoğraflar yeniden okunmaz; `--old` 2 Ocak 2027'nin iki kuralı olmadan puanlar; sofra setlerinde klasör `eval/sofra*/sinama`).
 
 ## 1.6.0'daki sonuç
 

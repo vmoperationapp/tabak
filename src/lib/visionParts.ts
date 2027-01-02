@@ -1,4 +1,4 @@
-import { twinsOf } from '../data/visionTwins.ts';
+import { LIQUID, twinsOf } from '../data/visionTwins.ts';
 
 /**
  * Tabaktaki yiyecekleri ayırma. Görsel model fotoğrafı 14×14 parçaya bölerek bir kez okur; ek bir model (tabak-ayir-N.onnx,
@@ -31,6 +31,8 @@ const NEAR = 20;
 const NAMED = 0.5;
 const ASKED = 0.35;
 const NEAR_CHOICES = 4;
+/** Adından emin olunmayan bölgenin en az bu kadarı bir çorbanın ya da içeceğin içindeyse ayrı yemek değil, onun parçasıdır: üstündeki biber, nane */
+const INSIDE = 0.7;
 
 export interface Part {
   /** En olası yemek */
@@ -46,9 +48,12 @@ export interface Part {
   outline?: string;
 }
 
-/** Sorulan yiyeceğin seçenekleri: tabakta başka bir yerde zaten adıyla bulunan yemek yeniden sorulmaz (hepsi öyleyse hepsi kalır) */
-export function openChoices(part: Part, parts: Part[]): string[] {
-  const all = [...new Set(part.choices)];
+/**
+ * Sorulan yiyeceğin seçenekleri: tabakta başka bir yerde zaten adıyla bulunan yemek yeniden sorulmaz (hepsi öyleyse hepsi kalır).
+ * `pork` domuzlu yemeği tanır: böyle bir ad yalnız en olası adsa seçenek olur.
+ */
+export function openChoices(part: Part, parts: Part[], pork?: (id: string) => boolean): string[] {
+  const all = [...new Set(part.choices)].filter((id, i) => !i || !pork?.(id));
   const named = new Set(parts.filter((p) => !p.choices).flatMap((p) => [p.id, ...(p.twins ?? [])]));
   const open = all.filter((id) => !named.has(id));
   const options = open.length ? open : all;
@@ -67,13 +72,14 @@ export function openChoices(part: Part, parts: Part[]): string[] {
 
 /**
  * Ayırıcının kararını yakın planla birleştirir. `probs`: pickParts'ın verdiği ad olasılıkları; `near`: bölgenin yakın planının her etikete benzerliği
- * (çıkarılamadıysa null, o bölgede ayırıcının kararı kalır). Ayırıcının bilmediği yeni yemekler (`ids`in sonu) yalnız yakın plandan gelir.
+ * (çıkarılamadıysa null, o bölgede ayırıcının kararı kalır); `masks`: bölgelerin maskesi, çorbanın içindeki parçayı ayrı sormamak için.
+ * Ayırıcının bilmediği yeni yemekler (`ids`in sonu) yalnız yakın plandan gelir.
  */
-export function nameParts(parts: Part[], probs: Float32Array[], near: (Float32Array | null)[], ids: string[]): Part[] {
+export function nameParts(parts: Part[], probs: Float32Array[], near: (Float32Array | null)[], ids: string[], masks?: Float32Array[]): Part[] {
   const { twins, main } = twinGroups(ids);
   const seen = parts.map((part, i) => {
     const s = near[i];
-    if (!s) return { part, share: null, order: [], own: [], top: 0 };
+    if (!s) return { i, part, share: null, order: [], own: [], top: 0 };
     const z = ids.map((_, l) => NEAR * s[l] + SPLIT * Math.log((probs[i][l] ?? 0) + 1e-3));
     const max = Math.max(...z);
     const e = z.map((v) => Math.exp(v - max));
@@ -86,7 +92,7 @@ export function nameParts(parts: Part[], probs: Float32Array[], near: (Float32Ar
     probs[i].forEach((p, l) => (alone[main[l]] += p));
     const [first, second] = [...alone.keys()].sort((a, b) => alone[b] - alone[a]);
     const own = [first, main[s.indexOf(Math.max(...s))], second];
-    return { part, share, order, own, top: share[order[0]] };
+    return { i, part, share, order, own, top: share[order[0]] };
   });
   seen.sort((a, b) => b.top - a.top);
 
@@ -96,7 +102,9 @@ export function nameParts(parts: Part[], probs: Float32Array[], near: (Float32Ar
     named.add(l);
     return true;
   });
-  const out = seen.map(({ part, share, order, own }, i) => {
+  const wet = new Set(seen.filter(({ part, order }) => LIQUID.has(order.length ? ids[order[0]] : part.id)).map((v) => v.i));
+  const out = seen.flatMap(({ part, share, order, own, i: at }, i) => {
+    if (masks && !sure[i] && (share || part.choices) && isInside(at, masks, wet)) return [];
     if (!share) return { part, vague: false };
     const { x, y, outline } = part;
     const [l] = order;
@@ -179,6 +187,15 @@ function overlap(a: Float32Array, b: Float32Array): number {
     if (x || y) any++;
   }
   return any ? both / any : 0;
+}
+
+/** Bölgenin çoğu, kendinden büyük bir başka bölgenin (`among`) içinde mi */
+function isInside(at: number, masks: Float32Array[], among: Set<number>): boolean {
+  const on = masks[at].reduce((n, v) => n + Number(v > 0.5), 0);
+  return masks.some((m, j) => {
+    if (j === at || !among.has(j) || m.reduce((n, v) => n + Number(v > 0.5), 0) <= on) return false;
+    return masks[at].reduce((n, v, i) => n + Number(v > 0.5 && m[i] > 0.5), 0) >= INSIDE * on;
+  });
 }
 
 /** Ağırlık merkezi; hilal gibi yiyeceklerde dışarıda kalabileceği için yiyeceğin en yakın noktasına çekilir. */

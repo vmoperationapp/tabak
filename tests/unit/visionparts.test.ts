@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MASK, MAX_PARTS, nameParts, outlineOf, pickParts, QUERIES, type Part, type Regions } from '../../src/lib/visionParts';
+import { CATALOG_BY_ID } from '../../src/data/catalog';
+import { USDA_BY_ID } from '../../src/data/usda';
+import { VISION_LABELS, VISION_LABELS_ADDED, VISION_LABELS_US, VISION_LABELS_WORLD } from '../../src/data/visionLabels';
+import { LIQUID } from '../../src/data/visionTwins';
 
 const ids = ['pilav', 'kuru-fasulye', 'etli-kuru-fasulye', 'cacik', 'simit', 'ayran', 'baklava', 'elma', 'muz', 'nar', 'incir', 'mevsim-salata'];
 type Box = [x0: number, y0: number, x1: number, y1: number];
@@ -161,5 +165,40 @@ describe('yiyeceğin çevre çizgisi', () => {
   it('kırıntıyı çizmez, boş maskede yol yoktur', () => {
     expect(outlineOf(disc((x, y) => Math.hypot(x - 0.5, y - 0.5) < 0.01))).toBe('');
     expect(outlineOf(disc(() => false))).toBe('');
+  });
+});
+
+describe('yemeğin içindeki parça', () => {
+  // Kişinin iPhone'undaki tepsi: çorbanın üstündeki biber ve nane ayrı yemek diye soruldu
+  const names = ['mercimek-corbasi', 'yumurta-haslama', 'domates', 'pilav', 'cacik'];
+  const box = (x0: number, y0: number, x1: number, y1: number) =>
+    Float32Array.from({ length: MASK * MASK }, (_, i) => ((i % MASK) >= x0 && (i % MASK) < x1 && Math.floor(i / MASK) >= y0 && Math.floor(i / MASK) < y1 ? 0.9 : 0.1));
+  const at = (id: string): Part => ({ id, x: 0.5, y: 0.5 });
+  const probs = (o: Record<string, number>) => Float32Array.from(names, (n) => o[n] ?? 0);
+  const near = (o: Record<string, number>) => Float32Array.from(names, (n) => o[n] ?? 0.05);
+  const soup = { p: probs({ 'mercimek-corbasi': 0.9 }), s: near({ 'mercimek-corbasi': 0.4 }) };
+  const unsure = { p: probs({ 'yumurta-haslama': 0.3, domates: 0.3 }), s: near({ 'yumurta-haslama': 0.2, domates: 0.2 }) };
+  const rice = { p: probs({ pilav: 0.9 }), s: near({ pilav: 0.4 }) };
+  const run = (parts: { id: string; p: Float32Array; s: Float32Array; m: Float32Array }[]) =>
+    nameParts(parts.map((x) => at(x.id)), parts.map((x) => x.p), parts.map((x) => x.s), names, parts.map((x) => x.m)).map((x) => [x.id, !!x.choices]);
+
+  it('emin olunmayan parça daha büyük bir yemeğin içindeyse sorulmaz', () => {
+    expect(run([{ id: 'mercimek-corbasi', ...soup, m: box(5, 5, 35, 35) }, { id: 'yumurta-haslama', ...unsure, m: box(18, 8, 28, 20) }, { id: 'pilav', ...rice, m: box(38, 5, 54, 30) }]))
+      .toEqual([['mercimek-corbasi', false], ['pilav', false]]);
+  });
+  it('çorba değilse sorulur: pilavın üstündeki tavuk ayrı yemektir', () => {
+    expect(run([{ id: 'pilav', ...rice, m: box(5, 5, 35, 35) }, { id: 'yumurta-haslama', ...unsure, m: box(18, 8, 28, 20) }, { id: 'mercimek-corbasi', ...soup, m: box(38, 5, 54, 30) }]).map((x) => x[1]).sort())
+      .toEqual([false, false, true]);
+  });
+  it('çorba ve içecek listesi, modelin tanıdığı yemeklerin türüyle aynıdır', () => {
+    const known = Object.keys({ ...VISION_LABELS, ...VISION_LABELS_US, ...VISION_LABELS_WORLD, ...VISION_LABELS_ADDED });
+    const wet = known.filter((id) => ['corba', 'icecek'].includes((CATALOG_BY_ID.get(id) ?? USDA_BY_ID.get(id))!.category));
+    expect([...LIQUID].sort()).toEqual(wet.sort());
+  });
+  it('içindeki yiyeceğin adından eminse kalır: pilavın üstündeki yemek kaybolmaz', () => {
+    expect(run([{ id: 'mercimek-corbasi', ...soup, m: box(18, 8, 28, 20) }, { id: 'pilav', ...rice, m: box(5, 5, 35, 35) }])).toEqual([['mercimek-corbasi', false], ['pilav', false]]);
+  });
+  it('yalnız kenarından değen ya da yanında duran parça yine sorulur', () => {
+    expect(run([{ id: 'mercimek-corbasi', ...soup, m: box(5, 5, 35, 35) }, { id: 'yumurta-haslama', ...unsure, m: box(30, 8, 46, 20) }]).map((x) => x[1])).toEqual([false, true]);
   });
 });

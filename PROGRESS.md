@@ -66,6 +66,12 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | iOS ve Android derlemesi, gerçek cihaz testi | 🟡 Kısmi | `ionic-team/capacitor` (MIT) | İkisi de GitHub'da derleniyor; Android öykünücüsünde 11/11 deneme, iPhone simülatöründe temel akış geçti (`docs/native.md`) | Gerçek telefon testi; mağaza için Apple ve Google hesapları |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
 
+## Yayınlanmadı (2027-01-02): gerçek tepside görülen iki hata
+
+- Çorbanın ya da içeceğin üstünde görünen parça (biber, nane, limon) artık ayrı yemek diye sorulmuyor; domuzlu yemek fotoğraf seçeneklerine yalnız en olası adsa giriyor.
+  Ölçüm: 187 fotoğrafta kaybolan gerçek yiyecek yok, tanıma oranı değişmedi (`docs/tabak-analizi.md`). 🟡 Kullanıcının kendi fotoğrafında denenmedi.
+- Ucuz bulut modeli aynı 42 Türk sofrasında ölçüldü: 166 yiyecekte 143 doğru, 27 yanlış (`docs/ai-test-modu.md`). Uygulamaya bağlanmadı; ücret ve gizlilik kararı bekliyor.
+
 ## Son istek (2027-01-02): bütün özelliklerin denetimi (1.10.0, 2 Ocak'ta yayınlandı)
 
 İki ajan: biri uygulamayı yapay kayıtlarla bir kişi gibi kullandı ve hataları yazdı, öteki düzeltti; yönetici oturum görev dağıttı, kodu ve testleri denetledi, eksik işi geri gönderdi. Yedi tur.

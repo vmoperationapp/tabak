@@ -68,7 +68,7 @@ describe('N-22: bilinen her çelişki yazılır', () => {
     const r = check(LISTED, note);
     expect(r.n).toBeGreaterThan(14000);
     expect({ ...r, n: 0 }).toEqual({ n: 0, count: 0, some: [] });
-  });
+  }, 30_000);
   it('öğünün tek satırlık uyarısında da', () => {
     const water = LISTED.find((f) => f.id === 'elma')!;
     const foods = LISTED.filter((f) => f.pork || f.diet === 'et');

@@ -185,7 +185,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 - `scripts/eval-set.json` ve sınama fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
 - Tabak: `src/lib/visionParts.ts` + `public/models/tabak-ayir-2.onnx` (19 MB, kendi eğittiğimiz segmentasyon ağı, SigLIP 2'nin 196 parçasını okur; eğitim
   `scripts/ml/ayir/`). Her bölgeye bir de yakından bakılır; adı ikisinin ortak puanı verir (`nameParts`): emin olunan yazılır, öteki dört seçenekle sorulur,
-  `ASK_ONLY` adları hep sorulur. Sofra setinde 132 yiyecekte 64 ad (+6 yanlış), 91 soru, ekranda 109; ölçüm `scripts/ml/tray-audit.mjs`, sonuçlar `docs/tabak-analizi.md`. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
+  `ASK_ONLY` adları hep sorulur; çorba ve içeceğin (`LIQUID`) içinde kalan belirsiz parça sorulmaz, domuzlu yemek yalnız en olası adsa seçenek olur. Sofra setinde 132 yiyecekte 64 ad (+6 yanlış), 91 soru, ekranda 109; ölçüm `scripts/ml/tray-audit.mjs`, sonuçlar `docs/tabak-analizi.md`. Gram çıkmaz. Kalanlara kullanıcı dokunur (`src/lib/visionCrop.ts`).
 - `plate-blind`, `-hard`, `-fresh`, `-sofra`, `-sofra2` ve `-sofra3` setleri artık ölçüldü; sonraki iddia için YENİ fotoğraf seti kur. `egitimde_esi_var` işaretliler (aynısı ya da aynı sofrası eğitimde) ölçülmez. Bunlarla ayar YAPILMAZ. Etiketler değişirse ayırıcı
   da yeniden dışa aktarılır (içinde etiket vektörleri var) ve dosya numarası artar.
 - Ayırıcının Türk sofraları: `scripts/ml/ayir/sofra-egitim.json` (330 fotoğraf, hepsi tek kişiden: E4024). Bu kişinin fotoğrafı sınama setine ALINMAZ; adlandırma eşiği bu fotoğraflarla seçilmez (denendi, başka fotoğrafa taşınmadı).

@@ -81,6 +81,8 @@ değiştirilmedi. ChatGPT Plus üyeliğiyle, yukarıdaki kota korumasıyla sorul
 |---|---|---|---|
 | ChatGPT Plus, `gpt-6.2-sol`, bütün adlar | **156 (%94)** | 16 | 10,8 sn (ortalama) |
 | aynısı, yalnız emin oldukları | 132 (%80) | 6 | |
+| ChatGPT Plus, `gpt-6-luna`, bütün adlar ² | **143 (%86)** | 27 | 6,9 sn |
+| aynısı, yalnız emin oldukları | 130 (%78) | 11 | |
 | **Uygulama 1.10.0, yeni ayırıcı** (`tabak-ayir-2`), sormadan yazdığı | **92 (%55)** | 6 | 6,5 sn, bu bilgisayarda |
 | aynısı, sorularda ilk seçenek de sayılırsa ¹ | 128 (%77) | 32 | |
 | aynısı, ekrandaki bütün seçeneklerle | 144 (%87) | | |
@@ -89,7 +91,7 @@ değiştirilmedi. ChatGPT Plus üyeliğiyle, yukarıdaki kota korumasıyla sorul
 | aynısı, ekrandaki bütün seçeneklerle | 138 (%83) | | |
 | Yayındaki sürüm, sormadan yazdığı ¹ | 59 (%36) | 14 | |
 
-¹ Kayıtlı model çıktılarından aynı kodla hesaplandı.
+¹ Kayıtlı model çıktılarından aynı kodla hesaplandı. ² 2 Ocak 2027; aynı istem ve puanlama. Büyük modelle farkı 13 yiyecek (%95 aralık 0–27). Üyelikle ölçüldü; API'de doğruluk ayrıca ölçülmedi.
 
 **GPT düzeyine ulaşılmadı.** İlk adlar sayılınca fark önceki ayırıcıda 42 yiyecekti (%95 aralık 24–61), yenisinde 28. Uygulama emin olduğunda GPT kadar az yanılıyor (ikisi de 6 yanlış), ama
 yiyeceklerin ancak yarısından biraz fazlasında emin oluyor. Doğru cevapları da bir yapay zekâ (Claude) gözle yazdı; GPT ile aynı yönde yanılmış olabilir.

@@ -123,7 +123,7 @@ export function VisionSuggestions({
 
   /** Yeri belli ama adından emin olunmayan yiyecek: ad iddia edilmez, kullanıcı seçer */
   const question = (p: Part, mark: number, parts: Part[]) => {
-    const list = openChoices(p, parts).map((x) => foods.get(x)).filter((f) => f !== undefined);
+    const list = openChoices(p, parts, (x) => !!foods.get(x)?.pork).map((x) => foods.get(x)).filter((f) => f !== undefined);
     if (!list.length) return null;
     return (
       <div key={`${mark}-${p.id}`} className="guess-ask" role="group" aria-label={t('{0} numaralı yiyecek hangisi?', mark)}>

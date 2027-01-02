@@ -275,3 +275,13 @@ node scripts/ml/segment-embed.mjs W --part 0/1 --auto
 python scripts/ml/segment-score.py W [etiket_dosyası]
 node scripts/ml/segment-time.mjs W
 ```
+
+## Daha çok fotoğrafla eğitim: eldeki ve bulunabilen (2 Ocak 2027)
+
+Kullanıcının önerisi: internetten bulunabildiğince çok Türk yemeği fotoğrafıyla eğitmek.
+
+- Bugün: Commons eğitim setinde 135 Türk yemeğine 477 fotoğraf düşüyor; ortanca **4**, en çok 9, **16 yemekte hiç yok** (`scripts/ml/train-set.json`). TurkishFoods-25 bunun dışında 21 yemeğe ek fotoğraf verir.
+- Bulunabilen: Openverse'te ticari kullanıma ve değiştirmeye açık lisansla arama sonucu sayısı (12 yemek; site istek sınırına gelince bırakıldı): karnıyarık 14, imam bayıldı 7,
+  mercimek çorbası 17, lahmacun 100, içli köfte 11, çiğ köfte 22, menemen 125, iskender 18, mantı 31, kısır 1, sütlaç 38, künefe 51. Ortanca 20. Sonuçlar elenmedi: menemen aynı zamanda bir ilçe adıdır,
+  bir kısmı eğitim ve sınama setlerinde zaten vardır.
+- Yapılmadı: toplama ve eğitim. Kazancı ancak yeni bir sınama setiyle söylenebilir.
