@@ -9,7 +9,7 @@
 </head>
 <body>
 <h1>Yemilo: gizlilik</h1>
-<p>Kayıtlarınız telefonunuzda kalır. Hesap, sunucu, reklam ve kullanım takibi yoktur.</p>
+<p>Kayıtlarınız telefonunuzda kalır. Hesap, reklam ve kullanım takibi yoktur.</p>
 <h2>Ne saklanır?</h2>
 <p>Profil, öğün, fotoğraf, su, kilo, not ve hata kayıtları yalnız bu cihazda durur, başka cihazla paylaşılmaz. Hastalık adı, tahlil ve ilaç sorulmaz. Yaş ve hamilelik gibi yanıtlar yalnız hedef hesabı içindir.</p>
 <h2>Sağlık verisi</h2>
@@ -19,7 +19,8 @@
 <li>Uygulamayı tarayıcıda açarken dosyalar Cloudflare’den, eski adreste GitHub’dan gelir. Bu sunucular IP adresinizi görür, kayıtlarınızı görmez. Sayfa açılamazsa tarayıcınız hatayı Cloudflare’e bildirebilir.</li>
 <li>Kayıtlarınızı eski adresten taşırsanız kayıtlar tarayıcınızın içinde aktarılır, internete gönderilmez.</li>
 <li>Barkod aradığınızda yalnız barkod numarası Open Food Facts’e gider.</li>
-<li>Yapay zekâyı ya da etiket okumayı açarsanız dosyaları uygulamanın adresinden bir kez iner. Fotoğrafınız gönderilmez, cihazınızda incelenir.</li>
+<li>Fotoğrafı internette incelemeyi açarsanız öğüne eklediğiniz fotoğraf küçültülüp Cloudflare’e gider, yemekler bulununca silinir. Saklanmaz, yapay zekâ eğitiminde kullanılmaz. Adınız, profiliniz ve kayıtlarınız gitmez. <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">Cloudflare’in veri kuralları</a>. Bu özellik siz açmadıkça kapalıdır; Ayarlar’dan kapatabilirsiniz.</li>
+<li>İnternetsiz incelemeyi ya da etiket okumayı açarsanız dosyaları uygulamanın adresinden bir kez iner. Fotoğraf telefonda incelenir.</li>
 <li>Söyleyerek eklerseniz ses cihazda çözülür. Gerekirse konuşma paketini tarayıcınız, sizin izninizle, kendi üreticisinden indirir.</li>
 </ul>
 <p>Başka istek yapılmaz. Bu adresler de her web sitesi gibi IP adresinizi görür.</p>
@@ -29,7 +30,7 @@
 <p>Kayıtlarınızı dosya olarak alabilir, isterseniz parolayla koruyabilirsiniz. Ayarlar ekranındaki “Tüm kişisel kayıtları sil” her şeyi bu cihazdan kalıcı olarak siler; yalnız aldığınız yedekten geri gelir. Tarayıcı verilerini silmek kayıtlarınızı da siler.</p>
 <h1 lang="en">Yemilo: privacy</h1>
 <div lang="en">
-<p>Your entries stay on your phone. There is no account, server, advertising or usage tracking.</p>
+<p>Your entries stay on your phone. There is no account, advertising or usage tracking.</p>
 <h2>What is stored?</h2>
 <p>Your profile, meals, photos, water, weight, notes and error log stay on this device only and are not shared with other devices. You are not asked for illnesses, test results or medicines. Answers such as age and pregnancy are used only to work out your target.</p>
 <h2>Health data</h2>
@@ -39,7 +40,8 @@
 <li>When you open the app in a browser, its files come from Cloudflare, or from GitHub at the old address. The host sees your IP address, not your entries. If the page cannot be opened, your browser may report the error to Cloudflare.</li>
 <li>If you move your entries from the old address, they are passed on inside your browser and are not sent over the internet.</li>
 <li>When you look up a barcode, only the barcode number is sent to Open Food Facts.</li>
-<li>If you turn on AI or label reading, its files are downloaded once from the app’s own address. Your photo is not sent; it is analysed on your device.</li>
+<li>If you turn on online photo analysis, a photo you add to a meal is made smaller, sent to Cloudflare, and deleted once the foods are found. It is not kept or used to train AI. Your name, profile and entries are not sent. <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">Cloudflare’s data rules</a>. This is off unless you turn it on; you can turn it off in Settings.</li>
+<li>If you turn on offline analysis or label reading, its files are downloaded once from the app’s own address. The photo is analysed on your phone.</li>
 <li>If you add by voice, speech is turned into text on the device. If needed, and with your permission, your browser downloads a speech pack from its own maker.</li>
 </ul>
 <p>No other requests are made. Like any website, these addresses see your IP address.</p>

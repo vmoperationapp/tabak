@@ -38,6 +38,12 @@ export function Pic({ mark, children }: { mark?: number; children: ReactNode }) 
 
 /** İnceleme sürerken dönen küçük tabağın yaprakları */
 const LOOKING = Array.from({ length: PETALS }, (_, i) => (i < PETALS / 4 ? ('ara' as const) : null));
+export const Looking = () => (
+  <div className="looking">
+    <Plate petals={LOOKING} label="">{null}</Plate>
+    <p className="muted" aria-busy="true">{t('Fotoğraf inceleniyor…')}</p>
+  </div>
+);
 
 /**
  * Fotoğraftan olası yemek adlarını önerir. Hiçbir şeyi kendiliğinden eklemez: kullanıcı
@@ -206,12 +212,7 @@ export function VisionSuggestions({
     {pickSlot && createPortal(pick, pickSlot)}
     <div className="guesses" aria-live="polite" data-ms={state.kind === 'done' ? state.ms : undefined}>
       <h3>{spot ? t('Dokunduğunuz yerde görünenler') : t('Tabağınızda görünenler')}</h3>
-      {state.kind === 'loading' && (
-        <div className="looking">
-          <Plate petals={LOOKING} label="">{null}</Plate>
-          <p className="muted" aria-busy="true">{t('Fotoğraf inceleniyor…')}</p>
-        </div>
-      )}
+      {state.kind === 'loading' && <Looking />}
       {state.kind === 'missing' && (
         <div className="model-missing">
           <p>{t('Yapay zekânın dosyaları eksik.')}</p>

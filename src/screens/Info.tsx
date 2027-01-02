@@ -30,9 +30,9 @@ export function AiInfo() {
   return (
     <div className="prose">
       <ul>
-        <li>{t('Yapay zekâ telefonunuzda çalışır; fotoğrafınız gönderilmez.')}</li>
+        <li>{t('Fotoğrafı internette incelemeyi açmadıysanız yapay zekâ telefonunuzda çalışır; fotoğrafınız gönderilmez.')}</li>
         <li>{t('Fotoğraftaki yemeğin adını önerir, doğrusunu siz seçersiniz.')}</li>
-        <li>{t('Gram ve kalori ölçmez. Miktar tipik porsiyondur, siz düzeltirsiniz.')}</li>
+        <li>{t('Gram ve kalori ölçmez. Miktar tahmindir, siz düzeltirsiniz.')}</li>
         <li>{t('Yanılabilir ve her yemeği tanımaz. Alerjiniz varsa içeriği kendiniz kontrol edin.')}</li>
         <li>{t('Etiket okuma da böyle çalışır; okunan değerleri paketle karşılaştırın.')}</li>
       </ul>

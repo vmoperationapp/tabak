@@ -24,8 +24,8 @@ kurallar, kalan işlerin sırası ve 5. bölümün kararı durur.
 
 ## 5. Ticari altyapı ve bulut: karar bekliyor
 
-Seçenekler ve maliyetler: `docs/karar-ticari.md`. Üyelik tasarımı hazır ve kapalı ([uyelik-mimarisi.md](uyelik-mimarisi.md)); cihaz ve bulutu birlikte
-kullanan altyapı da hazır ve kapalı ([hibrit-mimari.md](hibrit-mimari.md)); bulut modellerinin ölçümü hazır, ücretli çağrı yapılmadı
+Seçenekler ve maliyetler: `docs/karar-ticari.md`. Üyelik tasarımı hazır ve kapalı ([uyelik-mimarisi.md](uyelik-mimarisi.md)); fotoğrafı
+ücretsiz Cloudflare hakkıyla inceleme hazır, yayın onayı bekliyor ([hibrit-mimari.md](hibrit-mimari.md)); ücretli modellerin ölçümü hazır, ücretli çağrı yapılmadı
 ([multimodal-karsilastirma.md](multimodal-karsilastirma.md)). Bu bölüm projenin ilk kurallarıyla çelişir (`CLAUDE.md`, "Kesin kurallar"): sunucu,
 hesap, ücretli API, abonelik ve harici analiz yok; kişisel veri cihaz dışına çıkmaz.
 
@@ -33,6 +33,6 @@ hesap, ücretli API, abonelik ve harici analiz yok; kişisel veri cihaz dışın
 |---|---|
 | Ücretsiz/premium üyelik, tarama limiti | Güvenilir limit için sunucu ve kullanıcı kimliği gerekir |
 | App Store ve Google Play aboneliği | Geliştirici hesapları gerekir; bunları yalnız hesap sahibi açabilir |
-| Bulut yapay zekâsı, asistan, sağlayıcılar arası geçiş | Ücretli API gerekir; fotoğraf ve metin cihazdan çıkar |
+| Ücretli bulut modeli, asistan, sağlayıcılar arası geçiş | Ücretli API gerekir; fotoğraf ve metin cihazdan çıkar |
 | Bulut eşitleme | Sunucu ve hesap gerekir. Bugünkü karşılığı parolalı yedektir |
 | Kullanım ve hata analitiği | Veri cihaz dışına çıkar; aydınlatma metni ve onay gerekir. Hata kaydı bugün yalnız cihazda |

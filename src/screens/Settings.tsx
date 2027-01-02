@@ -7,6 +7,7 @@ import { useProfile, useTargets, useCustomFoods, useSetting } from '../hooks/use
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { useSave } from '../hooks/useSave';
 import { keepFocus } from '../lib/focus';
+import { CLOUD_SETTING } from '../lib/cloudPhoto';
 import { href, navigate } from '../lib/router';
 import { searchFoods } from '../lib/search';
 import { fmt1, fmtDateTime, fmtKcal, fmtMl, parseDecimal } from '../lib/format';
@@ -191,7 +192,8 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
   const foods = useCustomFoods();
   const lastBackup = useSetting<number | null>('lastBackupAt', null);
   const restoredAt = useSetting(RESTORED_AT, 0);
-  const vision = useSetting('visionEnabled', false);
+  const local = useSetting('visionEnabled', false);
+  const vision = useSetting(CLOUD_SETTING, false) || local;
   const labelReading = useSetting('labelReadingEnabled', false);
   const meals = useLiveQuery(() => db.meals.count(), [], 0) ?? 0;
   const installed = isStandalone();

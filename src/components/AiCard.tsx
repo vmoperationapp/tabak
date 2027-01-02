@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSetting } from '../hooks/useData';
 import { useSave } from '../hooks/useSave';
+import { CLOUD_SETTING } from '../lib/cloudPhoto';
 import { setSetting } from '../lib/db';
 import { keepFocus } from '../lib/focus';
 import { fmt0 } from '../lib/format';
@@ -61,6 +62,12 @@ export function AiDownload({ className = 'btn-secondary' }: { className?: string
   const [asking, setAsking] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
 
+  function start() {
+    // İnternette inceleme yan yana sunulurken indirmeyi seçene Bugün'de bir kez daha sorulmaz
+    void setSetting('cloudCardClosed', true).catch(() => {});
+    void startVisionSetup((m) => toast.show(m));
+  }
+
   async function remove() {
     setAsking(false);
     keepFocus(opener.current);
@@ -75,7 +82,7 @@ export function AiDownload({ className = 'btn-secondary' }: { className?: string
   return (
     <>
       {/* Dosyalar sayılana kadar görünmez ama yerini tutar */}
-      <button type="button" className={`btn ${className}`} style={left === undefined ? { visibility: 'hidden' } : undefined} onClick={() => void startVisionSetup((m) => toast.show(m))}>
+      <button type="button" className={`btn ${className}`} style={left === undefined ? { visibility: 'hidden' } : undefined} onClick={start}>
         {/* Dar düğmede satır parantezden önce kırılsın, sayı biriminden ayrılmasın */}
         {left === 0 ? t('Aç') : t('İndir (yaklaşık {0} MB)', left ?? VISION_MB).replace(/ (?=[^(]*\))/g, '\u00a0')}
       </button>
@@ -91,15 +98,43 @@ export function AiDownload({ className = 'btn-secondary' }: { className?: string
   );
 }
 
-/** Kart gösterilsin mi; ayarlar okunana kadar boş (undefined). Kart sonradan belirip düğmeleri kaydırmasın diye ekran bunu bekler. */
-export function useAiOffer(): { off: boolean; closed: boolean } | undefined {
+/** Fotoğrafı internette incelemeyi açan düğme. Fotoğrafın nereye gittiği açılmadan önce yazar; izin bu cihaz içindir. */
+export function CloudOpen({ className = 'btn-primary', onOpen }: { className?: string; /** İnceleme hemen başlıyorsa; o zaman ayrıca bildirilmez */ onOpen?: () => void }) {
+  const toast = useToast();
+  const save = useSave();
+  const [asking, setAsking] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  async function open() {
+    setAsking(false);
+    keepFocus(opener.current);
+    if (!(await save(() => setSetting(CLOUD_SETTING, true)))) return;
+    if (onOpen) onOpen();
+    else toast.show(t('Yapay zekâ açıldı.'));
+  }
+  return (
+    <>
+      <button ref={opener} type="button" className={`btn ${className}`} onClick={() => setAsking(true)}>{t('Hemen aç')}</button>
+      <ConfirmSheet open={asking} title={t('Fotoğraf internette incelensin mi?')} confirmLabel={t('İzin ver')} onClose={() => setAsking(false)} onConfirm={() => void open()}>
+        <p>{t('Öğün fotoğrafınız Cloudflare’e gönderilir, saklanmaz. Adınız ve kayıtlarınız gitmez.')}</p>
+      </ConfirmSheet>
+    </>
+  );
+}
+
+/**
+ * Kart gösterilsin mi; ayarlar okunana kadar boş (undefined). Kart sonradan belirip düğmeleri kaydırmasın diye ekran bunu bekler.
+ * `off`: fotoğrafa bakan hiçbir şey açık değil. `better`: telefondaki model açık, daha isabetli olanı hiç sorulmadı.
+ */
+export function useAiOffer(): { off: boolean; closed: boolean; better: boolean } | undefined {
   const enabled = useSetting('visionEnabled', false);
+  const cloud = useSetting(CLOUD_SETTING, false);
   const closed = useSetting('aiCardClosed', false);
-  return enabled === undefined || closed === undefined ? undefined : { off: !enabled, closed };
+  const asked = useSetting('cloudCardClosed', false);
+  return enabled === undefined || cloud === undefined || closed === undefined || asked === undefined ? undefined : { off: !enabled && !cloud, closed, better: enabled && !cloud && !asked };
 }
 
 /** Yapay zekâ kapalıyken onu tek dokunuşla indirten kart. Kullanıcı dokunmadan hiçbir dosya inmez. */
-export function AiCard({ place, offer, onReady }: { place: 'welcome' | 'today' | 'photo'; offer: ReturnType<typeof useAiOffer>; onReady?: () => void }) {
+export function AiCard({ place, offer, onReady, onOnline }: { place: 'welcome' | 'today' | 'photo'; offer: ReturnType<typeof useAiOffer>; onReady?: () => void; /** İnternette inceleme bu karttan açıldı */ onOnline?: () => void }) {
   const { kind } = useVisionSetup();
   const save = useSave();
 
@@ -112,6 +147,20 @@ export function AiCard({ place, offer, onReady }: { place: 'welcome' | 'today' |
     last.current = kind;
   });
 
+  if (place === 'today' && offer?.better) {
+    return (
+      <section className="ai-card ai-today" aria-label={t('Yapay zekâ')}>
+        <p className="ai-text">
+          <IconCamera />
+          <span>{t('Yapay zekâ internette yemekleri daha iyi tanıyor.')}</span>
+        </p>
+        <div className="ai-act">
+          <CloudOpen className="btn-secondary" />
+          <button type="button" className="btn btn-quiet" onClick={(e) => { keepFocus(e.currentTarget); void save(() => setSetting('cloudCardClosed', true)); }}>{t('Şimdi değil')}</button>
+        </div>
+      </section>
+    );
+  }
   if (!offer?.off || (place === 'today' && offer.closed)) return null;
   return (
     <section className={`ai-card ai-${place}`} aria-label={t('Yapay zekâ')}>
@@ -120,6 +169,7 @@ export function AiCard({ place, offer, onReady }: { place: 'welcome' | 'today' |
         <span>{place === 'photo' ? t('Yapay zekâ fotoğraftaki yemekleri bulsun.') : t('Tabağın fotoğrafını çekin, yapay zekâ yemekleri bulsun.')}</span>
       </p>
       <div className="ai-act">
+        {kind !== 'busy' && kind !== 'ready' && <CloudOpen className={place === 'welcome' ? 'btn-secondary' : 'btn-primary'} onOpen={onOnline} />}
         <AiDownload />
         {place === 'today' && kind !== 'busy' && kind !== 'ready' && (
           <button type="button" className="btn btn-quiet" onClick={(e) => { keepFocus(e.currentTarget); void save(() => setSetting('aiCardClosed', true)); }}>{t('Şimdi değil')}</button>

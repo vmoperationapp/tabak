@@ -34,6 +34,12 @@ test('güvenlik başlıkları canlıda da gelir', async ({ request }) => {
   expect(h['cache-control']).toContain('no-transform');
 });
 
+// Yapay zekâ hakkı harcanmaz: yabancı adresten gelen istek modele sorulmadan reddedilir
+test('fotoğraf ucu çalışıyor ve yabancı adresi reddediyor', async ({ request }) => {
+  const res = await request.post('./api/foto', { headers: { origin: 'https://baska.example' }, data: 'x' });
+  expect([res.status(), await res.json()]).toEqual([403, { error: 'adres' }]);
+});
+
 test('http ve www ile açılınca tek adrese gelinir', async ({ page, baseURL }) => {
   await page.goto(baseURL!.replace('https:', 'http:') + '#/kilo');
   await expect(page).toHaveURL(`${baseURL}#/kilo`);

@@ -45,7 +45,7 @@ da `com.ziftbase.yemilo`; ilk yüklemeden sonra değiştirilemez.
 | Gizlilik politikası | https://ziftbase.com/yemilo/privacypolicy |
 | Web sitesi | https://ziftbase.com/yemilo/ |
 | Kategori | Sağlık ve fitness |
-| Veri güvenliği formu | Veri toplanmaz. Barkod aranırsa yalnız barkod numarası Open Food Facts'e gider |
+| Veri güvenliği formu | Hesap ve takip yok. Barkod aranırsa yalnız barkod numarası Open Food Facts'e gider. Kişi açarsa öğün fotoğrafı işlenmek üzere Cloudflare'e gider, tutulmaz ("geçici işleme"; formda Fotoğraflar, isteğe bağlı, uygulama işlevi diye beyan edilir) |
 | Sağlık verisi | Yalnız kilo okunur, kişi dokununca; paylaşılmaz, reklamda kullanılmaz |
 | Görseller | Simge `npm run build:native` ile, öykünücü ekranları GitHub Actions çıktısında; mağaza görselleri gerçek telefonda çekilecek |
 

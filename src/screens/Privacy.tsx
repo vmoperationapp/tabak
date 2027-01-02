@@ -9,7 +9,7 @@ import { onOldSite } from '../lib/site';
 export function PrivacyScreen() {
   return (
     <div className="prose">
-      <p>{t('Kayıtlarınız telefonunuzda kalır. Hesap, sunucu, reklam ve kullanım takibi yoktur.')}</p>
+      <p>{t('Kayıtlarınız telefonunuzda kalır. Hesap, reklam ve kullanım takibi yoktur.')}</p>
 
       <section className="prose">
         <h2>{t('Ne saklanır?')}</h2>
@@ -25,7 +25,8 @@ export function PrivacyScreen() {
           {!__NATIVE__ && <li><strong>{t('Uygulamayı açarken:')}</strong>{' '}{onOldSite ? t('dosyalar GitHub’dan gelir. GitHub IP adresinizi görür, kayıtlarınızı görmez.') : t('dosyalar Cloudflare’den gelir. Cloudflare IP adresinizi görür, kayıtlarınızı görmez. Sayfa açılamazsa tarayıcınız hatayı Cloudflare’e bildirebilir.')}</li>}
           {!__NATIVE__ && <li><strong>{t('Kayıtlarınızı eski adresten taşırsanız:')}</strong>{' '}{t('kayıtlar tarayıcınızın içinde aktarılır, internete gönderilmez.')}</li>}
           <li><strong>{t('Barkod aradığınızda:')}</strong>{' '}{t('yalnız barkod numarası Open Food Facts’e gider.')}</li>
-          {!__NATIVE__ && <li><strong>{t('Yapay zekâyı ya da etiket okumayı açarsanız:')}</strong>{' '}{t('dosyaları uygulamanın adresinden bir kez iner. Fotoğrafınız gönderilmez.')}</li>}
+          {!__NATIVE__ && <li><strong>{t('İnternetsiz incelemeyi ya da etiket okumayı açarsanız:')}</strong>{' '}{t('dosyaları uygulamanın adresinden bir kez iner. Fotoğraf telefonda incelenir.')}</li>}
+          <li><strong>{t('Fotoğrafı internette incelemeyi açarsanız:')}</strong>{' '}{t('öğüne eklediğiniz fotoğraf Cloudflare’e gider, yemekler bulununca silinir; yapay zekâ eğitiminde kullanılmaz. Adınız ve kayıtlarınız gitmez. Ayarlar’dan kapatabilirsiniz.')}</li>
           <li><strong>{t('Söyleyerek eklerseniz:')}</strong>{' '}{t('ses cihazda çözülür. Gerekirse konuşma paketini tarayıcınız, sizin izninizle, kendi üreticisinden indirir.')}</li>
         </ul>
         <p>{t('Başka istek yapılmaz. Bu adresler de her web sitesi gibi IP adresinizi görür.')}</p>

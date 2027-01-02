@@ -196,6 +196,14 @@ export async function keepUsdaFood(food: Food): Promise<void> {
   await putFood({ ...food, createdAt: now, updatedAt: now });
 }
 
+/** Fotoğrafta bulunan ama listede olmayan yiyecek (`ai-`) yalnız favoriye eklenince saklanır; yoksa favori boşa düşer. */
+export async function keepFavorite(food: Food): Promise<void> {
+  if (!food.id.startsWith('ai-')) return keepUsdaFood(food);
+  if (await db.foods.get(food.id)) return;
+  const now = Date.now();
+  await putFood({ ...food, createdAt: now, updatedAt: now });
+}
+
 /** Favoriyi açar/kapatır; yeni durumu döndürür. */
 export async function toggleFavorite(foodId: string): Promise<boolean> {
   return db.transaction('rw', db.favorites, async () => {

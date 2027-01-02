@@ -70,7 +70,7 @@ test('"Dosyaları sil" önce sorar', async ({ page }) => {
   await expect(page.getByText('Yapay zekâ dosyaları silindi.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^İndir/ })).toBeVisible();
   expect(await files(page)).toBe(0);
-  await expect(page.locator('#main h1')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'İnternetsiz inceleme' })).toBeFocused();
 });
 
 test('N-18: fotoğraf kaldırılınca odak ekranın başlığında kalır', async ({ page }) => {
@@ -104,7 +104,7 @@ test('N-19: inmiş dosyalar sayılırken düğme yanlış bir şey yazmaz, ekran
   await start(page, '/', { profile: [person()], settings: AI_OFF });
   for (const [has, text] of [[false, 'İndir (yaklaşık 121 MB)'], [true, 'Aç']] as const) {
     if (has) await cached(page);
-    for (const [screen, below] of [['./#/ayarlar/gorsel', '.choice'], ['./#/', '.ai-card + *']] as const) {
+    for (const [screen, below] of [['./#/ayarlar/gorsel', '.ai-settings + .choice'], ['./#/', '.ai-card + *']] as const) {
       await page.goto('./#/kilo');
       await expect(page.locator('h1').first()).toHaveText('Kilo');
       await page.goto(screen);

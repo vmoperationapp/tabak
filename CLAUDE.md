@@ -6,7 +6,8 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 
 ## Kesin kurallar
 
-- Sunucu, hesap, ücretli API, abonelik, harici analiz yok. Kişisel veri cihaz dışına çıkmaz.
+- Hesap, ücretli API, abonelik, harici analiz yok. Kişisel veri cihaz dışına çıkmaz; tek istisna, kişi her cihazda ayrıca açarsa öğüne eklediği fotoğraftır ("Fotoğrafı internette inceleme").
+  Bu özellik YAYINLANMADI; kullanıcı onayı olmadan `main`e gönderme.
 - Depo halka açık olabilir: yalnızca uygulama kodu ve SENTETİK test verisi. Gerçek fotoğraf,
   gerçek kişi verisi, değerlendirme fotoğrafları (eval/photos/ .gitignore'da) depoya girmez.
 - 18 yaş altı, hamilelik/emzirme, yeme bozukluğu öyküsü, özel tıbbi beslenme bildirilirse
@@ -17,7 +18,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 - Sahte görsel tanıma sonucu üretilmez; model yoksa/yetersizse yalnız fotoğraf + manuel giriş.
 - Arayüz Türkçe ve İngilizce; her görünen metin `t('Türkçe metin')` ile yazılır (aşağıda "Dil"). Sayı/tarih
   `src/lib/format.ts`. Durum yalnız renkle anlatılmaz.
-- Başka bir sunucuya giden tek istek barkod numarasıdır (Open Food Facts). Görsel model uygulamanın kendi adresinden, kullanıcı açarsa iner. İkisi de
+- Başka bir sunucuya giden tek istek barkod numarasıdır (Open Food Facts). Fotoğraf yalnız açanlarda, uygulamanın kendi adresindeki uca gider. Görsel model uygulamanın kendi adresinden, kullanıcı açarsa iner. İkisi de
   Ayarlar > Gizlilik ekranında (`src/screens/Privacy.tsx`) yazılıdır. Söyleyerek eklemede konuşma paketini uygulama
   değil tarayıcı kendi üreticisinden indirir. Yeni istek eklenirse o metni de güncelle.
 - Üyelik, abonelik, hesap, bulut yapay zekâsı ve analitik bu kurallarla çelişir; kullanıcı açıkça karar vermeden AÇMA
@@ -31,7 +32,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 
 ## Ad ve adres (1.8.0, `docs/yemilo-gecisi.md`)
 
-- Yeni adres Cloudflare'de durağan dosya (`wrangler.jsonc`, `site/`, `npm run deploy:site`), yalnız `/yemilo` yolu. Zift Base'in ana sayfasına (`ziftbase` Pages) ve aynı Cloudflare
+- Yeni adres Cloudflare'de durağan dosya ve tek uç `/yemilo/api/foto` (`wrangler.jsonc`, `site/`, `server/worker.mjs`, `npm run deploy:site`), yalnız `/yemilo` yolu. Zift Base'in ana sayfasına (`ziftbase` Pages) ve aynı Cloudflare
   hesabındaki öteki projelere DOKUNMA. Eski adres (GitHub Pages, `/tabak/`) kayıtlar taşınana kadar açık kalır; kapatma, yönlendirme koyma.
   **`main`e gönderim İKİ canlı adresi de kendiliğinden günceller** (`.github/workflows/`: önce Pages, sonra `yemilo-cloudflare.yml`); kullanıcı onayı olmadan `main`e gönderme.
 - Kayıtlar adrese bağlıdır. Taşıma `src/lib/move.ts`, `src/lib/site.ts`, `#/tasi` (`src/screens/Move.tsx`): eskisi silinmez, birleştirilir, her satır yeniden okunup karşılaştırılır. Taşınan satırların özeti
@@ -100,7 +101,10 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   ekranı ve sürüm `scripts/native-assets.mjs` ile üretilir; sürüm yükselince yeniden çalıştır. Derleme ve öykünücü/simülatör denemesi yalnız GitHub Actions'ta
   (`.github/workflows/native.yml`, `tests/native/`); bu bilgisayarda SDK yok, lisansını kullanıcı kabul eder. Gerçek telefonda denenmedi. İmza dosyası depoya girmez.
   Kilo Health Connect / Apple Health'ten yalnız okunur (`readHealthWeights`, @capgo/capacitor-health); eklentinin istediği öteki sağlık izinleri manifestte çıkarılır.
-- Hibrit (cihaz + bulut) analiz: `src/lib/hybrid.ts`, `server/`; KAPALI, kullanıcı kararı olmadan açma. Anahtar yalnız sunucuda durur (`docs/hibrit-mimari.md`).
+- Fotoğrafı internette inceleme (`docs/hibrit-mimari.md`): `src/lib/cloudPhoto.ts`, `src/components/CloudFoods.tsx`, uç `server/analyse.mjs`. Ayar `cloudPhoto`, varsayılan kapalı, izinle açılır. Model Cloudflare
+  Workers AI ücretsiz hakkı (günde 10.000 birim, ~180–220 fotoğraf, ortak); hak bitince reddedilir, para yazılmaz. Hesap Workers Paid'e geçerse aşım ÜCRETLİ olur: önce `ai` satırını kaldırıp yayınla.
+  Öğüne eklenen fotoğraf gider; kayıtlı öğününki yalnız kişi "Yemekleri bul" derse. Uç fotoğrafı saklamaz, günlük tutmaz (`observability` açma). Listede olmayan yiyecek `ai-` kimliğiyle gelir, alerjeni ve eti bilinmez; favoriye eklenince saklanır (`keepFavorite`).
+  İnternet ya da hak yoksa telefondaki model devralır. İstem değişirse aynı 42 sofra + 62 fotoğrafla yeniden ölç; `server/providers.mjs` yalnız ücretli ölçüm betiğinindir.
 
 - USDA: 138 ABD (`us-`; 50'si 1.10.0'da eklenen salam, turşu, mısır gibi yaygın yiyecekler) ve 64 dünya mutfağı (`dy-`) yemeği `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31 ve SR Legacy). Elle
   değiştirme; seçim `scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>` içinde. API anahtarı yok.

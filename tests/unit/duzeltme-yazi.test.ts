@@ -60,6 +60,7 @@ describe('gizlilik sayfası ile mağaza sayfası aynı bilgiyi verir', () => {
     ['eski adres', /GitHub/, /GitHub/, /GitHub/],
     ['taşıma', /eski adresten taşırsanız/i, /eski adresten taşırsanız/i, /from the old address/],
     ['barkod', /yalnız barkod numarası Open Food Facts’e gider/, /yalnız barkod numarası Open Food Facts’e gider/, /only the barcode number is sent to Open Food Facts/],
+    ['internette inceleme', /eklediğiniz fotoğraf Cloudflare’e gider/, /eklediğiniz fotoğraf küçültülüp Cloudflare’e gider/, /photo you add to a meal is made smaller, sent to Cloudflare/],
     ['yapay zekâ dosyaları', /yapay zekâ/i, /yapay zekâ/i, /\bAI\b/],
     ['konuşma paketi', /konuşma paketi/i, /konuşma paketi/i, /speech pack/],
     ['hata kaydı', /hata kayıtları/i, /hata kayıtları/i, /error log/i],

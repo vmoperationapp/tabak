@@ -1,11 +1,17 @@
 {
-  // ziftbase.com/yemilo: yalnız durağan dosyalar, sunucu kodu yok. Ücretsiz planda dosya istekleri sınırsız ve bedavadır.
+  // ziftbase.com/yemilo: durağan dosyalar ve fotoğraf inceleme ucu (server/worker.mjs, yalnız /yemilo/api/). Ücretsiz planda dosya istekleri
+  // sınırsız ve bedavadır; yapay zekânın günlük hakkı bitince istek reddedilir, para yazılmaz. Hesap ücretli plana GEÇMEMELİ: orada aşım ücretlidir.
   // Ana sayfa ayrı bir projedir ("ziftbase" Pages projesi); buradaki yollar yalnız /yemilo adresini karşılar. Bkz. docs/yemilo-gecisi.md
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "yemilo",
+  "main": "./server/worker.mjs",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "ai": { "binding": "AI" },
   "assets": {
     "directory": "./dist-site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/yemilo/api/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

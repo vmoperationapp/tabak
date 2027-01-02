@@ -37,10 +37,12 @@ import { ConfirmSheet } from '../components/Sheet';
 import { FieldError } from '../components/Fields';
 import { TextAddSheet } from '../components/TextAddSheet';
 import { UsdaSearch } from '../components/UsdaSearch';
+import { CloudFoods } from '../components/CloudFoods';
 import { Pic, VisionSuggestions } from '../components/VisionSuggestions';
 import { Dish, DishStack, LargePhoto, PhotoCut } from '../components/Dish';
 import { MealMark } from '../components/Plate';
 import { SwapSheet } from '../components/SwapSheet';
+import { CLOUD_SETTING, type FoundFood } from '../lib/cloudPhoto';
 import { openChoices, type Part } from '../lib/visionParts';
 import {
   IconBarcode,
@@ -73,6 +75,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const profile = useProfile();
   const hideUnfit = useSetting('hideUnfit', false) ?? false;
   const visionEnabled = useSetting('visionEnabled', false);
+  const cloudOn = useSetting(CLOUD_SETTING, false);
 
   const [loaded, setLoaded] = useState(!editing && !planId);
   const [missing, setMissing] = useState(false);
@@ -89,6 +92,12 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [items, setItems] = useState<MealItem[]>([]);
   const [photo, setPhoto] = useState<PhotoState>(null);
   const offer = useAiOffer();
+  /** İnternette incelenemeyen fotoğraf: telefondaki model bakar */
+  const [localOnly, setLocalOnly] = useState<Blob>();
+  /** Kayıtlı öğünün fotoğrafı: öğünü açmak onu göndermez, kişi ister */
+  const [askedFor, setAskedFor] = useState<Blob>();
+  const online = !!cloudOn && !!photo && (photo.kind === 'new' || askedFor === photo.blob) && localOnly !== photo.blob;
+  const local = !!visionEnabled && !online;
   const [note, setNote] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -232,7 +241,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     return { last, previousGrams, usual: personalGrams(priorMeals), tables: [...tables.values()] };
   }, [mealId, date, time]);
   const lastItems = past?.last;
-  const recentFoods = useMemo(() => [...(lastItems?.keys() ?? [])].slice(0, 8), [lastItems]);
+  const recentFoods = useMemo(() => [...(lastItems?.keys() ?? [])].filter((id) => foods.byId.has(id)).slice(0, 8), [lastItems, foods.byId]);
   /** Önce aynı öğünde yenenler */
   const pastMeals = useMemo(() => [...(past?.tables ?? [])].sort((a, b) => Number(b.type === type) - Number(a.type === type)).slice(0, 6), [past, type]);
 
@@ -327,6 +336,18 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     }
     setDirty(true);
     setFormError(undefined);
+  }
+
+  /** İnternette bulunan yiyecek: modelin gram tahminiyle ekler, yeniden dokununca çıkarır */
+  const foundItem = ({ food, grams }: FoundFood) => asGuess(makeItem(food, 'gram', grams));
+  function toggleFound(found: FoundFood) {
+    if (items.some((i) => i.foodId === found.food.id)) toggleSuggested(found.food);
+    else add([foundItem(found)]);
+  }
+  function addFound(list: FoundFood[]) {
+    if (!add(list.map(foundItem))) return;
+    // Basılan düğme kalktı; odak sayfanın başına düşmesin
+    requestAnimationFrame(() => document.getElementById('sel-h')?.focus({ preventScroll: true }));
   }
 
   /** Tabaktaki miktarı tek dokunuşla düzeltir */
@@ -565,7 +586,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   );
   const view = photo ? photoWindow(photo.width, photo.height, parts, picking) : null;
   // Yapay zekâ kapalıyken fotoğrafta seçilecek bir şey yok: küçük ekranda indirme düğmesi ve arama aşağıda kalmasın
-  if (view && visionEnabled === false && view.height > 0.6) {
+  if (view && visionEnabled === false && !online && view.height > 0.6) {
     view.offset += (view.height - 0.6) / 2;
     view.height = 0.6;
   }
@@ -613,7 +634,17 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       )}
     </section>
   );
-  const vision = photo && visionEnabled && (
+  const vision = photo && online ? (
+    <CloudFoods
+      blob={photo.blob}
+      foods={foods.byId}
+      selected={new Set(items.map((i) => i.foodId))}
+      fallback={!!visionEnabled}
+      onFallback={() => setLocalOnly(photo.blob)}
+      onToggle={toggleFound}
+      onAddAll={addFound}
+    />
+  ) : photo && local && (
     <VisionSuggestions
       blob={photo.blob}
       original={photo.original}
@@ -758,7 +789,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   return (
     <>
       {stage}
-      {stage && visionEnabled && <div ref={setPickSlot} className="stage-pick" />}
+      {stage && local && <div ref={setPickSlot} className="stage-pick" />}
       {stage ? (
         <h1 className="stage-title">{title}</h1>
       ) : (
@@ -775,12 +806,15 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       {photoBusy && <p className="muted" role="status">{t('Fotoğraf hazırlanıyor…')}</p>}
       {vision}
       {/* İnince ayar açılır, `vision` aynı fotoğrafı hemen inceler */}
-      {photo && items.length === 0 && <AiCard place="photo" offer={offer} />}
+      {photo && items.length === 0 && <AiCard place="photo" offer={offer} onOnline={() => setAskedFor(photo.blob)} />}
+      {photo && items.length === 0 && cloudOn && !online && !local && (
+        <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 16 }} onClick={(e) => { keepFocus(e.currentTarget); setAskedFor(photo.blob); }}>{t('Yemekleri bul')}</button>
+      )}
       {photo && itemsSection}
 
       {/* Yemek arama */}
       <section className={photo ? 'section' : 'food-section'} aria-labelledby="food-h">
-        <h2 id="food-h" className={photo ? 'after-photo' : 'visually-hidden'}>{!photo ? t('Yemekler') : items.length > 0 || visionEnabled ? t('Başka ne vardı?') : t('Tabakta ne var?')}</h2>
+        <h2 id="food-h" className={photo ? 'after-photo' : 'visually-hidden'}>{!photo ? t('Yemekler') : items.length > 0 || local || online ? t('Başka ne vardı?') : t('Tabakta ne var?')}</h2>
         <div className="field search-field">
           <label htmlFor="food-search" className="visually-hidden">{t('Yemek ara')}</label>
           <div className="input-unit">

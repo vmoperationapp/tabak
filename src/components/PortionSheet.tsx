@@ -8,7 +8,7 @@ import { FieldError, NumberField } from './Fields';
 import { FitNote } from './FitNote';
 import { useFavorites, useProfile } from '../hooks/useData';
 import { useSave } from '../hooks/useSave';
-import { keepUsdaFood, toggleFavorite } from '../lib/repo';
+import { keepFavorite, toggleFavorite } from '../lib/repo';
 import { IconEdit, IconInfo, IconMinus, IconPlus, IconStar } from './Icons';
 
 export function PortionSheet({
@@ -89,7 +89,7 @@ function FavoriteButton({ food }: { food: Food }) {
   const save = useSave();
   const on = useFavorites().includes(food.id);
   return (
-    <button type="button" className="btn btn-quiet" aria-pressed={on} onClick={() => void save(() => keepUsdaFood(food).then(() => toggleFavorite(food.id)))}>
+    <button type="button" className="btn btn-quiet" aria-pressed={on} onClick={() => void save(() => keepFavorite(food).then(() => toggleFavorite(food.id)))}>
       <IconStar filled={on} />
       {on ? t('Favorilerden çıkar') : t('Favorilere ekle')}
     </button>

@@ -1,8 +1,8 @@
 # Yemilo
 
 Bir [Zift Base](https://ziftbase.com) ürünü; 1.8.0'a kadar adı Tabak'tı. Türkçe ve İngilizce beslenme, su ve kilo günlüğü: **https://ziftbase.com/yemilo/** Telefondan tek bağlantıyla açılır, ana
-ekrana eklenir, ilk yüklemeden sonra çevrimdışı çalışır. Sunucu, hesap ve ücretli servis yoktur:
-herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedDB) tutulur.
+ekrana eklenir, ilk yüklemeden sonra çevrimdışı çalışır. Hesap ve ücretli servis yoktur:
+herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedDB) tutulur. İstenirse öğün fotoğrafı internette incelenir ([docs/hibrit-mimari.md](docs/hibrit-mimari.md)).
 
 ## Özellikler
 

@@ -1,46 +1,60 @@
-# Hibrit fotoğraf analizi: cihaz + isteğe bağlı bulut
+# Fotoğrafı internette inceleme
 
-Durum (26 Aralık 2026, 1.6.0): **kod hazır ve sınandı, bulut kapalı.** Hiçbir sunucu kurulmadı, hesap açılmadı, anahtar kullanılmadı, ücretli istek yapılmadı.
-Uygulamanın bugünkü davranışı değişmedi: fotoğraf cihazdan çıkmıyor.
+Durum (2 Ocak 2027): **kod hazır, bu bilgisayarda gerçek Cloudflare çalışma ortamıyla sınandı, yayınlanmadı.** Her cihazda kapalı gelir; kişi izin vermeden fotoğraf gitmez.
+
+## Neden bu yol
+
+Telefondaki model 166 yiyecekten 92'sini sormadan buluyor, büyük modeller 141–156'sını. Aranan, büyük modeli ücret ödemeden kullanmaktı:
+
+| Yol | Sonuç |
+|---|---|
+| ChatGPT Plus üyeliğini bağlamak | Üyelik API'yi kapsamaz, başkalarının kullandığı uygulamaya bağlanamaz |
+| Gemini ücretsiz katman | Doğruluk yeterli (145), ama ücretsizde içerik Google'ın ürünlerini geliştirmekte kullanılıyor; sık "yoğunluk" hatası |
+| **Cloudflare Workers AI ücretsiz hakkı** | **Seçildi.** Uygulama zaten Cloudflare'de; anahtar gerekmez, fotoğraf [eğitimde kullanılmaz ve yanıttan sonra tutulmaz](https://developers.cloudflare.com/workers-ai/platform/data-usage/), hak bitince [istek reddedilir](https://developers.cloudflare.com/workers-ai/platform/pricing/) |
+| Kendi modelimizi daha çok eğitmek | Ücretsiz, ama kazancı belirsiz; internet yokken çalışan model olarak duruyor |
+
+Ölçümler: `docs/ai-test-modu.md`.
 
 ## Parçalar
 
-| Parça | Dosya | Görevi |
-|---|---|---|
-| Karar katmanı | `src/lib/hybrid.ts` | Önce her zaman cihazdaki model çalışır. Bulut gerekiyorsa sorar, sonucu birleştirir. |
-| Ara sunucu | `server/analyse.mjs` | Anahtarı saklar, sınırları uygular, yalnız tanınan yemek kimliklerini döndürür. |
-| Sağlayıcılar | `server/providers.mjs` | Gemini, OpenAI ve Claude istekleri, istem, yanıt şeması, fiyatlar. Ölçüm betiği de aynı kodu kullanır. |
-| Testler | `tests/unit/hybrid.test.ts` | Kapalıyken istek gitmediğini, sınırları ve anahtarın istemci paketine girmediğini denetler. |
+| Parça | Dosya |
+|---|---|
+| Uç: sınırlar, istem, yanıtın denetimi | `server/analyse.mjs` |
+| Cloudflare girişi (`/yemilo/api/foto`, öteki her şey dosyadır) | `server/worker.mjs`, `wrangler.jsonc` |
+| Uygulama tarafı | `src/lib/cloudPhoto.ts`, `src/components/CloudFoods.tsx` |
+| İzin ve ayar (`cloudPhoto`) | `src/components/AiCard.tsx`, `src/screens/VisionSettings.tsx` |
+| Testler | `tests/unit/cloudphoto.test.ts`, `tests/e2e/cloud-photo.spec.ts`, canlıda `live.spec.ts` |
+
+`server/providers.mjs` (Gemini, OpenAI, Claude) yalnız ücretli ölçüm betiğinindir; uygulamaya bağlı değildir.
 
 ## Akış
 
-```
-fotoğraf → cihazdaki model → sonuç güçlü mü? ── evet → göster
-                                   │ hayır (ya da kişi "ayrıntılı incele" dedi)
-                                   ▼
-                     bulut açık + izin var + internet var?
-                          │ hayır → cihazın sonucunu göster
-                          ▼ evet
-                     ara sunucu → sağlayıcı → yalnız bilinen yemekler eklenir
-```
+Öğüne eklenen fotoğraf (çekilen ya da galeriden seçilen; 1024 px, konum bilgisi silinmiş JPEG) → uç → `@cf/google/gemma-4-26b-a4b-it` → yiyecek listesi → kişi dokunur ya da "Hepsini ekle" der.
 
-- Sonuç "zayıf" sayılır: tabak ayrılamamışsa ve en iyi önerinin puanı 0,12'nin altındaysa.
-- Bulut hata verir ya da 15 saniyeyi aşarsa cihazın sonucu aynen kalır.
-- Bulutun önerisi de öteki öneriler gibidir: kullanıcı dokunmadan öğüne eklenmez, gramı tahmin diye işaretlenir.
+- Listemizdeki yemek uygulamanın kendi değerleriyle, modelin gramıyla gelir. Listede olmayan yiyecek modelin adı ve değerleriyle gelir; alerjeni, eti ve domuzu **bilinmiyor** sayılır.
+  Makroları enerjisini tutmuyorsa hiç gösterilmez.
+- Miktar tahmin işareti taşır, kalori aralığı gösterilir.
+- İnternet yoksa, hak bittiyse ya da hata olduysa telefondaki model (inmişse) devralır; yoksa arama kutusu kalır. Kayıtlı öğünü açmak fotoğrafı göndermez;
+  yalnız fotoğrafla kaydedilmiş öğünde kişi "Yemekleri bul" derse gider.
+- `ai-` yiyeceği öğünde kendi değerleriyle durur; yalnız favoriye eklenince "Yemeklerim"e yazılır.
 
-## Anahtar ve gizlilik
+## Sınırlar ve para
 
-- API anahtarı yalnız sunucunun gizli değişkeninde durur. İstemci kodunda, depoda ve telefonda bulunmaz. Test, derlenen kaynakta sağlayıcı adresi ve anahtar adı arar.
-- Sunucu fotoğrafı diske veya günlüğe yazmaz. İstekte ad, hesap, profil ya da kilo gitmez; yalnız küçültülmüş JPEG gider.
-- Sınırlar: tek uygulama adresi, 700 KB, en çok 2048 px, kişi başına günde 20 istek, toplam günlük dolar tavanı. Tavan, istek gönderilmeden önce en kötü ücretle
-  hesaplanır; `dailyUsd: 0` ise hiç istek gitmez.
-- `origin` denetimi tarayıcı dışından taklit edilebilir. Asıl koruma dolar tavanıdır; halka açılırsa üyelik anahtarı da istenmelidir (`docs/uyelik-mimarisi.md`).
-- Sayaçlar sunucu belleğindedir. Birden çok kopya çalışan bir ortamda ortak sayaç gerekir. Bu yapılmadı.
+- Ücretsiz planda günde 10.000 birim vardır, Türkiye saatiyle 03.00'te yenilenir. Bir fotoğraf 45–57 birim: **günde yaklaşık 180–220 fotoğraf, bütün kullanıcılar için ortak.**
+- Hak bitince Cloudflare isteği reddeder; uç o gün bir daha sormaz. Ücretsiz planda para yazılmaz.
+- **Cloudflare hesabı Workers Paid'e geçerse aşım ücretli olur.** Geçmeden önce `wrangler.jsonc` içindeki `ai` satırı kaldırılıp yayınlanmalı.
+- Uç yalnız uygulamanın dört adresini kabul eder, 700 KB ve 2048 px'i geçen ya da JPEG olmayan dosyayı modele sormaz, kişi başına günde 40 istek verir. Adres denetimi tarayıcı dışından
+  taklit edilebilir; sayaç sunucu belleğindedir, kopya değişince sıfırlanır. En kötü sonuç o günkü ortak hakkın bitmesidir: para ya da kayıt kaybı olmaz.
+- Uç fotoğrafı saklamaz, günlüğe yazmaz; adı, profili ve kayıtları almaz. Cloudflare günlüğü (`observability`) bilerek açılmadı.
 
-## Açmadan önce
+## Bağımsız denetim (2 Ocak 2027)
 
-1. Hangi model? `docs/multimodal-karsilastirma.md` içindeki eşikler ölçümden önce yazıldı: 88 yiyecekten en az 65'i, en çok 22 yanlış ad, kalori hatası 109 kcal'nin
-   belirgin altında. Ölçüm ücretlidir ve onay bekliyor.
-2. Sunucu: Cloudflare Workers veya Vercel'in ücretsiz katmanı 5 kişiye yeter. Hesap açmak kullanıcının işidir.
-3. Ayarlar > Gizlilik metni değişir: "fotoğraf cihazdan çıkmaz" cümlesi artık doğru olmaz. Her cihazda ayrıca izin istenir, varsayılan kapalı kalır.
-4. `CLOUD.endpoint` doldurulur ve içerik güvenlik kuralına yalnız o adres eklenir.
+Kodu yazmayan bir ajan baktı: izinsiz fotoğraf gönderen yol bulmadı; ayar yedekle ya da taşımayla başka cihaza geçmiyor. Yedi eksik buldu, hepsi düzeltildi: galeriden seçilen fotoğraf gizlilik
+metninde yoktu, yalnız fotoğraflı eski öğünde izin sonuçsuz kalıyordu, `ai-` yiyeceği favoriye boş ekleniyordu, gece yarısını geçen ret yeni günü kapatıyordu, iki düğmede klavye odağı
+kayboluyordu, aynı yemekten iki tane tek sayılıyordu ve listede olmayan içkiler düşüyordu, boyu söylenmeyen istek bütünüyle belleğe alınıyordu.
+
+## Yayından önce ve sonra
+
+1. Kullanıcının açık onayı (fotoğraf ilk kez cihazdan çıkabilecek).
+2. Yayın anahtarının (`YEMILO_CF_TOKEN`) yapay zekâ bağlantılı bir Worker'ı yayınlayabildiği **denenmedi**; yayınlayamazsa adım hata verir, eski sürüm yerinde kalır.
+3. Yayından sonra bir fotoğraf canlıda denenir; işlemci süresi (ücretsiz planda istek başına 10 ms) canlıda ölçülür.

@@ -1,4 +1,5 @@
 import { t } from '../lib/i18n';
+import { CLOUD_SETTING } from '../lib/cloudPhoto';
 import { setSetting } from '../lib/db';
 import { removeVision } from '../lib/visionSetup';
 import { useSetting } from '../hooks/useData';
@@ -11,6 +12,7 @@ const lowMemory = ((navigator as Navigator & { deviceMemory?: number }).deviceMe
 
 export function VisionSettings() {
   const enabled = useSetting('visionEnabled', false);
+  const cloud = useSetting(CLOUD_SETTING, false);
   const labelReading = useSetting('labelReadingEnabled', false) ?? false;
   const left = useVisionLeft();
   const toast = useToast();
@@ -21,11 +23,19 @@ export function VisionSettings() {
   }
 
   // Hangi düğmenin çıkacağı bilinmeden çizilmez, yoksa altındakiler kayar
-  if (enabled === undefined) return null;
+  if (enabled === undefined || cloud === undefined) return null;
   return (
     <>
       <section className="ai-settings" aria-label={t('Yapay zekâ')}>
         <p>{t('Tabağın fotoğrafını çekin, yapay zekâ yemekleri bulsun.')}</p>
+        <label className="choice">
+          <input type="checkbox" name="cloud-photo" checked={cloud} onChange={(e) => void save(() => setSetting(CLOUD_SETTING, e.target.checked))} />
+          <span className="text">
+            <strong>{t('Fotoğrafı internette incele')}</strong>
+            <span>{t('Daha isabetlidir. Öğün fotoğrafınız Cloudflare’e gönderilir, saklanmaz.')}</span>
+          </span>
+        </label>
+        <h2>{t('İnternetsiz inceleme')}</h2>
         {lowMemory && !enabled && (
           <p className="note warn">
             <IconAlert />
@@ -35,7 +45,7 @@ export function VisionSettings() {
         {/* Açıkken dosyalar eksikse (tarayıcı silmiş ya da yenilenmiş olabilir) indirme düğmesi yine çıkar */}
         {(enabled === false || (enabled && !!left)) && (
           <div className="ai-act">
-            <AiDownload className="btn-primary btn-big" />
+            <AiDownload className="btn-secondary btn-big" />
           </div>
         )}
         {enabled && (
