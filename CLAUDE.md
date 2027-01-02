@@ -180,7 +180,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   yeniden üretilir; `tests/unit/vision.test.ts` tutarlılığı denetler.
 - Aynı dosyadaki `near` (8 bit, `scripts/ml/ayir/yakin.py`): dokunulan yerin yakın planına göre düzeltilmiş vektörler, aynı sırada; sonundaki `diger:` adları uygulamada yoktur ve ekrana çıkmaz. Dokununca
   orada yemek olup olmadığına `labels`, adına `near` karar verir (`rankTap`, `src/lib/visionScore.ts`). `joint-train.py` yalnız `labels` üretir; ardından `yakin.py yaz` çalışmazsa `near` kaybolur.
-- Yayındaki 1.9.0 için `public/models/tabak-labels-3.json` ve `tabak-ayir-1.onnx` durur; 1.10.0 yayınlanıp eski sürüm kalmayana kadar SİLME.
+- 1.10.0'a henüz güncellemeyenler için 1.9.0'ın istediği `public/models/tabak-labels-3.json` ve `tabak-ayir-1.onnx` durur; eski sürüm kalmayana kadar SİLME. Model dosyası değişince eskisi bir sürüm daha tutulur.
 - Fotoğrafta ayırt edilemeyen yemekler (`src/data/visionTwins.ts`) tek öneride çıkar, türünü kullanıcı seçer.
 - `scripts/eval-set.json` ve sınama fotoğrafları eğitimde KULLANILMAZ; yoksa ölçüm geçersiz olur.
 - Tabak: `src/lib/visionParts.ts` + `public/models/tabak-ayir-2.onnx` (19 MB, kendi eğittiğimiz segmentasyon ağı, SigLIP 2'nin 196 parçasını okur; eğitim

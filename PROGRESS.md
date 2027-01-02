@@ -1,6 +1,6 @@
 # İlerleme
 
-Son güncelleme: 2027-01-02, sürüm **1.10.0** (Türk yemeklerini tanıma; yayınlanmadı).
+Son güncelleme: 2027-01-02, sürüm **1.10.0** (Türk yemeklerini tanıma ve bütün özelliklerin denetimi; iki adreste de yayında).
 
 **P0–P3'ün 55 görevi ve 11 ek doğrulama tek listede: [docs/kontrol-listesi.md](docs/kontrol-listesi.md).** Her satırda durum, yararlanılan repo, kod dosyaları,
 test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test turu ve düzeltilen hatalar durur.
@@ -66,7 +66,7 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | iOS ve Android derlemesi, gerçek cihaz testi | 🟡 Kısmi | `ionic-team/capacitor` (MIT) | İkisi de GitHub'da derleniyor; Android öykünücüsünde 11/11 deneme, iPhone simülatöründe temel akış geçti (`docs/native.md`) | Gerçek telefon testi; mağaza için Apple ve Google hesapları |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
 
-## Son istek (2027-01-02): bütün özelliklerin denetimi (1.10.0, yayınlanmadı)
+## Son istek (2027-01-02): bütün özelliklerin denetimi (1.10.0, 2 Ocak'ta yayınlandı)
 
 İki ajan: biri uygulamayı yapay kayıtlarla bir kişi gibi kullandı ve hataları yazdı, öteki düzeltti; yönetici oturum görev dağıttı, kodu ve testleri denetledi, eksik işi geri gönderdi. Yedi tur.
 Özellik özellik sonuç: `docs/ozellik-denetimi.md`. Dışarıdan kod alınmadı; eklenen yiyecekler USDA FoodData Central'dan (kamu malı).
@@ -85,6 +85,14 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 Yayından önceki tam koşu (2 Ocak): birim testi 1.569/1.569; tarayıcı testi Chromium 194, WebKit 190 geçti, düşen yok (13 ve 17 atlandı). Ondan önceki koşuda düşen iki testin sorunu testteydi: biri bildirimin eski kuralını bekliyordu
 (artık dokununca kapanıyor, N-27), öteki yoğun bilgisayarda ikinci dokunuşu 400 ms'den geç yapıyordu; yeni hâli korumasız derlemede 6/6 düşüyor. iPhone motorundaki taşıma testinde Playwright ara sıra çöküyor; nedeni bulunamadı
 (`docs/ozellik-denetimi.md`).
+
+Yayından sonra canlıda:
+
+- **Güncelleme:** Yayından önce iki adreste 1.9.0'a sentetik kayıt kondu (99 öğün, 135 su, 20 kilo, 1 fotoğraf). Yeni sürüm soruldu, uygulandı; hiçbir kayıt değişmedi.
+- **Taşıma:** iki gerçek adres arasında 265 kayıt aynen geçti, eskisi durdu. İlk denemede örnek gün notu geçersiz biçimdeydi (`scripts/ornek-veri.mjs`); uygulama taşımayı durdurup bozuk kaydı adıyla söyledi.
+- **Fotoğraf modeli:** canlıdan 46 saniyede indi, öneri verdi; başka sunucuya istek gitmedi.
+- **Bütün testler** (ziftbase.com/yemilo): Chromium 193, WebKit 191 geçti, dördü düştü. Aynı anda model indiği için sayfa 45 saniyede yüklenememişti; dördü hat boşken 40/40 geçti.
+- 1.9.0'ın istediği `tabak-ayir-1.onnx` silinmişti; güncellemeyen kişi modeli indiremezdi. Yayından önce geri kondu.
 
 ## Önceki istek (2027-01-01): Dot'tan devralma, Türk yemeklerini tanıma (1.10.0)
 

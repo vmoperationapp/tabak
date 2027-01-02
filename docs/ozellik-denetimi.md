@@ -1,4 +1,4 @@
-# Özellik denetimi (2 Ocak 2027, 1.10.0, yayınlanmadı)
+# Özellik denetimi (2 Ocak 2027, 1.10.0, aynı gün yayınlandı)
 
 İki ajan birbirini denetledi: biri uygulamayı yapay kayıtlarla, gerçek bir kişi gibi dokunarak denedi ve hataları yazdı; öteki düzeltti. Her düzeltmeyi yönetici oturum kodda ve testlerle denetledi,
 deneyen ajan yeni derlemede yeniden sınadı. Yedi düzeltme turu sürdü. Dışarıdan kod alınmadı.
