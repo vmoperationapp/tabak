@@ -92,9 +92,9 @@ export function HistoryScreen({ today }: { today: string }) {
             <input id="history-food" type="search" value={query} autoComplete="off"
               onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} />
           </div>
-          {term && <p role="status" className="muted">{results.length
+          {term && <p role="status" className="muted" style={{ marginTop: 10 }}>{results.length
             ? t('{0} günde bulundu.', results.length) : t('Bu yemek geçmişte bulunamadı.')}</p>}
-          <ul className="list">
+          <ul className="list" style={{ marginTop: 14 }}>
             {results.slice(0, limit).map(({ day: d, matches }) => (
               <li key={d.date}>
                 <a className="list-row day-row" href={href(d.date === today ? '/' : `/gun/${d.date}`)}>

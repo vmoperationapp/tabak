@@ -9,6 +9,7 @@ import { missingVisionMb } from '../lib/visionDownload';
 import { VISION_MB } from '../lib/visionConfig';
 import { removeVision, startVisionSetup, stopVisionSetup, useVisionSetup } from '../lib/visionSetup';
 import { IconCamera } from './Icons';
+import { ConfirmSheet } from './Sheet';
 import { useToast } from './Toast';
 
 const mb = (bytes: number) => fmt0(bytes / 1e6);
@@ -28,20 +29,20 @@ export function DownloadBar({ loaded, total, text, stopLabel, onStop }: { loaded
 }
 
 /**
- * Henüz inmemiş yaklaşık MB; indirme başlayıp bitince, durunca ya da dosyalar silinince yenilenir. `guess`, dosyalar sayılana kadar
- * geçerli olandır: Safari'de sayım saniyeler sürer, o sırada inmiş model için "İndir" yazmasın.
+ * Henüz inmemiş yaklaşık MB; indirme başlayıp bitince, durunca ya da dosyalar silinince yenilenir. Dosyalar sayılana kadar boş
+ * (undefined): Safari'de sayım saniyeler sürer, o sırada inmiş model için "İndir" yazmasın.
  */
-export function useVisionLeft(guess = VISION_MB): number {
+export function useVisionLeft(): number | undefined {
   const setup = useVisionSetup();
   // Silme bitince durum yine "idle"dır ama yeni bir nesnedir; yalnız türüne bakılırsa düğme silmeden önceki sayıda kalır
   const turn = setup.kind === 'busy' ? 'busy' : setup;
-  const [left, setLeft] = useState(__NATIVE__ ? 0 : guess);
+  const [left, setLeft] = useState(__NATIVE__ ? 0 : undefined);
   useEffect(() => {
     if (turn === 'busy') return;
     if (turn.kind === 'ready') return setLeft(0);
     if (turn.kind === 'idle' && turn.removed && !__NATIVE__) setLeft(VISION_MB);
     let alive = true;
-    void missingVisionMb().then((n) => alive && setLeft(n), () => undefined);
+    void missingVisionMb().then((n) => alive && setLeft(n), () => alive && setLeft((n) => n ?? VISION_MB));
     return () => {
       alive = false;
     };
@@ -57,8 +58,12 @@ export function AiDownload({ className = 'btn-secondary' }: { className?: string
   const left = useVisionLeft();
   const labelReading = useSetting('labelReadingEnabled', false);
 
-  async function remove(from: Element) {
-    keepFocus(from);
+  const [asking, setAsking] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+
+  async function remove() {
+    setAsking(false);
+    keepFocus(opener.current);
     if (await save(() => removeVision(!!labelReading))) toast.show(t('Yapay zekâ dosyaları silindi.'));
   }
 
@@ -69,14 +74,18 @@ export function AiDownload({ className = 'btn-secondary' }: { className?: string
   }
   return (
     <>
-      <button type="button" className={`btn ${className}`} onClick={() => void startVisionSetup((m) => toast.show(m))}>
+      {/* Dosyalar sayılana kadar görünmez ama yerini tutar */}
+      <button type="button" className={`btn ${className}`} style={left === undefined ? { visibility: 'hidden' } : undefined} onClick={() => void startVisionSetup((m) => toast.show(m))}>
         {/* Dar düğmede satır parantezden önce kırılsın, sayı biriminden ayrılmasın */}
-        {left ? t('İndir (yaklaşık {0} MB)', left).replace(/ (?=[^(]*\))/g, '\u00a0') : t('Aç')}
+        {left === 0 ? t('Aç') : t('İndir (yaklaşık {0} MB)', left ?? VISION_MB).replace(/ (?=[^(]*\))/g, '\u00a0')}
       </button>
       {/* Kapalıyken cihazda kalan model yer tutar; silmek için önce açmak gerekmesin */}
-      {!left && !__NATIVE__ && (
-        <button type="button" className="btn btn-quiet" onClick={(e) => void remove(e.currentTarget)}>{t('Dosyaları sil')}</button>
+      {left === 0 && !__NATIVE__ && (
+        <button ref={opener} type="button" className="btn btn-quiet" onClick={() => setAsking(true)}>{t('Dosyaları sil')}</button>
       )}
+      <ConfirmSheet open={asking} title={t('Yapay zekâ dosyaları silinsin mi?')} confirmLabel={t('Dosyaları sil')} danger onClose={() => setAsking(false)} onConfirm={() => void remove()}>
+        <p>{t('Yeniden açmak için yaklaşık {0} MB iner.', VISION_MB)}</p>
+      </ConfirmSheet>
       {setup.kind === 'error' && <p className="error-text" role="alert">{setup.message}</p>}
     </>
   );

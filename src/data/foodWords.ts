@@ -8,10 +8,23 @@ export const UNLISTED = new Set(
   ayva dut bogurtlen ahududu greyfurt limon mango kumkuat keciboynuzu fistik kek galeta grisini jelibon pismaniye sakiz pasta
   espresso raki viski votka cin likor boza sahlep salep hardal sirke margarin sos soslu un tuz nisasta kinoa karabugday musli tofu soya bar hashas keten chia susam
   salami ham sausage tuna cod trout mackerel sardine sardines crab lobster shrimp clam oyster scallop duck goose veal venison bison rabbit flank perch bear
-  pickle pepper corn pea beet turnip radish leek celery cabbage kale chard mushroom zucchini eggplant pumpkin squash artichoke asparagus sprout garlic mint ginger onion fennel yam
+  pepper corn pea beet turnip radish leek celery cabbage kale chard mushroom zucchini eggplant pumpkin squash artichoke asparagus sprout garlic mint ginger onion fennel yam
   lemon lime grapefruit coconut cranberry cranberries raspberry raspberries blackberry blackberries mulberry guava papaya lychee passionfruit pearl cashew pecan macadamia peanut flax
   cake cupcake stew gravy cream custard jelly syrup candy gum marshmallow tortilla muesli mustard sauce dip batter bitter better macaroon slush tots puri pita powder shake cottage ricotta goat brie gouda provolone mozzarella parmesan
   noodle cider gin rum tequila whiskey vodka brandy champagne liqueur matcha mocha cappuccino soy margarine barley millet tempeh seitan miso seaweed wasabi seed nut flour starch vinegar salt`.split(/\s+/),
+);
+
+/**
+ * Yemek adına bir harf uzak ya da eki benzeyen günlük sözcükler: "kere" kore pilavı, "falan" flan, "late" latte, "suda" süt değildir. Yazım hatası ya da
+ * ekli yemek adı sayılmazlar. `tests/unit/duzeltme-tur7-sozcuk.test.ts` geniş bir sözcük listesini bütün adlara karşı tarar; yeni yemek eklenince eksik kalan orada çıkar.
+ */
+export const EVERYDAY = new Set(
+  `acmak acmadan acmaz baglama baslama baslamak baslatma baslik bazi birak biri bulur dener disa dolmak durumda duruma durumdan durun dosya dosta egik eller falan filan gizleme gok gozlem grip grup indir ispanya
+  kabuk kala kamu kanada kapa kapsar kapta kare kaya kayik kayip kaybi kayit kaydi kazanci kere kesir kisa kisi kisim kismi kisma kisit kiyisi kayma kodla kolay kopek kopya kor kosar koyma koymak kure liman macarca mahalle mantik manto mide mutlaka muze
+  nano plak radyo ragmen rica roket romen saatlik saglam sahane salak salon satin selam sesi sirket solda sonda suda sunar sus sutun tabi tahmin tahmini taki takma tamam tani tarti tatil tema tur turku turu tus tusu uzun yay
+  app apply azure bee broke burner came caps carry carries chap clay clips coal codes come crashed curl cure damages deal dial diner doll done donor dormant dose drill drum dual dull feat fist fits flag fri graph idle keep kiss korea lake late latter lion
+  macro many meant mill name none padding peer phone pick picks plumb portugal pride prone puck purge purse putting race raising ramadan reel ride rise scene service shut site slam soap sofa soon sore soul steal steam such suit
+  table tack take tame teal team tear test thin tones tune wind wink`.split(/\s+/),
 );
 
 /** İkisi tek yiyecektir ve listede yoktur; sözcüklerinden biri listedeki başka bir yemeği çağırır */

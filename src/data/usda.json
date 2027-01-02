@@ -607,6 +607,7 @@
    ],
    "vegetarian": false,
    "diet": "et",
+   "pork": true,
    "fdcId": 2708534
   },
   {
@@ -688,6 +689,7 @@
    ],
    "vegetarian": false,
    "diet": "et",
+   "pork": true,
    "fdcId": 2708565
   },
   {

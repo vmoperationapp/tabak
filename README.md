@@ -13,7 +13,7 @@ herkes aynı bağlantıyı açar, kayıtlar yalnızca kendi cihazında (IndexedD
   zayıflama hedefi üretilmez. Uzmanın verdiği hedef elle girilebilir.
 - **Öğün ekleme:** 160 yemeklik Türk mutfağı kataloğu, Türkçe karakter gerektirmeyen arama, gram ve ev
   ölçüleri (kase, dilim, kaşık…), yazım hatasına dayanıklı arama, son yenenleri tek dokunuşla yeniden ekleme, yağ/sos/ekmek gibi hızlı ekler, özel yemek, düzenleme ve silme (geri al).
-- **Besin kaynakları:** Türk mutfağı kataloğu, Türkçe adlı 88 ABD ve 64 dünya yemeği, USDA'nın 5.129 yemeklik listesi (cihazda, Türkçe kelimeyle aranır) ve barkodla paketli
+- **Besin kaynakları:** Türk mutfağı kataloğu, Türkçe adlı 202 ABD ve dünya yiyeceği, USDA'nın 5.085 yemeklik listesi (cihazda, Türkçe kelimeyle aranır) ve barkodla paketli
   ürünler (Open Food Facts; kamerayla okutma ya da numarayı yazma). Favoriler ve son kullanılanlar.
 - **Yazarak veya söyleyerek ekleme:** “2 yumurta, 1 dilim ekmek ve çay” gibi bir cümleden yemekleri bulur; onaylamadan
   eklemez. Ses, destekleyen tarayıcıda cihazda çözülür; diğerlerinde klavyenin mikrofon tuşu kullanılır.

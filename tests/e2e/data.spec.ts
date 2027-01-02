@@ -123,11 +123,10 @@ test('yedek ekranı: yedek inerken aşağıdaki düğmeler yerinden oynamaz', as
   await download;
   await expect(page.getByText(/Son yedek: /)).toBeVisible();
   expect(await top()).toBe(before);
-  // Bilgi bildirimi altındaki düğmeye giden dokunuşu yutmaz
+  // Bilgi bildirimi altındaki düğmeyi kapalı tutmaz: tek dokunuşla kapanır (dokunuş altına geçmez, N-27)
   const toast = page.locator('.toast');
   await expect(toast).toContainText('Yedek hazırlandı');
-  expect(await toast.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-  })).toBe(false);
+  await toast.tap();
+  await expect(toast).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });

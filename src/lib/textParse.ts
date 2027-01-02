@@ -1,4 +1,4 @@
-import { ANIMALS, ENOUGH, TYPED, UNLISTED, UNLISTED_PAIRS } from '../data/foodWords';
+import { ANIMALS, ENOUGH, EVERYDAY, TYPED, UNLISTED, UNLISTED_PAIRS } from '../data/foodWords';
 import { typicalPortion } from '../data/typical';
 import { lang, type Lang } from './i18n';
 import { asGuess, makeItem, resizeGuess } from './portions';
@@ -50,7 +50,7 @@ const UNITS: Record<string, string[]> = {
   porsiyon: ['porsiyon', 'serving', 'portion'], serving: ['serving', 'portion', 'porsiyon'], servings: ['serving', 'portion', 'porsiyon'], portion: ['serving', 'portion', 'porsiyon'], portions: ['serving', 'portion', 'porsiyon'], tabak: ['tabak', 'porsiyon', 'plate', 'serving', 'portion'], plate: ['plate', 'serving', 'portion', 'porsiyon'], plates: ['plate', 'serving', 'portion', 'porsiyon'],
   adet: ['adet', 'piece', 'orta', 'medium'], tane: ['adet', 'piece', 'orta', 'medium'], piece: ['piece', 'adet'], pieces: ['piece', 'adet'],
   kasik: ['kasig', 'spoon'], kasigi: ['kasig', 'spoon'], spoon: ['spoon', 'kasig'], spoons: ['spoon', 'kasig'], tbsp: ['tablespoon'], tsp: ['teaspoon'], tablespoon: ['tablespoon', 'yemek kasig'], tablespoons: ['tablespoon', 'yemek kasig'], teaspoon: ['teaspoon', 'cay kasig', 'tatli kasig'], teaspoons: ['teaspoon', 'cay kasig', 'tatli kasig'], dessertspoon: ['dessert spoon', 'tatli kasig'],
-  parca: ['parca', 'adet', 'dilim', 'piece', 'slice'],
+  parca: ['parca', 'adet', 'dilim', 'piece', 'slice'], kare: ['kare', 'parca', 'adet', 'dilim', 'piece', 'slice'], square: ['square', 'piece', 'slice', 'parca', 'dilim'], squares: ['square', 'piece', 'slice', 'parca', 'dilim'],
   dis: ['dis', 'clove'], clove: ['clove', 'dis'], cloves: ['clove', 'dis'], demet: ['demet', 'bunch'], bunch: ['bunch', 'demet'], tutam: ['tutam', 'pinch'], pinch: ['pinch', 'tutam'],
   avuc: ['avuc', 'handful'], handful: ['handful', 'avuc'], handfuls: ['handful', 'avuc'], kepce: ['kepce', 'ladle'], ladle: ['ladle', 'kepce'], ladles: ['ladle', 'kepce'], fincan: ['fincan', 'cup'], paket: ['paket', 'pack'], pack: ['pack', 'bag', 'paket'], packs: ['pack', 'bag', 'paket'], packet: ['pack', 'bag', 'paket'], packets: ['pack', 'bag', 'paket'], bag: ['bag', 'pack', 'paket'], bags: ['bag', 'pack', 'paket'], kutu: ['kutu', 'can', 'carton'], sise: ['sise', 'bottle'],
   yaprak: ['yaprak', 'leaf'], leaf: ['leaf', 'yaprak'], leaves: ['leaf', 'yaprak'],
@@ -65,7 +65,7 @@ const GLASS: Record<string, number> = { su: 200, cay: 100 };
 const ABOUT: Record<string, number> = { kasik: 15, kasigi: 15, spoon: 15, spoons: 15, tbsp: 15, tablespoon: 15, tablespoons: 15, tsp: 5, teaspoon: 5, teaspoons: 5, dessertspoon: 10, avuc: 30, handful: 30, handfuls: 30, kepce: 130, ladle: 130, ladles: 130 };
 const PIECE = /^(adet|tane|pieces?|parca)$/;
 /** Yemekte yoksa sayısı porsiyonla çarpılmayan ölçüler: "3 dilim tost" üç tost değildir */
-const PART = /^(parca|pieces?|dilim|slices?|kup|cubes?|top|scoops?|halka|rings?|fileto|fillets?|kibrit|yaprak|leaf|leaves)$/;
+const PART = /^(parca|kare|squares?|pieces?|dilim|slices?|kup|cubes?|top|scoops?|halka|rings?|fileto|fillets?|kibrit|yaprak|leaf|leaves)$/;
 /** Taneyi değil kabı ya da birkaç taneyi anlatan ölçü adları */
 const BULK = /porsiyon|portion|serving|order|kase|bowl|tabak|plate|cup|barda[kg]|glass|avuc|handful|ounce|paket|pack|bag|kap\b|container|kutu|can\b|carton|sise|bottle|kadeh|fincan|kepce|ladle|kasig|spoon|tutam|pinch|demet|bunch|yarim|half|ceyrek|quarter/;
 /** Taneyle sayılan ama USDA'da bizim yediğimiz biçimin tane ağırlığı bulunmayanlar: çok sayıda söylenirse tek tipik porsiyon, tahmin işaretiyle */
@@ -105,6 +105,26 @@ const SAME = new Set([
   'butun', 'beyaz', 'siyah', 'yesil', 'kirmizi', 'esmer', 'tam', 'bugday', 'kuru', 'taze', 'toz', 'sade', 'ici', 'et', 'dana', 'kuzu', 'tavuk', 'gogsu', 'cipura', 'peyniri', 'haslanmis', 'pismis',
   'white', 'black', 'green', 'red', 'brown', 'whole', 'wheat', 'plain', 'dried', 'dry', 'rolled', 'shelled', 'beef', 'lamb', 'chicken', 'breast', 'light', 'meat', 'only', 'or', 'bream', 'boiled', 'cooked', 'coated', 'raw', 'fresh',
 ]);
+/**
+ * Yağ oranı niteliktir, miktar değildir: "yarım yağlı süt" yarım süt değil. Her söylenişi cümlede de yemek adında da aynı tek sözcük olur;
+ * listede o oran varsa adla tutar, yoksa anlaşılamayan diye bildirilir.
+ */
+const FAT: [string, RegExp][] = [
+  ['yagsiz', /^(yagsiz|skim(med)?|(non|zero) ?fat|fat ?free)(?= |$)/],
+  ['azyagli', /^(az yagli|low ?fat)(?= |$)/],
+  ['yarimyagli', /^(yarim? ?yagli|semi ?skim(med)?|(half|reduced) ?fat)(?= |$)/],
+  ['ortayagli', /^(orta yagli|medium fat)(?= |$)/],
+  ['tamyagli', /^((tam ?)?yagli|full ?(fat|cream)|whole(?= (milk|yogh?urts?)( |$)))(?= |$)/],
+];
+const FAT_WORDS = new Set(FAT.map(([n]) => n));
+function fatLevel(words: string[]): { n: string; size: number } | undefined {
+  const s = words.slice(0, 3).join(' ');
+  for (const [n, form] of FAT) {
+    const m = form.exec(s);
+    if (m) return { n, size: m[0].split(' ').length };
+  }
+  return undefined;
+}
 const WATER = new Set(['su', 'water', 'waters']);
 const WATER_ADJ = new Set(['sicak', 'soguk', 'ilik', 'kaynar', 'hot', 'cold', 'warm', 'boiling', 'icme', 'tap', 'still']);
 const CALORIES = /^(kcal|kalori\w*|cal|calories?)$/;
@@ -112,6 +132,7 @@ const STOP = new Set([
   'biraz', 'x', 'birkac', 'few', 'icinde', 'bide', 'de', 'da', 'icin', 'tam',
   'ekle', 'kaydet', 'boy', 'dogranmis', 'rendelenmis', 'kiyilmis', 'dovulmus', 'eritilmis', 'silme', 'tepeleme', 'dolusu',
   'bugun', 'dun', 'sabah', 'oglen', 'ogle', 'oglenleyin', 'aksam', 'kahvaltida', 'kahvalti', 'ogun', 'ara', 'ogunde', 'ana', 'iftar', 'iftarda', 'sahur', 'sahurda', 'sadece', 'yalnizca', 'yalniz',
+  'falan', 'filan', 'iste', 'sey', 'seyler', 'hani', 'yani', 'galiba', 'sanirim', 'herhalde', 'belki', 'yaklasik', 'gec', 'erken', 'erkenden', 'gunde', 'kere', 'kez', 'defa', 'suda', 'late', 'early', 'later', 'maybe', 'about', 'around', 'roughly', 'stuff', 'times',
   'dir', 'tanesi', 'kadar', 'did', 'do', 'eat', 'any', 'just', 'only', 'of', 'some', 'the', 'i', 'for', 'breakfast', 'lunch', 'dinner', 'supper', 'brunch', 'today', 'instead',
 ]);
 /** Bu sözcükler yeni bir yemeğe geçildiğini gösterir */
@@ -179,6 +200,8 @@ function tokenize(text: string, language: Lang, foods: Food[]): Token[] {
     .replace(/(\d)\s*['’]?\s*ş?[ea]r(?![a-zçğıöşü])/gi, '$1 ')
     .replace(/\b(?:instead of|rather than)\b/gi, ' without ')
     .replace(/\bsugar[- ]free\b/gi, 'sugarfree')
+    .replace(/(?:%|(^|\s)yüzde)\s*(?=\d+(?:\.\d+)?\s*ya[gğ]l[ıi])/gi, '$1%')
+    .replace(/(\d)\s*(?:%|percent\b)/gi, '$1% ')
     .replace(/\b(?:(tea|table|dessert)[ -]?)?spoon(?:ful)?s?\b/gi, (_, k = '') => ` ${k}spoon `)
     .replace(/\bfl\.?\s*oz\b|\bfluid ounces?\b/gi, ' floz ')
     .replace(/(?:\band|&) (?:a )?half\b/gi, ' buçuk ')
@@ -206,8 +229,8 @@ function tokenize(text: string, language: Lang, foods: Food[]): Token[] {
       // Türkçede "but" tavuk butudur
       if (word === 'but' && language === 'en') return { raw, n: 'ama' };
       // "balık ızgarası", "patates haşlaması"
-      const n = Object.hasOwn(SYNONYMS, word) ? SYNONYMS[word] : !COOK.has(word) && COOK.has(stem(word)) ? stem(word) : language === 'tr' && !RESERVED.has(word) ? bare(word, known) : word;
-      return { raw, n, num: Object.hasOwn(NUMBERS, n) ? NUMBERS[n] : undefined };
+      const n = Object.hasOwn(SYNONYMS, word) ? SYNONYMS[word] : !COOK.has(word) && COOK.has(stem(word)) ? stem(word) : language === 'tr' && !RESERVED.has(word) && !everyday(word) ? bare(word, known) : word;
+      return { raw: language === 'tr' ? raw.replace(/(\d)\.(\d)/, '$1,$2') : raw, n, num: Object.hasOwn(NUMBERS, n) ? NUMBERS[n] : undefined };
     })
     .filter((x) => x.n !== '');
 }
@@ -221,19 +244,46 @@ const cache = new WeakMap<Food, Indexed>();
 function indexed(food: Food): Indexed {
   let x = cache.get(food);
   if (!x) {
-    const count = (s: string) => normalizeTr(s).split(' ').filter(Boolean).length;
+    const split = (s: string) => {
+      const out: string[] = [];
+      for (let rest = normalizeTr(s).split(' ').filter(Boolean); rest.length; ) {
+        const fat = fatLevel(rest);
+        out.push(fat?.n ?? rest[0]);
+        rest = rest.slice(fat?.size ?? 1);
+      }
+      return out;
+    };
+    const count = (s: string) => split(s).length;
     const names = [food.name, ...(food.aliases ?? []), food.nameEn ?? ''].flatMap((n, i) => {
       const name = n.replace(/\(.*?\)/g, ' ');
+      // "Süt (yarım yağlı)" yağ oranıyla da söylenir
+      const noted = n.replace(/\((.*?)\)/g, ', $1');
       // "Çırpılmış yumurta / omlet" iki addır, "Tahıl / granola barı" tek
-      return (/^\S+ \S+ \/ /.test(name) ? name.split(' / ') : [name]).map((one) => {
+      return [...(/^\S+ \S+ \/ /.test(name) ? name.split(' / ') : [name]), ...(noted !== n && split(noted).some((w) => FAT_WORDS.has(w)) ? [noted] : [])].map((one) => {
         const core = one.split(',')[0];
-        return { words: normalizeTr(one).split(' ').filter(Boolean), core: count(core), head: count(core.split(/ (?:with|in) /)[0]) - 1, main: i === 0 };
+        return { words: split(one), core: count(core), head: count(core.split(/ (?:with|in) /)[0]) - 1, main: i === 0 };
       });
     });
     x = { food, names: names.filter((n, i) => n.words.length && names.findIndex((m) => m.words.join(' ') === n.words.join(' ')) === i) };
     cache.set(food, x);
   }
   return x;
+}
+
+/** Yağ oranını tek parça yapar */
+function joinFat(tokens: Token[], foods: Food[]): Token[] {
+  const out: Token[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const ahead = tokens.slice(i, i + 6).map((x) => x.n);
+    const fat = fatLevel(ahead);
+    // "yarım yağlı ekmek" yağlı ekmeğin yarısıdır: içinde süt olmayan yemeğin yarım yağlısı olmaz
+    const food = fat && fat.size > 1 && tokens[i].num !== undefined ? matchFoods(ahead.slice(fat.size), foods)[0]?.food : undefined;
+    if (fat && !(food?.allergens && !food.allergens.includes('sut'))) {
+      out.push({ raw: tokens.slice(i, i + fat.size).map((x) => x.raw).join(' '), n: fat.n });
+      i += fat.size - 1;
+    } else out.push(tokens[i]);
+  }
+  return out;
 }
 
 const gluedNames = new WeakMap<Food[], Map<string, string[]>>();
@@ -327,6 +377,9 @@ const isOpen = (f: Food) => f.id.startsWith('malz-') && f.category !== 'ana_yeme
 /** Kişinin kendi yemeği, okuttuğu ürün ya da tarif malzemesi: adı ne olursa olsun bulunur */
 const isOwn = (f: Food) => f.source === 'ozel' || f.source === 'off' || (f.id.startsWith('malz-') && !isOpen(f));
 
+/** Günlük sözcük yazım hatası değildir, yemeğin ekli hâli de sayılmaz */
+const everyday = (w: string) => EVERYDAY.has(w) || EVERYDAY.has(stem(w)) || EVERYDAY.has(bare(w, EVERYDAY));
+
 const vocabularies = new WeakMap<Food[], Set<string>>();
 /** Yemek adlarında aynen geçen sözcükler: bunlar yazım hatası değildir */
 function vocabulary(foods: Food[]): Set<string> {
@@ -342,7 +395,7 @@ function vocabulary(foods: Food[]): Set<string> {
 function matchFoods(words: string[], foods: Food[], held?: Match[]): Match[] {
   const out: Match[] = [];
   // Yazım hatası payı, sözcük bir yemek adında aynen geçmiyorsa verilir: "salatası" salçası, "pie" pide olmasın
-  const least = words.map((w) => (unlisted(w) || (w.length < 5 && vocabulary(foods).has(w)) ? 0.9 : vocabulary(foods).has(w) ? 0.7 : 0));
+  const least = words.map((w) => (everyday(w) ? 0.95 : unlisted(w) || (w.length < 5 && vocabulary(foods).has(w)) ? 0.9 : vocabulary(foods).has(w) ? 0.7 : 0));
   for (const food of foods) {
     let best: Match | undefined;
     let named = !food.pork || isOwn(food);
@@ -420,7 +473,7 @@ function matchFoods(words: string[], foods: Food[], held?: Match[]): Match[] {
 const asMatch = (food: Food): Match => ({ food, score: 1, covered: 1, ownExact: false, sure: true, same: true, main: true, full: true, near: true });
 
 function genericFood(word: string, foods: Food[]): Food | undefined {
-  const key = genericKey(word, !unlisted(word) && !vocabulary(foods).has(word));
+  const key = genericKey(word, !unlisted(word) && !everyday(word) && !vocabulary(foods).has(word));
   return key ? foods.find((f) => f.id === GENERIC[key]) : undefined;
 }
 
@@ -773,6 +826,12 @@ export function parseMealText(text: string, foods: Food[], language: Lang = lang
       }
       const covered = matches[0]?.covered ?? 0;
       if (covered < 2) {
+        // Listede bu yağ oranı yok: yemek eklenir, oran bildirilir
+        if (FAT_WORDS.has(n[0]) && rest.length > 1 && !matches[0]?.ownExact) {
+          lost.push(rest[0].raw);
+          rest = rest.slice(1);
+          continue;
+        }
         // Su öğün kalemi değildir ve kalorisi yoktur; ayrı bir bölümde tutulur
         const water = WATER.has(n[0]) ? 1 : WATER_ADJ.has(n[0]) && WATER.has(n[1]) ? 2 : 0;
         if (water) {
@@ -784,9 +843,9 @@ export function parseMealText(text: string, foods: Food[], language: Lang = lang
           continue;
         }
         if ((PLAIN.has(n[0]) || Object.hasOwn(SIZES, n[0])) && rest.length > 1) {
-          // "az yağlı yoğurt"; listedeki şekerliyse "şekersiz limonata", pişmişse "çiğ ıspanak"
+          // "az tuzlu peynir"; listedeki şekerliyse "şekersiz limonata", pişmişse "çiğ ıspanak"
           const next = /^(sekersiz|unsweetened|cig|raw)$/.test(n[0]) ? genericFood(n[1], foods) ?? matchFoods(n.slice(1), foods)[0]?.food : undefined;
-          const told = Object.hasOwn(SIZES, n[0]) && /^(yag|tuz)li$|^tuzlu$/.test(n[1]) ? 2 : next && !normalizeTr(next.name).split(' ').includes(n[0]) && (RAW.test(n[0]) ? /^(sebze|ana_yemek|corba|et_balik)$/.test(next.category) && next.name.includes(' ') : next.per100.carb >= 5) ? 1 : 0;
+          const told = Object.hasOwn(SIZES, n[0]) && /^tuzl[iu]$/.test(n[1]) ? 2 : next && !normalizeTr(next.name).split(' ').includes(n[0]) && (RAW.test(n[0]) ? /^(sebze|ana_yemek|corba|et_balik)$/.test(next.category) && next.name.includes(' ') : next.per100.carb >= 5) ? 1 : 0;
           lost.push(...rest.slice(0, told).map((w) => w.raw));
           rest = rest.slice(told || 1);
           continue;
@@ -951,7 +1010,7 @@ export function parseMealText(text: string, foods: Food[], language: Lang = lang
     }
   }
 
-  const tokens = joinNames(respace(tokenize(text, language, foods), foods), foods);
+  const tokens = joinNames(respace(joinFat(tokenize(text, language, foods), foods), foods), foods);
   /** "3 yaprak marul" ölçüdür; "yaprak sarma", "yaprak döner" yemeğin adıdır */
   const isLeaf = (next: Token | undefined) => {
     const food = next && matchFoods([next.n], foods)[0]?.food;
@@ -975,7 +1034,14 @@ export function parseMealText(text: string, foods: Food[], language: Lang = lang
    */
   function drop(verb: string) {
     afterWater = false;
-    let e = said.length > from ? said.pop() : undefined;
+    const last = () => {
+      const e = said.length > from ? said.pop() : undefined;
+      // "tam yağlı süt içmedim": bildirilen yağ oranı da o sütündür
+      const before = said.length > from ? said[said.length - 1] : undefined;
+      const words = before && !before.x && !before.water ? normalizeTr(before.raw).split(' ') : [];
+      return e?.x && fatLevel(words)?.size === words.length ? { ...e, and: said.pop()!.and } : e;
+    };
+    let e = last();
     const unsure: string[] = [];
     // "içmedim" yiyeceği, "yemedim" içeceği kapsamaz
     const drink = /^ic/.test(verb) ? true : /^(ye|yiye)m/.test(verb) ? false : undefined;
@@ -997,7 +1063,7 @@ export function parseMealText(text: string, foods: Food[], language: Lang = lang
     let w = skip?.one && !verb ? skip.words : [];
     skip = undefined;
     while (w.length) {
-      while (w.length && (w[0].num !== undefined || STOP.has(w[0].n) || [UNITS, WEIGHT, SIZES, BOY].some((l) => Object.hasOwn(l, w[0].n)) || COOK.has(w[0].n) || ((PLAIN.has(w[0].n) || QUALITY.has(w[0].n)) && w.length > 1))) w = w.slice(1);
+      while (w.length && (w[0].num !== undefined || STOP.has(w[0].n) || [UNITS, WEIGHT, SIZES, BOY].some((l) => Object.hasOwn(l, w[0].n)) || COOK.has(w[0].n) || ((PLAIN.has(w[0].n) || QUALITY.has(w[0].n) || (FAT_WORDS.has(w[0].n) && (matchFoods(w.slice(0, 4).map((x) => x.n), foods)[0]?.covered ?? 0) < 2)) && w.length > 1))) w = w.slice(1);
       const end = w.findIndex((x) => x.num !== undefined || BREAKS.has(x.n) || OR.has(x.n));
       const n = (end < 0 ? w : w.slice(0, end)).map((x) => x.n);
       w = w.slice(n.length && (missingName(n, foods) || (matchFoods(n, foods)[0]?.covered ?? 1)));

@@ -32,7 +32,7 @@ export const GENERIC: Record<string, string> = {
   corba: 'mercimek-corbasi', salata: 'coban-salatasi', doner: 'et-doner', fasulye: 'kuru-fasulye', borek: 'su-boregi', dolma: 'dolma-biber', tavuk: 'tavuk-izgara',
   nohut: 'nohut', tost: 'kasarli-tost', balik: 'levrek', pide: 'kiymali-pide', kahve: 'turk-kahvesi', sote: 'tavuk-sote', coke: 'kola', baklava: 'baklava', yogurt: 'yogurt', sut: 'sut', cay: 'cay',
   egg: 'yumurta-haslama', eggs: 'yumurta-haslama', bread: 'beyaz-ekmek', rice: 'pirinc-pilavi', cheese: 'beyaz-peynir', tea: 'cay', milk: 'sut', salad: 'coban-salatasi', chicken: 'tavuk-izgara',
-  muz: 'muz', kola: 'kola', cola: 'kola', bira: 'bira', beer: 'bira', sarap: 'kirmizi-sarap', wine: 'kirmizi-sarap', coffee: 'us-filtre-kahve', toast: 'beyaz-ekmek', fish: 'levrek', soup: 'mercimek-corbasi', turkey: 'us-hindi', hindi: 'us-hindi', cips: 'us-patates-cipsi', pizza: 'us-peynirli-pizza', dondurma: 'us-vanilyali-dondurma', gozleme: 'gozleme', omlet: 'us-cirpilmis-yumurta', omelet: 'us-cirpilmis-yumurta', pilaf: 'pirinc-pilavi',
+  muz: 'muz', kola: 'kola', cola: 'kola', bira: 'bira', beer: 'bira', sarap: 'kirmizi-sarap', wine: 'kirmizi-sarap', coffee: 'us-filtre-kahve', toast: 'beyaz-ekmek', fish: 'levrek', soup: 'mercimek-corbasi', turkey: 'us-hindi', hindi: 'us-hindi', cips: 'us-patates-cipsi', pizza: 'us-peynirli-pizza', dondurma: 'us-vanilyali-dondurma', gozleme: 'gozleme', omlet: 'us-cirpilmis-yumurta', omelet: 'us-cirpilmis-yumurta', pilaf: 'pirinc-pilavi', pickle: 'us-salatalik-tursusu', pickles: 'us-salatalik-tursusu',
   // Türkçede soda maden suyudur, İngilizcede gazlı içecek
   soda: lang === 'en' ? 'kola' : 'maden-suyu',
 };
@@ -78,7 +78,7 @@ function tokenScore(ix: Indexed, token: string): number {
  */
 export const PORK_SAID = new Set([
   'domuz', 'pork', 'jambon', 'jambonlu', 'ham', 'bacon', 'pepperoni', 'pepperonili', 'bratwurst',
-  'blt', 'club', 'kulup', 'nachos', 'nacho', 'benedict', 'ramen', 'mein', 'minestrone', 'calzone', 'wonton', 'bao', 'baozi', 'gyoza', 'paella', 'tamale', 'pierogi', 'piyerogi', 'varenik', 'golabki',
+  'blt', 'club', 'kulup', 'nachos', 'nacho', 'benedict', 'ramen', 'mein', 'minestrone', 'calzone', 'wonton', 'bao', 'baozi', 'gyoza', 'paella', 'tamale', 'pierogi', 'piyerogi', 'varenik', 'golabki', 'burrito', 'enchilada',
 ]);
 
 /**

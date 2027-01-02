@@ -131,7 +131,7 @@ describe('listede olmayan yiyecek başka yemeğe dönüşmez', () => {
   const missing = {
     tr: `jambon labne pişmaniye kabak rakı hardal margarin krema kaymak çökelek hellim turp pancar lahana biber soğan sarımsak kereviz pırasası maydanoz
       ayva kiraz-suyu şalgam uskumru palamut istavrit sardalya kokoreç kavurma cin viski votka bar galeta grisini jelibon tofu kinoa kaz ördek sos fıstık`.split(/\s+/).filter((w) => !/-|ası$/.test(w)),
-    en: `pickle ham tofu cod mackerel shrimp clams pepper peppers peas beet beets leek cabbage zucchini pumpkin squash radish turnip celery kale lemon lime cream stew gravy cider gin rum
+    en: `ham tofu cod mackerel shrimp clams pepper peppers peas beet beets leek cabbage zucchini pumpkin squash radish turnip celery kale lemon lime cream stew gravy cider gin rum
       bacon-bits cottage ranch-dip mushrooms mustard sardines crab lobster duck veal cranberries coconut`.split(/\s+/).filter((w) => !w.includes('-')),
   };
   it.each(['tr', 'en'] as const)('%s: tek başına ve miktarla', (lang) => {

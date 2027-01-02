@@ -28,6 +28,30 @@ test('veritabanı hiç açılmazsa boş sayfa değil, açıklama ve düğme gör
   await cannotOpen(page);
 });
 
+test('biçim dosyası bir kez inmezse yeniden istenir', async ({ page }) => {
+  let asked = 0;
+  await page.route('**/assets/index-*.css', (r) => (asked++ ? r.continue() : r.abort()));
+  await page.goto('./');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Manrope');
+  expect(asked).toBe(2);
+});
+
+for (const [lang, text, button] of [['tr-TR', 'Yemilo açılamadı.', 'Sayfayı yenile'], ['en-US', 'Yemilo could not open.', 'Reload page']])
+  test.describe(`açılış dosyası inmezse, ${lang}`, () => {
+    test.use({ locale: lang, serviceWorkers: 'block' });
+    test('sayfa boş kalmaz, yenileyince açılır', async ({ page }) => {
+      let broken = true;
+      await page.route('**/assets/react-*.js', (r) => (broken ? r.abort() : r.continue()));
+      await page.goto('./');
+      await expect(page.getByRole('alert')).toContainText(text);
+      broken = false;
+      await page.getByRole('button', { name: button }).click();
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+    });
+  });
+
 test('veritabanı yanıt vermezse beklemede kalmaz', async ({ page }) => {
   // Dil seçilmemiş İngilizce telefonda uygulama açılmadan önce de veritabanına sorulur
   await page.addInitScript(() => {

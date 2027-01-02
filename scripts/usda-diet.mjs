@@ -1,5 +1,5 @@
 // USDA kayıtlarındaki malzemelerden et, balık ve domuz bilgisini çıkaran ortak parçalar (build-usda.mjs, build-fndds.mjs).
-export const MEAT = /\b(beef|veal|pork|pigs?|hogs?|boar|bacon|ham|salami|pepperoni|sausages?|frankfurters?|hot ?dogs?|bologna|mortadella|pastrami|kielbasa|kn[ao]ckwurst|bratwurst|liverwurst|lard|prosciutto|chorizo|chicken|turkey|lamb|mutton|goat|duck|goose|quail|pheasant|doves?|ostrich|venison|deer|bison|rabbit|frog legs?|turtle(?!, mature)|poultry|meat|meatballs?|hamburgers?|cheeseburgers?|livers?|gizzards?|giblets?|tongue|tripe|gravy|gelatin|tallow|suet)\b/i;
+export const MEAT = /\b(beef|veal|pork|pigs?|hogs?|boar|bacon|ham|salami|pepperoni|sausages?|frankfurters?|hot ?dogs?|bologna|mortadella|pastrami|kielbasa|kn[ao]ckwurst|bratwurst|liverwurst|lard|prosciutto|chorizo|chicken|turkey|lamb|mutton|goat|duck|goose|quail|pheasant|doves?|ostrich|venison|deer|bison|rabbit|frog legs?|turtle(?!, mature)|poultry|meat|meatballs?|hamburgers?|cheeseburgers?|livers?|gizzards?|giblets?|tongue|tripe|gravy|gelatin|tallow|suet|refried beans(?=.*traditional))\b/i;
 // Worcestershire ve Sezar sosu ançüezle yapılır
 export const SEA = /\b(fish|salmon|tuna|anchov\w*|cod|surimi|shrimps?|crab|clams?|mussels?|squid|octopus|crayfish|scallops?|oysters?|lobster|mollusks?|crustaceans?|seafood|worcestershire|caesar(?=.*dressing)|(?<=dressing, )caesar)\b/i;
 
@@ -14,8 +14,8 @@ export const stated = (x) =>
         .replace(/^rolls?, .*|\b(hamburger|hot ?dog)( or hot ?dog)? buns?\b/gi, '')
         .replace(/\b(goat|duck|goose|quail) (milk|cheese|eggs?|sauce)\b|\b(milk|cheese|eggs?|sauce), (goat|duck|goose|quail)\b/gi, '');
 
-// Bunlar her zaman domuz sayılır; aynı metinde hindi ya da dana da geçse değişmez
-const PIG = /\bany (?:kind|type) of meat\b|\b(pork|pigs?|hogs?|boar|cerdo|lard|prosciutto|pancetta|capicola|chitterlings|cracklings?|carnitas|scrapple|headcheese|spam)\b/i;
+// Bunlar her zaman domuz sayılır; aynı metinde hindi ya da dana da geçse değişmez. Geleneksel fasulye ezmesi domuz yağıyla yapılır.
+const PIG = /\bany (?:kind|type) of meat\b|\brefried beans(?=.*traditional)|\b(pork|pigs?|hogs?|boar|cerdo|lard|prosciutto|pancetta|capicola|chitterlings|cracklings?|carnitas|scrapple|headcheese|spam)\b/i;
 const HAM = 'ham|bacon';
 const SAUSAGE = 'sausages?|chorizo|pepperoni|salami|bologna|mortadella|frankfurters?|hot ?dogs?|wieners?|luncheon (?:meat|slices?)|kielbasa|kn[ao]ckwurst|bratwurst|liverwurst|braunschweiger|thuringer';
 const OTHER = '(?:beef|turkey|chicken)(?: (?:or|and) (?:beef|turkey|chicken))*';

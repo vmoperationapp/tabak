@@ -601,7 +601,8 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
             type="button"
             className="icon-btn stage-remove"
             aria-label={t('Fotoğrafı kaldır')}
-            onClick={() => {
+            onClick={(e) => {
+              keepFocus(e.currentTarget);
               setPhoto(null);
               setDirty(true);
             }}

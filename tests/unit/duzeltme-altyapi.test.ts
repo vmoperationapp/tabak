@@ -18,7 +18,7 @@ describe('içerik kuralı', () => {
     const policy = contentPolicy(template, '<script>a()</script><script type="application/ld+json">{}</script><script type="module" src="/x.js"></script>');
     expect(policy.match(/'sha256-/g)).toHaveLength(1);
     expect(policy).toContain(createHash('sha256').update('a()').digest('base64'));
-    expect(contentPolicy(template, html).match(/'sha256-/g)).toHaveLength(2);
+    expect(contentPolicy(template, html).match(/'sha256-/g)).toHaveLength(3);
     // Tarayıcı satır sonlarını birleştirir; Windows'ta derlenen dosyada özet yine tutmalı
     expect(contentPolicy(template, html.replace(/\r?\n/g, '\r\n'))).toBe(contentPolicy(template, html.replace(/\r\n/g, '\n')));
   });

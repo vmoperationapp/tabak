@@ -142,9 +142,14 @@ export async function removeVisionModel(keepRuntime = false): Promise<void> {
     for (const name of await caches.keys()) {
       // Yalnız bu uygulamanın önbellekleri (aynı kökteki başka uygulamalara dokunma)
       if (name !== MODEL_CACHE && !OLD_CACHES.includes(name) && !name.startsWith('tabak-gorsel')) continue;
+      // Safari'de büyük önbelleği saymak saniyeler sürer; hepsi gidecekse sayılmaz
+      if (!keepRuntime) {
+        await caches.delete(name);
+        continue;
+      }
       const cache = await caches.open(name);
       const all = await cache.keys();
-      const gone = keepRuntime ? all.filter((r) => !new URL(r.url).pathname.includes('/ort/')) : all;
+      const gone = all.filter((r) => !new URL(r.url).pathname.includes('/ort/'));
       if (gone.length === all.length) await caches.delete(name);
       else for (const r of gone) await cache.delete(r);
     }

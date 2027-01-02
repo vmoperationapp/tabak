@@ -1,5 +1,6 @@
 import { lang, t } from '../lib/i18n';
 import type { AllergenId, Food, FoodCategory, Measure } from '../lib/types';
+import { NOT_VEGAN } from './catalog';
 import { INGREDIENTS, type Aisle, type Ingredient } from './ingredients';
 import { INGREDIENT_NUTRITION } from './micros';
 
@@ -36,6 +37,7 @@ const ALLERGENS: Partial<Record<string, AllergenId[]>> = {
 /** Tariflerde geçen öteki adlar */
 const ALIASES: Partial<Record<string, string[]>> = {
   sogan: ['soğan'],
+  'taze-sogan': ['yeşil soğan', 'green onion', 'scallion'],
   biber: ['biber', 'sivri biber'],
   kiyma: ['kıyma', 'dana kıyma'],
   'tavuk-gogsu': ['tavuk'],
@@ -118,7 +120,7 @@ export const INGREDIENT_FOODS: Food[] = INGREDIENTS.flatMap((x) => {
       measures: measuresOf(x),
       allergens: ALLERGENS[x.id] ?? [],
       vegetarian: x.aisle !== 'et_balik',
-      diet: x.id === 'levrek' ? ('deniz' as const) : x.aisle === 'et_balik' ? ('et' as const) : x.aisle === 'sut_yumurta' ? ('vejetaryen' as const) : ('vegan' as const),
+      diet: x.id === 'levrek' ? ('deniz' as const) : x.aisle === 'et_balik' ? ('et' as const) : x.aisle === 'sut_yumurta' || NOT_VEGAN.has(x.id) ? ('vejetaryen' as const) : ('vegan' as const),
       pork: false,
       source: 'usda' as const,
     },

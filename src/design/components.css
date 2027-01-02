@@ -447,6 +447,18 @@ button.list-row {
 .list-row .grow {
   min-width: 4.5rem;
 }
+/* Büyük yazıda düğmeler adı ezmesin, birlikte alt satıra insin */
+.list-row:has(> .icon-actions) {
+  flex-wrap: wrap;
+}
+.list-row:has(> .icon-actions) .grow {
+  min-width: 3.8rem;
+}
+.icon-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
 .list-row .end {
   text-align: right;
   font-variant-numeric: lining-nums tabular-nums;
@@ -879,6 +891,10 @@ details.explain td:last-child {
 .data-table {
   font-size: min(0.92rem, 4.6vw);
 }
+details.explain .data-table tbody th,
+details.explain .data-table tbody td {
+  font-size: inherit;
+}
 .data-table th,
 .data-table td {
   padding: 10px 6px 10px 0;
@@ -1012,7 +1028,6 @@ body:has(.savebar) .toast-region {
   bottom: calc(var(--safe-b) + 104px);
 }
 .toast {
-  pointer-events: auto;
   max-width: 520px;
   width: 100%;
   display: flex;
@@ -1024,20 +1039,25 @@ body:has(.savebar) .toast-region {
   min-height: 56px;
   border-radius: 20px;
   font-weight: 650;
-}
-.toast-info {
-  /* Kendiliğinden beliren bilgi, altındaki düğmeye giden dokunuşu yutmasın */
-  pointer-events: none;
+  /* Dokununca kapanır; dokunuş altında kalan, görünmeyen düğmeye geçmez */
+  pointer-events: auto;
 }
 .toast .msg {
   flex: 1;
 }
 .toast .btn {
+  position: relative;
   min-height: 44px;
   color: var(--bg);
   background: transparent;
   border-color: color-mix(in srgb, var(--bg) 40%, transparent);
   padding: 0 14px;
+}
+/* "Geri al"ı az farkla ıskalayan dokunuş alttaki satırın sil düğmesine gitmesin */
+.toast .btn::before {
+  content: '';
+  position: absolute;
+  inset: -11px -11px -11px -16px;
 }
 .banner {
   display: flex;

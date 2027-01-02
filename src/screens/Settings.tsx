@@ -612,7 +612,7 @@ function CustomFoods() {
           </div>
         )}
         {shown.length === 0 && <p role="status" style={{ marginTop: 12 }}>{t('“{0}” listede yok.', q.trim())}</p>}
-        <ul className="list">
+        <ul className="list" style={{ marginTop: searchable ? 14 : 0 }}>
           {shown.map((f) => (
               <li key={f.id}>
                 <div className="list-row">
@@ -625,12 +625,14 @@ function CustomFoods() {
                       {f.measures[0] ? `1 ${f.measures[0].label}` : '100 g'} = {fmtKcal(f.measures[0] ? itemNutrients(makeItem(f, 0, 1)).kcal : f.per100.kcal)}
                     </span>
                   </span>
-                  <button type="button" className="icon-btn" aria-label={t('{0} yemeğini düzenle', f.name)} onClick={() => (f.recipe ? navigate(`/tarif/${f.id}/duzenle`) : setEditing(f))}>
-                    <IconEdit />
-                  </button>
-                  <button type="button" className="icon-btn" aria-label={t('{0} yemeğini sil', f.name)} onClick={(e) => { opener.current = e.currentTarget; setDeleting(f); }}>
-                    <IconTrash />
-                  </button>
+                  <span className="icon-actions">
+                    <button type="button" className="icon-btn" aria-label={t('{0} yemeğini düzenle', f.name)} onClick={() => (f.recipe ? navigate(`/tarif/${f.id}/duzenle`) : setEditing(f))}>
+                      <IconEdit />
+                    </button>
+                    <button type="button" className="icon-btn" aria-label={t('{0} yemeğini sil', f.name)} onClick={(e) => { opener.current = e.currentTarget; setDeleting(f); }}>
+                      <IconTrash />
+                    </button>
+                  </span>
                 </div>
               </li>
             ))}

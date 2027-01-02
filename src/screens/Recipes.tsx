@@ -1,11 +1,10 @@
 import { lang, t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useMemo, useState } from 'react';
-import { ALLERGEN_LABELS } from '../data/catalog';
 import { INGREDIENT_BY_ID } from '../data/ingredients';
 import { RECIPE_BY_FOOD, RECIPES, type Recipe } from '../data/recipes';
 import { db } from '../lib/db';
-import { fits, foodFit } from '../lib/foodFit';
+import { fits, foodFit, warnings } from '../lib/foodFit';
 import { fmt0, fmt1, fmtG, fmtKcal } from '../lib/format';
 import { sumMicros } from '../lib/micros';
 import { shoppingFromItems, shoppingName } from '../lib/plan';
@@ -208,7 +207,7 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
   const portion = makeItem(food, 'gram', Math.round(total / servings));
   const nutrients = itemNutrients(portion);
   const micros = sumMicros([portion]);
-  const fit = foodFit(food, profile);
+  const { known, unmarked, gaps } = warnings([foodFit(food, profile)]);
   const steps = library ? library.steps[lang] : (own!.steps ?? '').split('\n').map((s) => s.trim()).filter(Boolean);
   const whole = makeItem(food, 'gram', total * k);
   const photo = library && hasLargePhoto(food.id);
@@ -231,13 +230,14 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
       )}
       <p className="muted">{[library ? t('Yaklaşık {0} dakika', library.minutes) : t('Sizin tarifiniz'), t('1 porsiyon ≈ {0} g', fmt0(total / servings))].join(', ')}</p>
 
-      {(!fits(fit) || fit.unknown) && (
+      {(known || unmarked || gaps.length > 0) && (
         <p className="note warn" style={{ marginTop: 12 }}>
           <IconInfo />
           <span>
             {[
-              fit.conflicts.length > 0 ? t('Kaçındığınız alerjeni içerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet,
-              fit.unknown && t('{0}; malzemeleri kontrol edin.', fit.unknown),
+              known,
+              unmarked,
+              gaps.length > 0 && t('{0}; malzemeleri kontrol edin.', gaps.join('. ')),
             ].filter(Boolean).join('. ')}
           </span>
         </p>

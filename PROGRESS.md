@@ -66,7 +66,27 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | iOS ve Android derlemesi, gerçek cihaz testi | 🟡 Kısmi | `ionic-team/capacitor` (MIT) | İkisi de GitHub'da derleniyor; Android öykünücüsünde 11/11 deneme, iPhone simülatöründe temel akış geçti (`docs/native.md`) | Gerçek telefon testi; mağaza için Apple ve Google hesapları |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
 
-## Son istek (2027-01-01): Dot'tan devralma, Türk yemeklerini tanıma (1.10.0)
+## Son istek (2027-01-02): bütün özelliklerin denetimi (1.10.0, yayınlanmadı)
+
+İki ajan: biri uygulamayı yapay kayıtlarla bir kişi gibi kullandı ve hataları yazdı, öteki düzeltti; yönetici oturum görev dağıttı, kodu ve testleri denetledi, eksik işi geri gönderdi. Yedi tur.
+Özellik özellik sonuç: `docs/ozellik-denetimi.md`. Dışarıdan kod alınmadı; eklenen yiyecekler USDA FoodData Central'dan (kamu malı).
+
+| Alan | Durum | Ne değişti | Gerçek test sonucu | Kalan eksik |
+|---|---|---|---|---|
+| 71 özelliğin denenmesi | 🟡 Kısmi | 61 hata bulundu; 59'u düzeltildi, ikisi (N-17, N-31) bilerek bırakıldı | İlk turda 50 çalışıyor, 17 kısmen, 2 hatalı; şimdi 69'u çalışıyor | Söyleyerek ekleme ve okunabilen içecek etiketi denenemedi. Gerçek telefonda denenmedi |
+| Alerjen ve domuz uyarıları | ✅ Tamam | Bilinen her çelişki yazılır, biri ötekini gizlemez (`warnings`, `foodFit.ts`); plan, tarif ve önceki öğünler de uyarır; USDA listesinde eksik et, balık ve domuz işaretleri | 50.736 birleşim birim testinde, 200.000 rastgele profil ve yemekte gizlenen çelişki 0; altı kişi ve beş yemekle ekranda iki motorda 330'ar bakış, eksik 0 | USDA'da malzemesi yazılmamış yemek "yazılmamış" der |
+| Yazarak ekleme | 🟡 Kısmi | Adet, ölçü, olumsuzluk, günlük sözcükler; kararsız kalınca sessizce eklenmez | Kimsenin görmediği 52 cümle: tam doğru 15 (1.9.0) → **47**, uyarmadan yanlış 33 → **5** | Kural tabanlı; görmediği bir söyleyişte yanılabilir |
+| Yiyecek kapsamı | ✅ Tamam | 50 USDA yiyeceği (salam, turşu, mısır…), 12 malzeme öğün listesine açıldı | 578 yaygın ad: doğru 257 → **343**, sessiz yanlış 36 → 2 (ilk sayı bu gecenin ikinci turundan) | 202 USDA yiyeceğinin fotoğrafı yok |
+| Veri kaybı | ✅ Tamam | Çift dokunma iki kayıt silmiyor; plan aktarımı tarif malzemelerini silmiyor; yarım kalan her form soruyor | Kilo, su, alışveriş ve öğün kaleminde 0, 120 ve 250 ms arayla iki motorda; 1.500 rastgele alışveriş sırası | Kayan listede çok hızlı ikinci dokunuş sayılmaz |
+| Taşıma ve yedek | ✅ Tamam | Silinen tarif geri gelmiyor (bu sürümde getirdiğimiz bir hataydı); yedek hatırlatıcıları ve süzgeci de taşıyor | 1.9.0'dan gerçek kayıtla (sentetik) iki yönde | — |
+| Bildirim ve açılış | ✅ Tamam | Bildirime dokunmak altındaki görünmeyen düğmeyi çalıştırmıyor; açılış dosyası inmezse boş sayfa yerine açıklama ve düğme | `duzeltme-tur7.spec.ts`, `duzeltme-altyapi.spec.ts`: düzeltmeden önce düştü, sonra geçti | Kurulu uygulama güncellenirken kopan bağlantı denenmedi |
+| Büyük yazı | ✅ Tamam | %200 yazıda 30 ekran yana taşmıyor | İki motorda 300 ölçüm. Önceki test ekran yüklenmeden ölçtüğü için altı ekranı kaçırıyordu; test de düzeltildi | Gerçek telefonun yazı ayarıyla denenmedi |
+
+Son koşu (2 Ocak): birim testi 1.569/1.569; tarayıcı testi Chromium 193 geçti, 13 atlandı, 1 düştü; WebKit 188 geçti, 17 atlandı, 2 düştü. Düşen iki testin ikisi de testteydi ve düzeltilince geçti (o dört dosya iki motorda 98/98; bütün
+testler ondan sonra baştan koşulmadı, uygulama kodu da değişmedi): biri bildirimin eski kuralını bekliyordu (artık dokununca kapanıyor, N-27), öteki yoğun bilgisayarda ikinci dokunuşu 400 ms'den geç yapıyordu; yeni hâli korumasız
+derlemede 6/6 düşüyor. iPhone motorundaki taşıma testinde Playwright ara sıra çöküyor; nedeni bulunamadı (`docs/ozellik-denetimi.md`).
+
+## Önceki istek (2027-01-01): Dot'tan devralma, Türk yemeklerini tanıma (1.10.0)
 
 Devir klasörüne (Mac'teki KIOXIA SSD) bu bilgisayardan **ulaşılamadı**: Mac ağda kapalı görünüyor, disk burada takılı değil. Devir notu, araştırma raporu ve patch dosyaları **okunmadı**;
 iş, depodaki 29–31 Aralık değişiklikleri (PR 1–6) ve burada yapılan ölçümlerle sürdü. Ağır dosyalar (28 GB) bu yüzden SSD'de değil, bu bilgisayarda.
@@ -162,7 +182,7 @@ inişte "%0" gösterip bekliyor, indirdiğini söylemiyor.
 | Bugün, öğün ekleme, fotoğraf analizi | ✅ Tamam | Gaia Herbs, OLIPOP, Alison Roman (yalnız his) | `core`, `photo-flow`, `gorunum` testleri iki tarayıcıda | Gerçek telefonda denenmedi |
 | Yemek adını ve miktarı ekranda düzeltme, önceki öğünü tek dokunuşla ekleme | ✅ Tamam | Yok, kendi kodumuz | `design.test.ts` (15) | Yok |
 | Takvim, rapor, tarif, plan, alışveriş, kilo, ayarlar, kurulum | ✅ Tamam | Aynı | `gorunum.spec.ts` | Yok |
-| Gerçekçi yemek fotoğrafları | 🟡 Kısmi | Wikimedia Commons (CC0, CC BY, CC BY-SA) | 144 Türk yemeğinin 115'i; yazar ve lisansları uygulamada | 29 Türk yemeği ve 152 ABD ve dünya yemeği baş harfli tabakla görünüyor |
+| Gerçekçi yemek fotoğrafları | 🟡 Kısmi | Wikimedia Commons (CC0, CC BY, CC BY-SA) | 144 Türk yemeğinin 115'i; yazar ve lisansları uygulamada | 29 Türk yemeği ve 202 ABD ve dünya yiyeceği baş harfli tabakla görünüyor |
 | Premium üyelik ekranı | 🔵 Yalnız taslak | `docs/uyelik-mimarisi.md` | Canlı pakete girmiyor | Fiyat, hesap ve satın alma kararın |
 | Açık ve koyu tema, görsel ve işlev testleri | ✅ Tamam | Playwright, [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0, yalnız test) | Aşağıda | Ekran okuyucuyla elle denenmedi |
 

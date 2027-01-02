@@ -31,7 +31,9 @@ export async function serve(context: BrowserContext, servers: { old?: string; fr
     else {
       const server = (url.host === 'ziftbase.com' ? servers.fresh : servers.old) ?? LOCAL;
       if (server) {
-        const r = await context.request.get(new URL(path.slice(1) + url.search, server).href).catch(() => null);
+        const href = new URL(path.slice(1) + url.search, server).href;
+        // Yerel sunucuya giden istek arada kopabiliyor; bir kez yinelenmezse sayfa "dosya yok" sanıp boş kalır
+        const r = await context.request.get(href).catch(() => context.request.get(href)).catch(() => null);
         if (r) return route.fulfill({ response: r }).catch(() => {});
       } else if (existsSync(file) && statSync(file).isFile()) return route.fulfill({ path: file });
     }

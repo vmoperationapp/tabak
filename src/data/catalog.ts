@@ -28,7 +28,7 @@ const m = (label: string, grams: number, labelEn?: string): Measure => ({ label,
 
 const SEAFOOD = new Set(['levrek', 'hamsi', 'balik-ekmek', 'midye-dolma']);
 /** Süt, yumurta alerjeni taşımadığı hâlde vegan olmayan */
-const NOT_VEGAN = new Set(['bal']);
+export const NOT_VEGAN = new Set(['bal']);
 const dietOf = (id: string, o: Opts): Food['diet'] =>
   o.veg === false ? (SEAFOOD.has(id) ? 'deniz' : 'et') : NOT_VEGAN.has(id) || o.allergens?.some((a) => a === 'sut' || a === 'yumurta') ? 'vejetaryen' : 'vegan';
 

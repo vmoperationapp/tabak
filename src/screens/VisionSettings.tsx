@@ -12,8 +12,7 @@ const lowMemory = ((navigator as Navigator & { deviceMemory?: number }).deviceMe
 export function VisionSettings() {
   const enabled = useSetting('visionEnabled', false);
   const labelReading = useSetting('labelReadingEnabled', false) ?? false;
-  // Açıksa inmiş demektir; eksik çıkarsa düğme sonradan görünür
-  const left = useVisionLeft(0);
+  const left = useVisionLeft();
   const toast = useToast();
   const save = useSave();
 
@@ -21,6 +20,8 @@ export function VisionSettings() {
     if (await save(() => removeVision(labelReading))) toast.show(t('Yapay zekâ kapatıldı.'));
   }
 
+  // Hangi düğmenin çıkacağı bilinmeden çizilmez, yoksa altındakiler kayar
+  if (enabled === undefined) return null;
   return (
     <>
       <section className="ai-settings" aria-label={t('Yapay zekâ')}>
@@ -32,7 +33,11 @@ export function VisionSettings() {
           </p>
         )}
         {/* Açıkken dosyalar eksikse (tarayıcı silmiş ya da yenilenmiş olabilir) indirme düğmesi yine çıkar */}
-        {(enabled === false || (enabled && left > 0)) && <AiDownload className="btn-primary btn-block btn-big" />}
+        {(enabled === false || (enabled && !!left)) && (
+          <div className="ai-act">
+            <AiDownload className="btn-primary btn-big" />
+          </div>
+        )}
         {enabled && (
           <button type="button" className="btn btn-danger-quiet btn-block" onClick={() => void turnOff()}>
             {__NATIVE__ ? t('Yapay zekâyı kapat') : t('Kapat ve sil')}

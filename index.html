@@ -49,6 +49,46 @@
         document.documentElement.dataset.theme = t;
       })();
     </script>
+    <script>
+      // Açılış dosyalarından biri inmezse sayfa boş kalmasın; uygulamanın kendi iletileri o sırada daha yoktur
+      addEventListener(
+        'error',
+        function (e) {
+          var root = document.getElementById('root');
+          // Biçim dosyası bir kez daha istenir; sayfa onsuz açılsa da okunmaz
+          if (e.target.rel === 'stylesheet' && !document.querySelector('link[data-yine]')) {
+            var css = document.createElement('link');
+            css.rel = 'stylesheet';
+            css.dataset.yine = '';
+            css.href = e.target.href;
+            document.head.append(css);
+          }
+          if (e.target.tagName !== 'SCRIPT' || e.target.type !== 'module' || !root || root.firstChild) return;
+          var lang = null;
+          try {
+            lang = localStorage.getItem('tabak-dil');
+          } catch (x) {}
+          var tr = lang ? lang === 'tr' : /^tr/i.test(navigator.language);
+          var box = document.createElement('div');
+          var text = document.createElement('p');
+          var again = document.createElement('button');
+          box.setAttribute('role', 'alert');
+          box.lang = tr ? 'tr' : 'en';
+          box.style.padding = '48px 20px';
+          text.style.marginBottom = '16px';
+          text.textContent = tr ? 'Yemilo açılamadı. Bağlantınızı kontrol edip yeniden deneyin.' : 'Yemilo could not open. Check your connection and try again.';
+          again.type = 'button';
+          again.className = 'btn btn-primary';
+          again.textContent = tr ? 'Sayfayı yenile' : 'Reload page';
+          again.onclick = function () {
+            location.reload();
+          };
+          box.append(text, again);
+          root.append(box);
+        },
+        true,
+      );
+    </script>
     <meta name="color-scheme" content="light dark" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

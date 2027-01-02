@@ -124,6 +124,7 @@ test('N-12: dosyalar yavaş sayılırken inmiş model için "İndir" denmez, sil
   // Dosyaları duran ama kapatılmış model karttan silinir
   await start(page, '/', { settings: [{ key: 'onboarded', value: true }, { key: 'visionEnabled', value: false }, { key: 'aiCardClosed', value: false }] });
   await page.getByRole('button', { name: 'Dosyaları sil' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Dosyaları sil' }).click();
   await expect(page.getByText('Yapay zekâ dosyaları silindi.')).toBeVisible();
   expect(await seen(3500)).toEqual(['İndir (yaklaşık 121 MB)']);
 });

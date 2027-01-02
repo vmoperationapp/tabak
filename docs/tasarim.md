@@ -67,4 +67,4 @@ başka yemeğin fotoğrafı konmaz. Kullanıcının kendi fotoğrafı varsa her 
 
 - Gerçek telefonda ve gerçek kullanıcıyla denenmedi; "premium" hissinin ölçümü yoktur.
 - Ekran okuyucuyla elle denenmedi; yalnız otomatik kurallar çalıştı.
-- Türk kataloğundaki 144 yemeğin 115'inin fotoğrafı var; ABD ve dünya mutfağından gelen 152 yemekte yok.
+- Türk kataloğundaki 160 yemeğin 116'sının fotoğrafı var; ABD ve dünya mutfağından gelen 202 yiyecekte yok.

@@ -73,7 +73,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   önce her şey çözülür, sonra tek transaction'da değiştirilir (hata → geri alınır).
   Kapsam: tüm kişisel kayıtlar (fotoğraflı/fotoğrafsız) veya yalnız özel yemekler (birleştirilir, aynı
   kimlikte son düzenlenen kalır). Dışa aktarılan dosya aynı doğrulamadan geçmeden verilmez. Bir forma yeni
-  sınır eklenirse şema en az o kadar geniş olmalı; şema daraltılırsa eski yedekler açılmaz.
+  sınır eklenirse şema en az o kadar geniş olmalı; şema daraltılırsa eski yedekler açılmaz. Hatırlatıcı saatleri ve "uymayanları gizle" isteğe bağlı `data.settings` içinde.
 - Parolalı yedek `src/lib/crypt.ts` (`format: 'tabak-sifreli'`, AES-256-GCM, PBKDF2 600.000 tur): içindeki metin
   aynı yedektir. Parola saklanmaz.
 - Hesap: Mifflin–St Jeor × aktivite katsayısı; kilo vermede 7700 kcal/kg ile 0,25/0,5 kg/hafta,
@@ -102,13 +102,16 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   Kilo Health Connect / Apple Health'ten yalnız okunur (`readHealthWeights`, @capgo/capacitor-health); eklentinin istediği öteki sağlık izinleri manifestte çıkarılır.
 - Hibrit (cihaz + bulut) analiz: `src/lib/hybrid.ts`, `server/`; KAPALI, kullanıcı kararı olmadan açma. Anahtar yalnız sunucuda durur (`docs/hibrit-mimari.md`).
 
-- USDA: 88 ABD (`us-`) ve 64 dünya mutfağı (`dy-`) yemeği `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31 ve SR Legacy). Elle
+- USDA: 138 ABD (`us-`; 50'si 1.10.0'da eklenen salam, turşu, mısır gibi yaygın yiyecekler) ve 64 dünya mutfağı (`dy-`) yemeği `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31 ve SR Legacy). Elle
   değiştirme; seçim `scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>` içinde. API anahtarı yok.
   USDA karbonhidratından lif çıkarılır (katalogla aynı tanım). Betik alerjen işaretlerini kayıttaki
   malzemelerle karşılaştırır, çelişkide durur.
-- USDA'nın tam listesi: 5.129 yemek `src/data/fndds.json` (`scripts/build-fndds.mjs`, elle değiştirme), yalnız istenince yüklenir ve cihazda aranır
+- USDA'nın tam listesi: 5.085 yemek `src/data/fndds.json` (`scripts/build-fndds.mjs`, elle değiştirme), yalnız istenince yüklenir ve cihazda aranır
   (`src/lib/fndds.ts`, Türkçe → İngilizce kökler `src/data/usdaWords.ts`). Seçilen yemek `foods` tablosuna `fdc-<id>` olarak yazılır (`keepUsdaFood`),
-  alerjen bilgisi eksik sayılır (`allergensPartial`).
+  alerjen bilgisi eksik sayılır (`allergensPartial`). Listeye sonradan eklenen et, balık, domuz işareti kaydedilmiş yemeğe açılışta geçer (`refreshUsdaFoods`): yalnız ekler, kişinin düzenlediğine dokunmaz.
+- Domuz: türü yazılmamış sosis, salam, pepperoni domuz sayılır (`porkOf`, `scripts/usda-diet.mjs`; `duzeltme-tur6.test.ts` işaretsiz kalanı yakalar). Domuz içeren yemek, onu ayırt eden sözcük (`PORK_SAID`,
+  `src/lib/search.ts`) söylenmedikçe genel sözcükten seçilmez: "pizza" → Peynirli pizza.
+- Öğün listesine açık 12 malzeme (soğan, limon, maydanoz…): `OPEN_INGREDIENTS` (`src/data/ingredientFoods.ts`); yazarak yalnız yalın adıyla eklenir ("limonlu çay" limon eklemez), öneride ve tarif düzenleyicide ikinci kez çıkmaz.
 - Beslenme tercihi: `diet` (et, deniz, vejetaryen, vegan) ve `pork` alanları (`src/lib/types.ts`); bilinmeyen `undefined` kalır ve süzgeçte "uygun" sayılmaz (`src/lib/foodFit.ts`).
   USDA'da et/balık/domuz ayrımı `scripts/usda-diet.mjs`.
 - Arama sırası: tek genel sözcükte en yaygın yemek başa gelir (`GENERIC`, `src/lib/search.ts`; yazarak ekleme de bunu kullanır).
@@ -125,9 +128,12 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
   ve FNDDS). Verisi olmayan yemek 0 sayılmaz; raporda "Veri" oranı gösterilir. Referanslar EFSA (`src/lib/micros.ts`),
   riskli profilde gösterilmez. Eksiklik teşhisi ve takviye önerisi yok. Tarif–katalog karşılaştırması
   `docs/katalog-denetimi.json`.
+- Kişisel tarifin alerjen ve beslenme bilgisi malzemelerinden hesaplanır, malzeme değişince aynı işlemde yenilenir (`putFood`, `refreshRecipes`); silinen malzemenin alerjeni tarifte kalır. Bu bilgi taşıma özetine girmez (`printOf`, `move.ts`).
+- Alışveriş satırında tarifin payı `recipeGrams`, planın alınmış payı `boughtGrams`; plan yeniden aktarılınca ikisi de korunur.
 - Plan: planlanan öğün yenmiş sayılmaz; "Yedim" deyince öğüne dönüşür (`plans` → `meals`). Rapor ortalaması yalnız
   kayıtlı ve bitmiş günlerden alınır.
-- Yazarak/söyleyerek ekleme: `src/lib/textParse.ts` kural tabanlıdır, tanımadığını "anlaşılamayan" diye bildirir.
+- Yazarak/söyleyerek ekleme: `src/lib/textParse.ts` kural tabanlıdır, tanımadığını "anlaşılamayan" diye bildirir. İlke: kararsız kalınca sessizce ne eklenir ne silinir. Bir adın parçası o yemeği çağırmaz;
+  tek başına yetenler `ENOUGH`, listede olmayan yiyecekler `UNLISTED` (`src/data/foodWords.ts`); listeye yemek eklenince oradan çıkarılır.
   Ses yalnız cihaz içi tanımayla (`processLocally`); sunuculu Web Speech KULLANMA. `available()` sorgusu bazı
   Chromium türevlerinde sekmeyi çökertir: yalnız düğmeye dokununca çağrılır (`src/lib/dictation.ts`).
 - Hatırlatıcı: web'de bildirim yok (sunucu ister), takvime `.ics` dosyası verir (`src/lib/ics.ts`). Telefon uygulamasında yerel bildirim kurar (`src/lib/native.ts`).
@@ -135,6 +141,11 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 - Porsiyon sayfası (`PortionSheet`) kendi formunu taşır; başka bir `<form>` içine koyma, sayfa yenilenir.
 - Referans depolar (openCalory, Fud AI, OpenMeal: MIT; OpenNutriTracker: GPL-3.0) yalnız davranış için incelendi, kod
   kopyalanmadı. GPL kodu ve openCalory'nin ODbL verisi projeye alınmaz.
+- Çift dokunma (`src/lib/tapGuard.ts`): dokunmatikte 400 ms içinde aynı yere gelen, ama BAŞKA düğmeye düşen dokunuş yutulur. Testte art arda `tap()` arasına süre koy; `click()` etkilenmez. Formu olan pencereye `SheetGuard`,
+  satır silen düğmeye `keepFocus` (`src/lib/focus.ts`) konur.
+- Alerjen, et ve domuz uyarısının metni tek yerden çıkar: `warnings` (`src/lib/foodFit.ts`). Bilinen her çelişki yazılır; biri ötekini gizlemez.
+- Bildirime dokununca yalnız bildirim kapanır; dokunuş altına geçmez (`Toast.tsx`). Liste satırındaki simge düğmeleri `.icon-actions` içinde durur, form düğmeleri `.row-actions` içinde.
+- Açılış dosyası inmezse boş sayfa yerine ileti: `index.html` içindeki betik (metni iki dilde orada durur, `t()` o an yoktur). Satır içi betik değişince `vite preview` yeniden başlatılmalı; içerik kuralını açılışta hesaplar.
 - Kayıt yazan her düğme `useSave` (`src/hooks/useSave.ts`) kullanır: yazılamazsa kişi görür. Yarım kalan form `useLeaveGuard` ile korunur; kodla ekran değiştiren
   düğme `askLeave` içinden geçer. Alerjen ve tercih uyarısı her yemek satırında `FitNote`. Kilo ve boy birimi (kg/lb, cm/ft) `tabak-birim` (localStorage, yedeğe girmez); kayıt hep metrik.
 - Barkod: `src/lib/barcode.ts`, ZXing WASM her tarayıcıda (Safari'de BarcodeDetector yok), CDN yok.
@@ -204,6 +215,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 - `npm test`: Vitest birim testleri (`tests/unit`, fake-indexeddb, TZ=Europe/Istanbul). Ayrıntılı sonuç `.vitest/json/output.json`, her çalıştırmada yenilenir.
 - `tests/e2e/gorunum.spec.ts`: bütün ekranlar iki temada 360 px'te taşma, fotoğraf ve axe WCAG 2.2 AA denetimi; Windows'ta ayrıca `tests/e2e/gorunum/` görüntüleriyle karşılaştırma. Tasarım
   bilerek değiştiyse `npx playwright test gorunum --update-snapshots`. Örnek kayıtlar `scripts/ornek-veri.mjs`; bütün ekranların görüntüsü `scripts/ekranlar.mjs`.
+- Ekran ölçen test önce yüklenmenin bitmesini bekler (`settle`, `duzeltme-denetim-c.spec.ts`): "Yükleniyor…" yazan ekran hiç taşmaz. WebKit saat kutusunu (`type="time"`) gereğinden iki kat geniş ister; genişliği elle verilir.
 - Tarayıcı testleri canlıdaki gibi `/yemilo/` altında koşar; adresler `./` ile açılır. `YEMILO_URL` verilirse derlemeden o adrese karşı koşar (`localhost` yaz, `127.0.0.1` değil).
 - Git Bash `BASE_PATH=/x/` değerini Windows yoluna çevirir; elle denerken `MSYS2_ENV_CONV_EXCL=BASE_PATH` ekle.
 - Service worker ilk ziyarette sayfayı devralır (`clientsClaim`): `page.route` kullanan test dosyasında `test.use({ serviceWorkers: 'block' })` gerekir.

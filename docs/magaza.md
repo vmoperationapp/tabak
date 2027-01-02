@@ -27,7 +27,7 @@ da `com.ziftbase.yemilo`; ilk yüklemeden sonra değiştirilemez.
 
 **İngilizce**
 
-> Yemilo is your diary for meals, water and weight, with 160 Turkish dishes and 152 American and world dishes in household measures: a bowl, two slices, a spoon.
+> Yemilo is your diary for meals, water and weight, with 160 Turkish dishes and 202 American and world foods in household measures: a bowl, two slices, a spoon.
 >
 > • Type, search, scan a barcode or take a photo; nothing is added until you confirm.
 > • Sample plates that fit your remaining energy, diet and allergens.

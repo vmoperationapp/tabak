@@ -131,28 +131,43 @@ test.describe('H-23: kaydet, güncelle ve sil düğmesine çift dokunmak başka 
 });
 
 test('H-23: kayıt yavaş bitse de ikinci dokunuş alt menüye düşmez', async ({ page }) => {
-  await start(page, '/ekle', { profile: [person()], favorites: [{ foodId: 'simit', createdAt: 1 }] });
-  await page.locator('.dish-row button').first().click();
-  // Yazma 900 ms bekler: açık bir işlem öğün tablosunu tutar
-  const save = page.getByRole('button', { name: 'Öğünü kaydet' });
-  const b = (await save.boundingBox())!;
-  await page.evaluate(() => {
-    const r = indexedDB.open('tabak');
-    r.onsuccess = () => {
-      const store = r.result.transaction('meals', 'readwrite').objectStore('meals');
-      const end = performance.now() + 900;
-      const hold = () => {
-        store.count().onsuccess = () => (performance.now() < end ? hold() : r.result.close());
+  // Koruma, düğme ekrandan kalkınca 400 ms sürer. Yoğun bilgisayarda testin dokunuşu bundan geç giderse çift dokunma sayılmaz; baştan denenir.
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    await start(page, '/ekle', { profile: [person()], favorites: [{ foodId: 'simit', createdAt: 1 }] });
+    await page.locator('.dish-row button').first().click();
+    const save = page.getByRole('button', { name: 'Öğünü kaydet' });
+    const b = (await save.boundingBox())!;
+    const before = (await rows(page, 'meals')).length;
+    await save.evaluate((button) => {
+      const w = window as unknown as { gap?: number };
+      let gone = 0;
+      new MutationObserver(() => {
+        if (!gone && !button.isConnected) gone = performance.now();
+      }).observe(document.body, { childList: true, subtree: true });
+      addEventListener('pointerdown', (e) => gone && (w.gap ??= e.timeStamp - gone), true);
+      // Yazma 900 ms bekler: açık bir işlem öğün tablosunu tutar
+      const r = indexedDB.open('tabak');
+      r.onsuccess = () => {
+        const store = r.result.transaction('meals', 'readwrite').objectStore('meals');
+        const end = performance.now() + 900;
+        const hold = () => {
+          store.count().onsuccess = () => (performance.now() < end ? hold() : r.result.close());
+        };
+        hold();
       };
-      hold();
-    };
-  });
-  await save.tap();
-  await page.waitForFunction(() => document.querySelector('h1')?.textContent === 'Bugün');
-  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-  await page.waitForTimeout(500);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bugün');
-  expect(await rows(page, 'meals')).toHaveLength(1);
+    });
+    await save.tap();
+    await page.waitForFunction(() => document.querySelector('h1')?.textContent === 'Bugün');
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(500);
+    const gap = await page.evaluate(() => (window as unknown as { gap?: number }).gap);
+    expect(gap).toBeDefined();
+    if (gap! > 390) continue;
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bugün');
+    expect(await rows(page, 'meals')).toHaveLength(before + 1);
+    return;
+  }
+  throw new Error('ikinci dokunuş beş denemede de geç gitti; koruma sınanamadı');
 });
 
 test('çift dokunma koruması art arda basmayı, etiketi ve klavyeyi engellemez', async ({ page }) => {
@@ -385,6 +400,24 @@ const overflow = (page: Page) =>
     return [document.documentElement.scrollWidth > width + 1 ? `sayfa ${document.documentElement.scrollWidth}: ${wide.slice(0, 5).join(' ')}` : '', ...out.map((e) => e.textContent!.slice(0, 30))].filter(Boolean);
   });
 
+/** Ekranı baştan açar ve durulmasını bekler: "Yükleniyor" derken ölçülen ekran taşmayı gizler. Kapalı bölümler de açılır. */
+async function settle(page: Page, route: string) {
+  await page.goto('about:blank');
+  await page.goto(`./#${route}`);
+  await page.waitForFunction(() => {
+    const w = window as Window & { seen?: string; since?: number };
+    const main = document.querySelector<HTMLElement>('#main');
+    if (!main?.querySelector('h1, .empty strong') || main.querySelector('[aria-busy="true"]') || w.seen !== main.innerText) {
+      w.seen = main?.innerText;
+      w.since = performance.now();
+      return false;
+    }
+    return performance.now() - w.since! > 300;
+  }, null, { polling: 50 });
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+  await page.waitForTimeout(100);
+}
+
 test.describe('dar ekran', () => {
   for (const width of [320, 412]) {
     test(`H-26, H-28: ${width} px'te birim rakamın yanında durur, uzun ad taşmaz`, async ({ page }) => {
@@ -417,9 +450,9 @@ test.describe('dar ekran', () => {
   }
 });
 
-test('H-27: yazı iki katına çıkınca ekranlar yana kaymaz, Bugün\'deki sayılar üst üste binmez', async ({ page }) => {
+for (const width of [360, 412]) test(`H-27: ${width} px'te yazı iki katına çıkınca ekranlar yana kaymaz, Bugün'deki sayılar üst üste binmez`, async ({ page }) => {
   test.slow();
-  await page.setViewportSize({ width: 412, height: 839 });
+  await page.setViewportSize({ width, height: 839 });
   await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
     const s = document.createElement('style');
     s.textContent = 'html{font-size:200%!important}';
@@ -447,10 +480,9 @@ test('H-27: yazı iki katına çıkınca ekranlar yana kaymaz, Bugün\'deki say�
   const overlaps = (b: number[][]) => b.some((p, i) => b.slice(i + 1).some((q) => Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > 1 && Math.min(p[3], q[3]) - Math.max(p[2], q[2]) > 1));
   await expect(page.locator('.macro-row')).toHaveCount(3);
   expect(overlaps(await boxes('.macro-row .val'))).toBe(false);
-  for (const s of ['/', `/gun/${list[3]}`, '/ekle', '/ogun/m1', '/rapor', '/kilo', '/tasi', '/plan', '/ayarlar/yemekler', '/ayarlar/hatirlatici', '/ayarlar/hakkinda', '/ayarlar/kaynaklar', '/ayarlar/profil', '/ayarlar/profil?ilk=1', '/yok']) {
-    await page.goto(`./#${s}`);
-    await expect(page.locator('h1, .empty strong').first()).toBeVisible();
-    await page.waitForTimeout(250);
+  const settings = ['', '/su', '/tercihler', '/yemekler', '/yedek', '/hatirlatici', '/gorsel', '/bilgi', '/gizlilik', '/hatalar', '/hakkinda', '/yapay-zeka', '/kaynaklar', '/profil', '/profil?ilk=1'];
+  for (const s of ['/', `/gun/${list[3]}`, '/ekle', '/ogun/m1', '/gecmis', '/rapor', '/rapor?tur=ay', '/kilo', '/tasi', '/plan', '/alisveris', '/tarif', '/tarif/yeni', '/tarif/menemen', ...settings.map((x) => `/ayarlar${x}`), '/yok']) {
+    await settle(page, s);
     expect(await overflow(page), s).toEqual([]);
     if (s === '/ekle') expect(overlaps(await boxes('.dish-row button > span:not(.dish)'))).toBe(false);
     if (s === '/ogun/m1') {
@@ -517,6 +549,7 @@ test.describe('fotoğraf ve model', () => {
     await page.goto('./#/');
     await expect(page.getByRole('button', { name: 'Aç', exact: true })).toBeVisible();
     await remove.click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Dosyaları sil' }).click();
     await expect(page.getByRole('button', { name: /İndir/ })).toBeVisible();
     expect(await files()).toBe(0);
   });

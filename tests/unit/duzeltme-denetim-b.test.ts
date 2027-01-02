@@ -156,7 +156,7 @@ describe('H-09: öğünün içindeki yemeklerin uyarısı', () => {
     const bar = food('ozel-bar', { name: 'Fıstıklı Bar', allergens: ['yer_fistigi'], diet: 'vegan' });
     const wafer = food('ozel-gofret', { name: 'Bilgisiz Gofret', allergens: undefined, diet: undefined });
     const p = profile({ diet: 'vegan', allergens: ['yer_fistigi'] });
-    expect(note([menemen, bar], p)).toEqual(['İçerir ya da içerebilir: Yer fıstığı']);
+    expect(note([menemen, bar], p)).toEqual(['İçerir ya da içerebilir: Yer fıstığı, Hayvansal ürün']);
     expect(note([wafer, bar], p)[0]).toBe('İçerir ya da içerebilir: Yer fıstığı');
   });
   it('uyarı yemeklerin sırasına bağlı değildir; en kısıtlayıcı bilinen çelişki yazılır (N-11)', () => {
@@ -175,8 +175,9 @@ describe('H-09: öğünün içindeki yemeklerin uyarısı', () => {
           const c = all[i % 2 ? 5 : 7];
           // Üçlülerin dörtte biri: bütün takımda süre sınırını aşıyordu
           if (j % 4 === 1) expect(note([c, b, a], p), `${a.id} + ${b.id} + ${c.id}`).toEqual(note([a, c, b], p));
-          // Et biliniyorsa yazılır; yalnız alerjen ondan önce gelir
-          if (diet && (a.diet === 'et' || b.diet === 'et') && !lines[0].startsWith('İçerir')) expect(lines[0], `${a.id} + ${b.id}`).toBe(MEAT);
+          // Et ve domuz biliniyorsa yazılır, alerjen onları gizlemez; domuz eti, eti de anlatır
+          const pork = noPork && (a.pork || b.pork);
+          if (pork || (diet && (a.diet === 'et' || b.diet === 'et'))) expect(lines[0], `${a.id} + ${b.id}`).toMatch(pork ? /Domuz eti/ : /Et veya et suyu/);
           // Bilinmeyen alerjen hiçbir uyarının arkasında kaybolmaz
           if (allergens.length && [a, b].some((f) => f.allergens === undefined)) expect(lines.join(), `${a.id} + ${b.id}`).toMatch(/Alerjen bilgisi yok|Öteki alerjenler bilinmiyor/);
         }
