@@ -61,6 +61,25 @@ kayboluyordu, aynı yemekten iki tane tek sayılıyordu ve listede olmayan içki
 yanlışlarına baktı (fasulye görülmedi, tepsinin tamamına "Fırında somon"). Değişen: ilk yeni fotoğrafta bir kez sorulur ve yanıttan önce telefondaki model bakmaz; istemeyene fotoğrafın altında
 "İnternette incele" düğmesi kalır; incelenemeyip telefondaki modele geçilirse nedeni yazar; kayıtlı fotoğrafa telefondaki model kendiliğinden bakmaz. `cloud-photo.spec.ts`.
 
+## Yeni istem (2 Ocak 2027, henüz yayında değil)
+
+Kullanıcı 1.11.1'de salçalı tavuk soteye "levrek" yanıtı aldı. Yayındaki istem 351 kimlikten birini seçtiriyordu; yenisinde model önce gördüğünü, sonra adını yazıyor, adı listeye sunucu
+bağlıyor (`server/names.mjs`). Aynı fotoğraflar, aynı model, ikisi de Google'ın ücretsiz katmanında:
+
+| Set | Eski istem | Yeni istem |
+|---|---|---|
+| Türk sofraları, ikisinin de yanıtladığı 36 fotoğraf, 127 yiyecek | 115 doğru, 10 yanlış | 114 doğru, 12 yanlış |
+| Daha önce kullanılmamış 67 fotoğraf, ana malzeme (tavuk, et, deniz) | 63 doğru | 63 doğru |
+| Aynı 36 sofrada fotoğraf başına birim | 55 | 32 |
+
+- **Yeni istem daha isabetli değil, daha ucuz.** Sofra başına doğru sayısındaki fark -0,03 (%95 aralık -0,22 ile 0,19).
+- "Levrek" hatası yeniden üretilemedi: 67 fotoğrafta iki istem de ete ya da tavuğa balık demedi. Nedeni listeden seçtirmek olabilir, ama ölçüm bunu göstermedi. Kalan dört hata iki istemde de
+  soslu tavukta (25 fotoğrafın 4'ü: kuzu, et sote, türlü, menemen dendi).
+- Eski istemin Cloudflare'deki sonucu (41 sofra, 161 yiyecek: 136 doğru) yeninin Google'daki sonucuyla (147) karşılaştırılmaz: aynı eski istem 36 sofrada Cloudflare'de 108, Google'da 115 doğru verdi.
+- 48 tartılı tabakta kalori hatası 76 kcal; eskisi 93 (Cloudflare'de ve başka bir istemle ölçüldü, bu yüzden kazanç sayılmaz).
+- Yanıtı okunamayan fotoğraf sayılmadı: sofralarda eskide 6, yenide 1; 70'lik sette eskide 2, yenide 1. Yeni istem Cloudflare'in kendisinde henüz denenmedi.
+- Domuz görülen yiyecek artık domuzsuz kayda bağlanmaz (`cloudphoto.test.ts`).
+
 ## Canlı sonuç (2 Ocak 2027, 1.11.0)
 
 - Yayın anahtarı yapay zekâ bağlantılı Worker'ı kabul etti; iki adres de güncellendi, `ziftbase.com` ana sayfası açık.
