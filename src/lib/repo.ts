@@ -1,4 +1,5 @@
-import { db } from './db';
+import { USDA_BY_FDC } from '../data/usda';
+import { db, getSetting, setSetting } from './db';
 import { timeKey } from './dates';
 import { newId } from './ids';
 import { staleRecipes } from './recipes';
@@ -123,6 +124,32 @@ export async function refreshRecipes(): Promise<Food[]> {
     const changed = staleRecipes(await db.foods.toArray());
     if (changed.length) await db.foods.bulkPut(changed);
     return changed;
+  });
+}
+
+/**
+ * USDA'nın tam listesinden kaydedilmiş yemeklere, listeye sonradan eklenen et, balık, domuz ve alerjen işaretini ekler. İşaret hiç kaldırılmaz;
+ * kişinin düzenlediği yemek (`source: 'ozel'`) ve `updatedAt` değişmez. Liste (1 MB) yalnız böyle bir yemek varsa ve o ya da liste değiştiyse açılır.
+ */
+export async function refreshUsdaFoods(): Promise<void> {
+  const saved = async () => (await db.foods.where('id').startsWith('fdc-').toArray()).filter((f) => f.source === 'usda');
+  const list = await saved();
+  if (!list.length) return;
+  const { fnddsFood, FNDDS_URL, loadFndds } = await import('./fndds');
+  const mark = (foods: Food[]) => JSON.stringify([FNDDS_URL, foods.map((f) => [f.id, f.diet, f.pork, f.allergens])]);
+  if ((await getSetting('usdaChecked', '')) === mark(list)) return;
+  const wanted = new Set(list.map((f) => f.id));
+  const now = new Map((await loadFndds()).rows.filter((r) => wanted.has(`fdc-${r[0]}`)).map((r) => [`fdc-${r[0]}`, fnddsFood(r)]));
+  await db.transaction('rw', db.foods, db.settings, async () => {
+    for (const f of await saved()) {
+      const next = now.get(f.id) ?? USDA_BY_FDC.get(Number(f.id.slice(4)));
+      if (!next) continue;
+      const diet = next.diet === 'et' || (next.diet === 'deniz' && f.diet !== 'et') ? next.diet : f.diet;
+      const allergens = [...new Set([...(f.allergens ?? []), ...(next.allergens ?? [])])];
+      await db.foods.put({ ...f, ...(diet ? { diet } : {}), ...(f.pork || next.pork ? { pork: true } : {}), ...(allergens.length ? { allergens } : {}) });
+    }
+    await refreshRecipes();
+    await setSetting('usdaChecked', mark(await saved()));
   });
 }
 

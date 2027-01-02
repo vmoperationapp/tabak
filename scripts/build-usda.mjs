@@ -7,7 +7,7 @@
 // Kaydı tutarsız olan tek yemek (falafel) SR Legacy'den alınır:
 // https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip
 // Kullanım: node scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>
-import { ingredientsOf, isPork, MEAT, NOT_MEAT, PORK, SEA } from './usda-diet.mjs';
+import { ingredientsOf, MEAT, porkOf, SEA, stated, withoutNegated } from './usda-diet.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 
 const [src, srSrc] = process.argv.slice(2);
@@ -291,20 +291,20 @@ const foods = [];
 // Alerjen denetimi: malzemeler (iç içe tarifler dahil) açılır; kaynakta görünen alerjen seçimde
 // işaretli değilse betik durur. Yanlış alarm için yemeğe { ok: ['alerjen'] } yazılır.
 const ALLERGEN_WORDS = {
-  gluten: /\b(wheat|bread|pasta|macaroni|spaghetti|noodles?|cracker|bun|roll|biscuit|barley|semolina)\b|\bflour\b(?!.*(corn|rice|tortilla, corn))/i,
-  sut: /\b(milk|cheese|butter|cream|yogurt|whey)\b/i,
+  gluten: /\b(wheat|(?<!corn )bread|pasta|macaroni|spaghetti|(?<!rice )noodles?|crackers?|buns?|(?<!cabbage )rolls?|biscuits?|barley|rye|oats?|semolina)\b|\bflour\b(?!.*(corn|rice|tortilla, corn))/i,
+  sut: /(?<!\b(peanut|cocoa|coconut|almond|soy|nondairy) )\b(milk|cheese|butter(?!, no)|cream(?! of tartar)|yogurt|whey)\b/i,
   yumurta: /\beggs?\b/i,
-  sert_kabuklu: /\b(almonds?|walnuts?|pecans?|cashews?|hazelnuts?|pistachios?)\b/i,
+  sert_kabuklu: /\b(almonds?|walnuts?|pecans?|cashews?|hazelnuts?|pistachios?|macadamias?|brazilnuts?)\b/i,
   yer_fistigi: /\bpeanuts?\b/i,
   susam: /\bsesame\b/i,
-  balik: /\b(fish|salmon|tuna|anchov\w*|cod|surimi)\b/i,
-  soya: /\b(soy sauce|soybeans?(?!,? oil)|tofu)\b/i,
+  balik: /\b(fish|salmon|tuna|anchov\w*|cod|surimi|worcestershire|caesar)\b/i,
+  // Tam rafine soya yağı AB ve ABD etiket kurallarında alerjen sayılmaz
+  soya: /\b(soy sauce|(?<!\boil,.*)soybeans?(?!,? oil)|tofu)\b/i,
 };
-// Tam rafine soya yağı AB ve ABD etiket kurallarında alerjen sayılmaz
-const NOT_ALLERGEN = /oil, soybean|soybean oil|peanut butter|cocoa butter|coconut milk|almond milk|cream of tartar|egg ?plant|without|not included|cornbread|corn bread|rice noodle|corn flour|rice flour|butter, no|nondairy/i;
 const ingredients = ingredientsOf(byCode);
+const isPork = porkOf(byCode);
 function checkAllergens(id, f, marked, ok) {
-  const list = ingredients(f).filter((x) => !NOT_ALLERGEN.test(x));
+  const list = [f.description, ...ingredients(f)].map(withoutNegated);
   for (const [a, re] of Object.entries(ALLERGEN_WORDS)) {
     if (marked.includes(a) || ok.includes(a)) continue;
     const hit = list.find((x) => re.test(x));
@@ -314,8 +314,7 @@ function checkAllergens(id, f, marked, ok) {
 
 // Domuz eti içeren yemeğin adında yazmalıdır (dünya mutfağı)
 function checkPork(id, f, name) {
-  const hit = ingredients(f).find((x) => PORK.test(x) && !/without|beef sausage|turkey/i.test(x));
-  if (hit && id.startsWith('dy-') && !/domuz/i.test(name)) problems.push(`${id}: adında domuz geçmiyor ama malzemede var: ${hit}`);
+  if (isPork(f) && id.startsWith('dy-') && !/domuz/i.test(name)) problems.push(`${id}: adında domuz geçmiyor ama kaynakta var`);
 }
 
 // Beslenme biçimi: kaynaktaki malzemelerden. Et suyu ve jelatin et sayılır; şüpheli malzeme daha kısıtlayıcı yöne yazılır.
@@ -327,9 +326,9 @@ const DIET = {
 };
 const MAY_PORK = new Set(['us-corn-dog', 'us-kizarmis-pirinc', 'us-lo-mein', 'us-egg-roll', 'us-ramen', 'us-clam-chowder', 'dy-minestrone', 'dy-lahana-sarmasi', 'dy-pierogi']);
 function dietOf(id, f, o) {
-  const list = [f.description, ...ingredients(f)].filter((x) => !NOT_MEAT.test(x));
+  const list = [f.description, ...ingredients(f)].map(stated);
   const has = (re) => list.find((x) => re.test(x));
-  const pork = list.some(isPork) || MAY_PORK.has(id);
+  const pork = isPork(f) || MAY_PORK.has(id);
   const meat = has(MEAT);
   const sea = has(SEA);
   if (o.veg && (meat || sea)) problems.push(`${id}: vejetaryen işaretli ama malzemede var: ${meat ?? sea}`);

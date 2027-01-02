@@ -1,8 +1,11 @@
-import url from '../data/fndds.json?url';
+import FNDDS_URL from '../data/fndds.json?url';
 import { USDA_WORDS } from '../data/usdaWords';
 import { lang } from './i18n';
 import { normalizeTr, PORK_SAID } from './search';
 import { MICRO_KEYS, type Food, type FoodDiet, type Micros } from './types';
+
+/** Adı içeriğiyle değişir: liste yenilenince başka olur */
+export { FNDDS_URL };
 
 /**
  * USDA'nın yemek listesinin (FNDDS) tamamı: scripts/build-fndds.mjs üretir. Uygulamayla birlikte gelir, istenince açılır;
@@ -24,7 +27,7 @@ export const fnddsIndex = (rows: FnddsRow[]): FnddsIndex => ({ rows, names: rows
 let loading: Promise<FnddsIndex> | null = null;
 
 export function loadFndds(): Promise<FnddsIndex> {
-  loading ??= fetch(url)
+  loading ??= fetch(FNDDS_URL)
     .then((r) => {
       if (!r.ok) throw new Error(`USDA listesi açılamadı (${r.status})`);
       return r.json() as Promise<{ foods: FnddsRow[] }>;

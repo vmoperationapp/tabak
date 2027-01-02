@@ -5,7 +5,7 @@ import './design/index.css';
 import App from './App';
 import { ToastProvider } from './components/Toast';
 import { logError, watchErrors } from './lib/errorLog';
-import { refreshRecipes } from './lib/repo';
+import { refreshRecipes, refreshUsdaFoods } from './lib/repo';
 import { guardTaps } from './lib/tapGuard';
 import { initTheme } from './lib/theme';
 import { db } from './lib/db';
@@ -22,8 +22,8 @@ await Promise.race([
   new Promise((r) => setTimeout(r, 4000)),
 ]);
 
-// Eski sürümde malzemesi düzeltilmiş tarifler ve güncellemeyle değişen katalog bilgisi
-void refreshRecipes().catch(logError);
+// Eski sürümde malzemesi düzeltilmiş tarifler, güncellemeyle değişen katalog ve USDA listesi bilgisi
+void refreshRecipes().then(refreshUsdaFoods).catch(logError);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

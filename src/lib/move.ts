@@ -312,24 +312,25 @@ const MOVED_OUT = 'movedOut';
 
 // Fotoğraf bağlantısı dışarıda: fotoğrafsız taşınan öğün sonra değişmiş görünmesin
 const rowHash = (row: object) => hash(canon({ ...row, photoId: undefined }));
-const isRecipe = (name: Name, row: Row) => name === 'foods' && !!(row as Food).recipe;
-/** Tarifin özeti bununla başlar: hesaplanan alerjeni içermez. 1.9.0 ve öncesinin yazdığı, alerjenli özette bu işaret yoktur. */
-const RECIPE_MARK = '*';
+/** Alerjen ve beslenme bilgisini uygulamanın yenilediği yemekler: tarifler ve USDA listesinden kaydedilenler */
+const isRefreshed = (name: Name, row: Row) => name === 'foods' && (!!(row as Food).recipe || (row as Food).source === 'usda');
+/** Onların özeti bununla başlar: yenilenen bilgiyi içermez. 1.9.0 ve öncesinin yazdığı, alerjenli özette bu işaret yoktur. */
+const REFRESHED_MARK = '*';
 
 function printOf(name: Name, row: Row): string {
   if (name === 'profile') return hash(canon([profileCore(row as Profile), [...(row as Profile).pantry].sort()]));
-  return isRecipe(name, row) ? RECIPE_MARK + rowHash(withoutFit(row as Food)) : rowHash(row);
+  return isRefreshed(name, row) ? REFRESHED_MARK + rowHash(withoutFit(row as Food)) : rowHash(row);
 }
 
 /**
- * Kişi satırı, `before` özeti alındığından beri değiştirmedi mi? 1.9.0 ve öncesinden kalan tarif özeti, uygulama alerjeni malzemeden
- * yenileyince tutmaz; o zaman düzenlenme anı son taşımadan (`at`) eskiyse değişmemiştir. An bilinmiyorsa (dosyayla taşıma) değişmiş
- * sayılır: silinmiş bir tarifin geri gelmesi, yapılan bir düzeltmenin gelmemesinden iyidir.
+ * Kişi satırı, `before` özeti alındığından beri değiştirmedi mi? 1.9.0 ve öncesinden kalan özet, uygulama tarifin ya da USDA yemeğinin
+ * alerjenini yenileyince tutmaz; o zaman düzenlenme anı son taşımadan (`at`) eskiyse değişmemiştir. An bilinmiyorsa (dosyayla taşıma) değişmiş
+ * sayılır: silinmiş bir yemeğin geri gelmesi, yapılan bir düzeltmenin gelmemesinden iyidir.
  */
 function unchanged(name: Name, row: Row, before: string | undefined, at: number | undefined): boolean {
   if (before === undefined) return false;
   if (before === printOf(name, row)) return true;
-  return isRecipe(name, row) && !before.startsWith(RECIPE_MARK) && (before === rowHash(row) || (at !== undefined && stamp(row) <= at));
+  return isRefreshed(name, row) && !before.startsWith(REFRESHED_MARK) && (before === rowHash(row) || (at !== undefined && stamp(row) <= at));
 }
 
 function printsOf(b: Backup, photos: string[] = []): Prints {

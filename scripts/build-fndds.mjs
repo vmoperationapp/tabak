@@ -3,11 +3,13 @@
 // Veri kamu malıdır (CC0). Kaynak: https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_json_2024-10-31.zip
 // Kullanım: node scripts/build-fndds.mjs <surveyDownload.json>
 import { readFile, writeFile } from 'node:fs/promises';
-import { ingredientsOf, isPork, MEAT, NOT_MEAT, SEA } from './usda-diet.mjs';
+import { ingredientsOf, MEAT, porkOf, SEA, stated } from './usda-diet.mjs';
 
 const survey = JSON.parse(await readFile(process.argv[2], 'utf8')).SurveyFoods;
 const own = new Set(JSON.parse(await readFile('src/data/usda.json', 'utf8')).foods.map((f) => f.fdcId));
-const ingredients = ingredientsOf(new Map(survey.map((f) => [String(f.foodCode), f])));
+const byCode = new Map(survey.map((f) => [String(f.foodCode), f]));
+const ingredients = ingredientsOf(byCode);
+const isPork = porkOf(byCode);
 // Sıra src/lib/types.ts MICRO_KEYS ile aynıdır: [USDA besin numarası, ondalık]
 const MICROS = [['291', 1], ['606', 1], ['307', 0], ['306', 0], ['301', 0], ['303', 2], ['304', 0], ['309', 2], ['320', 0], ['401', 1], ['328', 1], ['323', 2], ['418', 2], ['435', 0]];
 const LABELS = [
@@ -37,10 +39,10 @@ for (const f of survey) {
       const tr = LABELS.find(([re]) => re.test(en))?.[1];
       return tr ? [en, p.gramWeight, tr] : [en, p.gramWeight];
     });
-  const list = [f.description, ...ingredients(f)].filter((x) => !NOT_MEAT.test(x));
+  const list = [f.description, ...ingredients(f)].map(stated);
   // Yalnız kaynakta görünen et ve balık yazılır; görünmemesi "yok" demek değildir, o yemekler bilinmiyor kalır
   const diet = list.some((x) => MEAT.test(x)) ? 1 : list.some((x) => SEA.test(x)) ? 2 : 0;
-  foods.push([f.fdcId, f.description, r(kcal, 0), r(protein, 1), r(Math.max(0, carb - fiber), 1), r(fat, 1), MICROS.map(([no, d]) => r(at(no), d)), portions, diet + (list.some(isPork) ? 4 : 0)]);
+  foods.push([f.fdcId, f.description, r(kcal, 0), r(protein, 1), r(Math.max(0, carb - fiber), 1), r(fat, 1), MICROS.map(([no, d]) => r(at(no), d)), portions, diet + (isPork(f) ? 4 : 0)]);
 }
 await writeFile('src/data/fndds.json', JSON.stringify({ release: '2024-10-31', foods }));
 console.log(`${foods.length} yemek yazıldı, ${skipped} atlandı`);
