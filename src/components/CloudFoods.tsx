@@ -34,9 +34,9 @@ export function CloudFoods({
   foods: Map<string, Food>;
   /** Öğünde olan yemek kimlikleri */
   selected: Set<string>;
-  /** Telefondaki model açık mı; açıksa hata gösterilmez, ona geçilir */
+  /** Telefondaki model açık mı; açıksa ona geçilir, nedeni ekranda yazar */
   fallback: boolean;
-  onFallback: () => void;
+  onFallback: (reason: CloudFailure) => void;
   onToggle: (found: FoundFood) => void;
   onAddAll: (list: FoundFood[]) => void;
 }) {
@@ -58,7 +58,7 @@ export function CloudFoods({
       (e) => {
         const reason = e instanceof CloudError ? e.reason : 'failed';
         if (reason === 'failed') void logError(e);
-        if (alive && now.current.fallback) now.current.onFallback();
+        if (alive && now.current.fallback) now.current.onFallback(reason);
         else set({ kind: 'error', reason });
       },
     );

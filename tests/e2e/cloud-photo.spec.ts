@@ -112,7 +112,70 @@ test('hak bitince söylenir, telefondaki model açıksa ona geçilir', async ({ 
   await pick(page);
   // Modelin dosyaları bu testte inmedi; onun ekranı açıldıysa geçiş olmuştur
   await expect(page.getByText('Yapay zekânın dosyaları eksik.')).toBeVisible();
+  // Kişi sonucun hangi yapay zekâdan geldiğini bilir
+  await expect(page.getByText('Bugünkü inceleme hakkı doldu, telefondaki yapay zekâ baktı.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Yeniden dene' })).toHaveCount(0);
   expect(sent).toHaveLength(2);
+});
+
+const both = { settings: [...cloudOn.settings, { key: 'visionEnabled', value: true }] };
+const phoneOnly = { settings: [{ key: 'onboarded', value: true }, { key: 'visionEnabled', value: true }] };
+
+test('telefondaki model açıkken ilk fotoğrafta internette inceleme sorulur; izin verilince hep o bakar', async ({ page }) => {
+  const sent = await endpoint(page);
+  await start(page, '/ekle', phoneOnly);
+  await pick(page);
+  const ask = page.getByRole('dialog', { name: 'Fotoğraf internette incelensin mi?' });
+  await expect(ask).toBeVisible();
+  // Yanıt beklenirken daha az isabetli olan kendiliğinden bakmaz, fotoğraf da gitmez
+  await page.waitForTimeout(400);
+  await expect(page.getByText('Yapay zekânın dosyaları eksik.')).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+  await ask.getByRole('button', { name: 'İzin ver' }).click();
+  await expect(list(page).getByRole('button')).toHaveCount(3);
+  await page.locator('.savebar').getByRole('button', { name: 'Yalnız fotoğrafı kaydet' }).click();
+  await expect(page.locator('.savebar')).toBeHidden();
+  await page.goto('./#/ekle');
+  await pick(page);
+  await expect(list(page).getByRole('button')).toHaveCount(3);
+  await expect(ask).toHaveCount(0);
+  expect(sent).toHaveLength(2);
+});
+
+test('sorulunca istemeyene yeniden sorulmaz, düğmesi fotoğrafın yanında kalır', async ({ page }) => {
+  const sent = await endpoint(page);
+  await start(page, '/ekle', phoneOnly);
+  await pick(page);
+  const ask = page.getByRole('dialog', { name: 'Fotoğraf internette incelensin mi?' });
+  await ask.getByRole('button', { name: 'Şimdi değil' }).click();
+  await expect(page.getByText('Yapay zekânın dosyaları eksik.')).toBeVisible();
+  await expect(ask).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+  await page.getByRole('button', { name: 'İnternette incele' }).click();
+  expect(sent).toHaveLength(0);
+  await ask.getByRole('button', { name: 'İzin ver' }).click();
+  await expect(list(page).getByRole('button')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'İnternette incele' })).toHaveCount(0);
+  expect(sent).toHaveLength(1);
+});
+
+test('internette incelenemezse nedeni yazar ve yeniden denenir; kayıtlı fotoğrafa telefondaki model kendiliğinden bakmaz', async ({ page }) => {
+  await endpoint(page, { status: 502, json: { error: 'model' } });
+  await start(page, '/ekle', both);
+  await pick(page);
+  await expect(page.getByText('İnternette incelenemedi, telefondaki yapay zekâ baktı.')).toBeVisible();
+  await page.unroute('**/api/foto*');
+  const sent = await endpoint(page);
+  await page.getByRole('button', { name: 'Yeniden dene' }).click();
+  await expect(list(page).getByRole('button')).toHaveCount(3);
+
+  await page.locator('.savebar').getByRole('button', { name: 'Yalnız fotoğrafı kaydet' }).click();
+  await page.locator('main a[href^="#/ogun/"]').first().click();
+  await expect(page.getByRole('button', { name: 'Yemekleri bul' })).toBeVisible();
+  await expect(page.getByText('Yapay zekânın dosyaları eksik.')).toHaveCount(0);
+  expect(sent).toHaveLength(1);
+  await page.getByRole('button', { name: 'Yemekleri bul' }).click();
+  await expect(list(page).getByRole('button')).toHaveCount(3);
 });
 
 test('hata olunca yeniden denenir; yemek yoksa uydurulmaz', async ({ page }) => {

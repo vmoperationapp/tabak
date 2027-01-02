@@ -16,6 +16,9 @@ appId: com.ziftbase.yemilo
     text: ".*(Kahvaltı|Öğle|Akşam|Ara öğün|öğün|breakfast|lunch|dinner|snack).*(ekle)?.*"
     index: 0
 - takeScreenshot: 03-ogun
+# Tarih ve saat kutuları yan yana ve ekranın içinde (iPhone'un kendi kutu çizimi yalnız burada görülür)
+- tapOn: "Değiştir|Change"
+- takeScreenshot: 03b-tarih-saat
 # Kapatıp açınca kayıtlar duruyor: ilk ekran yeniden gelmemeli
 - stopApp
 - launchApp

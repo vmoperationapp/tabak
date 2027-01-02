@@ -154,6 +154,9 @@ export const EN: Record<string, string> = {
   'öğüne eklediğiniz fotoğraf Cloudflare’e gider, yemekler bulununca silinir; yapay zekâ eğitiminde kullanılmaz. Adınız ve kayıtlarınız gitmez. Ayarlar’dan kapatabilirsiniz.':
     'a photo you add to a meal is sent to Cloudflare and deleted once the foods are found; it is not used to train AI. Your name and entries are not sent. You can turn this off in Settings.',
   'Hemen aç': 'Turn on now',
+  'İnternette incele': 'Analyse online',
+  'Bugünkü inceleme hakkı doldu, telefondaki yapay zekâ baktı.': 'Today’s online analyses are used up, so the AI on your phone looked at it.',
+  'İnternette incelenemedi, telefondaki yapay zekâ baktı.': 'Online analysis failed, so the AI on your phone looked at it.',
   'İzin ver': 'Allow',
   'Fotoğraf internette incelensin mi?': 'Analyse photos online?',
   'Öğün fotoğrafınız Cloudflare’e gönderilir, saklanmaz. Adınız ve kayıtlarınız gitmez.': 'Your meal photo is sent to Cloudflare and not kept. Your name and entries are not sent.',

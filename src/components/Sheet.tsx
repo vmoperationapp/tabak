@@ -80,6 +80,7 @@ export function ConfirmSheet({
   title,
   children,
   confirmLabel,
+  cancelLabel = t('Vazgeç'),
   danger,
   onConfirm,
   onClose,
@@ -88,6 +89,7 @@ export function ConfirmSheet({
   title: string;
   children: ReactNode;
   confirmLabel: string;
+  cancelLabel?: string;
   danger?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -99,7 +101,7 @@ export function ConfirmSheet({
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>{t('Vazgeç')}</button>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>{cancelLabel}</button>
           <button type="button" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm}>
             {confirmLabel}
           </button>

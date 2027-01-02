@@ -53,8 +53,16 @@ Kodu yazmayan bir ajan baktı: izinsiz fotoğraf gönderen yol bulmadı; ayar ye
 metninde yoktu, yalnız fotoğraflı eski öğünde izin sonuçsuz kalıyordu, `ai-` yiyeceği favoriye boş ekleniyordu, gece yarısını geçen ret yeni günü kapatıyordu, iki düğmede klavye odağı
 kayboluyordu, aynı yemekten iki tane tek sayılıyordu ve listede olmayan içkiler düşüyordu, boyu söylenmeyen istek bütünüyle belleğe alınıyordu.
 
-## Yayından önce ve sonra
+## Canlı sonuç (2 Ocak 2027, 1.11.0)
 
-1. Kullanıcının açık onayı (fotoğraf ilk kez cihazdan çıkabilecek).
-2. Yayın anahtarının (`YEMILO_CF_TOKEN`) yapay zekâ bağlantılı bir Worker'ı yayınlayabildiği **denenmedi**; yayınlayamazsa adım hata verir, eski sürüm yerinde kalır.
-3. Yayından sonra bir fotoğraf canlıda denenir; işlemci süresi (ücretsiz planda istek başına 10 ms) canlıda ölçülür.
+- Yayın anahtarı yapay zekâ bağlantılı Worker'ı kabul etti; iki adres de güncellendi, `ziftbase.com` ana sayfası açık.
+- Temiz bir telefon tarayıcısıyla üç halka açık sofra fotoğrafı (ölçüm setinden; yeni bir doğruluk ölçümü değil). İzinden önce istek 0; yanıt 2,8–5,9 sn; üçü de öğün olarak kaydedildi:
+
+| Fotoğraf | Adres, tarayıcı | Yanıt |
+|---|---|---|
+| Kahvaltı tabağı | ziftbase.com, Chromium | 5 yiyeceğin 5'i doğru |
+| Uçak tepsisi | Eski adres, WebKit | Mantı, tatlı, çay doğru; bakliyat salatasına "zeytinyağlı bezelye" dedi |
+| Lokanta sofrası | ziftbase.com, WebKit | Salata ve şarap doğru; lahmacuna "omlet", içli köfteye "kızarmış top" dedi, ezmeyi görmedi |
+
+- iPhone 14 Pro'ya 1.11.0 üstüne kuruldu ve açıldı (Mac'teki Xcode ile, kablosuz). Fotoğraf inceleme telefonun uygulamasında denenmedi.
+- Canlıda işlemci süresi ölçülmedi; üç istek de sınır hatası vermeden yanıtlandı (bu bilgisayarda ortalama 1,6–2,2 ms, sınır 10 ms).

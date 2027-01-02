@@ -499,6 +499,12 @@
 .ai-act > .error-text {
   flex: 1 0 100%;
 }
+/* İnternette incelenemeyince: neden ve yeniden deneme */
+.fell-back {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
 /* İlerleme: çubuk üstte, sayı ve durdurma altında tek satır */
 .ai-load {
   flex: 1;

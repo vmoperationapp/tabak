@@ -27,7 +27,7 @@ import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { keepFocus } from '../lib/focus';
 import { useSave } from '../hooks/useSave';
 import { useToast } from '../components/Toast';
-import { AiCard, useAiOffer } from '../components/AiCard';
+import { AiCard, CloudAsk, CloudOpen, useAiOffer } from '../components/AiCard';
 import { FitNote, MealFitNote } from '../components/FitNote';
 import { PortionSheet } from '../components/PortionSheet';
 import { PieceSheet } from '../components/PieceSheet';
@@ -42,7 +42,7 @@ import { Pic, VisionSuggestions } from '../components/VisionSuggestions';
 import { Dish, DishStack, LargePhoto, PhotoCut } from '../components/Dish';
 import { MealMark } from '../components/Plate';
 import { SwapSheet } from '../components/SwapSheet';
-import { CLOUD_SETTING, type FoundFood } from '../lib/cloudPhoto';
+import { CLOUD_SETTING, type CloudFailure, type FoundFood } from '../lib/cloudPhoto';
 import { openChoices, type Part } from '../lib/visionParts';
 import {
   IconBarcode,
@@ -93,11 +93,15 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [photo, setPhoto] = useState<PhotoState>(null);
   const offer = useAiOffer();
   /** İnternette incelenemeyen fotoğraf: telefondaki model bakar */
-  const [localOnly, setLocalOnly] = useState<Blob>();
+  const [localOnly, setLocalOnly] = useState<{ blob: Blob; reason: CloudFailure }>();
   /** Kayıtlı öğünün fotoğrafı: öğünü açmak onu göndermez, kişi ister */
   const [askedFor, setAskedFor] = useState<Blob>();
-  const online = !!cloudOn && !!photo && (photo.kind === 'new' || askedFor === photo.blob) && localOnly !== photo.blob;
-  const local = !!visionEnabled && !online;
+  const failed = cloudOn && photo && localOnly?.blob === photo.blob ? localOnly.reason : undefined;
+  const online = !!cloudOn && !!photo && (photo.kind === 'new' || askedFor === photo.blob) && !failed;
+  // Telefondaki model daha az isabetli: internette inceleme sorulurken ya da kişi onu henüz istemeden kendiliğinden bakmaz
+  const askFirst = !!offer?.better && photo?.kind === 'new';
+  const onRequest = !!cloudOn && !failed && photo?.kind === 'existing' && original?.items.length === 0;
+  const local = !!offer && !!visionEnabled && !online && !askFirst && !onRequest;
   const [note, setNote] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -640,7 +644,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       foods={foods.byId}
       selected={new Set(items.map((i) => i.foodId))}
       fallback={!!visionEnabled}
-      onFallback={() => setLocalOnly(photo.blob)}
+      onFallback={(reason) => setLocalOnly({ blob: photo.blob, reason })}
       onToggle={toggleFound}
       onAddAll={addFound}
     />
@@ -804,7 +808,16 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
       {whenSection}
       {photoBusy && <p className="muted" role="status">{t('Fotoğraf hazırlanıyor…')}</p>}
+      {/* Sonucun telefondaki modelden geldiği, daha isabetlisinin nasıl alınacağı listeden önce görünür */}
+      {photo && local && items.length === 0 && !cloudOn && <CloudOpen className="btn-secondary btn-block" label={t('İnternette incele')} onOpen={() => setAskedFor(photo.blob)} />}
+      {photo && local && failed && (
+        <div className="fell-back" role="status">
+          <p>{failed === 'quota' ? t('Bugünkü inceleme hakkı doldu, telefondaki yapay zekâ baktı.') : t('İnternette incelenemedi, telefondaki yapay zekâ baktı.')}</p>
+          {failed !== 'quota' && <button type="button" className="btn btn-secondary btn-block" onClick={(e) => { keepFocus(e.currentTarget); setAskedFor(photo.blob); setLocalOnly(undefined); }}>{t('Yeniden dene')}</button>}
+        </div>
+      )}
       {vision}
+      <CloudAsk open={askFirst} />
       {/* İnince ayar açılır, `vision` aynı fotoğrafı hemen inceler */}
       {photo && items.length === 0 && <AiCard place="photo" offer={offer} onOnline={() => setAskedFor(photo.blob)} />}
       {photo && items.length === 0 && cloudOn && !online && !local && (

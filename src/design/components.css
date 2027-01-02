@@ -634,6 +634,15 @@ textarea {
   width: 100%;
   transition: border-color 0.15s ease;
 }
+/* iPhone bu iki kutuyu kendi düğmesi gibi çizerken `box-sizing`i yok sayar: kutu iç boşluğu kadar taşar, yan yana iki kutu üst üste biner */
+input[type='date'],
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
 textarea {
   min-height: 96px;
   resize: vertical;

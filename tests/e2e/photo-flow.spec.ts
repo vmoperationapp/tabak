@@ -218,6 +218,7 @@ test('eski sürümden gelen kişiye yalnız eksik olan küçük dosya sorulur', 
       open.onsuccess = () => {
         const tx = open.result.transaction('settings', 'readwrite');
         tx.objectStore('settings').put({ key: 'visionEnabled', value: true });
+        tx.objectStore('settings').put({ key: 'cloudCardClosed', value: true }); // internette inceleme soruldu, istenmedi
         tx.oncomplete = () => (open.result.close(), resolve());
       };
     });

@@ -276,7 +276,7 @@ test.describe('taşıma ve fotoğraf', () => {
       if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 9, guesses: ['kuru-fasulye', 'pirinc-pilavi', 'nohut', 'cacik'].map((id) => ({ id, score: 0.09 })) });
     };`;
     await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: worker }));
-    await start(page, '/', { settings: [{ key: 'onboarded', value: true }, { key: 'visionEnabled', value: true }] });
+    await start(page, '/', { settings: [{ key: 'onboarded', value: true }, { key: 'visionEnabled', value: true }, { key: 'cloudCardClosed', value: true }] });
     await page.evaluate(async () => {
       const c = await caches.open('tabak-gorsel-siglip2');
       for (const f of ['model.json', 'tabak-ayir-2.onnx']) await c.put(`/sahte/${f}`, new Response('{}'));

@@ -98,8 +98,26 @@ export function AiDownload({ className = 'btn-secondary' }: { className?: string
   );
 }
 
+/** İzin penceresi: fotoğrafın nereye gittiği izin verilmeden önce yazar */
+function CloudSheet(props: { open: boolean; cancelLabel?: string; onClose: () => void; onConfirm: () => void }) {
+  return (
+    <ConfirmSheet {...props} title={t('Fotoğraf internette incelensin mi?')} confirmLabel={t('İzin ver')}>
+      <p>{t('Öğün fotoğrafınız Cloudflare’e gönderilir, saklanmaz. Adınız ve kayıtlarınız gitmez.')}</p>
+    </ConfirmSheet>
+  );
+}
+
+/**
+ * Telefondaki model açıkken eklenen ilk fotoğrafta bir kez sorulur: çok daha isabetli olanı kişi bilmeden ötekinin sonucuna bakmasın.
+ * Yanıt ne olursa olsun yeniden sorulmaz; izin verilmezse telefondaki model bakar.
+ */
+export function CloudAsk({ open }: { open: boolean }) {
+  const save = useSave();
+  return <CloudSheet open={open} cancelLabel={t('Şimdi değil')} onClose={() => void save(() => setSetting('cloudCardClosed', true))} onConfirm={() => void save(() => setSetting(CLOUD_SETTING, true))} />;
+}
+
 /** Fotoğrafı internette incelemeyi açan düğme. Fotoğrafın nereye gittiği açılmadan önce yazar; izin bu cihaz içindir. */
-export function CloudOpen({ className = 'btn-primary', onOpen }: { className?: string; /** İnceleme hemen başlıyorsa; o zaman ayrıca bildirilmez */ onOpen?: () => void }) {
+export function CloudOpen({ className = 'btn-primary', label = t('Hemen aç'), onOpen }: { className?: string; label?: string; /** İnceleme hemen başlıyorsa; o zaman ayrıca bildirilmez */ onOpen?: () => void }) {
   const toast = useToast();
   const save = useSave();
   const [asking, setAsking] = useState(false);
@@ -113,10 +131,8 @@ export function CloudOpen({ className = 'btn-primary', onOpen }: { className?: s
   }
   return (
     <>
-      <button ref={opener} type="button" className={`btn ${className}`} onClick={() => setAsking(true)}>{t('Hemen aç')}</button>
-      <ConfirmSheet open={asking} title={t('Fotoğraf internette incelensin mi?')} confirmLabel={t('İzin ver')} onClose={() => setAsking(false)} onConfirm={() => void open()}>
-        <p>{t('Öğün fotoğrafınız Cloudflare’e gönderilir, saklanmaz. Adınız ve kayıtlarınız gitmez.')}</p>
-      </ConfirmSheet>
+      <button ref={opener} type="button" className={`btn ${className}`} onClick={() => setAsking(true)}>{label}</button>
+      <CloudSheet open={asking} onClose={() => setAsking(false)} onConfirm={() => void open()} />
     </>
   );
 }

@@ -505,7 +505,7 @@ test.describe('fotoğraf ve model', () => {
       if (e.data.type === 'classify') postMessage({ type: 'result', id: e.data.id, ms: 9, guesses: ['kuru-fasulye', 'pirinc-pilavi', 'nohut', 'cacik'].map((id) => ({ id, score: 0.09 })) });
     };`;
     await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: worker }));
-    await start(page, '/', { settings: [{ key: 'onboarded', value: true }, { key: 'visionEnabled', value: true }] });
+    await start(page, '/', { settings: [{ key: 'onboarded', value: true }, { key: 'visionEnabled', value: true }, { key: 'cloudCardClosed', value: true }] });
     await cached(page);
     await page.getByLabel('Fotoğrafla öğün ekle').setInputFiles('public/yemek/kuru-fasulye.webp');
     const pick = page.getByRole('button', { name: 'Fotoğrafa dokunarak seç' });
