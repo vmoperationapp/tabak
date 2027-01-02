@@ -9,7 +9,7 @@ export interface FoodFit {
   conflicts: AllergenId[];
   /** Beslenme biçimine uymuyorsa nedeni, kullanıcıya gösterilecek cümleyle */
   diet?: string;
-  /** Yemek uyuyor gibi ama alerjen ya da domuz eti bilgisi eksik */
+  /** Alerjen ya da domuz eti bilgisi eksik; öteki uyarının yanında da yazılır, onun yerine geçmez */
   unknown?: string;
 }
 
@@ -26,7 +26,7 @@ const ALLOWED: Record<DietChoice, FoodDiet[]> = {
 
 function dietProblem(food: Food, choice: DietChoice): string | undefined {
   const d = foodDiet(food);
-  if (!d) return choice === 'balik' ? t('Et içerip içermediği yazılmamış') : t('Vejetaryen olduğu işaretlenmemiş');
+  if (!d) return choice === 'balik' ? t('Et içerip içermediği yazılmamış') : choice === 'vegan' ? t('Vegan olduğu işaretlenmemiş') : t('Vejetaryen olduğu işaretlenmemiş');
   if (ALLOWED[choice].includes(d)) return undefined;
   if (d === 'et') return t('Et veya et suyu içerir ya da içerebilir');
   if (d === 'deniz') return t('Balık veya deniz ürünü içerir');
@@ -38,14 +38,10 @@ export function foodFit(food: Food, profile: Prefs | null | undefined): FoodFit 
   const conflicts = (food.allergens ?? []).filter((a) => profile.allergens.includes(a));
   const choice = dietOf(profile);
   const diet = (choice && dietProblem(food, choice)) ?? (profile.noPork && food.pork ? t('Domuz eti içerir ya da içerebilir') : undefined);
-  const unknown =
-    conflicts.length || diet
-      ? undefined
-      : profile.allergens.length > 0 && !allergensKnown(food)
-        ? t('Alerjen bilgisi yok')
-        : profile.noPork && food.pork === undefined && (!foodDiet(food) || foodDiet(food) === 'et')
-          ? t('Domuz eti içerip içermediği yazılmamış')
-          : undefined;
+  const unknown = [
+    profile.allergens.length > conflicts.length && !allergensKnown(food) && (conflicts.length ? t('Öteki alerjenler bilinmiyor') : t('Alerjen bilgisi yok')),
+    !diet && profile.noPork && food.pork === undefined && (!foodDiet(food) || foodDiet(food) === 'et') && t('Domuz eti içerip içermediği yazılmamış'),
+  ].filter(Boolean).join('. ');
   return { conflicts, ...(diet ? { diet } : {}), ...(unknown ? { unknown } : {}) };
 }
 

@@ -50,6 +50,8 @@ export interface SuggestionInput extends Prefs {
   eaten?: MealType[];
   pantry: string[];
   foods: Map<string, Food>;
+  /** Yeme bozukluğu öyküsü: kalan enerji az diye öğün küçültülmez, tipik porsiyon önerilir */
+  neverLight?: boolean;
 }
 
 export interface Suggestion {
@@ -134,8 +136,9 @@ export function buildTemplateItems(templateId: string, scale: number, foods: Map
 
 export function suggestMeals(input: SuggestionInput, count = 3): SuggestionResult {
   const mealTypeNow = input.mealType ?? mealTypeForTime(input.now);
-  const hasTarget = !!input.targets && input.targets.kcal > 0;
-  const remaining = hasTarget ? input.targets!.kcal - input.consumed.kcal : undefined;
+  const left = input.targets && input.targets.kcal > 0 ? input.targets.kcal - input.consumed.kcal : undefined;
+  const hasTarget = left !== undefined && !(input.neverLight && left * SHARE[mealTypeNow] < BUDGET_LIMITS[mealTypeNow][0]);
+  const remaining = hasTarget ? left : undefined;
   const light = remaining !== undefined && remaining < LOW_REMAINING_KCAL;
   const mode: SuggestionResult['mode'] = !hasTarget ? 'no-target' : light ? 'light' : 'fit';
   // Hedef dolduysa da saati gelen ve yenmemiş ana öğün atıştırmalıkla geçiştirilmez; o öğünün hafif seçenekleri gelir

@@ -8,6 +8,7 @@ import { fmt2, fmtKcal, fmtKg, getUnits, heightFields, heightFromFields, kgFromU
 import { navigate } from '../lib/router';
 import { requestPersistence } from '../lib/storage';
 import type { Activity, Goal, Pace, Profile, Sex } from '../lib/types';
+import { KG_RANGE, okKg } from '../lib/weight';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { useSave } from '../hooks/useSave';
 import { NumberField, UnitPicker } from '../components/Fields';
@@ -83,7 +84,7 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
   }
 
   const ageN = parseDecimal(age);
-  const basicsValid = Number.isInteger(ageN) && ageN >= 1 && ageN <= 120 && heightN >= 100 && heightN <= 250 && weightN >= 25 && weightN <= 350;
+  const basicsValid = Number.isInteger(ageN) && ageN >= 1 && ageN <= 120 && heightN >= 100 && heightN <= 250 && okKg(weightN);
   const eligibility = { pregnantOrBreastfeeding: preg, eatingDisorderHistory: ed, medicalDiet: med };
   const blocked = blockReasons({ age: Number.isFinite(ageN) ? ageN : 99, eligibility });
 
@@ -134,7 +135,7 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
     const lastStep = !first || step === STEPS;
     if (!Number.isInteger(ageN) || ageN < 1 || ageN > 120) err.age = t('Yaşınızı tam sayı olarak girin (ör. 34).');
     if (!(heightN >= 100 && heightN <= 250)) err.height = t('Boyunuzu girin ({0}).', us ? '3 ft 4 in – 8 ft 2 in' : '100–250 cm');
-    if (!(weightN >= 25 && weightN <= 350)) err.weight = t('Kilonuzu girin ({0}).', us ? '56–771 lb' : '25–350 kg');
+    if (!okKg(weightN)) err.weight = t('Kilonuzu girin ({0}).', KG_RANGE[units]);
     if (lastStep && mode === 'manual') {
       const k = parseDecimal(mKcal);
       if (!(k >= 500 && k <= 6000)) err.manualKcal = t('Uzmanınızın verdiği enerji hedefini girin (500–6.000 kcal).');

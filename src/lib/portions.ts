@@ -136,14 +136,22 @@ export const mealNutrients = (meal: Pick<Meal, 'items'>): Nutrients => sumNutrie
 
 export const dayNutrients = (meals: Pick<Meal, 'items'>[]): Nutrients => sumNutrients(meals.map(mealNutrients));
 
+/** Bazı ölçülerin adı gram taşır ("paket (57 g)"). Gram hep yanına ayrıca yazıldığı için addan çıkarılır. */
+export const measureName = (label: string): string => label.replace(/ \([\d.,]+ g\)$/, '');
+
+/** "1 porsiyon (6 adet)" gibi ölçülerde ikinci parantez açılmaz */
+const withGrams = (text: string, grams: string): string => (text.endsWith(')') ? `${text.slice(0, -1)}, ${grams} g)` : `${text} (${grams} g)`);
+
+/** Listede bir ölçü: "1 kase (250 g)" */
+export const oneMeasure = (m: { label: string; grams: number }): string => withGrams(`1 ${measureName(m.label)}`, fmt0(m.grams));
+
 /** "1,5 kase (375 g)" veya "120 g" gibi okunur porsiyon metni */
 export function describePortion(item: Pick<MealItem, 'measureLabel' | 'measureGrams' | 'quantity' | 'grams'>): string {
   if (item.measureLabel === 'gram') return `${fmt1(item.grams)} g`;
   // İngilizcede çoğul eki gerekmesin diye "2 × slice"
-  const label = lang === 'en' ? `× ${MEASURES_EN[item.measureLabel] ?? item.measureLabel}` : item.measureLabel;
+  const label = measureName(lang === 'en' ? `× ${MEASURES_EN[item.measureLabel] ?? item.measureLabel}` : item.measureLabel);
   const quantity = lang !== 'en' && item.quantity === 0.5 ? 'yarım' : fmt2(item.quantity);
-  // "1 porsiyon (6 adet)" gibi ölçülerde ikinci parantez açılmaz
-  return label.endsWith(')') ? `${quantity} ${label.slice(0, -1)}, ${fmt1(item.grams)} g)` : `${quantity} ${label} (${fmt1(item.grams)} g)`;
+  return withGrams(`${quantity} ${label}`, fmt1(item.grams));
 }
 
 /** Gramla ayarlanan ölçüler; ötekiler (adet, dilim, kaşık, bardak) yarım yarım sayılır */

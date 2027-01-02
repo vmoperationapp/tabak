@@ -8,7 +8,7 @@ import { fits, foodFit, hasPrefs } from '../lib/foodFit';
 import { daysBetween, isValidDateKey, isValidTimeKey, timeKey } from '../lib/dates';
 import { fmt0, fmtDateLong, fmtG, fmtKcal } from '../lib/format';
 import { photoWindow } from '../lib/photoWindow';
-import { asGuess, describePortion, foodFromItem, guessBase, itemNutrients, kcalRange, makeItem, MAX_MEAL_ITEMS, mealNutrients, nudge, renamedFood, replaceFood, resizeGuess } from '../lib/portions';
+import { asGuess, describePortion, foodFromItem, guessBase, itemNutrients, kcalRange, makeItem, MAX_MEAL_ITEMS, mealNutrients, nudge, oneMeasure, renamedFood, replaceFood, resizeGuess } from '../lib/portions';
 import { searchFoods } from '../lib/search';
 import { buildTemplateItems, DEFAULT_TIME, MEAL_TYPE_LABELS, MEAL_TYPE_ORDER, mealTypeForTime } from '../lib/suggestions';
 import { newId } from '../lib/ids';
@@ -856,8 +856,10 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
               <h2 id="past-h">{t('Önceki öğünler')}</h2>
               <ul className="past-row">
                 {pastMeals.map((m) => {
-                  // Profil sonradan değişmiş olabilir: içindeki ilk uymayan yemek yazılır
-                  const unfit = m.items.map((i) => foods.byId.get(i.foodId)).find((f) => f && !fits(foodFit(f, profile)));
+                  // Profil sonradan değişmiş olabilir: içindeki ilk uymayan ve bilgisi eksik ilk yemek yazılır
+                  const inside = m.items.flatMap((i) => foods.byId.get(i.foodId) ?? []);
+                  const unfit = inside.find((f) => !fits(foodFit(f, profile)));
+                  const unsure = inside.find((f) => f !== unfit && foodFit(f, profile).unknown);
                   return (
                   <li key={m.id}>
                     <button type="button" onClick={() => addPastMeal(m)}>
@@ -865,6 +867,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
                       <span className="title">{m.items.map((i) => itemName(i).replace(/ \(.*\)$/, '')).join(', ')}</span>
                       <span className="sub num">{MEAL_TYPE_LABELS[m.type]}, {fmtKcal(mealNutrients(m).kcal)}</span>
                       {unfit && <FitNote food={unfit} profile={profile} />}
+                      {unsure && <FitNote food={unsure} profile={profile} />}
                     </button>
                   </li>
                   );
@@ -1061,7 +1064,7 @@ function FoodRow({ food, profile, onPick }: { food: Food; profile: Profile | nul
         </span>
         <span className="sub">
           {food.brand ? `${food.brand}, ` : ''}
-          {m ? `1 ${m.label} (${fmt0(m.grams)} g)` : '100 g'}
+          {m ? oneMeasure(m) : '100 g'}
           {food.source === 'usda' ? ', USDA' : food.source === 'off' ? ', Open Food Facts' : ''}
         </span>
         <FitNote food={food} profile={profile} />

@@ -1,5 +1,6 @@
 import { isValidDateKey } from './dates';
 import type { Units } from './format';
+import { okKg } from './weight';
 
 /**
  * Başka uygulamadan kilo geçmişi alma. Tarayıcı uygulaması Apple Health'e doğrudan bağlanamaz; kullanıcı
@@ -12,7 +13,6 @@ export interface ImportedWeight {
 }
 
 const UNIT_KG: Record<string, number> = { kg: 1, lb: 0.45359237, st: 6.35029318, g: 0.001 };
-const okKg = (kg: number) => Number.isFinite(kg) && kg >= 20 && kg <= 400;
 const attr = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
 
 /** Aynı güne birden çok ölçüm varsa günün son ölçümü kalır. Libre gösterilecekse iki basamak saklanır, yoksa 0,1 libre kayar. */

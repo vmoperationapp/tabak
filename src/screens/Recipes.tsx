@@ -80,7 +80,7 @@ function RecipeList({ today, foods }: { today: string; foods: Map<string, Food> 
         }),
         pantry: profile?.pantry ?? [],
         seed: today,
-        remaining: targets?.targets && meals ? targets.targets.kcal - dayNutrients(meals).kcal : undefined,
+        remaining: targets?.targets && meals && !targets.blocked.includes('eatingDisorder') ? targets.targets.kcal - dayNutrients(meals).kcal : undefined,
       }),
     [foods, profile, targets, meals, today],
   );
@@ -235,9 +235,10 @@ function RecipeDetail({ food, library, foods, today }: { food: Food; library?: R
         <p className="note warn" style={{ marginTop: 12 }}>
           <IconInfo />
           <span>
-            {fit.conflicts.length > 0
-              ? t('Kaçındığınız alerjeni içerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', '))
-              : (fit.diet ?? t('{0}; malzemeleri kontrol edin.', fit.unknown!))}
+            {[
+              fit.conflicts.length > 0 ? t('Kaçındığınız alerjeni içerir: {0}', fit.conflicts.map((a) => ALLERGEN_LABELS[a]).join(', ')) : fit.diet,
+              fit.unknown && t('{0}; malzemeleri kontrol edin.', fit.unknown),
+            ].filter(Boolean).join('. ')}
           </span>
         </p>
       )}

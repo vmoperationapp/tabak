@@ -1,5 +1,10 @@
 import { addDays, daysBetween } from './dates';
+import type { Units } from './format';
 import type { WeightEntry } from './types';
+
+/** Kilo girilen ve alınan her yerde aynı sınır: kilo kaydı profildeki kiloyu da değiştirir */
+export const okKg = (kg: number): boolean => kg >= 20 && kg <= 400;
+export const KG_RANGE: Record<Units, string> = { metric: '20–400 kg', us: '45–880 lb' };
 
 export const AVG_WINDOW_DAYS = 7;
 /** 7 günlük pencerede ortalama göstermek için gereken en az ölçüm sayısı */

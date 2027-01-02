@@ -27,8 +27,11 @@ function readLang(): Lang {
 export const lang: Lang = readLang();
 export const LOCALE = lang === 'en' ? 'en-US' : 'tr-TR';
 
+/** İngilizcede sayıya göre ek: "{0} {0|meal|meals}" → "1 meal", "3 meals" */
 export function format(template: string, args: (string | number)[]): string {
-  return template.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)] ?? ''));
+  return template
+    .replace(/\{(\d+)\|([^|}]*)\|([^|}]*)\}/g, (_, i, one, many) => (String(args[Number(i)]) === '1' ? one : many))
+    .replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)] ?? ''));
 }
 
 export function t(tr: string, ...args: (string | number)[]): string {

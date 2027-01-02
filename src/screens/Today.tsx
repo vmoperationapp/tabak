@@ -92,7 +92,7 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
       </p>
 
       {/* Düğmenin altında: kısa telefonda düğmeyi sekme çubuğunun arkasına itmesin */}
-      {targets?.targets && consumed.kcal > targets.targets.kcal && (
+      {targets?.targets && !isGentle(targets) && Math.round(consumed.kcal) > Math.round(targets.targets.kcal) && (
         <p className="note" style={{ marginTop: 14 }}>
           <IconInfo />
           <span>{t('Tek gün belirleyici değildir. Öğün atlamanız ya da telafi etmeniz gerekmez.')}</span>
@@ -183,6 +183,9 @@ function Welcome({ offer }: { offer: ReturnType<typeof useAiOffer> }) {
   );
 }
 
+/** Yeme bozukluğu öyküsü bildirilmişse uzman hedefi yalnız yazılır: kalan, aşma ve yüzde gösterilmez */
+const isGentle = (targets: TargetResult | null) => !!targets?.blocked.includes('eatingDisorder');
+
 function Hero({
   meals,
   consumed,
@@ -197,16 +200,17 @@ function Hero({
   isToday: boolean;
 }) {
   const target = targets?.targets;
+  const gentle = isGentle(targets);
   const dayWord = isToday ? t('Bugün') : t('Bu gün');
 
   // Öğünlere göre enerji: tabağın yaprakları ve ekran okuyucu metni
   const byMeal: Partial<Record<MealType, number>> = {};
   for (const m of meals) byMeal[m.type] = (byMeal[m.type] ?? 0) + mealNutrients(m).kcal;
-  const petals = platePetals(byMeal, target?.kcal);
+  const petals = platePetals(byMeal, gentle ? undefined : target?.kcal);
   const list = MEAL_TYPE_ORDER.filter((k) => byMeal[k]).map((k) => `${MEAL_TYPE_LABELS[k]} ${fmtKcal(byMeal[k]!)}`);
   const plateLabel = !list.length
     ? t('Gün tabağı boş')
-    : target
+    : target && !gentle
       ? t('Gün tabağı, hedefin yüzde {0} kadarı: {1}', fmt0((consumed.kcal / target.kcal) * 100), list.join(', '))
       : t('Gün tabağı, öğünlerin payı: {0}', list.join(', '));
 
@@ -233,11 +237,12 @@ function Hero({
     );
   }
 
-  const remaining = target.kcal - consumed.kcal;
+  // Ekranda yazan alınan ile kalanın toplamı, yazan hedefi tutsun
+  const remaining = Math.round(target.kcal) - Math.round(consumed.kcal);
   const over = remaining < 0;
   const sum = (
     <span>
-      <strong className="eaten">{fmt0(consumed.kcal)}</strong> {targets?.mode === 'auto' ? t('alındı, hedef yaklaşık') : t('alındı, hedef')}{' '}
+      {gentle ? t('Uzman hedefi') : <><strong className="eaten">{fmt0(consumed.kcal)}</strong> {targets?.mode === 'auto' ? t('alındı, hedef yaklaşık') : t('alındı, hedef')}</>}{' '}
       <strong className="goal">{fmtKcal(target.kcal)}</strong>
     </span>
   );
@@ -246,10 +251,10 @@ function Hero({
     <section aria-labelledby="hero-label">
       <Plate petals={petals} label={plateLabel}>
         <p className="hero-label" id="hero-label">
-          {over ? t('Hedefin üzerinde') : t('Kalan')}
+          {gentle ? t('{0} alınan', dayWord) : over ? t('Hedefin üzerinde') : t('Kalan')}
         </p>
         <p className="hero-number">
-          {fmt0(Math.abs(remaining))}
+          {fmt0(gentle ? consumed.kcal : Math.abs(remaining))}
           <span className="unit">{t('kcal')}</span>
         </p>
       </Plate>
@@ -435,6 +440,7 @@ function SuggestionsSection({
         allergens: profile?.allergens ?? [],
         pantry: profile?.pantry ?? [],
         foods: foods.byId,
+        neverLight: isGentle(targets),
       }),
     [meals, consumed, targets, profile, foods.byId],
   );

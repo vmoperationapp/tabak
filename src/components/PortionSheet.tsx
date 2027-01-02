@@ -1,7 +1,7 @@
 import { t } from '../lib/i18n';
 import { useId, useState } from 'react';
 import type { Food, MealItem } from '../lib/types';
-import { GRAM_MEASURE, gramsFor, itemNutrients, makeItem, portionError, withMeasure } from '../lib/portions';
+import { GRAM_MEASURE, gramsFor, itemNutrients, makeItem, measureName, portionError, withMeasure } from '../lib/portions';
 import { fmt0, fmt1, fmtKcal, parseDecimal, toInputNumber } from '../lib/format';
 import { Sheet } from './Sheet';
 import { FieldError, NumberField } from './Fields';
@@ -159,8 +159,8 @@ function PortionForm({ id, food, initial, onSubmit, onSwap }: { id: string; food
                 }}
               />
               <span className="text">
-                <strong>{ms.label}</strong>
-                <span>{t('1 {0} ≈ {1} g', ms.label, fmt1(ms.grams))}</span>
+                <strong>{measureName(ms.label)}</strong>
+                <span>{t('1 {0} ≈ {1} g', measureName(ms.label), fmt1(ms.grams))}</span>
               </span>
             </label>
           ))}
@@ -205,7 +205,7 @@ function PortionForm({ id, food, initial, onSubmit, onSwap }: { id: string; food
         </>
       ) : (
         <div style={{ marginTop: 16 }}>
-          <QuantityField label={t('Kaç {0}?', m.label)} value={qtyText} onChange={(v) => { setQtyText(v); setError(undefined); }} step={0.5} min={0.25} error={error} />
+          <QuantityField label={t('Kaç {0}?', measureName(m.label))} value={qtyText} onChange={(v) => { setQtyText(v); setError(undefined); }} step={0.5} min={0.25} error={error} />
         </div>
       )}
 

@@ -79,11 +79,13 @@ export interface ReportInput {
 const inside = (p: Period) => (x: { date: string }) => x.date >= p.from && x.date <= p.to;
 
 export function buildReport({ period, today, meals, water, weights }: ReportInput): Report {
-  const mine = meals.filter(inside(period)).filter((m) => m.date <= today);
+  const past = (x: { date: string }) => inside(period)(x) && x.date <= today;
+  // İleri tarihli kayıt (ör. tarihi yanlış seçilmiş ya da cihaz saati değişmiş) hiçbir sayıya girmez
+  const mine = meals.filter(past);
   const byDate = new Map<string, Meal[]>();
   for (const m of mine) byDate.set(m.date, [...(byDate.get(m.date) ?? []), m]);
   const waterBy = new Map<string, number>();
-  for (const w of water.filter(inside(period))) waterBy.set(w.date, (waterBy.get(w.date) ?? 0) + w.ml);
+  for (const w of water.filter(past)) waterBy.set(w.date, (waterBy.get(w.date) ?? 0) + w.ml);
 
   const days: ReportDay[] = Array.from({ length: daysBetween(period.from, period.to) + 1 }, (_, i) => {
     const date = addDays(period.from, i);
@@ -119,7 +121,7 @@ export function buildReport({ period, today, meals, water, weights }: ReportInpu
   for (const m of Object.values(micros)) m.amount /= per;
 
   const waterDays = days.filter((d) => d.water > 0 && d.date !== today);
-  const series = averageSeries(weights).filter(inside(period));
+  const series = averageSeries(weights).filter(past);
 
   return {
     days,
@@ -138,7 +140,7 @@ export function buildReport({ period, today, meals, water, weights }: ReportInpu
     waterAvg: waterDays.length ? waterDays.reduce((s, d) => s + d.water, 0) / waterDays.length : null,
     waterDays: waterDays.length,
     weight: series.length >= 2 ? { first: series[0].avg, last: series[series.length - 1].avg } : null,
-    weightCount: weights.filter(inside(period)).length,
+    weightCount: weights.filter(past).length,
     micros,
   };
 }

@@ -732,6 +732,11 @@
      "label": "cup (240 ml)",
      "labelEn": "cup",
      "grams": 30
+    },
+    {
+     "label": "adet",
+     "labelEn": "chip",
+     "grams": 3
     }
    ],
    "aliases": [
@@ -1353,7 +1358,9 @@
     }
    ],
    "aliases": [
-    "turkey"
+    "turkey",
+    "hindi gogsu",
+    "turkey breast"
    ],
    "vegetarian": false,
    "diet": "et",
@@ -2295,6 +2302,11 @@
      "label": "cup (240 ml)",
      "labelEn": "cup",
      "grams": 25
+    },
+    {
+     "label": "adet",
+     "labelEn": "chip",
+     "grams": 2
     }
    ],
    "aliases": [
@@ -2405,6 +2417,11 @@
      "label": "cup (240 ml)",
      "labelEn": "cup",
      "grams": 150
+    },
+    {
+     "label": "adet",
+     "labelEn": "berry",
+     "grams": 2
     }
    ],
    "aliases": [
@@ -4378,7 +4395,8 @@
    ],
    "aliases": [
     "fish and chips",
-    "balik tava"
+    "balik tava",
+    "fried fish"
    ],
    "allergens": [
     "balik",

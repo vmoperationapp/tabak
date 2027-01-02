@@ -4,6 +4,7 @@ import { Share } from '@capacitor/share';
 import { Health } from '@capgo/capacitor-health';
 import { dateKey } from './dates';
 import type { ReminderEvent } from './ics';
+import { okKg } from './weight';
 import type { ImportedWeight } from './weightImport';
 
 /**
@@ -84,6 +85,6 @@ export async function readHealthWeights(): Promise<ImportedWeight[] | null> {
   if (!status.readAuthorized.includes('weight') && status.readDenied.includes('weight')) return null;
   const { samples } = await Health.readSamples({ dataType: 'weight', startDate: new Date(2000, 0, 1).toISOString(), endDate: new Date().toISOString(), limit: 10_000, ascending: true });
   const byDay = new Map<string, number>();
-  for (const s of samples) if (s.value >= 20 && s.value <= 400) byDay.set(dateKey(new Date(s.startDate)), Math.round(s.value * 10) / 10);
+  for (const s of samples) if (okKg(s.value)) byDay.set(dateKey(new Date(s.startDate)), Math.round(s.value * 10) / 10);
   return [...byDay].map(([date, kg]) => ({ date, kg }));
 }

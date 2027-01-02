@@ -6,7 +6,7 @@ import { addDays, isValidDateKey } from '../lib/dates';
 import { fmt1, fmtDateLong, fmtKg, getUnits, kgFromUnit, kgInUnit, parseDecimal, toInputNumber, weightUnit } from '../lib/format';
 import { deleteWeight, saveWeight } from '../lib/repo';
 import { requestPersistence } from '../lib/storage';
-import { AVG_MIN_COUNT, averageSeries, filterRange, rollingAverage, weeklyChange } from '../lib/weight';
+import { AVG_MIN_COUNT, averageSeries, filterRange, KG_RANGE, okKg, rollingAverage, weeklyChange } from '../lib/weight';
 import { useSave } from '../hooks/useSave';
 import { WeightImportSheet } from '../components/WeightImportSheet';
 import { WeightChart } from '../components/WeightChart';
@@ -53,8 +53,8 @@ export function WeightScreen({ today }: { today: string }) {
       setError(t('Bugün ya da geçmiş bir tarih seçin.'));
       return;
     }
-    if (!Number.isFinite(v) || v < 20 || v > 400) {
-      setError(t('{0} arasında bir kilo girin.', units === 'us' ? '45–880 lb' : '20–400 kg'));
+    if (!okKg(v)) {
+      setError(t('{0} arasında bir kilo girin.', KG_RANGE[units]));
       document.getElementById('weight-kg')?.focus();
       return;
     }
