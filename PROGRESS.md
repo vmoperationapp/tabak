@@ -82,9 +82,9 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | Bildirim ve açılış | ✅ Tamam | Bildirime dokunmak altındaki görünmeyen düğmeyi çalıştırmıyor; açılış dosyası inmezse boş sayfa yerine açıklama ve düğme | `duzeltme-tur7.spec.ts`, `duzeltme-altyapi.spec.ts`: düzeltmeden önce düştü, sonra geçti | Kurulu uygulama güncellenirken kopan bağlantı denenmedi |
 | Büyük yazı | ✅ Tamam | %200 yazıda 30 ekran yana taşmıyor | İki motorda 300 ölçüm. Önceki test ekran yüklenmeden ölçtüğü için altı ekranı kaçırıyordu; test de düzeltildi | Gerçek telefonun yazı ayarıyla denenmedi |
 
-Son koşu (2 Ocak): birim testi 1.569/1.569; tarayıcı testi Chromium 193 geçti, 13 atlandı, 1 düştü; WebKit 188 geçti, 17 atlandı, 2 düştü. Düşen iki testin ikisi de testteydi ve düzeltilince geçti (o dört dosya iki motorda 98/98; bütün
-testler ondan sonra baştan koşulmadı, uygulama kodu da değişmedi): biri bildirimin eski kuralını bekliyordu (artık dokununca kapanıyor, N-27), öteki yoğun bilgisayarda ikinci dokunuşu 400 ms'den geç yapıyordu; yeni hâli korumasız
-derlemede 6/6 düşüyor. iPhone motorundaki taşıma testinde Playwright ara sıra çöküyor; nedeni bulunamadı (`docs/ozellik-denetimi.md`).
+Yayından önceki tam koşu (2 Ocak): birim testi 1.569/1.569; tarayıcı testi Chromium 194, WebKit 190 geçti, düşen yok (13 ve 17 atlandı). Ondan önceki koşuda düşen iki testin sorunu testteydi: biri bildirimin eski kuralını bekliyordu
+(artık dokununca kapanıyor, N-27), öteki yoğun bilgisayarda ikinci dokunuşu 400 ms'den geç yapıyordu; yeni hâli korumasız derlemede 6/6 düşüyor. iPhone motorundaki taşıma testinde Playwright ara sıra çöküyor; nedeni bulunamadı
+(`docs/ozellik-denetimi.md`).
 
 ## Önceki istek (2027-01-01): Dot'tan devralma, Türk yemeklerini tanıma (1.10.0)
 
