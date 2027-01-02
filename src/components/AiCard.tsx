@@ -102,7 +102,7 @@ export function AiDownload({ className = 'btn-secondary' }: { className?: string
 function CloudSheet(props: { open: boolean; cancelLabel?: string; onClose: () => void; onConfirm: () => void }) {
   return (
     <ConfirmSheet {...props} title={t('Fotoğraf internette incelensin mi?')} confirmLabel={t('İzin ver')}>
-      <p>{t('Öğün fotoğrafınız Cloudflare’e gönderilir, saklanmaz. Adınız ve kayıtlarınız gitmez.')}</p>
+      <p>{t('Yemekleri daha iyi tanır. Fotoğraf Cloudflare’e gönderilir, saklanmaz; adınız ve kayıtlarınız gitmez.')}</p>
     </ConfirmSheet>
   );
 }

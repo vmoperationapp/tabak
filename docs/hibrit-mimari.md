@@ -53,6 +53,12 @@ Kodu yazmayan bir ajan baktı: izinsiz fotoğraf gönderen yol bulmadı; ayar ye
 metninde yoktu, yalnız fotoğraflı eski öğünde izin sonuçsuz kalıyordu, `ai-` yiyeceği favoriye boş ekleniyordu, gece yarısını geçen ret yeni günü kapatıyordu, iki düğmede klavye odağı
 kayboluyordu, aynı yemekten iki tane tek sayılıyordu ve listede olmayan içkiler düşüyordu, boyu söylenmeyen istek bütünüyle belleğe alınıyordu.
 
+## 1.11.1: sorulacağı yer
+
+1.11.0'da telefondaki modeli açık olan kişiye internette inceleme yalnız Bugün ekranında öneriliyordu. Kullanıcı aynı akşam fotoğraf ekledi, hiçbir öneri görmedi ve yine telefondaki modelin
+yanlışlarına baktı (fasulye görülmedi, tepsinin tamamına "Fırında somon"). Değişen: ilk yeni fotoğrafta bir kez sorulur ve yanıttan önce telefondaki model bakmaz; istemeyene fotoğrafın altında
+"İnternette incele" düğmesi kalır; incelenemeyip telefondaki modele geçilirse nedeni yazar; kayıtlı fotoğrafa telefondaki model kendiliğinden bakmaz. `cloud-photo.spec.ts`.
+
 ## Canlı sonuç (2 Ocak 2027, 1.11.0)
 
 - Yayın anahtarı yapay zekâ bağlantılı Worker'ı kabul etti; iki adres de güncellendi, `ziftbase.com` ana sayfası açık.

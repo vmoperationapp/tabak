@@ -159,7 +159,7 @@ export const EN: Record<string, string> = {
   'İnternette incelenemedi, telefondaki yapay zekâ baktı.': 'Online analysis failed, so the AI on your phone looked at it.',
   'İzin ver': 'Allow',
   'Fotoğraf internette incelensin mi?': 'Analyse photos online?',
-  'Öğün fotoğrafınız Cloudflare’e gönderilir, saklanmaz. Adınız ve kayıtlarınız gitmez.': 'Your meal photo is sent to Cloudflare and not kept. Your name and entries are not sent.',
+  'Yemekleri daha iyi tanır. Fotoğraf Cloudflare’e gönderilir, saklanmaz; adınız ve kayıtlarınız gitmez.': 'It recognises food better. The photo is sent to Cloudflare and not kept; your name and entries are not sent.',
   'Yapay zekâ açıldı.': 'AI is on.',
   'Yapay zekâ internette yemekleri daha iyi tanıyor.': 'AI recognises food better online.',
   'Fotoğrafı internette incele': 'Analyse photos online',

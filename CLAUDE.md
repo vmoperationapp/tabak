@@ -104,7 +104,8 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 - Fotoğrafı internette inceleme (`docs/hibrit-mimari.md`): `src/lib/cloudPhoto.ts`, `src/components/CloudFoods.tsx`, uç `server/analyse.mjs`. Ayar `cloudPhoto`, varsayılan kapalı, izinle açılır. Model Cloudflare
   Workers AI ücretsiz hakkı (günde 10.000 birim, ~180–220 fotoğraf, ortak); hak bitince reddedilir, para yazılmaz. Hesap Workers Paid'e geçerse aşım ÜCRETLİ olur: önce `ai` satırını kaldırıp yayınla.
   Öğüne eklenen fotoğraf gider; kayıtlı öğününki yalnız kişi "Yemekleri bul" derse. Uç fotoğrafı saklamaz, günlük tutmaz (`observability` açma). Listede olmayan yiyecek `ai-` kimliğiyle gelir, alerjeni ve eti bilinmez; favoriye eklenince saklanır (`keepFavorite`).
-  İnternet ya da hak yoksa telefondaki model devralır. İstem değişirse aynı 42 sofra + 62 fotoğrafla yeniden ölç; `server/providers.mjs` yalnız ücretli ölçüm betiğinindir.
+  Telefondaki model açık ama bu sorulmadıysa ilk yeni fotoğrafta bir kez sorulur (`CloudAsk`), yanıttan önce telefondaki model bakmaz; 1.11.0'da yalnız Bugün'de önerildiği için kimse görmemişti.
+  İnternet ya da hak yoksa telefondaki model devralır, nedeni ekranda yazar. İstem değişirse aynı 42 sofra + 62 fotoğrafla yeniden ölç; `server/providers.mjs` yalnız ücretli ölçüm betiğinindir.
 
 - USDA: 138 ABD (`us-`; 50'si 1.10.0'da eklenen salam, turşu, mısır gibi yaygın yiyecekler) ve 64 dünya mutfağı (`dy-`) yemeği `src/data/usda.json` içinde gömülü (kamu malı, FNDDS 2024-10-31 ve SR Legacy). Elle
   değiştirme; seçim `scripts/build-usda.mjs <surveyDownload.json> <sr_legacy.json>` içinde. API anahtarı yok.
