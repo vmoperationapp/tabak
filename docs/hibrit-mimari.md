@@ -20,6 +20,7 @@ Telefondaki model 166 yiyecekten 92'sini sormadan buluyor, büyük modeller 141�
 | Parça | Dosya |
 |---|---|
 | Uç: sınırlar, istem, yanıtın denetimi | `server/analyse.mjs` |
+| Söylenen adı listeye bağlama | `server/names.mjs` |
 | Cloudflare girişi (`/yemilo/api/foto`, öteki her şey dosyadır) | `server/worker.mjs`, `wrangler.jsonc` |
 | Uygulama tarafı | `src/lib/cloudPhoto.ts`, `src/components/CloudFoods.tsx` |
 | İzin ve ayar (`cloudPhoto`) | `src/components/AiCard.tsx`, `src/screens/VisionSettings.tsx` |
@@ -40,7 +41,8 @@ Telefondaki model 166 yiyecekten 92'sini sormadan buluyor, büyük modeller 141�
 
 ## Sınırlar ve para
 
-- Ücretsiz planda günde 10.000 birim vardır, Türkiye saatiyle 03.00'te yenilenir. Bir fotoğraf 45–57 birim: **günde yaklaşık 180–220 fotoğraf, bütün kullanıcılar için ortak.**
+- Ücretsiz planda günde 10.000 birim vardır, Türkiye saatiyle 03.00'te yenilenir. Bir fotoğraf ortalama 26 (tek yemek) ile 34 (kalabalık sofra) birim: **günde yaklaşık 300–380 fotoğraf, bütün kullanıcılar için ortak**
+  (1.11.1'e kadar 57 birim, 180–220 fotoğraf). Hesabın "Free $0" planında olduğu panelden görüldü (2 Ocak 2027).
 - Hak bitince Cloudflare isteği reddeder; uç o gün bir daha sormaz. Ücretsiz planda para yazılmaz.
 - **Cloudflare hesabı Workers Paid'e geçerse aşım ücretli olur.** Geçmeden önce `wrangler.jsonc` içindeki `ai` satırı kaldırılıp yayınlanmalı.
 - Uç yalnız uygulamanın dört adresini kabul eder, 700 KB ve 2048 px'i geçen ya da JPEG olmayan dosyayı modele sormaz, kişi başına günde 40 istek verir. Adres denetimi tarayıcı dışından

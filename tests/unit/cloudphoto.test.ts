@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clean, createHandler, jpegSize, KNOWN, LIMITS, ORIGINS, parse, prompt } from '../../server/analyse.mjs';
+import { clean, createHandler, jpegSize, LIMITS, ORIGINS, parse, PROMPT } from '../../server/analyse.mjs';
+import { DIARY_NAMES, foodId, SAID, spoken } from '../../server/names.mjs';
 import { CATALOG } from '../../src/data/catalog';
 import { USDA_FOODS } from '../../src/data/usda';
 import { CloudError, lookOnline, readFoods } from '../../src/lib/cloudPhoto';
@@ -77,7 +78,7 @@ describe('fotoğraf ucu (sahte modelle)', () => {
   const req = (body: Uint8Array | undefined = jpeg, o: { origin?: string; method?: string; ip?: string; lang?: string } = {}) =>
     new Request(`https://ziftbase.com/yemilo/api/foto?dil=${o.lang ?? 'tr'}`, { method: o.method ?? 'POST', headers: { origin: o.origin ?? ORIGINS[0], 'cf-connecting-ip': o.ip ?? '1.1.1.1' }, body: o.method ? undefined : new Blob([body as Uint8Array<ArrayBuffer>]) });
   const says = (content: string) => vi.fn(async (_: object) => ({ choices: [{ message: { content } }] }));
-  const ok = () => says('```json\n{"foods": [{"id": "menemen", "name": "menemen", "grams": 200.4, "kcal": 250, "protein": 12, "carbs": 9, "fat": 18, "sure": true}]}\n```');
+  const ok = () => says('```json\n{"foods": [{"seen": "soft eggs with tomato", "en": "menemen", "name": "menemen", "grams": 200.4, "kcal": 250, "protein": 12, "carbs": 9, "fat": 18, "sure": true}]}\n```');
 
   it('bilinen yemekte kimlik ve gram, bilinmeyende besin değerleri döner', async () => {
     const res = await createHandler({ ask: ok() })(req());
@@ -85,10 +86,11 @@ describe('fotoğraf ucu (sahte modelle)', () => {
     expect(res.headers.get('access-control-allow-origin')).toBe(ORIGINS[0]);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.json()).toEqual({ foods: [{ id: 'menemen', grams: 200, sure: true }] });
-    const raw = { id: 'diger', name: ' havuç\n<b>', grams: 80, kcal: 28, protein: 0.6, carbs: 6, fat: 0.1, sure: 1 };
-    expect(clean([raw, raw, { ...raw, fat: 90 }, { ...raw, name: '' }, { id: 'ayran', grams: 1e6 }, { id: 'ayran' }, null, 'x'])).toEqual([{ name: 'havuç b', grams: 80, sure: false, kcal: 28, protein: 0.6, carb: 6, fat: 0.1 }]);
-    expect(clean([{ id: 'simit', grams: 120 }, { id: 'simit', grams: 115 }])).toEqual([{ id: 'simit', grams: 235, sure: false }]);
-    expect(clean(Object.keys(KNOWN).map((id) => ({ id, grams: 10 })))).toHaveLength(LIMITS.foods);
+    const raw = { name: ' kereviz\n<b>', en: 'celeriac', grams: 80, kcal: 28, protein: 0.6, carbs: 6, fat: 0.1, sure: 1 };
+    expect(clean([raw, raw, { ...raw, fat: 90 }, { ...raw, name: '', en: '' }, { name: 'ayran', grams: 1e6 }, { name: 'ayran' }, null, 'x'])).toEqual([{ name: 'kereviz b', grams: 80, sure: false, kcal: 28, protein: 0.6, carb: 6, fat: 0.1 }]);
+    expect(clean([raw], 'en')).toMatchObject([{ name: 'celeriac' }]);
+    expect(clean([{ name: 'simit', grams: 120 }, { name: 'Simit', grams: 115 }])).toEqual([{ id: 'simit', grams: 235, sure: false }]);
+    expect(clean(CATALOG.map((f) => ({ name: f.name, grams: 10 })))).toHaveLength(LIMITS.foods);
   });
 
   it('yabancı adresi, yöntemi, büyük dosyayı ve JPEG olmayanı modele sormadan reddeder', async () => {
@@ -156,14 +158,60 @@ describe('fotoğraf ucu (sahte modelle)', () => {
     expect(parse('{"foods": []}')).toEqual([]);
   });
 
-  it('modele söylenen her yemek uygulamada vardır; ad kişinin dilinde istenir, düşünme kapalıdır', async () => {
-    expect(Object.keys(KNOWN).filter((id) => !foods.has(id))).toEqual([]);
-    expect(Object.values(KNOWN).every(Boolean)).toBe(true);
+  it('model önce gördüğünü yazar, listeden seçmeye zorlanmaz; düşünme kapalıdır', async () => {
     const ask = ok();
     await createHandler({ ask })(req(jpeg, { lang: 'en' }));
-    expect(JSON.stringify(ask.mock.calls[0][0])).toContain('in English');
     expect(ask.mock.calls[0][0]).toMatchObject({ temperature: 0, chat_template_kwargs: { enable_thinking: false } });
-    expect(prompt('tr')).toContain('in Turkish');
+    expect(JSON.stringify(ask.mock.calls[0][0])).toContain('Look closely before naming');
+    expect(PROMPT.indexOf('- seen:')).toBeLessThan(PROMPT.indexOf('- name:'));
+    expect(PROMPT).toContain('never the nearest one');
+    expect(PROMPT).not.toMatch(/tavuk-sote|Food ids/);
+    // Modele söylenen her ad geri geldiğinde listede bulunur
+    expect(DIARY_NAMES.filter((n) => !foodId(n))).toEqual([]);
+    expect(DIARY_NAMES.length).toBeGreaterThan(CATALOG.length);
+  });
+});
+
+describe('söylenen adı listeye bağlama', () => {
+  const ids = (list: [name: string, en?: string, seen?: string][]) => list.map((x) => foodId(...x));
+
+  it('aynı yemek farklı söylense de bulunur', () => {
+    expect(ids([['Sebzeli tavuk sote'], ['salçalı tavuk', 'chicken stew', 'chicken pieces in tomato sauce'], ['Hünkar Beğendi'], ['zeytinyağlı ıspanak'], ['mercimek çorbası'], ['domates dilimleri'], ['tam buğday ekmeği'], ['çay']])).toEqual([
+      'tavuk-sote', 'tavuk-sote', 'hunkar-begendi', 'ispanak-yemegi', 'mercimek-corbasi', 'domates', 'tam-bugday-ekmegi', 'cay',
+    ]);
+    // Türkçesi tutmazsa İngilizcesine bakılır
+    expect(foodId('kavrulmuş sebzeli et', 'beef stew', 'beef cubes in tomato sauce')).toBe('et-sote');
+    expect(clean([{ en: 'black olives', seen: 'black olives in a bowl', grams: 30 }])).toMatchObject([{ id: 'siyah-zeytin' }]);
+    expect([foodId('zeytin', 'olives', 'green olives'), foodId('zeytin', 'olives', 'small dark olives')]).toEqual(['yesil-zeytin', 'siyah-zeytin']);
+  });
+
+  it('tavuk, kırmızı et ve balık birbirine bağlanmaz; belirsiz ad zorlanmaz', () => {
+    expect(ids([['balık'], ['ızgara balık', 'grilled fish'], ['tavuk'], ['çikolatalı pasta', 'chocolate layer cake'], ['tereyağlı ekmek'], ['börek'], ['salçalı yemek'], ['etli patates yemeği', 'beef and potato stew'], ['tavuklu taze fasulye'], ['']])).toEqual(Array(10).fill(null));
+    expect(foodId('sote', 'chicken saute', 'chicken pieces')).toBe('tavuk-sote');
+    expect(foodId('levrek', 'sea bass', 'chicken pieces in tomato sauce')).toBe('levrek');
+    expect(foodId('güveç', 'chicken casserole', 'chicken pieces in a clay pot')).toBeNull();
+    expect(foodId('köfte', 'fish cakes', 'fried fish patties')).toBeNull();
+  });
+
+  it('domuz görüldüyse domuzsuz yemeğe bağlanmaz; türü yazılmamış sosis dana sayılmaz', () => {
+    expect(ids([['dana sosis', 'sausage', 'grilled pork sausages'], ['et sote', 'pork stew', 'pork cubes in sauce'], ['pizza', 'pepperoni pizza'], ['peynirli pizza', 'cheese pizza', 'pizza with ham'], ['makarna', 'pasta', 'pasta with bacon'], ['sosis', 'sausages', 'fried sausages'], ['salam', 'salami']])).toEqual(Array(7).fill(null));
+    expect(ids([['dana sosis', 'sausages', 'fried sausages'], ['domuz kaburga', 'pork ribs'], ['hamburger', 'hamburger', 'beef patty in a bun, no bacon']])).toEqual(['us-dana-sosis', 'us-domuz-kaburga', 'us-hamburger']);
+    // Kendi adıyla kalan yiyeceğin domuz bilgisi "bilinmiyor"dur, tercihi olana uyarı çıkar
+    const own = readFoods(clean([{ name: 'et sote', en: 'pork stew', seen: 'pork cubes', grams: 200, kcal: 300, protein: 30, carbs: 8, fat: 16 }]), foods)[0].food;
+    expect([own.id, own.pork, own.diet]).toEqual(['ai-et-sote', undefined, undefined]);
+  });
+
+  it('etli olanı ayırır, sucukluyu etli saymaz', () => {
+    expect(foodId('kuru fasulye', 'white bean stew', 'white beans and beef cubes in tomato sauce')).toBe('etli-kuru-fasulye');
+    expect(foodId('kuru fasulye', 'white bean stew', 'white beans in tomato sauce, no meat')).toBe('kuru-fasulye');
+    expect(foodId('sucuklu kuru fasulye', 'white bean stew with sausage', 'white beans, sausage pieces')).toBeNull();
+  });
+
+  it('listedeki her yemek kendi adıyla kendine bağlanır; elle yazılan adlar var olan yemeklerindir', () => {
+    expect(Object.keys(SAID).filter((id) => !foods.has(id))).toEqual([]);
+    const lost = [...foods.values()].flatMap((f) => spoken(f.name).map((n) => [n, f.id, foodId(n)])).filter(([, id, got]) => id !== got);
+    expect(lost).toEqual([]);
+    for (const [id, said] of Object.entries(SAID)) for (const s of said.split(',')) expect([s.trim(), foodId(s)]).toEqual([s.trim(), id]);
   });
 });
 

@@ -1,6 +1,6 @@
 # İlerleme
 
-Son güncelleme: 2027-01-02, sürüm **1.11.0** (fotoğrafı internette, ücretsiz inceleme).
+Son güncelleme: 2027-01-02, sürüm **1.11.1** (fotoğrafı internette, ücretsiz inceleme; fotoğraf ekranında sorulur).
 
 **P0–P3'ün 55 görevi ve 11 ek doğrulama tek listede: [docs/kontrol-listesi.md](docs/kontrol-listesi.md).** Her satırda durum, yararlanılan repo, kod dosyaları,
 test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test turu ve düzeltilen hatalar durur.
@@ -80,6 +80,9 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | Ücretsiz büyük model | ✅ | Cloudflare Workers AI, Gemma 4 26B ([lisans](https://ai.google.dev/gemma/docs/gemma_4_license)) | Aynı 42 Türk sofrası, 166 yiyecek: 141 doğru, 16 yanlış, 3,4 sn. Telefondaki model 92 doğru, 6 yanlış; ChatGPT 156 doğru, 16 yanlış | Günde 180–220 fotoğraf, herkes için ortak |
 | Kalori | 🟡 | Modelin gramı × kendi besin değerlerimiz | 48 tartılı tabakta ortalama hata 92 kcal (telefondaki model 193, hep aynı tahmin 141) | Tartılı Türk yemeği yok; son istemle yeniden ölçülmedi |
 | Uç ve uygulama ekranı | 🟡 1.11.0 ile yayında | Kendi kodumuz | `cloudphoto.test.ts`, `cloud-photo.spec.ts`; gerçek Cloudflare çalışma ortamında bu bilgisayarda üç fotoğraf; bağımsız denetimin 7 bulgusu düzeltildi. Birim 1.580/1.580; tarayıcı 197 + 194 geçti, yoğun bilgisayarda süresi dolan 3 deneme tek başına geçti | Canlıda üç fotoğraf 3–6 saniyede yanıtlandı, lokanta sofrasında iki ad yanlıştı (`docs/hibrit-mimari.md`). Telefon uygulamasında fotoğrafla denenmedi |
+
+1.11.1 (aynı gün): kullanıcı 1.11.0'da fotoğraf ekledi, öneriyi görmedi, sonuç yine telefondaki modelden geldi. Artık ilk fotoğrafta bir kez sorulur, sonucu hangisinin verdiği yazar
+(`docs/hibrit-mimari.md`). iPhone'da üst üste binen tarih ve saat kutuları düzeltildi. Birim 1.580; tarayıcı 202 + 198, hata 0. 🟡 Kullanıcının kendi fotoğrafında sonuç bilinmiyor.
 
 ## Son istek (2027-01-02): bütün özelliklerin denetimi (1.10.0, 2 Ocak'ta yayınlandı)
 

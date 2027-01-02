@@ -3,7 +3,7 @@
 Durum (27 Aralık 2026, 1.7.0): **iki uygulama da derleniyor ve sanal telefonda çalışıyor.** Android deneme APK'sı ve iPhone simülatör sürümü GitHub Actions'ta
 ücretsiz üretiliyor. Mağazaya gönderilmedi.
 
-iPhone 14 Pro (2 Ocak 2027): 1.10.0, ardından üstüne 1.11.0 Mac'teki Xcode ile kablosuz kuruldu ve açıldı. Ücretsiz imza, geçici kimlik `com.ziftbase.yemilo.deneme`;
+iPhone 14 Pro (2 Ocak 2027): 1.10.0, ardından üstüne 1.11.0 ve 1.11.1 Mac'teki Xcode ile kablosuz kuruldu ve açıldı. Ücretsiz imza, geçici kimlik `com.ziftbase.yemilo.deneme`;
 9 Ocak 2027 15:51'de biter, sonra üstüne yeniden kurulmalı. Aşağıdaki gerçek telefon maddeleri tek tek denenmedi. Android telefonda denenmedi.
 
 ## Sanal telefonda denenenler
