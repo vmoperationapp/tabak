@@ -7,7 +7,7 @@ arkadaşları; ileride uluslararası. Herkes https://ziftbase.com/yemilo/ adresi
 ## Kesin kurallar
 
 - Hesap, ücretli API, abonelik, harici analiz yok. Kişisel veri cihaz dışına çıkmaz; tek istisna, kişi her cihazda ayrıca açarsa öğüne eklediği fotoğraftır ("Fotoğrafı internette inceleme").
-  Bu özellik YAYINLANMADI; kullanıcı onayı olmadan `main`e gönderme.
+  1.11.0'da kullanıcı onayıyla yayınlandı; varsayılan kapalı kalır, izin sorulmadan fotoğraf gönderen yol eklenmez.
 - Depo halka açık olabilir: yalnızca uygulama kodu ve SENTETİK test verisi. Gerçek fotoğraf,
   gerçek kişi verisi, değerlendirme fotoğrafları (eval/photos/ .gitignore'da) depoya girmez.
 - 18 yaş altı, hamilelik/emzirme, yeme bozukluğu öyküsü, özel tıbbi beslenme bildirilirse

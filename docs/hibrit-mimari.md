@@ -1,6 +1,6 @@
 # Fotoğrafı internette inceleme
 
-Durum (2 Ocak 2027): **kod hazır, bu bilgisayarda gerçek Cloudflare çalışma ortamıyla sınandı, yayınlanmadı.** Her cihazda kapalı gelir; kişi izin vermeden fotoğraf gitmez.
+Durum (2 Ocak 2027): **1.11.0 ile, kullanıcı onayıyla yayınlandı.** Her cihazda kapalı gelir; kişi izin vermeden fotoğraf gitmez.
 
 ## Neden bu yol
 

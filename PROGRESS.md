@@ -1,6 +1,6 @@
 # İlerleme
 
-Son güncelleme: 2027-01-02, sürüm **1.10.0** (Türk yemeklerini tanıma ve bütün özelliklerin denetimi; iki adreste de yayında).
+Son güncelleme: 2027-01-02, sürüm **1.11.0** (fotoğrafı internette, ücretsiz inceleme).
 
 **P0–P3'ün 55 görevi ve 11 ek doğrulama tek listede: [docs/kontrol-listesi.md](docs/kontrol-listesi.md).** Her satırda durum, yararlanılan repo, kod dosyaları,
 test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test turu ve düzeltilen hatalar durur.
@@ -66,12 +66,12 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 | iOS ve Android derlemesi, gerçek cihaz testi | 🟡 Kısmi | `ionic-team/capacitor` (MIT) | İkisi de GitHub'da derleniyor; Android öykünücüsünde 11/11 deneme, iPhone simülatöründe temel akış geçti (`docs/native.md`) | Gerçek telefon testi; mağaza için Apple ve Google hesapları |
 | P0 bitmeden P2 ve P3'e geçilmez | 🟡 Kısmi | — | — | Son talimatınla bağımsız işler öne alındı; P0'da kalanlar yukarıda |
 
-## Yayınlanmadı (2027-01-02): gerçek tepside görülen iki hata
+## 1.11.0 (2027-01-02): gerçek tepside görülen iki hata
 
 - Çorbanın ya da içeceğin üstünde görünen parça (biber, nane, limon) artık ayrı yemek diye sorulmuyor; domuzlu yemek fotoğraf seçeneklerine yalnız en olası adsa giriyor.
   Ölçüm: 187 fotoğrafta kaybolan gerçek yiyecek yok, tanıma oranı değişmedi (`docs/tabak-analizi.md`). 🟡 Kullanıcının kendi fotoğrafında denenmedi.
 
-## Yayınlanmadı (2027-01-02): fotoğrafı internette, ücretsiz inceleme
+## 1.11.0 (2027-01-02): fotoğrafı internette, ücretsiz inceleme
 
 İstek: "bu işi ücretsiz halletmemiz için bi yol bulman lazım yada baska bir fikir". Ayrıntı: `docs/hibrit-mimari.md`, ölçüm: `docs/ai-test-modu.md`.
 
@@ -79,7 +79,7 @@ test sonucu ve kalan eksik var. Bu dosyada ilk istek, MVP kabul kriterleri, test
 |---|---|---|---|---|
 | Ücretsiz büyük model | ✅ | Cloudflare Workers AI, Gemma 4 26B ([lisans](https://ai.google.dev/gemma/docs/gemma_4_license)) | Aynı 42 Türk sofrası, 166 yiyecek: 141 doğru, 16 yanlış, 3,4 sn. Telefondaki model 92 doğru, 6 yanlış; ChatGPT 156 doğru, 16 yanlış | Günde 180–220 fotoğraf, herkes için ortak |
 | Kalori | 🟡 | Modelin gramı × kendi besin değerlerimiz | 48 tartılı tabakta ortalama hata 92 kcal (telefondaki model 193, hep aynı tahmin 141) | Tartılı Türk yemeği yok; son istemle yeniden ölçülmedi |
-| Uç ve uygulama ekranı | 🟡 Yayınlanmadı | Kendi kodumuz | `cloudphoto.test.ts`, `cloud-photo.spec.ts`; gerçek Cloudflare çalışma ortamında bu bilgisayarda üç fotoğraf; bağımsız denetimin 7 bulgusu düzeltildi. Birim 1.580/1.580; tarayıcı 197 + 194 geçti, yoğun bilgisayarda süresi dolan 3 deneme tek başına geçti | Canlıda ve iPhone'da denenmedi; kullanıcı onayı bekliyor |
+| Uç ve uygulama ekranı | 🟡 1.11.0 ile yayında | Kendi kodumuz | `cloudphoto.test.ts`, `cloud-photo.spec.ts`; gerçek Cloudflare çalışma ortamında bu bilgisayarda üç fotoğraf; bağımsız denetimin 7 bulgusu düzeltildi. Birim 1.580/1.580; tarayıcı 197 + 194 geçti, yoğun bilgisayarda süresi dolan 3 deneme tek başına geçti | Canlı sonuç aşağıda; iPhone'da denenmedi |
 
 ## Son istek (2027-01-02): bütün özelliklerin denetimi (1.10.0, 2 Ocak'ta yayınlandı)
 
@@ -235,7 +235,7 @@ Test turu: tür denetimi temiz, birim testleri 379/379, tarayıcı testleri 112 
 | P0: Türk yemeği, karışık tabak, çorba, salata, ev yemeği testleri | ✅ Tamam | Wikimedia Commons; etiketler modelden önce yazıldı | 82 zor fotoğraf, beş grup (`scripts/ml/plate-hard-set.json`) | Tek kişi etiketledi |
 | P0: fotoğraftan porsiyon, gram, kalori | ⛔ Denendi, başarısız | [CalorieK](https://huggingface.co/Dralkh/CalorieK), [calorie-lens](https://huggingface.co/shalev396/calorie-lens), Qwen3-VL | Hiçbiri "hep aynı kaloriyi yaz" tabanını (109 kcal) geçemedi: 131, 202, 159 (`docs/porsiyon.md`) | Tartılmış Türk tabakları |
 | P0: belirsizliği göster, elle düzelt | ✅ Tamam | Yok, kendi kodumuz | Kalori aralığı ve "Az, Orta, Bol": `photo-flow.spec.ts` | Yok |
-| P1: bulut + cihaz hibrit mimari, anahtar güvenliği | 🟡 Ücretsiz yolla yapıldı, yayınlanmadı | Yok, kendi kodumuz | `cloudphoto.test.ts`; anahtar yok (`docs/hibrit-mimari.md`) | Sunucu, anahtar ve kararın |
+| P1: bulut + cihaz hibrit mimari, anahtar güvenliği | 🟡 Ücretsiz yolla yapıldı, 1.11.0 | Yok, kendi kodumuz | `cloudphoto.test.ts`; anahtar yok (`docs/hibrit-mimari.md`) | Günlük hak ortak: 180–220 fotoğraf |
 | P1: bulut modellerinin karşılaştırması | 🔵 Maliyet hazır, doğruluk ve hız ölçülmedi | Sağlayıcıların fiyat sayfaları | 9 model, analiz başına 0,0007–0,0493 $ (`docs/multimodal-karsilastirma.md`) | API anahtarın ve yaklaşık 1 $ harcama onayın |
 | P1: Android ve iOS uygulaması | 🟡 Kısmi | `ionic-team/capacitor`, `Cap-go/capacitor-health`, `mobile-dev-inc/maestro` | Öykünücüde 11/11, simülatörde temel akış (`docs/native.md`) | Gerçek telefon, imza, mağaza hesabı |
 | P1: tasarım ve bağımsız denetim | ✅ Tamam | Gaia Herbs, OLIPOP, Alison Roman (yalnız his) | 12 önerinin hepsi uygulandı, iki temada bakıldı (`docs/denetim-arayuz.md`) | Yeniden puanlanmadı |
