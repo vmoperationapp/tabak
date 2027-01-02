@@ -156,6 +156,9 @@ export function rankRecipes({ entries, pantry, remaining, seed }: RankInput): Ra
     .map(({ food, pantryMatches }) => ({ food, pantryMatches }));
 }
 
+/** Tarif düzenleyicinin listesi: önce çiğ malzemeler (öğün listesine açık olanlar iki kez yazılmaz); tarifin kendisi malzeme olamaz */
+export const recipePool = (foods: Food[], own: string | undefined): Food[] => [...INGREDIENT_FOODS, ...foods.filter((f) => f.id !== own && !INGREDIENT_FOOD_BY_ID.has(f.id))];
+
 /**
  * Tarif düzenleyicinin araması: aranan ad bir çiğ malzemeninse hazır yemekten önce gelir ("soğan" → Kuru soğan; Soğan halkası değil).
  * Katalogda da aynı değerle duran malzeme (Domates) iki kez yazılmaz.

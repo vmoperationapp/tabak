@@ -94,6 +94,8 @@ test('H-19: fareyle çift tıklayınca bir satır silinir, art arda iki tıklama
   await page.waitForTimeout(400);
   expect(await rows(page, 'weights')).toHaveLength(8);
   await first.click();
+  // Satır kalkmadan gelen tıklama yine aynı satıra düşer; ikinci tıklama sıradaki satıra basmalı
+  await expect(page.getByRole('button', { name: /kaydını sil/ })).toHaveCount(7);
   await first.click();
   await expect.poll(() => rows(page, 'weights')).toHaveLength(6);
 });

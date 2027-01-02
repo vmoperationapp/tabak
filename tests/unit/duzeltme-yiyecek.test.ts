@@ -134,10 +134,10 @@ describe('yazarak ekleme: miktar, ölçü ve anlaşılamayan', () => {
   ])('%s', (text, expected) => expect(show(text, tr, 'tr')).toBe(expected));
 
   it.each([
-    ['one and a half slices of bread', 'beyaz-ekmek:45'], ['half a bagel and coffee', 'us-bagel:52.5 turk-kahvesi:65*'], ['3 oz chicken', 'tavuk-izgara:85'], ['8 fl oz milk', 'sut:237'], ['rice, 2 cups', 'pirinc-pilavi:300*'],
+    ['one and a half slices of bread', 'beyaz-ekmek:45'], ['half a bagel and coffee', 'us-bagel:52.5 us-filtre-kahve:240*'], ['3 oz chicken', 'tavuk-izgara:85'], ['8 fl oz milk', 'sut:237'], ['rice, 2 cups', 'pirinc-pilavi:300*'],
     ['a glass of water', ''], ['water', ''], ['eggs x2', 'yumurta-haslama:100'], ['a little rice', 'pirinc-pilavi:75*'], ['steak, 200 grams', 'us-biftek:200'], ['2 egs, slice chese', 'yumurta-haslama:100 beyaz-peynir:25'],
     ['1 1/2 cups of milk', 'sut:300'], ['handful of almonds', 'us-badem:30*'], ['1/2 avocado', 'us-avokado:75*'], ['butter on toast', 'tereyagi:5* beyaz-ekmek:30*'], ['a couple of eggs', 'yumurta-haslama:100'], ['2 to 3 eggs', 'yumurta-haslama:125'],
-    ['a dozen olives', 'siyah-zeytin:48'], ['1 lb steak', 'us-biftek:454'], ['lots of salad', 'coban-salatasi:300*'], ['black coffee and 1 apple', 'turk-kahvesi:65* elma:180'], ['cold water, 1 banana', 'muz:120'], ['beer 2 cans', 'bira:660'],
+    ['a dozen olives', 'siyah-zeytin:48'], ['1 lb steak', 'us-biftek:454'], ['lots of salad', 'coban-salatasi:300*'], ['black coffee and 1 apple', 'us-filtre-kahve:240* elma:180'], ['cold water, 1 banana', 'muz:120'], ['beer 2 cans', 'bira:660'],
   ])('%s', (text, expected) => expect(show(text, en, 'en')).toBe(expected));
 
   it('tarifte de miktar yemekten sonra yazılabilir, su atlanır', () => {

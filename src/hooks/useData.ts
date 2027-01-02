@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../lib/db';
 import { CATALOG } from '../data/catalog';
+import { OPEN_INGREDIENTS } from '../data/ingredientFoods';
 import { USDA_FOODS } from '../data/usda';
 import { computeTargets, type TargetResult } from '../lib/nutrition';
 import type { Food, Profile } from '../lib/types';
@@ -23,7 +24,7 @@ export function useCustomFoods(): Food[] {
 export function useAllFoods(): { list: Food[]; byId: Map<string, Food> } {
   const custom = useCustomFoods();
   return useMemo(() => {
-    const list = [...custom, ...CATALOG, ...USDA_FOODS];
+    const list = [...custom, ...CATALOG, ...USDA_FOODS, ...OPEN_INGREDIENTS];
     return { list, byId: new Map(list.map((f) => [f.id, f])) };
   }, [custom]);
 }

@@ -94,7 +94,7 @@ const BUY_AS: Record<string, { id: string; factor: number }> = {
 /** Haşlanınca su çeken; listede kuru ağırlığı yazılır */
 const DRY_FACTOR: Record<string, number> = { makarna: 0.42 };
 /** Demlenen içeceklerin içtiğiniz ağırlığı sudur, listeye yazılmaz */
-const SKIP = new Set(['cay', 'turk-kahvesi']);
+const SKIP = new Set(['cay', 'turk-kahvesi', 'us-filtre-kahve', 'us-hazir-kahve', 'us-yesil-cay', 'us-bitki-cayi']);
 
 export type ShoppingLine = Pick<ShoppingItem, 'id' | 'name' | 'grams' | 'aisle'>;
 

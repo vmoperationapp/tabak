@@ -46,7 +46,7 @@ const PICKS = [
 
   // Pizza, makarna, Meksika mutfağı
   [58106225, 'us-peynirli-pizza', 'Peynirli pizza (orta kalın hamur)', 'Cheese pizza, medium crust', 'hamur_isi', [['1 piece, large pizza', 'dilim (büyük pizza)', 'slice (large pizza)'], ['1 medium pizza (11-12" diameter)', 'orta boy pizza', 'medium pizza']], { veg: 1, a: [G, S], al: ['margarita', 'margherita'] }],
-  [58106514, 'us-pepperoni-pizza', 'Pepperonili pizza (dondurulmuş)', 'Pepperoni pizza, frozen', 'hamur_isi', [['1 piece, NFS', 'dilim', 'slice']], { a: [G, S], al: ['sucuklu pizza', 'pepperoni'] }],
+  [58106514, 'us-pepperoni-pizza', 'Pepperonili pizza (dondurulmuş)', 'Pepperoni pizza, frozen', 'hamur_isi', [['1 piece, NFS', 'dilim', 'slice']], { a: [G, S], al: ['pepperoni'] }],
   [58145110, 'us-mac-cheese', 'Peynirli makarna', 'Macaroni and cheese', 'tahil', [CUP], { veg: 1, a: [G, S], al: ['mac and cheese', 'macaroni'] }],
   [58146222, 'us-domatesli-makarna', 'Domates soslu makarna', 'Pasta with tomato sauce', 'tahil', [CUP], { veg: 1, a: [G], al: ['spagetti', 'spaghetti'] }],
   [58130011, 'us-lazanya', 'Kıymalı lazanya', 'Lasagna with meat', 'ana_yemek', [CUP], { a: [G, S], al: ['lasagna'] }],
@@ -81,14 +81,14 @@ const PICKS = [
   [21101000, 'us-biftek', 'Biftek', 'Beef steak', 'et_balik', [['1 regular', 'orta boy', 'regular steak']], { al: ['steak', 'bonfile'] }],
   [22701000, 'us-domuz-kaburga', 'Domuz kaburga', 'Pork ribs', 'et_balik', [['1 rib (yield after cooking, bone removed)', 'adet', 'rib']], { al: ['ribs'] }],
   [27214100, 'us-meatloaf', 'Rulo köfte (dana)', 'Meat loaf, beef', 'et_balik', [['1 medium slice', 'dilim', 'slice']], { a: [G, Y, S], al: ['meatloaf', 'dalyan kofte'] }],
-  [26137120, 'us-somon', 'Fırında somon', 'Baked salmon', 'et_balik', [['1 small/regular fillet', 'fileto', 'fillet']], { a: ['balik', S], al: ['salmon'] }],
+  [26137120, 'us-somon', 'Fırında somon', 'Baked salmon', 'et_balik', [['1 small/regular fillet', 'fileto', 'fillet']], { a: ['balik', S], al: ['salmon', 'izgara somon', 'grilled salmon'] }],
   [24201130, 'us-hindi', 'Fırında hindi (beyaz et)', 'Roast turkey, light meat', 'et_balik', [['1 medium slice', 'dilim', 'slice']], { al: ['turkey', 'hindi gogsu', 'turkey breast'] }],
 
   // Asya mutfağı
   [58150310, 'us-kizarmis-pirinc', 'Kızarmış pirinç', 'Fried rice', 'tahil', [CUP], { a: [Y, SOY, G], al: ['fried rice', 'cin pilavi'] }],
   [58136110, 'us-lo-mein', 'Lo mein (sebzeli erişte)', 'Lo mein', 'tahil', [CUP], { a: [G, SOY, Y], al: ['noodle', 'eriste'] }],
   [27146350, 'us-portakalli-tavuk', 'Portakallı tavuk', 'Orange chicken', 'et_balik', [CUP], { a: [G, SOY] }],
-  [58110120, 'us-egg-roll', 'Karidesli Çin böreği', 'Egg roll with shrimp', 'hamur_isi', [['1 egg roll', 'adet', 'egg roll']], { a: [G, Y, SOY], al: ['cin boregi'], note: 'Kabuklu deniz ürünü içerir.' }],
+  [58110120, 'us-egg-roll', 'Karidesli Çin böreği', 'Egg roll with shrimp', 'hamur_isi', [['1 egg roll', 'adet', 'egg roll']], { a: [G, Y, SOY], al: ['cin boregi', 'egg roll'], note: 'Kabuklu deniz ürünü içerir.' }],
   [58407034, 'us-ramen', 'Ramen', 'Ramen bowl', 'corba', [CUP], { a: [G, SOY, Y, 'balik'], al: ['noodle'] }],
   [58151100, 'us-sushi', 'Sushi', 'Sushi', 'et_balik', [['1 piece', 'parça', 'piece']], { a: ['balik', SOY, G, Y], al: ['susi'] }],
 
@@ -171,7 +171,7 @@ const PICKS = [
   [58137230, 'dy-pad-thai', 'Tavuklu pad thai', 'Chicken pad thai', 'ana_yemek', [CUP], { a: ['yer_fistigi', Y, 'balik', SOY], al: ['tay eristesi', 'noodle'] }],
   [28310330, 'dy-pho', 'Pho (etli Vietnam çorbası)', 'Pho with meat', 'corba', [CUP], { a: ['balik'], al: ['vietnam', 'noodle'] }],
   [58150100, 'dy-bibimbap', 'Bibimbap (Kore usulü pirinç)', 'Bibimbap', 'ana_yemek', [CUP], { a: ['susam', SOY, G, Y], al: ['kore'] }],
-  [75502520, 'dy-kimchi', 'Kimchi (Kore turşusu)', 'Kimchi', 'salata_meze', [CUP], { a: ['balik'], al: ['kimci', 'tursu'] }],
+  [75502520, 'dy-kimchi', 'Kimchi (Kore turşusu)', 'Kimchi', 'salata_meze', [CUP], { a: ['balik'], al: ['kimci'] }],
 
   // Orta Doğu, Yunanistan
   ['sr:16138', 'dy-falafel', 'Falafel', 'Falafel', 'ana_yemek', [['patty (approx 2-1/4" dia)', 'adet', 'patty']], { veg: 1, a: [G, 'susam'], fiber: 4.8 }],
@@ -205,11 +205,11 @@ const PICKS = [
   [58121610, 'dy-pierogi', 'Pierogi (Polonya mantısı)', 'Pierogi', 'hamur_isi', [['1 item, any size', 'adet', 'pierogi']], { a: [G, S, Y], al: ['piyerogi', 'varenik'] }],
   [27113100, 'dy-stroganof', 'Dana stroganof (kremalı mantarlı)', 'Beef stroganoff', 'ana_yemek', [CUP], { a: [G, S], al: ['stroganoff', 'mantarli et'] }],
   [25220350, 'dy-bratwurst', 'Bratwurst (Alman domuz sosisi)', 'Bratwurst', 'et_balik', [['1 bun-size or griller link', 'adet', 'link']], { al: ['alman sosisi'] }],
-  [75230000, 'dy-lahana-tursusu', 'Lahana turşusu (sauerkraut)', 'Sauerkraut', 'salata_meze', [CUP], { veg: 1, a: [S], al: ['tursu', 'eksi lahana'] }],
+  [75230000, 'dy-lahana-tursusu', 'Lahana turşusu (sauerkraut)', 'Sauerkraut', 'salata_meze', [CUP], { veg: 1, a: [S], al: ['eksi lahana'] }],
   [54408410, 'dy-pretzel', 'Yumuşak pretzel (tuzlu, tereyağlı)', 'Soft pretzel, buttered', 'hamur_isi', [['1 medium/regular', 'orta boy', 'medium'], ['1 small', 'küçük boy', 'small']], { veg: 1, a: [G, S], al: ['brezel', 'alman simidi'] }],
   [53440000, 'dy-elmali-strudel', 'Elmalı strudel', 'Apple strudel', 'tatli', [['1 piece', 'dilim', 'piece']], { veg: 1, a: [G, S, Y], al: ['strudel'] }],
   [71701000, 'dy-patates-mucveri', 'Patates mücveri', 'Potato pancake', 'sebze', [['1 medium pancake', 'orta boy', 'medium'], ['1 small pancake', 'küçük boy', 'small']], { veg: 1, a: [Y, G], al: ['latke', 'mucver'] }],
-  [27315250, 'dy-lahana-sarmasi', 'Etli lahana sarması', 'Stuffed cabbage rolls', 'ana_yemek', [['1 cabbage roll', 'adet (büyük)', 'roll']], { a: [Y], al: ['lahana dolmasi', 'golabki'] }],
+  [27315250, 'dy-lahana-sarmasi', 'Etli lahana sarması', 'Stuffed cabbage rolls', 'ana_yemek', [['1 cabbage roll', 'adet (büyük)', 'roll']], { a: [Y], al: ['lahana dolmasi', 'golabki', 'cabbage rolls', 'stuffed cabbage'] }],
   [27311510, 'dy-coban-turtasi', 'Çoban turtası (kıymalı, patates püreli)', "Shepherd's pie", 'ana_yemek', [CUP, ['1 individual pie', 'adet', 'individual pie']], { a: [S, G], al: ['shepherds pie', 'cottage pie'] }],
   [26109140, 'dy-kizarmis-balik', 'Kaplamalı kızarmış morina', 'Fried cod, battered', 'et_balik', [['1 small/regular fillet', 'fileto', 'fillet']], { a: ['balik', G, Y, S], al: ['fish and chips', 'balik tava', 'fried fish'] }],
   [52105100, 'dy-scone', 'Scone', 'Scone', 'hamur_isi', [['1 regular', 'adet', 'scone']], { veg: 1, a: [G, S, Y], al: ['skon', 'ingiliz corek'] }],
@@ -217,6 +217,64 @@ const PICKS = [
   // Deniz ürünü
   [26213140, 'dy-kalamar', 'Kalamar tava', 'Fried calamari', 'et_balik', [CUP, ['1 item', 'halka', 'ring']], { a: [G, Y, S], al: ['calamari'], note: SHELL }],
   [26313110, 'dy-midye', 'Pişmiş midye (ayıklanmış)', 'Mussels, cooked', 'et_balik', [['1 mussel', 'adet', 'mussel'], CUP], { al: ['mussel'], note: SHELL }],
+
+  // Listede eksik kalan yaygın yiyecekler. Salam ve sosisin domuzsuz kaydı seçildi; tost ekmeği, kraker ve gofrette sık görülen süt, soya ve yumurta kaynakta yazmasa da işaretlidir.
+  // Kahvaltılık, şarküteri, ekmek
+  ['sr:7068', 'us-dana-salam', 'Dana salam', 'Beef salami, cooked', 'kahvalti', [['slice', 'kalın dilim', 'thick slice']], { a: [SOY, S], al: ['salam', 'salami', 'sigir salam'] }],
+  ['sr:7070', 'us-hindi-salam', 'Hindi salam', 'Turkey salami, cooked', 'kahvalti', [['serving', 'kalın dilim', 'thick slice']], { a: [SOY, S], al: ['pilic salam', 'tavuk salam', 'turkey salami'] }],
+  [25210210, 'us-dana-sosis', 'Dana sosis', 'Beef hot dog', 'kahvalti', [['1 regular', 'adet', 'link'], ['1 cocktail/miniature', 'kokteyl sosis', 'cocktail sausage']], { a: [SOY, S], al: ['sosis', 'hot dog', 'frankfurter', 'sigir sosis'] }],
+  ['sr:7024', 'us-tavuk-sosis', 'Tavuk sosis', 'Chicken hot dog', 'kahvalti', [['link', 'adet', 'link']], { a: [SOY, S], al: ['pilic sosis', 'chicken frankfurter', 'chicken sausage'] }],
+  [25230780, 'us-hindi-fume', 'Hindi füme (dilimli)', 'Deli turkey slices', 'kahvalti', [['1 slice, NFS', 'kalın dilim', 'thick slice']], { a: [SOY, S], al: ['hindi fume', 'fume hindi', 'hindi jambon', 'smoked turkey', 'deli turkey'] }],
+  [91304090, 'us-findik-kremasi', 'Çikolatalı fındık kreması', 'Chocolate hazelnut spread', 'kahvalti', [TBSP], { veg: 1, a: ['sert_kabuklu', S, SOY], al: ['findik kremasi', 'findik ezmesi', 'surulebilir cikolata', 'nutella', 'cokokrem'] }],
+  [31108110, 'us-yumurta-beyazi', 'Haşlanmış yumurta beyazı', 'Egg white, cooked', 'kahvalti', [['1 egg white', 'adet', 'egg white']], { veg: 1, a: [Y], al: ['yumurta beyazi', 'yumurta aki', 'egg white'] }],
+  [51101000, 'us-tost-ekmegi', 'Tost ekmeği', 'White sandwich bread', 'tahil', [['1 medium or regular slice', 'dilim', 'slice']], { veg: 1, a: [G, S, SOY], al: ['dilimli beyaz ekmek', 'sandvic ekmegi', 'toast bread'] }],
+  [51401010, 'us-cavdar-ekmegi', 'Çavdar ekmeği', 'Rye bread', 'tahil', [['1 medium or regular slice', 'dilim', 'slice']], { veg: 1, a: [G], al: ['cavdar', 'cavdarli ekmek'] }],
+  // Et, balık
+  [21500100, 'us-kiyma', 'Pişmiş kıyma (dana)', 'Ground beef, cooked', 'et_balik', [CUP], { al: ['kiyma', 'dana kiyma', 'kavrulmus kiyma', 'minced beef'] }],
+  [24132230, 'us-tavuk-but', 'Fırında tavuk but (derili)', 'Roast chicken leg, with skin', 'et_balik', [['1 medium leg', 'bütün but', 'leg']], { al: ['tavuk but', 'tavuk budu', 'pilic but', 'chicken leg', 'chicken thigh'] }],
+  ['sr:15119', 'us-ton-baligi', 'Ton balığı (konserve, yağı süzülmüş)', 'Tuna, canned in oil, drained', 'et_balik', [['can', 'büyük kutu (süzülmüş)', 'can, drained'], ['cup, solid or chunks', 'cup (240 ml)', 'cup']], { a: ['balik'], al: ['ton baligi', 'konserve ton baligi', 'ton', 'canned tuna'] }],
+  ['sr:15241', 'us-alabalik', 'Alabalık (pişmiş, yağsız)', 'Rainbow trout, cooked', 'et_balik', [['fillet', 'fileto', 'fillet']], { a: ['balik'], al: ['izgara alabalik', 'firinda alabalik', 'trout', 'grilled trout'] }],
+  // Sebze, baklagil, turşu
+  [75113000, 'us-marul', 'Marul', 'Lettuce', 'sebze', [['1 leaf', 'yaprak', 'leaf'], CUP], { veg: 1, al: ['gobek marul', 'gobek salata'] }],
+  [75122200, 'us-kirmizi-biber', 'Kırmızı biber (çiğ)', 'Red bell pepper, raw', 'sebze', [['1 regular', 'adet', 'pepper']], { veg: 1, al: ['kirmizi biber', 'kapya biber', 'kapya', 'red pepper', 'kozlenmis biber', 'roasted pepper'] }],
+  [75113080, 'us-roka', 'Roka', 'Arugula', 'sebze', [CUP, ['1 leaf', 'yaprak', 'leaf']], { veg: 1, al: ['rocket'] }],
+  [75219033, 'us-mantar-sote', 'Mantar sote (yağlı)', 'Sautéed mushrooms', 'sebze', [CUP, ['1 whole', 'adet', 'mushroom']], { veg: 1, al: ['mantar', 'mantar kavurma', 'mushroom', 'sauteed mushrooms'] }],
+  [72201211, 'us-brokoli', 'Haşlanmış brokoli', 'Broccoli, cooked', 'sebze', [CUP, ['1 floweret', 'çiçek', 'floret']], { veg: 1, al: ['brokoli', 'broccoli'] }],
+  ['sr:11367', 'us-haslanmis-patates', 'Haşlanmış patates', 'Boiled potatoes', 'sebze', [['medium (2-1/4" to 3-1/4" dia.)', 'orta boy', 'medium'], ['small (1-3/4" to 2-1/2" dia.)', 'küçük boy', 'small']], { veg: 1, al: ['patates haslama', 'boiled potato'] }],
+  [75216111, 'us-haslanmis-misir', 'Haşlanmış mısır', 'Boiled corn', 'sebze', [['1 regular ear', 'koçan (yenen kısım)', 'ear'], CUP], { veg: 1, al: ['misir', 'koz misir', 'kozde misir', 'sweet corn', 'corn on the cob', 'corn'] }],
+  [75503010, 'us-salatalik-tursusu', 'Salatalık turşusu', 'Dill pickles', 'salata_meze', [['1 miniature', 'kornişon', 'small pickle'], ['1 regular', 'orta boy', 'pickle'], ['1 slice', 'dilim', 'slice']], { veg: 1, al: ['tursu', 'hiyar tursusu', 'kornison', 'pickle', 'pickles'] }],
+  [75511040, 'us-biber-tursusu', 'Biber turşusu', 'Pickled hot peppers', 'salata_meze', [['1 whole', 'adet', 'pepper']], { veg: 1, al: ['aci biber tursusu'] }],
+  [41302020, 'us-haslanmis-nohut', 'Haşlanmış nohut (yağsız)', 'Chickpeas, boiled', 'sebze', [CUP], { veg: 1, al: ['nohut haslama', 'boiled chickpeas'] }],
+  [41305000, 'us-haslanmis-mercimek', 'Haşlanmış yeşil mercimek', 'Lentils, boiled', 'sebze', [CUP], { veg: 1, al: ['yesil mercimek', 'mercimek haslama', 'boiled lentils'] }],
+  // Meyve, kuruyemiş
+  [63103010, 'us-kayisi', 'Kayısı', 'Apricot', 'meyve', [['1 apricot', 'adet', 'apricot']], { veg: 1, al: ['taze kayisi'] }],
+  [63126500, 'us-kivi', 'Kivi', 'Kiwi', 'meyve', [['1 fruit', 'adet', 'kiwi']], { veg: 1, al: ['kiwifruit'] }],
+  [63141010, 'us-ananas', 'Ananas', 'Pineapple', 'meyve', [['1 slice', 'dilim', 'slice'], CUP], { veg: 1 }],
+  [42111200, 'us-yer-fistigi', 'Yer fıstığı (kavrulmuş, tuzlu)', 'Peanuts, roasted, salted', 'kuruyemis', [['1 oz, NFS', 'avuç (28 g)', 'handful (1 oz)'], ['1 package', 'küçük paket (50 g)', 'small bag']], { veg: 1, a: ['yer_fistigi'], al: ['yer fistigi', 'tuzlu fistik', 'peanut'] }],
+  [42104100, 'us-kaju', 'Kaju (tuzlu)', 'Cashews, salted', 'kuruyemis', [['1 oz', 'avuç (28 g)', 'handful (1 oz)'], ['1 nut', 'adet', 'nut']], { veg: 1, a: ['sert_kabuklu'], al: ['kaju', 'cashew'] }],
+  [62113100, 'us-kuru-incir', 'Kuru incir', 'Dried figs', 'kuruyemis', [['1 fig', 'küçük boy', 'small fig']], { veg: 1, al: ['dried fig'] }],
+  [62122100, 'us-kuru-erik', 'Kuru erik', 'Prunes', 'kuruyemis', [['1 prune', 'adet', 'prune']], { veg: 1, al: ['dried plum', 'prune'] }],
+  [42105000, 'us-kestane', 'Kestane (kavrulmuş)', 'Roasted chestnuts', 'kuruyemis', [['1 nut', 'adet', 'chestnut']], { veg: 1, a: ['sert_kabuklu'], al: ['kestane kebap', 'chestnut'] }],
+  // Atıştırmalık, tatlı
+  [54408016, 'us-cubuk-kraker', 'Çubuk kraker', 'Hard pretzel sticks', 'tahil', [['1 small single serving bag', 'küçük paket (28 g)', 'small bag'], ['1 pretzel stick', 'çubuk', 'stick']], { veg: 1, a: [G, 'susam'], al: ['tuzlu cubuk', 'hard pretzels'] }],
+  [54325000, 'us-tuzlu-kraker', 'Tuzlu kraker', 'Saltine crackers', 'tahil', [['1 cracker', 'adet', 'cracker']], { veg: 1, a: [G, S, SOY], al: ['kraker', 'saltines', 'cracker'] }],
+  [91705010, 'us-sutlu-cikolata', 'Sütlü çikolata', 'Milk chocolate bar', 'tatli', [['1 pouch/regular size', 'bar (45 g)', 'bar (45 g)'], ['1 piece', 'parça', 'piece']], { veg: 1, a: [S, SOY, 'sert_kabuklu'], al: ['cikolata', 'milk chocolate', 'chocolate bar'] }],
+  [91705300, 'us-bitter-cikolata', 'Bitter çikolata', 'Dark chocolate', 'tatli', [['1 pouch/regular size', 'bar (45 g)', 'bar (45 g)'], ['1 piece', 'parça', 'piece']], { veg: 1, a: [S, SOY, 'sert_kabuklu'], al: ['cikolata', 'siyah cikolata'] }],
+  [53209010, 'us-cikolatali-gofret', 'Çikolatalı gofret', 'Chocolate wafer bar', 'tatli', [['1 Little Debbie Cookie Bar', 'adet (33 g)', 'bar (33 g)'], ['1 wafer', 'parça', 'piece']], { veg: 1, a: [G, S, Y, SOY, 'sert_kabuklu'], al: ['gofret', 'wafer'] }],
+  [53121275, 'us-sade-kek', 'Sade kek', 'Plain cake, no icing', 'tatli', [['1 regular or small piece/slice', 'dilim', 'slice']], { veg: 1, a: [G, S, Y], al: ['kek', 'ev keki', 'plain cake', 'cake'] }],
+  [53105275, 'us-kakaolu-kek', 'Kakaolu kek', 'Chocolate cake, no icing', 'tatli', [['1 regular or small piece/slice', 'dilim', 'slice']], { veg: 1, a: [G, S, Y], al: ['cikolatali kek', 'chocolate cake'] }],
+  [13220120, 'us-cikolatali-puding', 'Çikolatalı puding', 'Chocolate pudding', 'tatli', [CUP], { veg: 1, a: [S], al: ['puding', 'kakaolu puding', 'pudding'] }],
+  [13110110, 'us-cikolatali-dondurma', 'Çikolatalı dondurma', 'Chocolate ice cream', 'tatli', [['1 scoop', 'top', 'scoop']], { veg: 1, a: [S], al: ['kakaolu dondurma'] }],
+  // İçecek
+  [92101000, 'us-filtre-kahve', 'Filtre kahve (şekersiz)', 'Brewed coffee, unsweetened', 'icecek', [['1 cup (8 fl oz)', 'kupa (240 ml)', 'mug (8 fl oz)']], { veg: 1, al: ['filtre kahve', 'americano', 'filter coffee'] }],
+  [92103000, 'us-hazir-kahve', 'Hazır kahve (şekersiz)', 'Instant coffee, unsweetened', 'icecek', [['1 cup (8 fl oz)', 'kupa (240 ml)', 'mug (8 fl oz)']], { veg: 1, al: ['hazir kahve', 'nescafe', 'granul kahve', 'instant coffee'] }],
+  [92410320, 'us-sekersiz-kola', 'Şekersiz kola', 'Diet cola', 'icecek', [['1 can (12 fl oz)', 'kutu (355 ml)', 'can (12 fl oz)']], { veg: 1, al: ['diyet kola', 'light kola', 'zero kola', 'kola zero', 'kola light', 'zero cola', 'diet coke', 'diet cola', 'unsweetened cola', 'unsweetened coke'] }],
+  [92410510, 'us-gazoz', 'Gazoz', 'Lemon lime soda', 'icecek', [['1 can (12 fl oz)', 'kutu (355 ml)', 'can (12 fl oz)']], { veg: 1, al: ['sprite', 'fanta', 'meyveli gazoz', 'limonlu gazoz', 'portakalli gazoz', 'orange soda'] }],
+  [92303010, 'us-yesil-cay', 'Yeşil çay (şekersiz)', 'Green tea, unsweetened', 'icecek', [['1 cup', 'kupa (240 ml)', 'mug (8 fl oz)']], { veg: 1, al: ['yesil cay', 'green tea'] }],
+  [92306000, 'us-bitki-cayi', 'Bitki çayı (şekersiz)', 'Herbal tea, unsweetened', 'icecek', [['1 cup', 'kupa (240 ml)', 'mug (8 fl oz)']], { veg: 1, al: ['bitki cayi', 'ihlamur', 'adacayi', 'papatya cayi', 'nane limon', 'herbal tea'] }],
+  [64104010, 'us-elma-suyu', 'Elma suyu', 'Apple juice', 'icecek', [['1 juice box/pouch (6.75 fl oz)', 'küçük kutu (200 ml)', 'juice box (200 ml)']], { veg: 1 }],
+  [11113000, 'us-yagsiz-sut', 'Yağsız süt', 'Skim milk', 'icecek', [CUP], { veg: 1, a: [S], al: ['light sut', 'fat free milk', 'nonfat milk'] }],
+  [11511100, 'us-kakaolu-sut', 'Kakaolu süt', 'Chocolate milk', 'icecek', [CUP], { veg: 1, a: [S], al: ['cikolatali sut', 'cokolatali sut'] }],
 ];
 
 const NUTRIENT = { kcal: '208', protein: '203', carb: '205', fat: '204', fiber: '291' };

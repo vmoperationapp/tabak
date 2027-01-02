@@ -1,12 +1,12 @@
 import { lang, t } from '../lib/i18n';
 import { useMemo, useState } from 'react';
-import { INGREDIENT_FOOD_BY_ID, INGREDIENT_FOODS } from '../data/ingredientFoods';
+import { INGREDIENT_FOOD_BY_ID } from '../data/ingredientFoods';
 import { RECIPE_BY_FOOD } from '../data/recipes';
 import { fmt0, fmtG, fmtKcal, parseDecimal, toInputNumber } from '../lib/format';
 import { keepFocus } from '../lib/focus';
 import { newId } from '../lib/ids';
 import { describePortion, foodFromItem, itemNutrients, makeItem } from '../lib/portions';
-import { recipeToFood, recipeTotalGrams, searchForRecipe, yieldLooksWrong } from '../lib/recipes';
+import { recipePool, recipeToFood, recipeTotalGrams, searchForRecipe, yieldLooksWrong } from '../lib/recipes';
 import { saveCustomFood } from '../lib/repo';
 import { navigate } from '../lib/router';
 import type { Food, MealItem } from '../lib/types';
@@ -64,8 +64,7 @@ export function RecipeForm({ source }: { source?: Food }) {
   const [dirty, setDirty] = useState(false);
   const { sheet: leaveSheet } = useLeaveGuard(dirty, t('Bu tarifte yaptığınız değişiklikler kaybolacak.'));
 
-  // Önce çiğ malzemeler; tarifin kendisi malzeme olamaz
-  const pool = useMemo(() => [...INGREDIENT_FOODS, ...all.list.filter((f) => f.id !== own?.id)], [all.list, own?.id]);
+  const pool = useMemo(() => recipePool(all.list, own?.id), [all.list, own?.id]);
   const byId = useMemo(() => new Map(pool.map((f) => [f.id, f])), [pool]);
   const results = useMemo(() => searchForRecipe(q, pool), [q, pool]);
 

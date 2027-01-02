@@ -1,5 +1,5 @@
 import { lang, t } from '../lib/i18n';
-import type { AllergenId, Food, Measure } from '../lib/types';
+import type { AllergenId, Food, FoodCategory, Measure } from '../lib/types';
 import { INGREDIENTS, type Aisle, type Ingredient } from './ingredients';
 import { INGREDIENT_NUTRITION } from './micros';
 
@@ -103,7 +103,7 @@ function measuresOf(x: Ingredient): Measure[] {
   ];
 }
 
-/** Çiğ malzemeler, yemek biçiminde. Yalnız tarif düzenleyicide aranır; öğün aramasını kalabalıklaştırmaz. */
+/** Çiğ malzemeler, yemek biçiminde. Hepsi yalnız tarif düzenleyicide aranır; öğün aramasını kalabalıklaştırmaz (`OPEN_INGREDIENTS`). */
 export const INGREDIENT_FOODS: Food[] = INGREDIENTS.flatMap((x) => {
   const n = INGREDIENT_NUTRITION.get(x.id);
   if (!n) return [];
@@ -126,3 +126,14 @@ export const INGREDIENT_FOODS: Food[] = INGREDIENTS.flatMap((x) => {
 });
 
 export const INGREDIENT_FOOD_BY_ID = new Map(INGREDIENT_FOODS.map((f) => [f.id, f]));
+
+/** Öğün listesinde de çıkanlar: katalogda hazır hâli olmayan, sofrada tek başına da yenenler. Kategorileri, tarif düzenleyicideki asıllarından ayırır (`isOpen`, `textParse.ts`). */
+const OPEN: [id: string, category: FoodCategory][] = [
+  ['sogan', 'sebze'], ['taze-sogan', 'sebze'], ['sarimsak', 'sebze'], ['biber', 'sebze'], ['maydanoz', 'sebze'], ['nane', 'sebze'], ['dereotu', 'sebze'], ['limon', 'meyve'],
+  ['sirke', 'yag_sos'], ['krema', 'yag_sos'], ['kakao', 'tatli'], ['cam-fistigi', 'kuruyemis'],
+];
+export const OPEN_INGREDIENTS: Food[] = OPEN.flatMap(([id, category]) => {
+  const f = INGREDIENT_FOOD_BY_ID.get(`malz-${id}`);
+  // Öğünde yalnız "biber" diyen karabiber de, kırmızı biber de demiş olabilir
+  return f ? [{ ...f, category, aliases: f.aliases?.filter((a) => a !== 'biber') }] : [];
+});

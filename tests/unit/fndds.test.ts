@@ -11,7 +11,7 @@ const names = (q: string, n = 5) => searchFndds(q, index, n).map((r) => r[1]);
 
 describe('USDA yemek listesi', () => {
   it('değerler geçerli, kimlikler tek; bebek maması yok, Türkçe adlı yemekler tekrar yazılmamış', () => {
-    expect(rows.length).toBe(5129);
+    expect(rows.length).toBe(5085);
     expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length);
     for (const [, name, kcal, p, c, f, micros, measures] of rows) {
       expect(kcal >= 0 && kcal <= 902 && p >= 0 && c >= 0 && f >= 0 && p + c + f <= 101, name).toBe(true);

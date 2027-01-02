@@ -155,7 +155,7 @@ const BASE: Food[] = [
   f('taze-fasulye', 'Zeytinyağlı taze fasulye', 'sebze', [85, 1.8, 7, 5.5], [m('porsiyon', 200)], { aliases: ['fasulye', 'zeytinyagli'] }),
   f('imam-bayildi', 'İmam bayıldı', 'sebze', [120, 1.5, 8, 9.5], [m('porsiyon', 200)], { aliases: ['patlican', 'zeytinyagli'] }),
   f('karniyarik', 'Karnıyarık', 'ana_yemek', [140, 5.5, 7, 10], [m('porsiyon', 250)], { aliases: ['patlican', 'kiyma'], veg: false }),
-  f('sarma', 'Zeytinyağlı yaprak sarma', 'sebze', [165, 3, 20, 8], [m('adet', 20)], { aliases: ['dolma', 'yaprak'], allergens: ['sert_kabuklu'], note: '1 adet ≈ 20 g.' }),
+  f('sarma', 'Zeytinyağlı yaprak sarma', 'sebze', [165, 3, 20, 8], [m('adet', 20)], { aliases: ['dolma'], allergens: ['sert_kabuklu'], note: '1 adet ≈ 20 g.' }),
   f('dolma-biber', 'Etli biber dolması', 'ana_yemek', [120, 6, 10, 6], [m('adet', 130)], { aliases: ['dolma', 'biber'], veg: false }),
   f('mercimek-koftesi', 'Mercimek köftesi', 'salata_meze', [150, 6, 25, 3.5], [m('adet', 30)], {
     aliases: ['kofte', 'mercimek'],

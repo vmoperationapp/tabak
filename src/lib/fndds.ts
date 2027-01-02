@@ -1,7 +1,7 @@
 import url from '../data/fndds.json?url';
 import { USDA_WORDS } from '../data/usdaWords';
 import { lang } from './i18n';
-import { normalizeTr } from './search';
+import { normalizeTr, PORK_SAID } from './search';
 import { MICRO_KEYS, type Food, type FoodDiet, type Micros } from './types';
 
 /**
@@ -64,7 +64,11 @@ export function searchFndds(query: string, { rows, names }: FnddsIndex, limit = 
     found.push({ row: rows[i], matched, score: score - name.length / 100 });
   });
   const most = Math.max(...found.map((x) => x.matched));
-  return found.filter((x) => x.matched === most).sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.row);
+  const list = found.filter((x) => x.matched === most).sort((a, b) => b.score - a.score).map((x) => x.row);
+  // "sosis" yazana ilk sırada domuzsuzu
+  const first = q.split(' ').some((w) => PORK_SAID.has(w)) ? 0 : list.findIndex((r) => !(r[8] & 4));
+  if (first > 0) list.unshift(...list.splice(first, 1));
+  return list.slice(0, limit);
 }
 
 export function fnddsFood([id, name, kcal, protein, carb, fat, micros, measures, flags]: FnddsRow): Food {

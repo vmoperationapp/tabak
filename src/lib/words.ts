@@ -10,7 +10,10 @@ const isSlip = (a: string, b: string): boolean => {
   return ra >= 0 && rb >= 0 && Math.abs(ra - rb) < 2 && Math.abs(KEYS[ra].indexOf(a) - KEYS[rb].indexOf(b)) < 2;
 };
 
-/** Kaç harf hatası var; kısa sözcükte ilgisiz bir harf iki hata sayılır */
+/** Uzun sözcükte karışan sesler: "yogurd", "sütlaş" */
+const SOUNDS = /^(dt|td|bp|pb|gk|kg|sz|zs|cs|sc|sj|js)$/;
+
+/** Kaç harf hatası var; ilgisiz bir harf iki hata sayılır: "ramazan" rafadan, "fındıklı" fıstıklı değildir */
 export function editDistance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   const short = Math.min(a.length, b.length) < 6;
@@ -19,7 +22,7 @@ export function editDistance(a: string, b: string, max: number): number {
   for (let i = 1; i <= a.length; i++) {
     const row = [i];
     for (let j = 1; j <= b.length; j++) {
-      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : short && !isSlip(a[i - 1], b[j - 1]) ? 2 : 1));
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : isSlip(a[i - 1], b[j - 1]) || (!short && SOUNDS.test(a[i - 1] + b[j - 1])) ? 1 : 2));
       // Yer değiştiren iki harf tek hatadır: "yaprka" → yaprak
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], older[j - 2] + 1);
     }

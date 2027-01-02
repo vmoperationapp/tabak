@@ -32,14 +32,14 @@ export const GENERIC: Record<string, string> = {
   corba: 'mercimek-corbasi', salata: 'coban-salatasi', doner: 'et-doner', fasulye: 'kuru-fasulye', borek: 'su-boregi', dolma: 'dolma-biber', tavuk: 'tavuk-izgara',
   nohut: 'nohut', tost: 'kasarli-tost', balik: 'levrek', pide: 'kiymali-pide', kahve: 'turk-kahvesi', sote: 'tavuk-sote', coke: 'kola', baklava: 'baklava', yogurt: 'yogurt', sut: 'sut', cay: 'cay',
   egg: 'yumurta-haslama', eggs: 'yumurta-haslama', bread: 'beyaz-ekmek', rice: 'pirinc-pilavi', cheese: 'beyaz-peynir', tea: 'cay', milk: 'sut', salad: 'coban-salatasi', chicken: 'tavuk-izgara',
-  muz: 'muz', kola: 'kola', cola: 'kola', bira: 'bira', beer: 'bira', sarap: 'kirmizi-sarap', wine: 'kirmizi-sarap', coffee: 'turk-kahvesi', toast: 'beyaz-ekmek', fish: 'levrek', soup: 'mercimek-corbasi', turkey: 'us-hindi', hindi: 'us-hindi', cips: 'us-patates-cipsi', pizza: 'us-pepperoni-pizza', dondurma: 'us-vanilyali-dondurma', gozleme: 'gozleme', omlet: 'us-cirpilmis-yumurta', omelet: 'us-cirpilmis-yumurta', pilaf: 'pirinc-pilavi',
+  muz: 'muz', kola: 'kola', cola: 'kola', bira: 'bira', beer: 'bira', sarap: 'kirmizi-sarap', wine: 'kirmizi-sarap', coffee: 'us-filtre-kahve', toast: 'beyaz-ekmek', fish: 'levrek', soup: 'mercimek-corbasi', turkey: 'us-hindi', hindi: 'us-hindi', cips: 'us-patates-cipsi', pizza: 'us-peynirli-pizza', dondurma: 'us-vanilyali-dondurma', gozleme: 'gozleme', omlet: 'us-cirpilmis-yumurta', omelet: 'us-cirpilmis-yumurta', pilaf: 'pirinc-pilavi',
   // Türkçede soda maden suyudur, İngilizcede gazlı içecek
   soda: lang === 'en' ? 'kola' : 'maden-suyu',
 };
 
 /** İngiltere'de kullanılan adlar; yemek adları Amerikan İngilizcesiyle yazılı */
 export const SYNONYMS: Record<string, string> = {
-  aubergine: 'eggplant', aubergines: 'eggplant', courgette: 'zucchini', courgettes: 'zucchini', crisps: 'chips', prawn: 'shrimp', prawns: 'shrimp', yoghurt: 'yogurt', porridge: 'oatmeal', mayo: 'mayonnaise', guac: 'guacamole', omelette: 'omelet', omelettes: 'omelet', omelets: 'omelet',
+  aubergine: 'eggplant', aubergines: 'eggplant', courgette: 'zucchini', courgettes: 'zucchini', crisps: 'chips', prawn: 'shrimp', prawns: 'shrimp', yoghurt: 'yogurt', porridge: 'oatmeal', mayo: 'mayonnaise', guac: 'guacamole', omelette: 'omelet', omelettes: 'omelet', omelets: 'omelet', sugarfree: 'unsweetened',
 };
 
 /** Genel ad: aynen, eki atılmış ya da (`typo`) tek harf hatasıyla: "egs" → eggs, "yumrta" → yumurta */
@@ -72,6 +72,26 @@ function tokenScore(ix: Indexed, token: string): number {
   return 0;
 }
 
+/**
+ * Domuz içeren yemeği ayırt eden sözcükler. Bunlardan biri ya da yemeğin birkaç sözcüklük tam adı ("fried rice") söylenmedikçe öyle bir yemek
+ * yazarak eklemede seçilmez, aramada başka yemeğin önüne geçmez: "pizza", "sandviç", "noodle", "ribs" diyen domuz istememiş olabilir.
+ */
+export const PORK_SAID = new Set([
+  'domuz', 'pork', 'jambon', 'jambonlu', 'ham', 'bacon', 'pepperoni', 'pepperonili', 'bratwurst',
+  'blt', 'club', 'kulup', 'nachos', 'nacho', 'benedict', 'ramen', 'mein', 'minestrone', 'calzone', 'wonton', 'bao', 'baozi', 'gyoza', 'paella', 'tamale', 'pierogi', 'piyerogi', 'varenik', 'golabki',
+]);
+
+/**
+ * Aranan, domuz içeren yemeği ayırt ediyor mu: o sözcük ya da adlarından birinin tamamı yazılmış (`near`: yazım hatasıyla). `others` başka yemeğin adında
+ * tam geçenler: "pepper" pepperoni'nin başı değildir.
+ */
+const namesPork = (ix: Indexed, tokens: string[], others: Set<string>, near = false): boolean =>
+  [ix.name, ...ix.aliases].some((name) => {
+    const words = name.split(' ');
+    const at = (t: string) => words.find((w) => w === t) ?? (others.has(t) ? undefined : words.find((w) => w.startsWith(t) || (near && wordScore(t, w) > 0)));
+    return tokens.some((t) => t.length > 2 && PORK_SAID.has(at(t) ?? '')) || (tokens.length > 1 && words.every((w) => tokens.some((t) => at(t) === w)));
+  });
+
 /** Aranan sözcükler, İngiliz adları katalogdakine çevrilmiş */
 export const queryWords = (query: string): string[] => normalizeTr(query).split(' ').map((w) => (Object.hasOwn(SYNONYMS, w) ? SYNONYMS[w] : w));
 
@@ -83,7 +103,8 @@ export function searchFoods(query: string, foods: Food[], limit = 30): Food[] {
   if (q === 'su' || q === 'water') return foods.filter((f) => f.id === 'maden-suyu' || index(f).words.includes(q)).sort((a, b) => Number(b.id === 'maden-suyu') - Number(a.id === 'maden-suyu'));
   // Tek ve genel sözcükte en yaygın hâli başa gelir; yazarken de ("yumur")
   const common = tokens.length === 1 && q.length >= 3 ? new Set(Object.keys(GENERIC).filter((k) => k.startsWith(q)).map((k) => GENERIC[k])) : new Set<string>();
-  const scored: { food: Food; score: number }[] = [];
+  const others = new Set(tokens.filter((w) => foods.some((f) => !f.pork && index(f).words.includes(w))));
+  const scored: { food: Food; score: number; last: boolean }[] = [];
   for (const food of foods) {
     const ix = index(food);
     let total = 0;
@@ -104,16 +125,17 @@ export function searchFoods(query: string, foods: Food[], limit = 30): Food[] {
       else if (food.source === 'katalog') total += 0.25;
       if (ix.name === q) total += 3;
       if (common.has(food.id)) total += 2;
-      scored.push({ food, score: total });
+      scored.push({ food, score: total, last: !!food.pork && food.source === 'usda' && !namesPork(ix, tokens, others) });
     }
   }
-  if (!scored.length && q.length >= 3) return similarFoods(tokens, foods, limit);
-  scored.sort((a, b) => b.score - a.score || a.food.name.length - b.food.name.length || a.food.name.localeCompare(b.food.name, 'tr'));
+  if (!scored.length && q.length >= 3) return similarFoods(tokens, foods, limit, others);
+  // "pizza" yazana önce domuzsuzu
+  scored.sort((a, b) => Number(a.last) - Number(b.last) || b.score - a.score || a.food.name.length - b.food.name.length || a.food.name.localeCompare(b.food.name, 'tr'));
   return scored.slice(0, limit).map((x) => x.food);
 }
 
 /** Hiç sonuç yoksa: yazım hatası ("lahmacum", "karnıyarik") ve ek ("böreği", "mantıyı") hoş görülür. Her sözcük tutmalıdır. */
-function similarFoods(tokens: string[], foods: Food[], limit: number): Food[] {
+function similarFoods(tokens: string[], foods: Food[], limit: number, others: Set<string>): Food[] {
   // "türk kahvesi" ile "turkkahvesi" aynı sayılır
   const joined = tokens.join('');
   // Yanlış yazılan genel adda da en yaygın yemek başa gelir
@@ -122,6 +144,8 @@ function similarFoods(tokens: string[], foods: Food[], limit: number): Food[] {
   const scored: { food: Food; score: number }[] = [];
   for (const food of foods) {
     const ix = index(food);
+    // "kavurma" domuz kaburga değildir
+    if (food.pork && food.source === 'usda' && !namesPork(ix, tokens, others, true)) continue;
     let best = 0;
     for (const [i, name] of [ix.name, ...ix.aliases].entries()) {
       const words = name.split(' ');
