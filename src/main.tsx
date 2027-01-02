@@ -4,7 +4,8 @@ import '@fontsource/young-serif';
 import './design/index.css';
 import App from './App';
 import { ToastProvider } from './components/Toast';
-import { watchErrors } from './lib/errorLog';
+import { logError, watchErrors } from './lib/errorLog';
+import { refreshRecipes } from './lib/repo';
 import { initTheme } from './lib/theme';
 import { db } from './lib/db';
 import { lang, settleLang, t } from './lib/i18n';
@@ -18,6 +19,9 @@ await Promise.race([
   settleLang(async () => (await Promise.all(db.tables.map((x) => x.count()))).some((n) => n > 0)),
   new Promise((r) => setTimeout(r, 4000)),
 ]);
+
+// Eski sürümde malzemesi düzeltilmiş tarifler ve güncellemeyle değişen katalog bilgisi
+void refreshRecipes().catch(logError);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -34,8 +34,8 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
   /** iOS/Android uygulaması: telefonun kendi bildirimi */
   async function toNotifications() {
     try {
-      const { scheduleReminders } = await import('../lib/native');
-      const ok = await scheduleReminders(events, t('Öğün ve su hatırlatıcıları'));
+      const { scheduleSaved } = await import('../lib/native');
+      const ok = await scheduleSaved(r);
       if (!ok) return toast.show(t('Bildirim izni kapalı. Telefon ayarlarından Yemilo için bildirimleri açın.'));
       await setSetting('reminders', r);
       toast.show(events.length ? t('{0} hatırlatıcı kuruldu.', events.length) : t('Hatırlatıcılar kapatıldı.'));

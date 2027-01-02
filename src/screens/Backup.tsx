@@ -7,6 +7,7 @@ import { encryptText, MIN_PASSWORD, readEncrypted } from '../lib/crypt';
 import { saveFile } from '../lib/download';
 import { logError } from '../lib/errorLog';
 import { fmt0, fmt1, fmtDateLong, fmtDateTime } from '../lib/format';
+import { setUpReminders } from '../lib/ics';
 import { navigate } from '../lib/router';
 import { normalizeTr } from '../lib/search';
 import { IOS } from '../lib/site';
@@ -31,9 +32,11 @@ function Has({ yes, children }: { yes: boolean; children: React.ReactNode }) {
   );
 }
 
+const hasPrefs = (p: Backup['data']['settings']) => !!p?.reminders || p?.hideUnfit !== undefined;
 const mb = (bytes: number) => `${fmt1(bytes / (1024 * 1024))} MB`;
 
-export function BackupScreen() {
+/** `restore`: karşılama ekranından gelindi, sayfa geri yükleme bölümünde açılır */
+export function BackupScreen({ restore = false }: { restore?: boolean }) {
   const toast = useToast();
   const counts = useLiveQuery(async () => {
     let photoBytes = 0;
@@ -73,6 +76,11 @@ export function BackupScreen() {
   useEffect(() => {
     void storageInfo().then(setStorage);
   }, [counts]);
+
+  const ready = !!counts && lastBackup !== undefined;
+  useEffect(() => {
+    if (restore && ready) document.getElementById('imp-h')?.scrollIntoView();
+  }, [restore, ready]);
 
   const personal = scope === 'all';
   const includePhotos = personal && withPhotos;
@@ -146,6 +154,7 @@ export function BackupScreen() {
       await restoreBackup(pending.backup);
       toast.show(pending.summary.personal ? t('Yedek geri yüklendi.') : t('Yemekler eklendi.'));
       setPending(null);
+      if (pending.backup.data.settings?.reminders) void setUpReminders((m) => toast.show(m));
       if (pending.summary.personal) navigate('/');
     } catch (e) {
       void logError(e);
@@ -247,6 +256,7 @@ export function BackupScreen() {
             <Has yes={personal}>{t('kişisel kayıtlar{0}', counts && personal ? t(' ({0} öğün, {1} su, {2} kilo, {3} not{4})', counts.meals, counts.water, counts.weights, counts.notes, counts.profile ? t(', profil') : '') : '')}</Has>
             <Has yes={includePhotos}>{t('öğün fotoğrafları{0}', counts && includePhotos ? ` (${counts.photos})` : '')}</Has>
             {personal && <Has yes>{t('haftalık plan ({0} öğün) ve alışveriş listesi ({1} kalem)', counts?.plans ?? 0, counts?.shopping ?? 0)}</Has>}
+            {personal && <Has yes>{t('hatırlatıcı saatleri ve “Tercihlerime uymayanları gizle” seçimi')}</Has>}
             <Has yes>{t('özel yemekler ve tarifler{0}', counts ? ` (${counts.foods})` : '')}</Has>
           </ul>
           {personal && !encrypt && (
@@ -326,6 +336,7 @@ export function BackupScreen() {
                   : '')}</Has>
               <Has yes={s.photos}>{t('öğün fotoğrafları{0}', s.photos ? ` (${s.counts.photos})` : '')}</Has>
               {s.personal && <Has yes={s.counts.plans + s.counts.shopping > 0}>{t('haftalık plan ({0} öğün) ve alışveriş listesi ({1} kalem)', s.counts.plans, s.counts.shopping)}</Has>}
+              {s.personal && <Has yes={hasPrefs(pending.backup.data.settings)}>{t('hatırlatıcı saatleri ve “Tercihlerime uymayanları gizle” seçimi')}</Has>}
               <Has yes={s.counts.foods > 0}>{t('özel yemekler ve tarifler ({0})', s.counts.foods)}</Has>
             </ul>
             {s.firstDate && (

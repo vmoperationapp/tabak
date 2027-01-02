@@ -39,7 +39,7 @@ export const GENERIC: Record<string, string> = {
 
 /** İngiltere'de kullanılan adlar; yemek adları Amerikan İngilizcesiyle yazılı */
 export const SYNONYMS: Record<string, string> = {
-  aubergine: 'eggplant', aubergines: 'eggplant', courgette: 'zucchini', courgettes: 'zucchini', crisps: 'chips', prawn: 'shrimp', prawns: 'shrimp', yoghurt: 'yogurt', porridge: 'oatmeal',
+  aubergine: 'eggplant', aubergines: 'eggplant', courgette: 'zucchini', courgettes: 'zucchini', crisps: 'chips', prawn: 'shrimp', prawns: 'shrimp', yoghurt: 'yogurt', porridge: 'oatmeal', mayo: 'mayonnaise', guac: 'guacamole',
 };
 
 /** Genel ad: aynen, eki atılmış ya da (`typo`) tek harf hatasıyla: "egs" → eggs, "yumrta" → yumurta */
@@ -72,8 +72,11 @@ function tokenScore(ix: Indexed, token: string): number {
   return 0;
 }
 
+/** Aranan sözcükler, İngiliz adları katalogdakine çevrilmiş */
+export const queryWords = (query: string): string[] => normalizeTr(query).split(' ').map((w) => (Object.hasOwn(SYNONYMS, w) ? SYNONYMS[w] : w));
+
 export function searchFoods(query: string, foods: Food[], limit = 30): Food[] {
-  const tokens = normalizeTr(query).split(' ').map((w) => (Object.hasOwn(SYNONYMS, w) ? SYNONYMS[w] : w));
+  const tokens = queryWords(query);
   const q = tokens.join(' ');
   if (!q) return [];
   // Su yemek değildir: "water" karpuz, "su" sucuk getirmez; adında "su" geçen su böreği kalır

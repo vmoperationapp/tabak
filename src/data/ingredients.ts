@@ -69,7 +69,7 @@ export const INGREDIENTS: Ingredient[] = [
   i('kus-uzumu', 'Kuş üzümü', 'Currants', 9085, 'diger', undefined, 144),
   i('cam-fistigi', 'Çam fıstığı', 'Pine nuts', 12147, 'diger', undefined, 135),
   i('ispanak', 'Ispanak', 'Spinach', 11457, 'sebze_meyve'),
-  i('kabak', 'Kabak', 'Courgette', 11477, 'sebze_meyve', 200),
+  i('kabak', 'Kabak', 'Zucchini', 11477, 'sebze_meyve', 200),
   i('pirasa', 'Pırasa', 'Leek', 11246, 'sebze_meyve', 90),
   i('karnabahar', 'Karnabahar', 'Cauliflower', 11135, 'sebze_meyve', 590),
   i('lahana', 'Beyaz lahana', 'Cabbage', 11109, 'sebze_meyve', 900),

@@ -23,7 +23,8 @@ type Opts = {
   note?: string;
 };
 
-const m = (label: string, grams: number): Measure => ({ label, grams });
+/** labelEn: İngilizcesi `MEASURES_EN` içindekinden farklıysa (bizim tatlı kaşığı yağ, teaspoon kadardır) */
+const m = (label: string, grams: number, labelEn?: string): Measure => ({ label, grams, ...(labelEn ? { labelEn } : {}) });
 
 const SEAFOOD = new Set(['levrek', 'hamsi', 'balik-ekmek', 'midye-dolma']);
 /** Süt, yumurta alerjeni taşımadığı hâlde vegan olmayan */
@@ -98,11 +99,11 @@ const BASE: Food[] = [
     aliases: ['yulaf', 'oat'],
     allergens: ['gluten'],
   }),
-  f('bal', 'Bal', 'kahvalti', [304, 0.3, 82, 0], [m('tatlı kaşığı', 10), m('yemek kaşığı', 20)], { addon: true }),
-  f('recel', 'Reçel', 'kahvalti', [250, 0.4, 62, 0.1], [m('tatlı kaşığı', 10), m('yemek kaşığı', 20)], { addon: true }),
+  f('bal', 'Bal', 'kahvalti', [304, 0.3, 82, 0], [m('tatlı kaşığı', 10), m('yemek kaşığı', 20), m('çay kaşığı', 7)], { addon: true }),
+  f('recel', 'Reçel', 'kahvalti', [250, 0.4, 62, 0.1], [m('tatlı kaşığı', 10), m('yemek kaşığı', 20), m('çay kaşığı', 7)], { addon: true }),
   f('tahin', 'Tahin', 'kahvalti', [595, 17, 11.9, 54], [m('yemek kaşığı', 15)], { allergens: ['susam'], addon: true }),
   f('pekmez', 'Üzüm pekmezi', 'kahvalti', [290, 0.5, 72, 0], [m('yemek kaşığı', 20)], { addon: true }),
-  f('tereyagi', 'Tereyağı', 'yag_sos', [717, 0.9, 0.1, 81], [m('tatlı kaşığı', 5), m('yemek kaşığı', 14)], {
+  f('tereyagi', 'Tereyağı', 'yag_sos', [717, 0.9, 0.1, 81], [m('tatlı kaşığı', 5, 'teaspoon'), m('yemek kaşığı', 14)], {
     allergens: ['sut'],
     addon: true,
   }),
@@ -249,8 +250,8 @@ const BASE: Food[] = [
   f('leblebi', 'Leblebi', 'kuruyemis', [370, 21, 50, 5.8], [m('avuç', 30)], { aliases: ['nohut', 'kuruyemis'] }),
 
   // Yağ ve soslar (ekler)
-  f('zeytinyagi', 'Zeytinyağı', 'yag_sos', [884, 0, 0, 100], [m('tatlı kaşığı', 5), m('yemek kaşığı', 13)], { aliases: ['yag'], addon: true }),
-  f('aycicek-yagi', 'Ayçiçek yağı', 'yag_sos', [884, 0, 0, 100], [m('tatlı kaşığı', 5), m('yemek kaşığı', 13)], { aliases: ['yag', 'sivi yag'], addon: true }),
+  f('zeytinyagi', 'Zeytinyağı', 'yag_sos', [884, 0, 0, 100], [m('tatlı kaşığı', 5, 'teaspoon'), m('yemek kaşığı', 13)], { aliases: ['yag'], addon: true }),
+  f('aycicek-yagi', 'Ayçiçek yağı', 'yag_sos', [884, 0, 0, 100], [m('tatlı kaşığı', 5, 'teaspoon'), m('yemek kaşığı', 13)], { aliases: ['yag', 'sivi yag'], addon: true }),
   f('salca', 'Domates salçası', 'yag_sos', [82, 4.3, 15, 0.5], [m('yemek kaşığı', 16)], { aliases: ['sos'], addon: true }),
   f('ketcap', 'Ketçap', 'yag_sos', [101, 1, 27, 0.1], [m('yemek kaşığı', 15)], { aliases: ['sos', 'ketchup'], addon: true }),
   f('mayonez', 'Mayonez', 'yag_sos', [680, 1, 0.6, 75], [m('yemek kaşığı', 14)], { aliases: ['sos'], allergens: ['yumurta'], addon: true }),

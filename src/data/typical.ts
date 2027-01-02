@@ -1,10 +1,16 @@
 import type { Food } from '../lib/types';
 
-export function askCount(food: Food): boolean {
-  const [index, quantity] = TYPICAL[food.id] ?? [0, 1];
-  return food.id === 'us-sushi' || (index === 0 && quantity > 1 &&
-    ['adet', 'parça', 'piece', 'pieces'].includes(food.measures[0]?.label));
-}
+/**
+ * Kaç tane yendiği sorulan yiyecekler. Ölçünün adına bakılmaz: aynı ölçü bir dilde "adet", ötekinde "crepe" yazar. Dilimle ve kaşıkla
+ * yenenler burada yoktur.
+ */
+const COUNTED = new Set([
+  'us-sushi', 'siyah-zeytin', 'yesil-zeytin', 'sarma', 'dolma-biber', 'mercimek-koftesi', 'mandalina', 'kuru-kayisi', 'sigara-boregi', 'mucver',
+  'icli-kofte', 'tavuk-kanat', 'midye-dolma', 'sekerpare', 'lokum', 'incir', 'erik', 'hurma', 'biskuvi', 'us-nugget', 'us-taco', 'us-enchilada',
+  'us-pancake', 'us-domuz-sosisi', 'us-domuz-kaburga', 'us-cikolatali-kurabiye', 'dy-cin-mantisi', 'dy-idli', 'dy-falafel', 'dy-churros', 'dy-tamale',
+  'dy-krep', 'dy-pierogi', 'dy-patates-mucveri', 'dy-lahana-sarmasi', 'dy-midye',
+]);
+export const askCount = (food: Food): boolean => COUNTED.has(food.id);
 
 /**
  * Fotoğraf önerisine dokununca eklenen tipik miktar: [ölçü sırası, miktar].

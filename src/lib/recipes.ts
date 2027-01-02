@@ -1,9 +1,12 @@
+import { CATALOG } from '../data/catalog';
+import { INGREDIENT_FOOD_BY_ID, INGREDIENT_FOODS } from '../data/ingredientFoods';
 import { MICROS_BY_FOOD } from '../data/micros';
 import { RECIPE_BY_FOOD, type Recipe } from '../data/recipes';
+import { USDA_FOODS } from '../data/usda';
 import { t } from './i18n';
 import { sumNutrients, itemNutrients } from './portions';
-import { normalizeTr } from './search';
-import { MICRO_KEYS, type AllergenId, type Food, type FoodDiet, type MealItem, type Micros, type RecipeData } from './types';
+import { normalizeTr, queryWords, searchFoods } from './search';
+import { MICRO_KEYS, type Food, type FoodDiet, type MealItem, type Micros, type RecipeData } from './types';
 
 /**
  * Kişisel tarif → yemek. Tarif `foods` tablosunda sıradan bir yemek gibi durur; böylece arama, favori,
@@ -23,20 +26,66 @@ export const allergensKnown = (f: Food | undefined): boolean =>
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+/** Tarifin içindekilerden hesaplanan alerjen ve beslenme bilgisi */
+type RecipeFit = Pick<Food, 'vegetarian' | 'diet' | 'pork' | 'allergens' | 'allergensPartial'>;
+
+/**
+ * Tarifin yemekleri, iç içe tarifler açılmış. Cihazda artık bulunmayan malzemenin yerine, onu içeren tarifin bilinen bilgisi geçer ve
+ * alerjen listesi eksik sayılır: silinen yemeğin alerjeni tariften düşmesin.
+ */
+function leaves(recipe: RecipeData, foods: Map<string, Food>, prev: Food | undefined, seen: Set<string>): (Food | undefined)[] {
+  return recipe.items.flatMap(({ foodId }) => {
+    const f = foods.get(foodId);
+    if (!f) return [prev?.recipe?.items.some((i) => i.foodId === foodId) ? { ...prev, allergensPartial: true } : undefined];
+    if (!f.recipe) return [f];
+    // Birbirini içeren tarifler
+    if (seen.has(foodId)) return [];
+    return leaves(f.recipe, foods, f, seen.add(foodId));
+  });
+}
+
+/** prev: tarifin kayıtlı hâli */
+function recipeFit(recipe: RecipeData, foods: Map<string, Food>, prev?: Food): RecipeFit {
+  const used = leaves(recipe, foods, prev, new Set());
+  return {
+    vegetarian: used.every((f) => f?.vegetarian === true),
+    ...mixDiet(used),
+    allergens: [...new Set(used.flatMap((f) => f?.allergens ?? []))],
+    ...(used.every(allergensKnown) ? {} : { allergensPartial: true }),
+  };
+}
+
+/** Yemeğin bu bilgiler dışında kalanı */
+export function withoutFit({ vegetarian: _v, diet: _d, pork: _p, allergens: _a, allergensPartial: _l, ...rest }: Food): Omit<Food, keyof RecipeFit> {
+  return rest;
+}
+
+/** Alerjen ya da beslenme bilgisi malzemeleriyle artık tutmayan tarifler, düzeltilmiş hâliyle. own: cihazdaki bütün yemekler */
+export function staleRecipes(own: Food[]): Food[] {
+  const recipes = own.filter((f) => f.recipe);
+  if (!recipes.length) return [];
+  const foods = new Map([...INGREDIENT_FOODS, ...USDA_FOODS, ...CATALOG, ...own].map((f) => [f.id, f]));
+  const key = (f: RecipeFit) => JSON.stringify([f.vegetarian, f.diet, f.pork, !!f.allergensPartial, [...(f.allergens ?? [])].sort()]);
+  return recipes.flatMap((f) => {
+    const fit = recipeFit(f.recipe!, foods, f);
+    return key(fit) === key(f) ? [] : [{ ...withoutFit(f), ...fit }];
+  });
+}
+
 const DIET_ORDER: FoodDiet[] = ['et', 'deniz', 'vejetaryen', 'vegan'];
 /** Karışımın beslenme biçimi en kısıtlayıcı malzemeninkidir; et olduğu biliniyorsa bilinmeyenler sonucu değiştirmez. */
 function mixDiet(used: (Food | undefined)[]): Pick<Food, 'diet' | 'pork'> {
   const list = used.map((f) => f?.diet);
   const diet = list.includes('et') ? 'et' : list.includes(undefined) ? undefined : DIET_ORDER.find((d) => list.includes(d));
-  const pork = used.some((f) => f?.pork) ? true : used.some((f) => !f || (!f.diet && !f.vegetarian && f.pork === undefined)) ? undefined : false;
+  const pork = used.some((f) => f?.pork) ? true : used.some((f) => !f || (f.pork === undefined && (f.diet === 'et' || (!f.diet && !f.vegetarian)))) ? undefined : false;
   return { ...(diet ? { diet } : {}), ...(pork !== undefined ? { pork } : {}) };
 }
 
-export function recipeToFood(id: string, name: string, recipe: RecipeData, foods: Map<string, Food>): Omit<Food, 'source' | 'createdAt' | 'updatedAt'> {
+/** prev: düzenlenen tarifin kayıtlı hâli; silinmiş malzemesinin alerjenleri oradan kalır */
+export function recipeToFood(id: string, name: string, recipe: RecipeData, foods: Map<string, Food>, prev?: Food): Omit<Food, 'source' | 'createdAt' | 'updatedAt'> {
   const total = recipeTotalGrams(recipe);
   const k = 100 / total;
   const n = sumNutrients(recipe.items.map(itemNutrients));
-  const used = recipe.items.map((i) => foods.get(i.foodId));
 
   const rawGrams = recipe.items.reduce((s, i) => s + i.grams, 0);
   const micros: Micros = {};
@@ -52,17 +101,13 @@ export function recipeToFood(id: string, name: string, recipe: RecipeData, foods
     if (unknown <= rawGrams * 0.05) micros[key] = Math.round(sum * k * 100) / 100;
   }
 
-  const allergens = [...new Set(used.flatMap((f) => f?.allergens ?? []))] as AllergenId[];
   return {
     id,
     name,
     category: 'ana_yemek',
     per100: { kcal: r1(n.kcal * k), protein: r1(n.protein * k), carb: r1(n.carb * k), fat: r1(n.fat * k) },
     measures: [{ label: t('porsiyon'), grams: Math.max(1, Math.round(total / recipe.servings)) }],
-    vegetarian: used.every((f) => f?.vegetarian === true),
-    ...mixDiet(used),
-    allergens,
-    ...(used.every(allergensKnown) ? {} : { allergensPartial: true }),
+    ...recipeFit(recipe, foods, prev),
     ...(Object.keys(micros).length ? { micros } : {}),
     recipe,
   };
@@ -109,4 +154,24 @@ export function rankRecipes({ entries, pantry, remaining, seed }: RankInput): Ra
     })
     .sort((a, b) => b.score - a.score || (seed ? hash(seed + a.food.id) - hash(seed + b.food.id) : 0) || a.food.name.localeCompare(b.food.name, 'tr'))
     .map(({ food, pantryMatches }) => ({ food, pantryMatches }));
+}
+
+/**
+ * Tarif düzenleyicinin araması: aranan ad bir çiğ malzemeninse hazır yemekten önce gelir ("soğan" → Kuru soğan; Soğan halkası değil).
+ * Katalogda da aynı değerle duran malzeme (Domates) iki kez yazılmaz.
+ */
+export function searchForRecipe(query: string, foods: Food[], limit = 12): Food[] {
+  const words = queryWords(query);
+  const found = searchFoods(query, foods, foods.length);
+  const raw = new Map(found.filter((f) => INGREDIENT_FOOD_BY_ID.has(f.id)).map((f) => [f.id, f]));
+  const same = (f: Food) => {
+    const x = f.source === 'katalog' ? raw.get(`malz-${f.id}`) : undefined;
+    return x && Math.abs(x.per100.kcal - f.per100.kcal) <= 1 ? x : f;
+  };
+  // Ek ad ancak tek sözcükse ya da aynen yazılmışsa sayılır: "ekmek" yazana galeta unu ("ekmek kırıntısı") önerilmesin
+  const named = (f: Food) =>
+    raw.has(f.id) &&
+    [f.name, ...(f.aliases ?? [])].map((a) => normalizeTr(a).split(' ')).some((a, i) => (!i || a.length === 1 || a.join() === words.join()) && words.every((w) => a.some((p) => p.startsWith(w))));
+  const list = [...new Set(found.map(same))];
+  return [...list.filter(named), ...list.filter((f) => !named(f))].slice(0, limit);
 }

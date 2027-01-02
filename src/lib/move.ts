@@ -1,14 +1,16 @@
 import { z } from 'zod';
 import type { Table } from 'dexie';
-import { createBackup, dataUrlToBytes, MOVED_IN, packBackup, parseBackup, photoInfo, summarize, type Backup, type BackupSummary } from './backup';
-import { isValidTimeKey } from './dates';
+import { createBackup, dataUrlToBytes, MOVED_IN, packBackup, parseBackup, photoInfo, prefsSchema, readPrefs, summarize, type Backup, type BackupSummary } from './backup';
 import { db, getSetting, PERSONAL_TABLES, setSetting } from './db';
 import { logError } from './errorLog';
 import { dietOf } from './foodFit';
+import { UNITS_KEY } from './format';
 import { LANG_KEY } from './i18n';
+import { withoutFit } from './recipes';
+import { refreshRecipes } from './repo';
 import { OLD_SITE, SITE } from './site';
 import { THEME_KEY } from './theme';
-import type { Meal, Photo, Profile, WeightEntry } from './types';
+import type { Food, Meal, Photo, Profile, WeightEntry } from './types';
 
 /**
  * Kayıtların eski adresten yenisine taşınması. İki sayfa aynı tarayıcıda birbiriyle `postMessage` ile konuşur; hiçbir şey sunucuya
@@ -21,14 +23,13 @@ const TAG = 'yemilo-tasima';
 const NEW_ORIGIN = new URL(SITE).origin;
 const OLD_ORIGIN = new URL(OLD_SITE).origin;
 
-/** Yedekte olmayan tercihler. Görsel model yeni adreste yeniden indirileceği için taşınmaz, yalnız haber verilir. */
-const time = z.string().refine(isValidTimeKey);
-const extraSchema = z.object({
-  theme: z.enum(['light', 'dark']).optional(),
-  lang: z.enum(['tr', 'en']).optional(),
-  hideUnfit: z.boolean().optional(),
-  reminders: z.object({ meals: z.partialRecord(z.enum(['kahvalti', 'ogle', 'aksam', 'ara']), time), water: z.array(time).max(24) }).optional(),
-  vision: z.boolean().optional(),
+/** Tercihler; `prefsSchema` içindekiler yedekte de vardır. Görsel model yeni adreste yeniden indirileceği için taşınmaz, yalnız haber verilir. */
+const extraSchema = prefsSchema.extend({
+  theme: z.enum(['light', 'dark']).optional().catch(undefined),
+  lang: z.enum(['tr', 'en']).optional().catch(undefined),
+  /** 1.9.0 ve öncesi göndermez, gelince de yok sayar */
+  units: z.enum(['metric', 'us']).optional().catch(undefined),
+  vision: z.boolean().optional().catch(undefined),
 });
 export type Extra = z.infer<typeof extraSchema>;
 
@@ -41,16 +42,14 @@ const local = (key: string) => {
 };
 
 export async function readExtra(): Promise<Extra> {
-  const raw = {
+  // Bozuk bir tercih taşımayı da öteki tercihleri de durdurmaz
+  return extraSchema.parse({
+    ...(await readPrefs()),
     theme: local(THEME_KEY),
     lang: local(LANG_KEY),
-    hideUnfit: await getSetting<boolean | undefined>('hideUnfit', undefined),
-    reminders: await getSetting<unknown>('reminders', undefined),
+    units: local(UNITS_KEY),
     vision: await getSetting('visionEnabled', false),
-  };
-  const all = extraSchema.safeParse(raw);
-  // Bozuk bir tercih taşımayı durdurmaz
-  return all.success ? all.data : {};
+  });
 }
 
 export type Counts = BackupSummary['counts'];
@@ -273,8 +272,8 @@ const rowsOf = (b: Backup, name: Name): Row[] => (name === 'profile' ? (b.data.p
 const plain = (v: unknown): unknown =>
   Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, plain(x)])) : v;
 const canon = (v: unknown) => JSON.stringify(plain(v));
-/** Kişinin girdiği: yazılma anı ve ayrıca izlenen fotoğraf bağlantısı (`decide`) dışarıda kalır */
-const content = (r: Row) => canon({ ...r, createdAt: undefined, updatedAt: undefined, photoId: undefined });
+/** Kişinin girdiği: yazılma anı, tarifin malzemeden hesaplanan alerjeni ve ayrıca izlenen fotoğraf bağlantısı (`decide`) dışarıda kalır */
+const content = (r: Row) => canon({ ...((r as Food).recipe ? withoutFit(r as Food) : r), createdAt: undefined, updatedAt: undefined, photoId: undefined });
 
 /** Metnin 53 bitlik özeti (cyrb53) */
 function hash(s: string): string {
@@ -499,8 +498,15 @@ export async function mergeBackup(b: Backup, extra: Extra = {}, opts: MergeOptio
   const d = await db.transaction('rw', [...PERSONAL_TABLES.map((t) => db.table(t)), db.foods, db.settings], async () => {
     const plan = await decide(from.b, { ...opts, photos: from.photos });
     for (const [name, rows] of Object.entries(plan.put)) if (rows.length) await db.table(name).bulkPut(rows);
-    if (extra.hideUnfit !== undefined && !(await db.settings.get('hideUnfit'))) await db.settings.put({ key: 'hideUnfit', value: extra.hideUnfit });
-    if (extra.reminders && !(await db.settings.get('reminders'))) await db.settings.put({ key: 'reminders', value: extra.reminders });
+    if (plan.put.foods.length) {
+      const fresh = new Map((await refreshRecipes()).map((f) => [f.id, f]));
+      plan.put.foods = plan.put.foods.map((r) => fresh.get((r as Food).id) ?? r);
+    }
+    // Dosyayla taşımada tercihler yedeğin içindedir
+    for (const key of ['hideUnfit', 'reminders'] as const) {
+      const value = extra[key] ?? b.data.settings?.[key];
+      if (value !== undefined && !(await db.settings.get(key))) await db.settings.put({ key, value });
+    }
     await db.settings.bulkPut([{ key: 'onboarded', value: true }, { key: MOVED_IN, value: plan.next }]);
     return plan;
   });

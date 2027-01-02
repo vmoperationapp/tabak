@@ -1,6 +1,7 @@
 import { db } from './db';
 import { timeKey } from './dates';
 import { newId } from './ids';
+import { staleRecipes } from './recipes';
 import { requestPersistence } from './storage';
 import type { DayNote, Food, Meal, MealItem, MealType, PlannedMeal, Profile, ShoppingItem, WaterEntry } from './types';
 
@@ -32,12 +33,15 @@ export async function addMeal(input: MealInput): Promise<Meal> {
   return meal;
 }
 
-export async function updateMeal(id: string, input: MealInput): Promise<void> {
-  await db.transaction('rw', db.meals, db.photos, async () => {
+/** Öğün bu sırada başka sekmede silindiyse yazılan kaybolmaz: yeni kimlikle eklenir, oradaki "Geri al" da onu ezmez */
+export async function updateMeal(id: string, input: MealInput): Promise<Meal> {
+  return db.transaction('rw', db.meals, db.photos, async () => {
     const old = await db.meals.get(id);
-    if (!old) throw new Error('Öğün bulunamadı');
+    if (!old) return addMeal(input);
     if (old.photoId && old.photoId !== input.photoId) await db.photos.delete(old.photoId);
-    await db.meals.put({ ...old, ...input, id, updatedAt: Date.now() });
+    const meal: Meal = { ...old, ...input, id, updatedAt: Date.now() };
+    await db.meals.put(meal);
+    return meal;
   });
 }
 
@@ -110,6 +114,26 @@ export async function syncProfileWeight(): Promise<void> {
   if (latest) await db.profile.update('me', { weightKg: latest.kg });
 }
 
+/**
+ * Tariflerin alerjen ve beslenme bilgisini malzemelerinin bugünkü bilgisiyle tutar. Yemek yazan, silen ya da yedekten alan her işlem
+ * bunu kendi transaction'ında çağırır. Besin değerleri ve `updatedAt` değişmez: kişi tarifi düzenlemedi. Değişen tarifleri döndürür.
+ */
+export async function refreshRecipes(): Promise<Food[]> {
+  return db.transaction('rw', db.foods, async () => {
+    const changed = staleRecipes(await db.foods.toArray());
+    if (changed.length) await db.foods.bulkPut(changed);
+    return changed;
+  });
+}
+
+/** Yemeği yazar, onu kullanan tarifleri yeniler */
+async function putFood(f: Food): Promise<Food> {
+  return db.transaction('rw', db.foods, async () => {
+    await db.foods.put(f);
+    return (await refreshRecipes()).find((r) => r.id === f.id) ?? f;
+  });
+}
+
 export async function saveCustomFood(food: Omit<Food, 'source' | 'createdAt' | 'updatedAt'>): Promise<Food> {
   const now = Date.now();
   const existing = await db.foods.get(food.id);
@@ -126,8 +150,7 @@ export async function saveCustomFood(food: Omit<Food, 'source' | 'createdAt' | '
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };
-  await db.foods.put(f);
-  return f;
+  return putFood(f);
 }
 
 /** Barkodla bulunan ürünü cihaza kaydeder; sonra çevrimdışı da aranıp eklenebilir. */
@@ -136,15 +159,14 @@ export async function saveBarcodeFood(food: Omit<Food, 'id' | 'source' | 'create
   const id = `off-${food.barcode}`;
   const existing = await db.foods.get(id);
   const f: Food = { ...food, id, source: 'off', createdAt: existing?.createdAt ?? now, updatedAt: now };
-  await db.foods.put(f);
-  return f;
+  return putFood(f);
 }
 
 /** USDA'nın tam listesinden seçilen yemek, kullanılınca cihaza kaydedilir; sonra aramada ve son kullanılanlarda çıkar. */
 export async function keepUsdaFood(food: Food): Promise<void> {
   if (!food.id.startsWith('fdc-') || (await db.foods.get(food.id))) return;
   const now = Date.now();
-  await db.foods.put({ ...food, createdAt: now, updatedAt: now });
+  await putFood({ ...food, createdAt: now, updatedAt: now });
 }
 
 /** Favoriyi açar/kapatır; yeni durumu döndürür. */
@@ -163,6 +185,7 @@ export async function deleteCustomFood(id: string): Promise<void> {
   await db.transaction('rw', db.foods, db.favorites, async () => {
     await db.foods.delete(id);
     await db.favorites.delete(id);
+    await refreshRecipes();
   });
 }
 
@@ -197,21 +220,30 @@ export async function undoEatPlan(r: { plan: PlannedMeal; mealId: string }): Pro
   });
 }
 
+/** Satırda tariften gelen gram. Eski kayıtta ayrı yazılmazdı: planda hiç geçmemiş malzeme satırının hepsi tariftendir. */
+const fromRecipe = (s: ShoppingItem): number => s.recipeGrams ?? (s.source === 'manual' && s.id.startsWith('plan:') ? (s.grams ?? 0) : 0);
+
 /**
- * Plandan gelen alışveriş satırlarını yeniler. Elle eklenenlere dokunmaz; aynı malzemenin "alındı"
+ * Plandan gelen alışveriş satırlarını yeniler. Elle ve tariften eklenenlere dokunmaz; aynı malzemenin "alındı"
  * işareti, miktar artmadıysa korunur.
  */
 export async function replacePlanShopping(list: Pick<ShoppingItem, 'id' | 'name' | 'grams' | 'aisle'>[]): Promise<void> {
   await db.transaction('rw', db.shopping, async () => {
-    const old = new Map((await db.shopping.toArray()).filter((s) => s.source === 'plan').map((s) => [s.id, s]));
+    const old = new Map((await db.shopping.toArray()).filter((s) => s.source === 'plan' || s.id.startsWith('plan:')).map((s) => [s.id, s]));
     await db.shopping.bulkDelete([...old.keys()]);
     const now = Date.now();
-    await db.shopping.bulkPut(
-      list.map((x) => {
-        const prev = old.get(x.id);
-        return { ...x, source: 'plan' as const, done: !!prev?.done && (prev.grams ?? 0) >= (x.grams ?? 0), createdAt: prev?.createdAt ?? now };
-      }),
-    );
+    const rows = list.map((x): ShoppingItem => {
+      const prev = old.get(x.id);
+      old.delete(x.id);
+      const share = prev ? fromRecipe(prev) : 0;
+      const done = !!prev?.done && (prev.grams ?? 0) >= (x.grams ?? 0) + share;
+      // Alınmış tarif payı, plan büyüyünce yeniden istenmez
+      const recipeGrams = prev?.done && !done ? 0 : share;
+      return { ...x, grams: (x.grams ?? 0) + recipeGrams, ...(recipeGrams ? { recipeGrams } : {}), source: 'plan', done, createdAt: prev?.createdAt ?? now };
+    });
+    // Plandan düşen malzemenin tarif payı kalır
+    for (const s of old.values()) if (fromRecipe(s)) rows.push({ ...s, grams: fromRecipe(s), recipeGrams: fromRecipe(s), source: 'manual' });
+    await db.shopping.bulkPut(rows);
   });
 }
 
@@ -223,6 +255,7 @@ export async function addShopping(list: Pick<ShoppingItem, 'id' | 'name' | 'gram
       await db.shopping.put({
         ...x,
         grams: prev && !prev.done ? (prev.grams ?? 0) + (x.grams ?? 0) : x.grams,
+        recipeGrams: (prev && !prev.done ? fromRecipe(prev) : 0) + (x.grams ?? 0),
         source: prev?.source ?? 'manual',
         done: false,
         createdAt: prev?.createdAt ?? Date.now(),

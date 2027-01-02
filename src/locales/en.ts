@@ -952,6 +952,7 @@ export const EN: Record<string, string> = {
   'Konuşma paketini indir': 'Download speech pack',
   'özel yemekler ve tarifler{0}': 'custom foods and recipes{0}',
   'özel yemekler ve tarifler ({0})': 'custom foods and recipes ({0})',
+  'hatırlatıcı saatleri ve “Tercihlerime uymayanları gizle” seçimi': 'reminder times and the “Hide foods that do not fit my preferences” choice',
   'haftalık plan ({0} öğün) ve alışveriş listesi ({1} kalem)': 'weekly plan ({0} {0|meal|meals}) and shopping list ({1} {1|item|items})',
 
   // Besin etiketi okuma

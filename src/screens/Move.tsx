@@ -8,7 +8,8 @@ import { readEncrypted } from '../lib/crypt';
 import { saveFile } from '../lib/download';
 import { logError } from '../lib/errorLog';
 import { DIET_LABELS, dietOf } from '../lib/foodFit';
-import { fmt0, fmtDateLong, fmtKcal, fmtMl } from '../lib/format';
+import { adoptUnits, fmt0, fmtDateLong, fmtKcal, fmtMl } from '../lib/format';
+import { setUpReminders } from '../lib/ics';
 import { mergeBackup, openRecords, previewMerge, receiveRecords, sendRecords, type Counts, type Incoming, type Merged, type Preview, type SendState, type Side } from '../lib/move';
 import { computeTargets } from '../lib/nutrition';
 import { href } from '../lib/router';
@@ -20,6 +21,7 @@ import { storageFull } from '../hooks/useSave';
 import { BackHead } from '../components/BackHead';
 import { FieldError } from '../components/Fields';
 import { IconAlert, IconCheck, IconDownload, IconInfo, IconUpload } from '../components/Icons';
+import { useToast } from '../components/Toast';
 import { UnlockForm, type LockedFile } from '../components/UnlockForm';
 
 /**
@@ -243,6 +245,7 @@ function ProfileChoice({ clash, value, onChange, error }: { clash: { old: Profil
 
 /** Yeni adresteki yarı: eski sayfadan ya da dosyadan gelen kayıtları ekler */
 function MoveIn() {
+  const toast = useToast();
   // Eski sayfa kapanınca `opener` boşalır; ekran o an "dosya seç" haline dönmesin diye başta bir kez bakılır
   const [opened] = useState(() => !__NATIVE__ && !!window.opener);
   const [incoming, setIncoming] = useState<{ records: Incoming; preview: Preview } | null>(null);
@@ -326,8 +329,10 @@ function MoveIn() {
         void logError(new Error(`merge mismatch: ${r.wrong}`));
         return setProblem({ title: t('Bazı kayıtlar yazılamadı. Yeniden deneyin.') });
       }
-      const { theme } = records.extra;
+      const { theme, units } = records.extra;
       if (theme && getThemeChoice() === 'system') setThemeChoice(theme);
+      if (units) adoptUnits(units);
+      if (records.extra.reminders ?? records.backup.data.settings?.reminders) void setUpReminders((m) => toast.show(m));
       void requestPersistence();
       reply.current?.(true);
       setResult({ ...r, photosLeft: photos ? 0 : records.photos.length });

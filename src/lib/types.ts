@@ -139,8 +139,10 @@ export interface ShoppingItem {
   /** Plandan gelenlerde `plan:<malzeme>`; plan yeniden aktarılınca işaret korunur */
   id: string;
   name: string;
-  /** Plandan gelenlerde gram; elle eklenende yok */
+  /** Plandan ve tariften gelenlerde toplam gram; elle eklenende yok */
   grams?: number;
+  /** `grams` içinde tariften eklenen pay: plan yeniden aktarılınca ya da malzeme plandan düşünce kalır. 1.9.0 ve öncesinde yazılmaz. */
+  recipeGrams?: number;
   aisle: string;
   source: 'plan' | 'manual';
   done: boolean;

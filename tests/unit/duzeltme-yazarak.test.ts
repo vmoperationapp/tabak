@@ -140,7 +140,7 @@ describe('listede olmayan yiyecek başka yemeğe dönüşmez', () => {
   });
   check('tr', [
     ['bir kutu ton balığı', ' ?? bir kutu ton balığı'], ['kırmızı biber', ' ?? kırmızı biber'], ['domates salatası', ' ?? domates salatası'], ['badem sütü', ' ?? badem sütü'], ['elma suyu', ' ?? elma suyu'], ['kabak çorbası', ' ?? kabak çorbası'],
-    ['2 kırmızı biber, 1 elma', 'elma:180 ?? 2 kırmızı biber'], ['soya sosu', ' ?? soya sosu'], ['protein tozu', ' ?? protein tozu'], ['zeytin ezmesi', ' ?? zeytin ezmesi'], ['filtre kahve', 'turk-kahvesi:65* ?? filtre'], ['biberli menemen', 'menemen:200* ?? biberli'], ['hindi göğsü', 'us-hindi:120*'], ['salatalık turşusu', ' ?? salatalık turşusu'], ['lahana turşusu', 'dy-lahana-tursusu:140*'], ['kabak tatlısı', ' ?? kabak tatlısı'],
+    ['2 kırmızı biber, 1 elma', 'elma:180 ?? 2 kırmızı biber'], ['soya sosu', ' ?? soya sosu'], ['protein tozu', ' ?? protein tozu'], ['zeytin ezmesi', ' ?? zeytin ezmesi'], ['filtre kahve', 'turk-kahvesi:65* ?? filtre'], ['hünkar beğendi', 'hunkar-begendi:250* ?? beğendi'], ['karnı yarık', 'karniyarik:250* ?? yarık'], ['biberli menemen', 'menemen:200* ?? biberli'], ['hindi göğsü', 'us-hindi:120*'], ['salatalık turşusu', ' ?? salatalık turşusu'], ['lahana turşusu', 'dy-lahana-tursusu:140*'], ['kabak tatlısı', ' ?? kabak tatlısı'],
     // Aynı sözcüklerle listedeki yemekler
     ['biber dolması', 'dolma-biber:260*'], ['kabak mücveri', 'mucver:90*'], ['mısır gevreği', 'misir-gevregi:30*'], ['soğan halkası', 'us-sogan-halkasi:120*'], ['lahana sarması', 'dy-lahana-sarmasi:206*'], ['domates çorbası', 'domates-corbasi:250*'],
     ['portakal suyu', 'portakal-suyu:200*'], ['fıstık ezmesi', 'us-fistik-ezmesi:16*'], ['ton balıklı sandviç', 'us-ton-sandvic:180*'], ['mercimek', 'mercimek-corbasi:250*'], ['pırasa', 'zeytinyagli-pirasa:200*'],
@@ -148,7 +148,7 @@ describe('listede olmayan yiyecek başka yemeğe dönüşmez', () => {
   check('tr', [['1 paket cips', 'us-patates-cipsi:57'], ['cips', 'us-patates-cipsi:57*'], ['patates kızartması', 'patates-kizartmasi:120*']]);
   check('en', [
     ['soup', 'mercimek-corbasi:250*'], ['a bowl of soup', 'mercimek-corbasi:250'], ['roast beef sandwich', ' ?? roast beef sandwich'], ['almond milk', ' ?? almond milk'], ['tomato juice', ' ?? tomato juice'], ['banana bread', ' ?? banana bread'],
-    ['hot dog', ' ?? hot dog'], ['cherry pie', ' ?? cherry pie'], ['apple cider', ' ?? apple cider'], ['chocolate milk', ' ?? chocolate milk'], ['mac and cheese', 'us-mac-cheese:230*'], ['ham and cheese sandwich', 'us-jambon-sandvic:135*'], ['tuna sandwich', 'us-ton-sandvic:180*'], ['peanut butter', 'us-fistik-ezmesi:16*'], ['stuffed peppers', 'dolma-biber:260*'], ['chicken curry', 'dy-tavuk-kori:240*'], ['apple pie', 'us-elmali-turta:150*'],
+    ['hot dog', ' ?? hot dog'], ['cherry pie', ' ?? cherry pie'], ['mayo', 'mayonez:14*'], ['guac and tortilla chips', 'us-guacamole:45* us-tortilla-cipsi:30*'], ['apple cider', ' ?? apple cider'], ['chocolate milk', ' ?? chocolate milk'], ['mac and cheese', 'us-mac-cheese:230*'], ['ham and cheese sandwich', 'us-jambon-sandvic:135*'], ['tuna sandwich', 'us-ton-sandvic:180*'], ['peanut butter', 'us-fistik-ezmesi:16*'], ['stuffed peppers', 'dolma-biber:260*'], ['chicken curry', 'dy-tavuk-kori:240*'], ['apple pie', 'us-elmali-turta:150*'],
   ]);
   it('listede adı geçen yemek "listede yok" sayılmaz', () => {
     const names = [...tr, ...en].map((f) => normalizeTr(f.name.replace(/\(.*\)/, '')));

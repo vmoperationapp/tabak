@@ -46,7 +46,7 @@ const UNITS: Record<string, string[]> = {
   bardak: ['bardak', 'bardag', 'glass', 'cup'], bardagi: ['bardag', 'glass', 'cup'], glass: ['glass', 'bardag'], glasses: ['glass', 'bardag'], cup: ['cup', 'bardag', 'glass'], cups: ['cup', 'bardag', 'glass'],
   porsiyon: ['porsiyon', 'serving', 'portion'], serving: ['serving', 'portion', 'porsiyon'], servings: ['serving', 'portion', 'porsiyon'], portion: ['serving', 'portion', 'porsiyon'], portions: ['serving', 'portion', 'porsiyon'], tabak: ['tabak', 'porsiyon', 'plate', 'serving', 'portion'], plate: ['plate', 'serving', 'portion', 'porsiyon'], plates: ['plate', 'serving', 'portion', 'porsiyon'],
   adet: ['adet', 'piece', 'orta', 'medium'], tane: ['adet', 'piece', 'orta', 'medium'], piece: ['piece', 'adet'], pieces: ['piece', 'adet'],
-  kasik: ['kasig', 'spoon'], kasigi: ['kasig', 'spoon'], spoon: ['spoon', 'kasig'], spoons: ['spoon', 'kasig'], tbsp: ['tablespoon'], tsp: ['teaspoon'], tablespoon: ['tablespoon', 'yemek kasig'], tablespoons: ['tablespoon', 'yemek kasig'], teaspoon: ['teaspoon', 'cay kasig', 'tatli kasig'], teaspoons: ['teaspoon', 'cay kasig', 'tatli kasig'],
+  kasik: ['kasig', 'spoon'], kasigi: ['kasig', 'spoon'], spoon: ['spoon', 'kasig'], spoons: ['spoon', 'kasig'], tbsp: ['tablespoon'], tsp: ['teaspoon'], tablespoon: ['tablespoon', 'yemek kasig'], tablespoons: ['tablespoon', 'yemek kasig'], teaspoon: ['teaspoon', 'cay kasig', 'tatli kasig'], teaspoons: ['teaspoon', 'cay kasig', 'tatli kasig'], dessertspoon: ['dessert spoon', 'tatli kasig'],
   parca: ['parca', 'adet', 'dilim', 'piece', 'slice'],
   dis: ['dis', 'clove'], clove: ['clove', 'dis'], cloves: ['clove', 'dis'], demet: ['demet', 'bunch'], bunch: ['bunch', 'demet'], tutam: ['tutam', 'pinch'], pinch: ['pinch', 'tutam'],
   avuc: ['avuc', 'handful'], handful: ['handful', 'avuc'], handfuls: ['handful', 'avuc'], kepce: ['kepce', 'ladle'], fincan: ['fincan', 'cup'], paket: ['paket', 'pack'], pack: ['pack', 'bag', 'paket'], packs: ['pack', 'bag', 'paket'], packet: ['pack', 'bag', 'paket'], packets: ['pack', 'bag', 'paket'], bag: ['bag', 'pack', 'paket'], bags: ['bag', 'pack', 'paket'], kutu: ['kutu', 'can', 'carton'], sise: ['sise', 'bottle'],
@@ -58,7 +58,7 @@ const UNIT_PREFIX = new Set(['yemek', 'tatli', 'cay', 'su', 'corba']);
 const SPOON: Record<string, number> = { yemek: 15, corba: 15, tatli: 10, cay: 5 };
 const GLASS: Record<string, number> = { su: 200, cay: 100 };
 /** Yemekte böyle bir ölçü yoksa kullanılan yaklaşık gram */
-const ABOUT: Record<string, number> = { kasik: 15, kasigi: 15, spoon: 15, spoons: 15, tbsp: 15, tablespoon: 15, tablespoons: 15, tsp: 5, teaspoon: 5, teaspoons: 5, avuc: 30, handful: 30, handfuls: 30 };
+const ABOUT: Record<string, number> = { kasik: 15, kasigi: 15, spoon: 15, spoons: 15, tbsp: 15, tablespoon: 15, tablespoons: 15, tsp: 5, teaspoon: 5, teaspoons: 5, dessertspoon: 10, avuc: 30, handful: 30, handfuls: 30 };
 const PIECE = /^(adet|tane|pieces?|parca)$/;
 /** Yemekte yoksa sayısı porsiyonla çarpılmayan ölçüler: "3 dilim tost" üç tost değildir */
 const PART = /^(parca|pieces?|dilim|slices?|kup|cubes?|top|scoops?|halka|rings?|fileto|fillets?|kibrit)$/;
@@ -138,6 +138,7 @@ function tokenize(text: string, language: Lang): Token[] {
     .replace(/\bfish (?:and|&) chips\b/gi, ' fried fish, french fries ')
     .replace(/\b(mac (?=\S+ cheese)|ham (?=\S+ cheese sandwich)|biscuits? (?=\S+ gravy))(?:and|&) /gi, '$1')
     .replace(/\b(?:instead of|rather than)\b/gi, ' without ')
+    .replace(/\b(?:(tea|table|dessert)[ -]?)?spoon(?:ful)?s?\b/gi, (_, k = '') => ` ${k}spoon `)
     .replace(/\bfl\.?\s*oz\b|\bfluid ounces?\b/gi, ' floz ')
     .replace(/\band (?:a )?half\b/gi, ' buçuk ')
     .replace(/\b(half|quarter) (?:of )?(?:an?|the) /gi, '$1 ')
@@ -243,7 +244,7 @@ function matchFoods(words: string[], foods: Food[]): Match[] {
         for (const j of free) {
           const s = wordScore(w, name[j]);
           // "pot" patates, "blue" yaban mersini değildir
-          if (s > 0.7 && s < 0.9 && name[j].length > stem(w).length + 2) continue;
+          if (s > 0.7 && s < 0.9 && w.length < 5 && name[j].length > stem(w).length + 2) continue;
           if (s > top && s > least[i]) [top, at] = [s, j];
         }
         if (!top) break;
@@ -347,7 +348,7 @@ function measureFor(food: Food, unitWords: string[]): number {
   const roots = UNITS[unit] ?? [];
   const full = prefix ? labels.findIndex((l) => roots.some((r) => l.includes(`${prefix} ${r}`))) : -1;
   if (full >= 0) return full;
-  return roots.map((r) => labels.findIndex((l) => l.split(' ').some((w) => w.startsWith(r)))).find((i) => i >= 0) ?? -1;
+  return roots.map((r) => labels.findIndex((l) => ` ${l}`.includes(` ${r}`))).find((i) => i >= 0) ?? -1;
 }
 
 interface Amount {

@@ -5,10 +5,9 @@ import { RECIPE_BY_FOOD } from '../data/recipes';
 import { fmt0, fmtG, fmtKcal, parseDecimal, toInputNumber } from '../lib/format';
 import { newId } from '../lib/ids';
 import { describePortion, foodFromItem, itemNutrients, makeItem } from '../lib/portions';
-import { recipeToFood, recipeTotalGrams, yieldLooksWrong } from '../lib/recipes';
+import { recipeToFood, recipeTotalGrams, searchForRecipe, yieldLooksWrong } from '../lib/recipes';
 import { saveCustomFood } from '../lib/repo';
 import { navigate } from '../lib/router';
-import { searchFoods } from '../lib/search';
 import type { Food, MealItem } from '../lib/types';
 import { useAllFoods, useProfile } from '../hooks/useData';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
@@ -67,14 +66,14 @@ export function RecipeForm({ source }: { source?: Food }) {
   // Önce çiğ malzemeler; tarifin kendisi malzeme olamaz
   const pool = useMemo(() => [...INGREDIENT_FOODS, ...all.list.filter((f) => f.id !== own?.id)], [all.list, own?.id]);
   const byId = useMemo(() => new Map(pool.map((f) => [f.id, f])), [pool]);
-  const results = useMemo(() => searchFoods(q, pool, 12), [q, pool]);
+  const results = useMemo(() => searchForRecipe(q, pool), [q, pool]);
 
   const raw = items.reduce((s, i) => s + i.grams, 0);
   const y = parseDecimal(yieldText);
   const yieldGrams = Number.isFinite(y) && y > 0 ? y : undefined;
   const count = parseDecimal(servingsText);
   const servings = count >= 1 && count <= MAX_SERVINGS ? count : 0;
-  const preview = items.length && servings ? recipeToFood('x', 'x', { servings, items, yieldGrams }, byId) : null;
+  const preview = items.length && servings ? recipeToFood('x', 'x', { servings, items, yieldGrams }, byId, own) : null;
   const perServing = preview ? itemNutrients(makeItem(preview as Food, 0, 1)) : null;
 
   function touch() {
@@ -96,7 +95,7 @@ export function RecipeForm({ source }: { source?: Food }) {
       return;
     }
     setSaving(true);
-    const food = recipeToFood(own?.id ?? `ozel-${newId()}`, name.trim(), { servings, items, yieldGrams, steps: steps.trim() || undefined }, byId);
+    const food = recipeToFood(own?.id ?? `ozel-${newId()}`, name.trim(), { servings, items, yieldGrams, steps: steps.trim() || undefined }, byId, own);
     const ok = await write(() => saveCustomFood(food));
     setSaving(false);
     if (!ok) return;

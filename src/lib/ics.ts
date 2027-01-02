@@ -1,5 +1,7 @@
 import { t } from './i18n';
 import { isValidTimeKey } from './dates';
+import { getSetting } from './db';
+import { logError } from './errorLog';
 import { MEAL_TYPE_LABELS } from './suggestions';
 import type { MealType } from './types';
 
@@ -31,6 +33,18 @@ export function reminderEvents(r: Reminders): ReminderEvent[] {
     .map(([type, time]) => ({ uid: `ogun-${type}`, title: t('Yemilo: {0} zamanı', MEAL_TYPE_LABELS[type]), body: t('Öğününüzü eklemek için dokunun.'), time }));
   const water = r.water.filter(isValidTimeKey).map((time, i) => ({ uid: `su-${i + 1}`, title: t('Yemilo: su molası'), body: t('Su eklemek için dokunun.'), time }));
   return [...meals, ...water].sort((a, b) => a.time.localeCompare(b.time));
+}
+
+/** Telefon uygulamasında yedekle ya da taşımayla gelen saatleri de kurar. Ekran bunu beklemez: telefon önce bildirim izni sorabilir. */
+export async function setUpReminders(say: (message: string) => void): Promise<void> {
+  if (!__NATIVE__) return;
+  try {
+    const r = await getSetting<Reminders | null>('reminders', null);
+    if (r && !(await (await import('./native')).scheduleSaved(r))) say(t('Bildirim izni kapalı. Telefon ayarlarından Yemilo için bildirimleri açın.'));
+  } catch (e) {
+    void logError(e);
+    say(t('Hatırlatıcılar kurulamadı. Tekrar deneyin.'));
+  }
 }
 
 const esc = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');

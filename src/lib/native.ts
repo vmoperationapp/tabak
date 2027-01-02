@@ -3,7 +3,8 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 import { Health } from '@capgo/capacitor-health';
 import { dateKey } from './dates';
-import type { ReminderEvent } from './ics';
+import { t } from './i18n';
+import { reminderEvents, type ReminderEvent, type Reminders } from './ics';
 import { okKg } from './weight';
 import type { ImportedWeight } from './weightImport';
 
@@ -67,6 +68,9 @@ export async function scheduleReminders(events: ReminderEvent[], channelName: st
   });
   return true;
 }
+
+/** Kişinin seçtiği saatleri kurar; yedekle ve taşımayla gelenler de buradan geçer */
+export const scheduleSaved = (r: Reminders) => scheduleReminders(reminderEvents(r), t('Öğün ve su hatırlatıcıları'));
 
 /** "Tüm verileri sil": son dışa aktarılan yedek dosyası geçici klasörde, kurulu bildirimler telefonda kalmasın */
 export async function clearTraces(): Promise<void> {

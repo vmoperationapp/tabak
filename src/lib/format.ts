@@ -17,7 +17,7 @@ export const fmtMl = (n: number) => `${fmt0(n)} ml`;
 
 /** Kilo ve boy birimi. Kayıt hep kg ve cm'dir; seçim yalnız İngilizcede vardır ve bu cihazda saklanır. */
 export type Units = 'metric' | 'us';
-const UNITS_KEY = 'tabak-birim';
+export const UNITS_KEY = 'tabak-birim';
 const KG_PER_LB = 0.45359237;
 const CM_PER_INCH = 2.54;
 
@@ -38,6 +38,16 @@ export function setUnits(next: Units): void {
   } catch {
     // Saklanamazsa seçim uygulama kapanana kadar geçerlidir
   }
+}
+
+/** Taşımayla gelen seçim; burada seçilmişse o kalır */
+export function adoptUnits(next: Units): void {
+  try {
+    if (localStorage.getItem(UNITS_KEY) === null) localStorage.setItem(UNITS_KEY, next);
+  } catch {
+    // Saklanamazsa buradaki kalır
+  }
+  units = savedUnits();
 }
 
 export const weightUnit = (u: Units = units) => (u === 'us' ? 'lb' : 'kg');

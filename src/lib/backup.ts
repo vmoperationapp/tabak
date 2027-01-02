@@ -1,9 +1,10 @@
 import { t } from './i18n';
 import { z } from 'zod';
-import { db, PERSONAL_TABLES } from './db';
+import { db, getSetting, PERSONAL_TABLES } from './db';
 import { dateKey, isValidDateKey, isValidTimeKey } from './dates';
 import { logError } from './errorLog';
 import { fmtDateLong } from './format';
+import { refreshRecipes } from './repo';
 import { MICRO_KEYS, type DayNote, type Favorite, type Food, type Meal, type Photo, type PlannedMeal, type Profile, type ShoppingItem, type WaterEntry, type WeightEntry } from './types';
 
 /**
@@ -22,6 +23,8 @@ export const MAX_BACKUP_BYTES = 150 * 1024 * 1024;
 
 /** Yeni adreste: taşımayla gelen satırların özeti (`move.ts`). Yedek yüklenince geçersizleşir. */
 export const MOVED_IN = 'movedIn';
+/** Yedeğin yüklendiği an: kayıtların hepsi o dosyada olduğu için yedek hatırlatması buradan sayılır */
+export const RESTORED_AT = 'restoredAt';
 
 // Sınırlar yalnız bozuk dosyayı yakalar. Formların kabul ettiği tek bir kayıt bile dışarıda kalırsa yedek ve taşıma tümden
 // kapanır: suyunu çok çeken tarifte 100 g değerleri 1.000 kcal'yi, artı düğmesiyle büyütülen miktar 10.000 g'ı geçebilir.
@@ -125,6 +128,7 @@ const shoppingItem = z.object({
   id,
   name: title,
   grams: amount.optional(),
+  recipeGrams: amount.optional(),
   aisle: text,
   source: z.enum(['plan', 'manual']),
   done: z.boolean(),
@@ -171,6 +175,13 @@ const profile = z.object({
   updatedAt: ts,
 });
 
+const reminders = z.object({ meals: z.partialRecord(mealType, timeStr), water: z.array(timeStr).max(24) });
+/** Kişinin kurduğu tercihler; taşımada da kullanılır (`move.ts`). Eski yedekte yoktur, bozuk tercih kayıtların açılmasını engellemez. */
+export const prefsSchema = z.object({
+  hideUnfit: z.boolean().optional().catch(undefined),
+  reminders: reminders.optional().catch(undefined),
+});
+
 /** Fotoğrafın baytları dışındaki alanları; taşımada fotoğraflar JSON'a çevrilmeden gelir */
 export const photoInfo = z.object({
   id,
@@ -200,6 +211,7 @@ export const backupSchema = z.object({
     plans: z.array(plan).default([]),
     shopping: z.array(shoppingItem).default([]),
     photos: z.array(photo).default([]),
+    settings: prefsSchema.optional().catch(undefined),
   }),
 });
 
@@ -266,6 +278,12 @@ export interface ExportOptions {
   keepPhotoIds?: boolean;
 }
 
+/** Kapatılan öğünün saati `undefined` durur (Reminders.tsx); şema boş alan kabul etmez, JSON'a çevirince düşer */
+export async function readPrefs(): Promise<z.infer<typeof prefsSchema>> {
+  const raw = { hideUnfit: await getSetting<unknown>('hideUnfit', undefined), reminders: await getSetting<unknown>('reminders', undefined) };
+  return prefsSchema.parse(JSON.parse(JSON.stringify(raw)));
+}
+
 export async function createBackup(opts: ExportOptions): Promise<Backup> {
   const includePhotos = opts.personal && opts.photos;
   // Barkodla ve USDA'dan eklenenler kişinin ne yediğini gösterir; paylaşılacak dosyaya yalnız kendi yazdıkları girer
@@ -281,6 +299,7 @@ export async function createBackup(opts: ExportOptions): Promise<Backup> {
     data.favorites = await db.favorites.toArray();
     data.plans = await db.plans.toArray();
     data.shopping = await db.shopping.toArray();
+    data.settings = await readPrefs();
     if (includePhotos) {
       const photos = await db.photos.toArray();
       data.photos = await Promise.all(
@@ -455,6 +474,7 @@ export async function restoreBackup(b: Backup): Promise<void> {
         const mine = await db.foods.get(f.id);
         if (!mine || (f.updatedAt ?? 0) > (mine.updatedAt ?? 0)) await db.foods.put(f);
       }
+      await refreshRecipes();
     });
     return;
   }
@@ -470,10 +490,21 @@ export async function restoreBackup(b: Backup): Promise<void> {
     await db.dayNotes.bulkAdd(b.data.dayNotes as DayNote[]);
     await db.weights.bulkAdd(b.data.weights as WeightEntry[]);
     await db.foods.bulkAdd(foods);
+    await refreshRecipes();
     await db.favorites.bulkPut(b.data.favorites as Favorite[]);
     await db.plans.bulkPut(b.data.plans as PlannedMeal[]);
     await db.shopping.bulkPut(b.data.shopping as ShoppingItem[]);
     await db.photos.bulkAdd(photos);
+    // Yedekte olmayan tercihin cihazdaki hâli kalır
+    for (const [key, value] of Object.entries(b.data.settings ?? {})) if (value !== undefined) await db.settings.put({ key, value });
+    const now = Date.now();
+    const made = Date.parse(b.exportedAt);
+    await db.settings.bulkPut([
+      { key: 'onboarded', value: true },
+      { key: RESTORED_AT, value: now },
+      // Buradaki kayıtların yedeği artık bu dosyadır
+      ...(made > 0 ? [{ key: 'lastBackupAt', value: Math.min(made, now) }] : []),
+    ]);
   });
 }
 

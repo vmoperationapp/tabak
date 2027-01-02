@@ -27,7 +27,7 @@ import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { useSave } from '../hooks/useSave';
 import { useToast } from '../components/Toast';
 import { AiCard, useAiOffer } from '../components/AiCard';
-import { FitNote } from '../components/FitNote';
+import { FitNote, MealFitNote } from '../components/FitNote';
 import { PortionSheet } from '../components/PortionSheet';
 import { PieceSheet } from '../components/PieceSheet';
 import { CustomFoodSheet } from '../components/CustomFoodSheet';
@@ -100,6 +100,11 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   /** Fotoğrafta dokunarak tanıma: açık mı, nereye dokunuldu */
   const [picking, setPicking] = useState(false);
   const [spot, setSpot] = useState<Spot>();
+  const stageRef = useRef<HTMLElement>(null);
+  // Düğme öneri listesinin altındadır; dokunulacak fotoğraf ekranın dışında kalmasın
+  useEffect(() => {
+    if (picking) stageRef.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [picking]);
   const [found, setFound] = useState<{ blob: Blob; parts: Part[]; ids: string[] }>();
   /** Yemeği düzeltilen kalem */
   const [swapping, setSwapping] = useState<MealItem | null>(null);
@@ -461,23 +466,24 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       return;
     }
     setSaving(true);
+    let renewed = false;
     const ok = await write(async () => {
-      let photoId: string | undefined;
-      if (photo?.kind === 'existing') photoId = photo.id;
-      if (photo?.kind === 'new') {
+      let photoId = photo?.id;
+      // Düzenlenirken başka sekmede öğünle birlikte silinen fotoğraf da yeniden yazılır
+      if (photo && !(photoId && (await db.photos.get(photoId)))) {
         const p: Photo = { id: newId(), data: await photo.blob.arrayBuffer(), mime: 'image/jpeg', width: photo.width, height: photo.height, createdAt: Date.now() };
         await db.photos.add(p);
         photoId = p.id;
       }
       const input = { date, time, type, items, photoId, note: note.trim() || undefined };
-      if (mealId) await updateMeal(mealId, input);
+      if (mealId) renewed = (await updateMeal(mealId, input)).id !== mealId;
       else await addMeal(input);
     });
     setSaving(false);
     if (!ok) return;
     void requestPersistence();
     setDirty(false);
-    toast.show(mealId ? t('Öğün güncellendi.') : t('Öğün kaydedildi.'));
+    toast.show(mealId && !renewed ? t('Öğün güncellendi.') : t('Öğün kaydedildi.'));
     navigate(backTarget(), { replace: true });
   }
 
@@ -558,7 +564,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     view.height = 0.6;
   }
   const stage = photo && photoUrl && view && (
-    <section className="stage" aria-labelledby="photo-h">
+    <section ref={stageRef} className="stage" aria-labelledby="photo-h">
       <h2 id="photo-h" className="visually-hidden">{t('Fotoğraf')}</h2>
       <div className="stage-window" style={{ aspectRatio: `1 / ${view.height}` }}>
         <div className="stage-photo" style={{ top: `${(-view.offset / view.height) * 100}%` }}>
@@ -808,7 +814,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
             <UsdaSearch query={q} render={(f) => <FoodRow food={f} profile={profile} onPick={openFood} />} hide={(f) => foods.byId.has(f.id) || (hideUnfit && !fits(foodFit(f, profile)))} />
             {hasPrefs(profile) && (
               <label className="choice" style={{ marginTop: 10 }}>
-                <input type="checkbox" name="hide-unfit" checked={hideUnfit} onChange={(e) => void setSetting('hideUnfit', e.target.checked)} />
+                <input type="checkbox" name="hide-unfit" checked={hideUnfit} onChange={(e) => void write(() => setSetting('hideUnfit', e.target.checked))} />
                 <span className="text">
                   <strong>{t('Tercihlerime uymayanları gizle')}</strong>
                   <span>{hiddenCount > 0 ? t('{0} sonuç gizlendi', hiddenCount) : t('Alerjen bilgisi olmayan yemekler gizlenmez, işaretlenir')}</span>
@@ -855,23 +861,16 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
             <section className="section" aria-labelledby="past-h">
               <h2 id="past-h">{t('Önceki öğünler')}</h2>
               <ul className="past-row">
-                {pastMeals.map((m) => {
-                  // Profil sonradan değişmiş olabilir: içindeki ilk uymayan ve bilgisi eksik ilk yemek yazılır
-                  const inside = m.items.flatMap((i) => foods.byId.get(i.foodId) ?? []);
-                  const unfit = inside.find((f) => !fits(foodFit(f, profile)));
-                  const unsure = inside.find((f) => f !== unfit && foodFit(f, profile).unknown);
-                  return (
+                {pastMeals.map((m) => (
                   <li key={m.id}>
                     <button type="button" onClick={() => addPastMeal(m)}>
                       <DishStack items={m.items} d={60} />
                       <span className="title">{m.items.map((i) => itemName(i).replace(/ \(.*\)$/, '')).join(', ')}</span>
                       <span className="sub num">{MEAL_TYPE_LABELS[m.type]}, {fmtKcal(mealNutrients(m).kcal)}</span>
-                      {unfit && <FitNote food={unfit} profile={profile} />}
-                      {unsure && <FitNote food={unsure} profile={profile} />}
+                      <MealFitNote items={m.items} foods={foods.byId} profile={profile} />
                     </button>
                   </li>
-                  );
-                })}
+                ))}
               </ul>
             </section>
           )}

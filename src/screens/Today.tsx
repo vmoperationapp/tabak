@@ -13,12 +13,14 @@ import { db, setSetting } from '../lib/db';
 import type { Meal, MealType, Nutrients, Profile } from '../lib/types';
 import { DIET_SHORT, dietOf } from '../lib/foodFit';
 import { useAllFoods, useObjectUrl, usePhoto, useProfile, useSetting, useTargets } from '../hooks/useData';
+import { useSave } from '../hooks/useSave';
 import { useEatPlan } from '../hooks/useEatPlan';
 import { nextMealType } from '../hooks/useNextMeal';
 import { AiCard, useAiOffer } from '../components/AiCard';
 import { Brand } from '../components/Brand';
 import { MealMark, Plate } from '../components/Plate';
 import { DishStack, LargePhoto } from '../components/Dish';
+import { MealFitNote } from '../components/FitNote';
 import { platePetals } from '../lib/plate';
 import { setTopColor } from '../lib/theme';
 import { onOldSite } from '../lib/site';
@@ -105,7 +107,7 @@ export function TodayScreen({ date, today }: { date: string; today: string }) {
 
       <WaterPanel date={date} profile={profile} />
 
-      <PlannedSection date={date} today={today} />
+      <PlannedSection date={date} today={today} profile={profile} />
 
       {isToday && <SuggestionsSection meals={meals ?? []} consumed={consumed} targets={targets} profile={profile} date={date} />}
 
@@ -144,6 +146,7 @@ const TABLE = [
 ];
 
 function Welcome({ offer }: { offer: ReturnType<typeof useAiOffer> }) {
+  const save = useSave();
   useEffect(() => {
     setTopColor(true);
     return () => setTopColor(false);
@@ -168,7 +171,7 @@ function Welcome({ offer }: { offer: ReturnType<typeof useAiOffer> }) {
           <button
             type="button"
             className="btn btn-secondary btn-big"
-            onClick={() => void setSetting('onboarded', true)}
+            onClick={() => void save(() => setSetting('onboarded', true))}
           >{t('Profilsiz başla')}</button>
         </div>
         <AiCard place="welcome" offer={offer} />
@@ -176,6 +179,7 @@ function Welcome({ offer }: { offer: ReturnType<typeof useAiOffer> }) {
           <button type="button" className="btn btn-quiet" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}>
             {lang === 'en' ? 'Türkçe kullan' : 'Use in English'}
           </button>
+          <a className="btn btn-quiet" href={href('/ayarlar/yedek?geri=1')}>{t('Yedekten geri yükle')}</a>
           {!onOldSite && <a className="btn btn-quiet" href={href('/tasi')}>{t('Tabak’taki kayıtlarımı getir')}</a>}
         </div>
       </div>
@@ -376,9 +380,10 @@ function MealRow({ meal, single }: { meal: Meal; single: boolean }) {
 }
 
 /** Bugün (veya geçmiş bir gün) için planlanan ama henüz "yedim" denmemiş öğünler */
-function PlannedSection({ date, today }: { date: string; today: string }) {
+function PlannedSection({ date, today, profile }: { date: string; today: string; profile: Profile | null }) {
   const plans = useLiveQuery(() => db.plans.where('date').equals(date).toArray(), [date]);
   const eat = useEatPlan();
+  const foods = useAllFoods();
   if (!plans?.length) return null;
   const sorted = [...plans].sort((a, b) => MEAL_TYPE_ORDER.indexOf(a.type) - MEAL_TYPE_ORDER.indexOf(b.type));
   return (
@@ -404,6 +409,7 @@ function PlannedSection({ date, today }: { date: string; today: string }) {
             <span className="grow">
               <span className="dish-name">{p.items.map((i) => itemName(i).replace(/ \(.*\)$/, '')).join(', ')}</span>
               <span className="sub num">{fmtKcal(mealNutrients(p).kcal)}</span>
+              <MealFitNote items={p.items} foods={foods.byId} profile={profile} />
             </span>
           </p>
         </div>

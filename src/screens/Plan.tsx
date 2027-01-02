@@ -7,7 +7,7 @@ import { db } from '../lib/db';
 import { addDays, isValidDateKey } from '../lib/dates';
 import { fmtDateLong, fmtDateShort, fmtKcal } from '../lib/format';
 import { autoPlan, planDates, shoppingFromPlans } from '../lib/plan';
-import { describePortion, mealNutrients } from '../lib/portions';
+import { describePortion, foodFromItem, mealNutrients } from '../lib/portions';
 import { addPlans, replacePlanShopping } from '../lib/repo';
 import { href, navigate } from '../lib/router';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '../lib/suggestions';
@@ -18,6 +18,7 @@ import { useSave } from '../hooks/useSave';
 import { BackHead } from '../components/BackHead';
 import { Dish, DishStack } from '../components/Dish';
 import { Stepper } from '../components/Fields';
+import { FitNote, MealFitNote } from '../components/FitNote';
 import { ConfirmSheet, Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { IconBasket, IconCheck, IconChevronLeft, IconChevronRight, IconEdit, IconPlus, IconShuffle, IconTrash } from '../components/Icons';
@@ -164,6 +165,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
                           {MEAL_TYPE_LABELS[p.type]}, {fmtKcal(mealNutrients(p).kcal)}
                         </span>
                         <span className="name">{planTitle(p)}</span>
+                        <MealFitNote items={p.items} foods={foods.byId} profile={profile} />
                       </span>
                       <IconChevronRight className="chev" />
                     </button>
@@ -200,7 +202,10 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
               {open.items.map((i) => (
                 <li key={i.uid} className="list-row">
                   <Dish id={i.foodId} name={itemName(i)} d={44} />
-                  <span className="grow title">{itemName(i)}</span>
+                  <span className="grow">
+                    <span className="title">{itemName(i)}</span>
+                    <FitNote food={foods.byId.get(i.foodId) ?? foodFromItem(i)} profile={profile} />
+                  </span>
                   <span className="sub num">{describePortion(i)}</span>
                 </li>
               ))}

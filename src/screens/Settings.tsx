@@ -1,6 +1,7 @@
 import { lang, setLang, t, type Lang } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { RESTORED_AT } from '../lib/backup';
 import { db } from '../lib/db';
 import { useProfile, useTargets, useCustomFoods, useSetting } from '../hooks/useData';
 import { useSave } from '../hooks/useSave';
@@ -69,8 +70,8 @@ export function SettingsScreen({ sub, query, today }: { sub?: string; query: URL
       );
     case 'yedek':
       return (
-        <SubPage title={t('Yedekleme ve silme')}>
-          <BackupScreen />
+        <SubPage title={t('Yedekleme ve silme')} back={query.get('geri') ? '/' : '/ayarlar'}>
+          <BackupScreen restore={!!query.get('geri')} />
         </SubPage>
       );
     case 'hatirlatici':
@@ -175,9 +176,10 @@ const BACKUP_DAYS = 30;
 /** Hiç yedeği olmayana ancak kaybedecek kaydı birikince hatırlatılır */
 const BACKUP_MEALS = 20;
 
-function backupText(last: number | null | undefined, meals: number): string | undefined {
-  if (last === undefined) return undefined;
-  if (last === null ? meals > BACKUP_MEALS : Date.now() - last > BACKUP_DAYS * 864e5) return t('Yedek alma zamanı');
+function backupText(last: number | null | undefined, restored: number | undefined, meals: number): string | undefined {
+  if (last === undefined || restored === undefined) return undefined;
+  const safe = Math.max(last ?? 0, restored);
+  if (safe ? Date.now() - safe > BACKUP_DAYS * 864e5 : meals > BACKUP_MEALS) return t('Yedek alma zamanı');
   return last === null ? t('Henüz yedek alınmadı') : t('Son yedek: {0}', fmtDateTime(last));
 }
 
@@ -185,6 +187,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
   const targets = useTargets(profile);
   const foods = useCustomFoods();
   const lastBackup = useSetting<number | null>('lastBackupAt', null);
+  const restoredAt = useSetting(RESTORED_AT, 0);
   const vision = useSetting('visionEnabled', false);
   const labelReading = useSetting('labelReadingEnabled', false);
   const meals = useLiveQuery(() => db.meals.count(), [], 0) ?? 0;
@@ -246,7 +249,7 @@ function SettingsHome({ profile }: { profile: Profile | null }) {
 
       <h2 className="group-h">{t('Verileriniz')}</h2>
       <ul className="list">
-        <Row Icon={IconDownload} to="/ayarlar/yedek" title={t('Yedekleme ve silme')} sub={backupText(lastBackup, meals)} />
+        <Row Icon={IconDownload} to="/ayarlar/yedek" title={t('Yedekleme ve silme')} sub={backupText(lastBackup, restoredAt, meals)} />
         <Row Icon={IconUpload} to="/tasi" title={onOldSite ? t('Yemilo’ya taşı') : t('Tabak’taki kayıtlarımı getir')} sub={onOldSite ? 'ziftbase.com/yemilo' : t('Uygulamayı eski adıyla kullandıysanız')} />
       </ul>
 

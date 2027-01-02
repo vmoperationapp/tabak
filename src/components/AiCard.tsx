@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSetting } from '../hooks/useData';
+import { useSave } from '../hooks/useSave';
 import { setSetting } from '../lib/db';
 import { fmt0 } from '../lib/format';
 import { t } from '../lib/i18n';
@@ -25,9 +26,11 @@ export function DownloadBar({ loaded, total, text, stopLabel, onStop }: { loaded
   );
 }
 
-/** Henüz inmemiş yaklaşık MB; indirme başlayıp bitince ya da durunca yenilenir */
+/** Henüz inmemiş yaklaşık MB; indirme başlayıp bitince, durunca ya da dosyalar silinince yenilenir */
 export function useVisionLeft(): number {
-  const { kind } = useVisionSetup();
+  const setup = useVisionSetup();
+  // Silme bitince durum yine "idle"dır ama yeni bir nesnedir; yalnız türüne bakılırsa düğme silmeden önceki sayıda kalır
+  const turn = setup.kind === 'busy' ? 'busy' : setup;
   const [left, setLeft] = useState(__NATIVE__ ? 0 : VISION_MB);
   useEffect(() => {
     let alive = true;
@@ -35,7 +38,7 @@ export function useVisionLeft(): number {
     return () => {
       alive = false;
     };
-  }, [kind]);
+  }, [turn]);
   return left;
 }
 
@@ -71,6 +74,7 @@ export function useAiOffer(): { off: boolean; closed: boolean } | undefined {
 /** Yapay zekâ kapalıyken onu tek dokunuşla indirten kart. Kullanıcı dokunmadan hiçbir dosya inmez. */
 export function AiCard({ place, offer, onReady }: { place: 'welcome' | 'today' | 'photo'; offer: ReturnType<typeof useAiOffer>; onReady?: () => void }) {
   const { kind } = useVisionSetup();
+  const save = useSave();
 
   // İndirme başka ekranda başlamış olabilir: bu kart ekrandayken bitmesi yeter
   const last = useRef(kind);
@@ -91,7 +95,7 @@ export function AiCard({ place, offer, onReady }: { place: 'welcome' | 'today' |
       <div className="ai-act">
         <AiDownload />
         {place === 'today' && kind !== 'busy' && kind !== 'ready' && (
-          <button type="button" className="btn btn-quiet" onClick={() => void setSetting('aiCardClosed', true)}>{t('Şimdi değil')}</button>
+          <button type="button" className="btn btn-quiet" onClick={() => void save(() => setSetting('aiCardClosed', true))}>{t('Şimdi değil')}</button>
         )}
       </div>
     </section>
