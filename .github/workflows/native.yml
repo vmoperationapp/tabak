@@ -123,6 +123,9 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev | bash
           export PATH="$PATH:$HOME/.maestro/bin"
           cd test-results/ios && maestro --device "$UDID" test ../../tests/native/ios.yaml --format junit --output sonuc.xml
+      # Maestro görüntüleri kendi klasörüne yazar
+      - if: always()
+        run: find "$HOME/.maestro/tests" -name '*.png' -exec cp {} test-results/ios/ \;
       - if: always()
         uses: actions/upload-artifact@v4
         with:
