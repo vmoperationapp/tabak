@@ -32,14 +32,14 @@ export const GENERIC: Record<string, string> = {
   corba: 'mercimek-corbasi', salata: 'coban-salatasi', doner: 'et-doner', fasulye: 'kuru-fasulye', borek: 'su-boregi', dolma: 'dolma-biber', tavuk: 'tavuk-izgara',
   nohut: 'nohut', tost: 'kasarli-tost', balik: 'levrek', pide: 'kiymali-pide', kahve: 'turk-kahvesi', sote: 'tavuk-sote', coke: 'kola', baklava: 'baklava', yogurt: 'yogurt', sut: 'sut', cay: 'cay',
   egg: 'yumurta-haslama', eggs: 'yumurta-haslama', bread: 'beyaz-ekmek', rice: 'pirinc-pilavi', cheese: 'beyaz-peynir', tea: 'cay', milk: 'sut', salad: 'coban-salatasi', chicken: 'tavuk-izgara',
-  muz: 'muz', kola: 'kola', cola: 'kola', bira: 'bira', beer: 'bira', sarap: 'kirmizi-sarap', wine: 'kirmizi-sarap', coffee: 'turk-kahvesi', toast: 'beyaz-ekmek', fish: 'levrek', soup: 'mercimek-corbasi', turkey: 'us-hindi', hindi: 'us-hindi', cips: 'us-patates-cipsi', pizza: 'us-pepperoni-pizza', dondurma: 'us-vanilyali-dondurma', gozleme: 'gozleme',
+  muz: 'muz', kola: 'kola', cola: 'kola', bira: 'bira', beer: 'bira', sarap: 'kirmizi-sarap', wine: 'kirmizi-sarap', coffee: 'turk-kahvesi', toast: 'beyaz-ekmek', fish: 'levrek', soup: 'mercimek-corbasi', turkey: 'us-hindi', hindi: 'us-hindi', cips: 'us-patates-cipsi', pizza: 'us-pepperoni-pizza', dondurma: 'us-vanilyali-dondurma', gozleme: 'gozleme', omlet: 'us-cirpilmis-yumurta', omelet: 'us-cirpilmis-yumurta', pilaf: 'pirinc-pilavi',
   // Türkçede soda maden suyudur, İngilizcede gazlı içecek
   soda: lang === 'en' ? 'kola' : 'maden-suyu',
 };
 
 /** İngiltere'de kullanılan adlar; yemek adları Amerikan İngilizcesiyle yazılı */
 export const SYNONYMS: Record<string, string> = {
-  aubergine: 'eggplant', aubergines: 'eggplant', courgette: 'zucchini', courgettes: 'zucchini', crisps: 'chips', prawn: 'shrimp', prawns: 'shrimp', yoghurt: 'yogurt', porridge: 'oatmeal', mayo: 'mayonnaise', guac: 'guacamole',
+  aubergine: 'eggplant', aubergines: 'eggplant', courgette: 'zucchini', courgettes: 'zucchini', crisps: 'chips', prawn: 'shrimp', prawns: 'shrimp', yoghurt: 'yogurt', porridge: 'oatmeal', mayo: 'mayonnaise', guac: 'guacamole', omelette: 'omelet', omelettes: 'omelet', omelets: 'omelet',
 };
 
 /** Genel ad: aynen, eki atılmış ya da (`typo`) tek harf hatasıyla: "egs" → eggs, "yumrta" → yumurta */

@@ -1,0 +1,183 @@
+{
+  "backup": {
+    "format": "tabak-yedek",
+    "version": 4,
+    "exportedAt": "2026-10-05T07:00:00.000Z",
+    "appVersion": "1.9.0",
+    "contents": {
+      "personal": true,
+      "photos": true
+    },
+    "data": {
+      "meals": [
+        {
+          "date": "2026-10-02",
+          "time": "12:30",
+          "type": "ogle",
+          "items": [
+            {
+              "uid": "ozel-t",
+              "foodId": "ozel-t",
+              "name": "Soslu tarif",
+              "per100": {
+                "kcal": 200,
+                "protein": 2,
+                "carb": 10,
+                "fat": 15
+              },
+              "measureLabel": "gram",
+              "measureGrams": 1,
+              "quantity": 50,
+              "grams": 50
+            }
+          ],
+          "id": "f4d8edd8-72da-49bf-b554-4259ca029512",
+          "createdAt": 1790924400000,
+          "updatedAt": 1790924400000
+        }
+      ],
+      "water": [],
+      "dayNotes": [],
+      "weights": [],
+      "foods": [
+        {
+          "id": "ozel-s",
+          "name": "Hazır sos",
+          "category": "yag_sos",
+          "per100": {
+            "kcal": 200,
+            "protein": 2,
+            "carb": 10,
+            "fat": 15
+          },
+          "measures": [
+            {
+              "label": "kaşık",
+              "grams": 20
+            }
+          ],
+          "allergens": [
+            "sut"
+          ],
+          "vegetarian": true,
+          "diet": "vejetaryen",
+          "pork": false,
+          "source": "ozel",
+          "createdAt": 1790838000000,
+          "updatedAt": 1790924400000
+        },
+        {
+          "id": "ozel-t",
+          "name": "Soslu tarif",
+          "category": "ana_yemek",
+          "per100": {
+            "kcal": 200,
+            "protein": 2,
+            "carb": 10,
+            "fat": 15
+          },
+          "measures": [
+            {
+              "label": "porsiyon",
+              "grams": 25
+            }
+          ],
+          "vegetarian": true,
+          "diet": "vegan",
+          "pork": false,
+          "allergens": [],
+          "recipe": {
+            "servings": 2,
+            "items": [
+              {
+                "uid": "ozel-s",
+                "foodId": "ozel-s",
+                "name": "Hazır sos",
+                "per100": {
+                  "kcal": 200,
+                  "protein": 2,
+                  "carb": 10,
+                  "fat": 15
+                },
+                "measureLabel": "gram",
+                "measureGrams": 1,
+                "quantity": 50,
+                "grams": 50
+              }
+            ]
+          },
+          "source": "ozel",
+          "createdAt": 1790838000000,
+          "updatedAt": 1790838000000
+        },
+        {
+          "id": "ozel-u",
+          "name": "Soslu salata",
+          "category": "ana_yemek",
+          "per100": {
+            "kcal": 200,
+            "protein": 2,
+            "carb": 10,
+            "fat": 15
+          },
+          "measures": [
+            {
+              "label": "porsiyon",
+              "grams": 25
+            }
+          ],
+          "vegetarian": true,
+          "diet": "vegan",
+          "pork": false,
+          "allergens": [],
+          "recipe": {
+            "servings": 2,
+            "items": [
+              {
+                "uid": "ozel-s",
+                "foodId": "ozel-s",
+                "name": "Hazır sos",
+                "per100": {
+                  "kcal": 200,
+                  "protein": 2,
+                  "carb": 10,
+                  "fat": 15
+                },
+                "measureLabel": "gram",
+                "measureGrams": 1,
+                "quantity": 50,
+                "grams": 50
+              }
+            ]
+          },
+          "source": "ozel",
+          "createdAt": 1790838000000,
+          "updatedAt": 1790838000000
+        }
+      ],
+      "favorites": [],
+      "plans": [],
+      "shopping": [],
+      "photos": [],
+      "profile": null
+    }
+  },
+  "prints": {
+    "photos": {},
+    "profile": {},
+    "meals": {
+      "f4d8edd8-72da-49bf-b554-4259ca029512": "1kth5v1bmvp"
+    },
+    "water": {},
+    "dayNotes": {},
+    "weights": {},
+    "foods": {
+      "ozel-s": "xiy8ltwv3k",
+      "ozel-t": "136ku0t88q2",
+      "ozel-u": "2coszp6ld8b"
+    },
+    "favorites": {},
+    "plans": {},
+    "shopping": {}
+  }
+}

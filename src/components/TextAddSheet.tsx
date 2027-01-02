@@ -11,6 +11,8 @@ import { typicalPortion } from '../data/typical';
 import { FitNote } from './FitNote';
 import { IconInfo, IconMic, IconTrash } from './Icons';
 import { Sheet } from './Sheet';
+import { SheetGuard } from './SheetGuard';
+import { keepFocus } from '../lib/focus';
 
 /** Yazarak ya da söyleyerek ekleme. Bulunanlar önce listelenir; kullanıcı onaylamadan öğüne girmez. */
 export function TextAddSheet({ open, foods, recipe, onClose, onAdd }: { open: boolean; foods: Food[]; /** Tarifin malzeme listesi */ recipe?: boolean; onClose: () => void; onAdd: (items: MealItem[]) => void }) {
@@ -26,6 +28,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
   const [text, setText] = useState('');
   const [rows, setRows] = useState<ParsedItem[] | null>(null);
   const [unknown, setUnknown] = useState<string[]>([]);
+  const [water, setWater] = useState(false);
   /** null: destek var gibi görünüyor, kullanıcı dokununca sorulacak */
   const [speech, setSpeech] = useState<LocalSpeech | null>(() => (localSpeechSupported() ? null : 'none'));
   const [listening, setListening] = useState(false);
@@ -38,6 +41,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
     const r = parseMealText(input, foods);
     setRows(r.items);
     setUnknown(r.unknown);
+    setWater(!recipe && !!r.water);
   }
 
   async function listen() {
@@ -82,8 +86,6 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
     }
   }
 
-  const onlyWater = !recipe && rows?.length === 0 && !unknown.length && /(^|\s)(su|water)(\s|$)/i.test(text);
-
   const replace = (i: number, food: Food) =>
     setRows((l) =>
       l!.map((r, j) => {
@@ -95,6 +97,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
     );
 
   return (
+    <>
     <form
       onSubmit={(e) => {
         e.preventDefault();
@@ -133,7 +136,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
       </button>
 
       <div aria-live="polite">
-        {rows && rows.length === 0 && <p style={{ marginTop: 14 }}>{onlyWater ? t('Suyu Bugün ekranından ekleyin.') : recipe ? t('Malzeme bulunamadı. Daha kısa yazın ya da arayın.') : t('Yemek bulunamadı. Daha kısa yazın ya da arayın.')}</p>}
+        {rows && rows.length === 0 && !(water && !unknown.length) && <p style={{ marginTop: 14 }}>{recipe ? t('Malzeme bulunamadı. Daha kısa yazın ya da arayın.') : t('Yemek bulunamadı. Daha kısa yazın ya da arayın.')}</p>}
         {rows && rows.length > 0 && (
           <>
             <ul className="list" style={{ marginTop: 14 }} aria-label={t('Bulunan yemekler')}>
@@ -167,7 +170,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
                     )}
                   </span>
                   <span className="end">{fmtKcal(itemNutrients(r.item).kcal)}</span>
-                  <button type="button" className="icon-btn" aria-label={t('{0} kalemini çıkar', r.food.name)} onClick={() => setRows((l) => l!.filter((_, j) => j !== i))}>
+                  <button type="button" className="icon-btn" aria-label={t('{0} kalemini çıkar', r.food.name)} onClick={(e) => { keepFocus(e.currentTarget); setRows((l) => l!.filter((_, j) => j !== i)); }}>
                     <IconTrash />
                   </button>
                 </li>
@@ -179,6 +182,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
             </p>
           </>
         )}
+        {rows && water && <p className="note" style={{ marginTop: 12 }}><IconInfo /><span>{t('Suyu Bugün ekranından ekleyin.')}</span></p>}
         {rows && unknown.length > 0 && <p className="note warn" style={{ marginTop: 10 }}><IconInfo /><span>{t('Anlaşılamayan: {0}', unknown.join('; '))}</span></p>}
       </div>
       {rows && rows.length > 0 && (
@@ -187,5 +191,7 @@ function TextAddForm({ foods, recipe, onAdd }: { foods: Food[]; recipe?: boolean
         </button>
       )}
     </form>
+    <SheetGuard dirty={!!text.trim()} />
+    </>
   );
 }

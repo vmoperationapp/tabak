@@ -20,6 +20,8 @@
   gap: 6px;
   min-height: 48px;
   min-width: 48px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 0 12px 0 0;
   color: var(--accent);
   font: inherit;
@@ -65,7 +67,8 @@
   gap: 1px;
   color: var(--ink-2);
   text-decoration: none;
-  font-size: 0.78rem;
+  /* Beş sekme tek satırdadır: büyütülmüş yazıda da yan yana sığar */
+  font-size: min(0.78rem, 4vw);
   font-weight: 600;
 }
 .tab-icon {
@@ -440,11 +443,14 @@ button.list-row {
   font-size: var(--t-small);
   overflow-wrap: anywhere;
 }
+/* Yazı büyütülünce sağdaki değer adı ezmesin, kendisi alt satıra kırılsın */
+.list-row .grow {
+  min-width: 4.5rem;
+}
 .list-row .end {
   text-align: right;
   font-variant-numeric: lining-nums tabular-nums;
   font-weight: 700;
-  white-space: nowrap;
 }
 .chev {
   width: 19px;
@@ -480,6 +486,11 @@ button.list-row {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--t-h3);
+}
+.empty > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .empty > .btn {
   margin-top: 4px;
@@ -656,11 +667,12 @@ textarea::placeholder {
 .grid-2,
 .grid-3 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* En çok iki sütun; büyütülmüş yazı sığmayınca alt alta */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7rem, 50% - 7px)), 1fr));
   gap: 12px;
 }
 .grid-3 {
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(4.5rem, 33.3% - 7px)), 1fr));
   gap: 10px;
 }
 .grid-3 .input-unit input {
@@ -734,16 +746,17 @@ fieldset > legend {
 }
 
 .segmented {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 2rem;
   background: var(--surface-2);
 }
 .segmented label,
 .segmented.as-links a {
+  flex: 1 1 0;
+  min-width: min-content;
   position: relative;
   display: flex;
   align-items: center;
@@ -864,7 +877,7 @@ details.explain td:last-child {
   padding-left: 12px;
 }
 .data-table {
-  font-size: 0.92rem;
+  font-size: min(0.92rem, 4.6vw);
 }
 .data-table th,
 .data-table td {
@@ -878,7 +891,7 @@ details.explain td:last-child {
 }
 .data-table thead th {
   color: var(--ink-2);
-  font-size: 0.82rem;
+  font-size: min(0.82rem, 4.1vw);
 }
 
 /* ---------- Alt sayfa ---------- */
@@ -1066,26 +1079,27 @@ body:has(.savebar) .toast-region {
 }
 .savebar .totals {
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .savebar .totals strong {
   display: block;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.5rem;
+  font-size: min(1.5rem, 7.5vw);
   line-height: 1.15;
   white-space: nowrap;
 }
 .savebar .totals span {
   display: block;
   color: var(--ink-2);
-  font-size: 0.8rem;
+  font-size: min(0.8rem, 4vw);
   line-height: 1.3;
 }
 .savebar .btn {
   min-width: 142px;
-  flex: none;
+  flex: 0 1 auto;
+  font-size: min(1.06rem, 5.4vw);
 }
 .savebar .error-text {
   color: #ffc9ba;

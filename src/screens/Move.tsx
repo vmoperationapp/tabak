@@ -261,7 +261,7 @@ function MoveIn() {
   const unread = (errors?: string[]) => setProblem({ title: t('Kayıtlar alınamadı. Buradakiler değişmedi.'), errors });
   const open = async (records: Incoming) => {
     try {
-      const preview = await previewMerge(records.backup, { photos: records.photos });
+      const preview = await previewMerge(records.backup, { photos: records.photos, movedAt: records.extra.movedAt });
       setKeep(undefined);
       setKeepError(undefined);
       setIncoming({ records, preview });
@@ -427,7 +427,7 @@ function MoveIn() {
           {problem && <Problem {...problem} />}
           {!opened ? (
             <p>
-              {t('Eski adresi açıp “Taşı”ya dokunun:')} <a href={OLD_SITE}>{OLD_SITE.replace(/^https:\/\/|\/$/g, '')}</a>
+              {t('Eski adresi açıp “Taşı”ya dokunun:')} <a href={OLD_SITE} style={{ overflowWrap: 'anywhere' }}>{OLD_SITE.replace(/^https:\/\/|\/$/g, '')}</a>
             </p>
           ) : waiting.quiet ? (
             <Problem title={waiting.quiet === 'closed' ? t('Eski sayfa kapandı. Yeniden “Taşı”ya dokunun ya da dosya seçin.') : t('Eski sayfa yanıt vermedi. Orada yeniden deneyin ya da dosya seçin.')} />

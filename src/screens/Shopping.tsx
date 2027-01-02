@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AISLE_LABELS, AISLE_ORDER } from '../data/ingredientFoods';
 import { INGREDIENT_BY_ID, type Aisle } from '../data/ingredients';
 import { db } from '../lib/db';
+import { keepFocus } from '../lib/focus';
 import { fmt0, fmt1 } from '../lib/format';
 import { newId } from '../lib/ids';
 import { shoppingName } from '../lib/plan';
@@ -139,7 +140,10 @@ export function ShoppingScreen() {
                       </span>
                       {!s.done && atHome(name(s)) && <span className="pill">{t('Evde var')}</span>}
                     </label>
-                    <button type="button" className="icon-btn" aria-label={t('{0} kalemini sil', name(s))} onClick={() => void removeWhere([s], t('{0} silindi.', name(s)))}>
+                    <button type="button" className="icon-btn" aria-label={t('{0} kalemini sil', name(s))} onClick={(e) => {
+                      keepFocus(e.currentTarget, '.aisle li');
+                      void removeWhere([s], t('{0} silindi.', name(s)));
+                    }}>
                       <IconTrash />
                     </button>
                   </li>

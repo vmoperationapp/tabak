@@ -223,6 +223,9 @@ export async function undoEatPlan(r: { plan: PlannedMeal; mealId: string }): Pro
 /** Satırda tariften gelen gram. Eski kayıtta ayrı yazılmazdı: planda hiç geçmemiş malzeme satırının hepsi tariftendir. */
 const fromRecipe = (s: ShoppingItem): number => s.recipeGrams ?? (s.source === 'manual' && s.id.startsWith('plan:') ? (s.grams ?? 0) : 0);
 
+/** Plan payının alınmış gramı */
+const boughtPlan = (s: ShoppingItem): number => s.boughtGrams ?? (s.done ? (s.grams ?? 0) - fromRecipe(s) : 0);
+
 /**
  * Plandan gelen alışveriş satırlarını yeniler. Elle ve tariften eklenenlere dokunmaz; aynı malzemenin "alındı"
  * işareti, miktar artmadıysa korunur.
@@ -236,13 +239,18 @@ export async function replacePlanShopping(list: Pick<ShoppingItem, 'id' | 'name'
       const prev = old.get(x.id);
       old.delete(x.id);
       const share = prev ? fromRecipe(prev) : 0;
-      const done = !!prev?.done && (prev.grams ?? 0) >= (x.grams ?? 0) + share;
+      const bought = prev ? boughtPlan(prev) : 0;
+      const enough = !!prev && bought >= (x.grams ?? 0);
+      const done = !!prev?.done && enough;
+      const row = { ...x, source: 'plan' as const, done, createdAt: prev?.createdAt ?? now };
+      // Plan payı alınmıştı, sonra tarif eklendi: yalnız tarifinki istenir
+      if (enough && !done && bought) return { ...row, grams: share, recipeGrams: share, boughtGrams: bought };
       // Alınmış tarif payı, plan büyüyünce yeniden istenmez
       const recipeGrams = prev?.done && !done ? 0 : share;
-      return { ...x, grams: (x.grams ?? 0) + recipeGrams, ...(recipeGrams ? { recipeGrams } : {}), source: 'plan', done, createdAt: prev?.createdAt ?? now };
+      return { ...row, grams: (x.grams ?? 0) + recipeGrams, ...(recipeGrams ? { recipeGrams } : {}) };
     });
     // Plandan düşen malzemenin tarif payı kalır
-    for (const s of old.values()) if (fromRecipe(s)) rows.push({ ...s, grams: fromRecipe(s), recipeGrams: fromRecipe(s), source: 'manual' });
+    for (const { boughtGrams: _b, ...s } of old.values()) if (fromRecipe(s)) rows.push({ ...s, grams: fromRecipe(s), recipeGrams: fromRecipe(s), source: 'manual' });
     await db.shopping.bulkPut(rows);
   });
 }
@@ -252,10 +260,12 @@ export async function addShopping(list: Pick<ShoppingItem, 'id' | 'name' | 'gram
   await db.transaction('rw', db.shopping, async () => {
     for (const x of list) {
       const prev = await db.shopping.get(x.id);
+      const bought = prev?.source === 'plan' ? boughtPlan(prev) : 0;
       await db.shopping.put({
         ...x,
         grams: prev && !prev.done ? (prev.grams ?? 0) + (x.grams ?? 0) : x.grams,
         recipeGrams: (prev && !prev.done ? fromRecipe(prev) : 0) + (x.grams ?? 0),
+        ...(bought > 0 ? { boughtGrams: bought } : {}),
         source: prev?.source ?? 'manual',
         done: false,
         createdAt: prev?.createdAt ?? Date.now(),

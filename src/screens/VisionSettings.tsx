@@ -12,7 +12,8 @@ const lowMemory = ((navigator as Navigator & { deviceMemory?: number }).deviceMe
 export function VisionSettings() {
   const enabled = useSetting('visionEnabled', false);
   const labelReading = useSetting('labelReadingEnabled', false) ?? false;
-  const left = useVisionLeft();
+  // Açıksa inmiş demektir; eksik çıkarsa düğme sonradan görünür
+  const left = useVisionLeft(0);
   const toast = useToast();
   const save = useSave();
 

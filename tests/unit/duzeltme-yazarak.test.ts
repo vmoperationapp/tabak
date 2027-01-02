@@ -140,7 +140,7 @@ describe('listede olmayan yiyecek başka yemeğe dönüşmez', () => {
   });
   check('tr', [
     ['bir kutu ton balığı', ' ?? bir kutu ton balığı'], ['kırmızı biber', ' ?? kırmızı biber'], ['domates salatası', ' ?? domates salatası'], ['badem sütü', ' ?? badem sütü'], ['elma suyu', ' ?? elma suyu'], ['kabak çorbası', ' ?? kabak çorbası'],
-    ['2 kırmızı biber, 1 elma', 'elma:180 ?? 2 kırmızı biber'], ['soya sosu', ' ?? soya sosu'], ['protein tozu', ' ?? protein tozu'], ['zeytin ezmesi', ' ?? zeytin ezmesi'], ['filtre kahve', 'turk-kahvesi:65* ?? filtre'], ['hünkar beğendi', 'hunkar-begendi:250* ?? beğendi'], ['karnı yarık', 'karniyarik:250* ?? yarık'], ['biberli menemen', 'menemen:200* ?? biberli'], ['hindi göğsü', 'us-hindi:120*'], ['salatalık turşusu', ' ?? salatalık turşusu'], ['lahana turşusu', 'dy-lahana-tursusu:140*'], ['kabak tatlısı', ' ?? kabak tatlısı'],
+    ['2 kırmızı biber, 1 elma', 'elma:180 ?? 2 kırmızı biber'], ['soya sosu', ' ?? soya sosu'], ['protein tozu', ' ?? protein tozu'], ['zeytin ezmesi', ' ?? zeytin ezmesi'], ['filtre kahve', 'turk-kahvesi:65* ?? filtre'], ['biberli menemen', 'menemen:200* ?? biberli'], ['hindi göğsü', 'us-hindi:120*'], ['salatalık turşusu', ' ?? salatalık turşusu'], ['lahana turşusu', 'dy-lahana-tursusu:140*'], ['kabak tatlısı', ' ?? kabak tatlısı'],
     // Aynı sözcüklerle listedeki yemekler
     ['biber dolması', 'dolma-biber:260*'], ['kabak mücveri', 'mucver:90*'], ['mısır gevreği', 'misir-gevregi:30*'], ['soğan halkası', 'us-sogan-halkasi:120*'], ['lahana sarması', 'dy-lahana-sarmasi:206*'], ['domates çorbası', 'domates-corbasi:250*'],
     ['portakal suyu', 'portakal-suyu:200*'], ['fıstık ezmesi', 'us-fistik-ezmesi:16*'], ['ton balıklı sandviç', 'us-ton-sandvic:180*'], ['mercimek', 'mercimek-corbasi:250*'], ['pırasa', 'zeytinyagli-pirasa:200*'],
@@ -179,5 +179,97 @@ describe('yazım hatası', () => {
   it.each(['tr', 'en'] as const)('%s: çözülmeye devam eder', (lang) => {
     const bad = rows[lang].split(/\s+/).map((x) => x.replace(/_/g, ' ').split('=')).filter(([q, id]) => parseMealText(q, lang === 'tr' ? tr : en, lang).items.map((x) => x.food.id).join() !== id);
     expect(bad).toEqual([]);
+  });
+});
+
+describe('sondaki olumsuz fiil yalnız kendi yemeğini çıkarır (N-02)', () => {
+  check('tr', [
+    ['2 lahmacun, 1 salata ayran içmedim', 'lahmacun:320 coban-salatasi:200'], ['1 tabak makarna 1 kase yoğurt ekmek yemedim', 'makarna:180 yogurt:150'], ['mercimek çorbası salata ekmek almadım', 'mercimek-corbasi:250* coban-salatasi:200*'],
+    ['ekmek ve pilav yemedim', ''], ['2 yumurta, ekmek ve peynir yemedim', 'yumurta-haslama:100'], ['simit peynir ve zeytin yemedim', 'simit:110*'], ['ekmek ve peynir yok', ''], ['2 yumurta hiç ekmek yemedim', 'yumurta-haslama:100'],
+    ['yumurta salam yemedim', 'yumurta-haslama:50*'], ['çaya şeker koymadım', 'cay:100*'],
+    // Kapsamı belli olmayan yemek ne eklenir ne sessizce silinir
+    ['2 yumurta ve ekmek yemedim', ' ?? 2 yumurta'], ['peynir ve çay içmedim', ' ?? peynir'], ['ekmek ve peynir istemedim', ''],
+  ]);
+  check('en', [['coffee without sugar toast', 'turk-kahvesi:65* ?? toast'], ['salad with no cheese or bread', 'coban-salatasi:200*']]);
+});
+
+describe('öğün adı yemek değildir (N-04)', () => {
+  check('tr', [
+    ['öğle yemeği: kuru fasulye', 'kuru-fasulye:220*'], ['yemek yedim', ''], ['ana yemek köfte', 'izgara-kofte:180*'], ['akşam yemeği köfte', 'izgara-kofte:180*'], ['yemekten sonra çay', 'cay:100*'], ['kuru fasulye öğle yemeği', 'kuru-fasulye:220*'],
+    ['ıspanak yemeği', 'ispanak-yemegi:200*'], ['ıspanak', 'ispanak-yemegi:200*'], ['nohut yemeği', 'nohut:220*'], ['patates yemeği', ' ?? patates yemeği'], ['2 yemek kaşığı pilav', 'pirinc-pilavi:40'],
+  ]);
+});
+
+describe('"ne … ne …" (N-05)', () => {
+  check('tr', [['ne pilav ne ekmek yedim, sadece salata', 'coban-salatasi:200*'], ['akşam ne çay ne kahve içtim', ''], ['2 yumurta yedim ne ekmek ne peynir', 'yumurta-haslama:100'], ['ne pilav ne ekmek sadece salata yedim', 'coban-salatasi:200*'], ['ne pilav ne ekmek salata yedim', ' ?? salata']]);
+  check('en', [['neither rice nor bread', ''], ['i had neither rice nor bread, just 2 eggs', 'yumurta-haslama:100'], ['neither rice nor bread just salad', 'coban-salatasi:200*']]);
+});
+
+describe('"bi dilim", "2şer dilim" (N-06)', () => {
+  check('tr', [
+    ['2 yumurta bi dilim ekmek', 'yumurta-haslama:100 beyaz-ekmek:30'], ['2şer dilim ekmek', 'beyaz-ekmek:60'], ["4'er tane sigara böreği", 'sigara-boregi:120'], ['ikişer dilim ekmek', 'beyaz-ekmek:60'], ['2 simit bi bardak çay', 'simit:220 cay:100'],
+    ['bi de ayran', 'ayran:200*'], ['simit bir de 2 ayran', 'simit:110* ayran:400'],
+  ]);
+});
+
+describe('başka bir yemeğin adının parçası olan sözcük o yemeği çağırmaz (N-03, N-07)', () => {
+  check('tr', [
+    ['1 bardak süte 4 yemek kaşığı yulaf', 'sut:200 yulaf:40'], ['ekmeğe bal', 'beyaz-ekmek:30* bal:10*'], ['peynirsiz tost', 'kasarli-tost:130* ?? peynirsiz'], ['kuzu güveç', 'etli-guvec:250* ?? kuzu'], ['tavuk güveç', ' ?? tavuk güveç'], ['kuzu tandır', ' ?? kuzu tandır'],
+    ['kuzu sote', 'et-sote:180* ?? kuzu'], ['ton balıklı salata', 'coban-salatasi:200* ?? ton balıklı'], ['et', ' ?? et'], ['sebze', ' ?? sebze'], ['sosis', ' ?? sosis'], ['2 dilim ıspanaklı', ' ?? 2 dilim ıspanaklı'],
+    ['makarna bolonez', 'dy-bolonez:250*'], ['margarita pizza', 'us-peynirli-pizza:119*'],
+    // Adının bir parçasıyla anılan yemekler bulunmaya devam eder
+    ['adana', 'adana:180*'], ['ezogelin', 'ezogelin:250*'], ['çoban salata', 'coban-salatasi:200*'], ['pekmez', 'pekmez:20*'], ['güveç', 'etli-guvec:250*'], ['lazanya', 'us-lazanya:250*'], ['musakka', 'musakka:220*'], ['somon', 'us-somon:140*'],
+  ]);
+  check('en', [
+    ['tuna salad', ' ?? tuna salad'], ['turkish tea', 'cay:100* ?? turkish'], ['turkish breakfast: 2 eggs', 'yumurta-haslama:100 ?? turkish'], ['turkish pizza', 'us-pepperoni-pizza:102* ?? turkish'], ['blueberry muffin', 'us-muffin:130* ?? blueberry'],
+    ['2 banana pancakes', 'us-pancake:180 ?? banana'], ['beef burrito', 'us-burrito:220* ?? beef'], ['beef tacos', 'us-taco:210* ?? beef'], ['rice with meat', 'pirinc-pilavi:150* ?? meat'], ['chicken and broccoli', 'tavuk-izgara:150* ?? broccoli'],
+    ['coffee, black', 'turk-kahvesi:65*'], ['2 slices whole wheat toast', 'tam-bugday-ekmegi:60'], ['spaghetti bolognese', 'dy-bolonez:250*'], ['macaroni and cheese', 'us-mac-cheese:230*'], ['cheese omelette', 'us-cirpilmis-yumurta:110* ?? cheese'], ['chili with meat', 'us-chili:255*'],
+    ['fish tacos', 'us-taco:210* ?? fish'], ['fish curry', ' ?? fish curry'], ['fish burger', ' ?? fish burger'], ['fish sticks', ' ?? fish sticks'], ['fish', 'levrek:200*'], ['grilled fish', 'levrek:200*'], ['fish, rice and salad', 'levrek:200* pirinc-pilavi:150* coban-salatasi:200*'],
+    ['egg fried rice', 'us-kizarmis-pirinc:198* ?? egg'], ['sweet and sour pork', ' ?? sweet ?? sour pork'], ['beef', ' ?? beef'], ['juice', ' ?? juice'],
+    ['fries', 'patates-kizartmasi:120*'], ['naan', 'dy-naan:177*'], ['olives', 'siyah-zeytin:20*'], ['wings', 'tavuk-kanat:140*'], ['carrots', 'havuc:60*'],
+  ]);
+});
+
+describe('söylenen boy ve ölçü (N-08)', () => {
+  check('en', [['small latte', 'us-latte:240'], ['large croissant', 'dy-kruvasan:73'], ['latte', 'us-latte:480*'], ['one & a half bagels', 'us-bagel:157.5'], ['2 eggs n toast', 'yumurta-haslama:100 beyaz-ekmek:30*']]);
+  check('tr', [
+    ['küçük boy latte', 'us-latte:240'], ['1 latte küçük boy', 'us-latte:240'], ['yayla çorbası 2 kepçe', 'yayla:260*'], ['pizza 3 dilim kola zero', 'us-pepperoni-pizza:306 kola:330* ?? zero'], ['çay 2 dilim ekmek zeytin', 'cay:100* beyaz-ekmek:60 siyah-zeytin:20*'],
+  ]);
+});
+
+describe('kararsız kalınca sessizce ne eklenir ne silinir', () => {
+  check('tr', [
+    ['kahveme şeker atmadım', 'turk-kahvesi:65*'], ['mercimek çorba pilav tavuk', 'mercimek-corbasi:250* pirinc-pilavi:150* tavuk-izgara:150*'], ['yumurta ekmek çay', 'yumurta-haslama:50* beyaz-ekmek:30* cay:100*'], ['köfte patates salata ayran', 'izgara-kofte:180* patates-kizartmasi:120* coban-salatasi:200* ayran:200*'],
+    ['büyük boy pizza 2 dilim', 'us-pepperoni-pizza:204'], ['yoğurtlu mantı', 'manti:250*'], ['tost (kaşarlı) 1 adet', 'kasarli-tost:130'], ['hindi sote', ' ?? hindi sote'], ['dana güveç', 'etli-guvec:250* ?? dana'],
+    // Alışılmış bileşik adlar tek yemek kalır
+    ['tavuk döner', 'tavuk-doner:120*'], ['kaşar tost', 'kasarli-tost:130*'], ['patates salatası', 'us-patates-salatasi:275*'], ['tavuklu pilav', 'tavuklu-pilav:300*'], ['yumurtalı ekmek', 'us-yumurtali-ekmek:65*'],
+  ]);
+  check('en', [
+    ['shrimp fried rice', 'us-kizarmis-pirinc:198* ?? shrimp'], ['turkey club sandwich', 'us-club-sandvic:130* ?? turkey'], ['potato soup', ' ?? potato soup'], ['whole wheat bagel', 'us-bagel:105* ?? whole wheat'], ['tuna salad sandwich', 'us-ton-sandvic:180*'],
+    ['eggs pancakes', 'yumurta-haslama:50* us-pancake:180*'], ['dark chocolate 20 g', ' ?? dark chocolate ?? 20 g'],
+  ]);
+  it('her yemeğin kendi adı Türkçede kendisini getirir', () => {
+    const bad = tr.map((f) => [f.id, parseMealText(f.name.replace(/\(.*?\)/g, ' '), tr, 'tr').items.map((x) => x.food.id).join()]).filter(([id, found]) => id !== found);
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('ayrı ya da bitişik yazılan ad (N-13)', () => {
+  check('tr', [
+    ['hünkar beğendi', 'hunkar-begendi:250*'], ['karnı yarık', 'karniyarik:250*'], ['2 karnı yarık ve ayran', 'karniyarik:500 ayran:200*'], ['içli köfte karnı yarık', 'icli-kofte:160* karniyarik:250*'], ['karnı yarık yemedim', ''], ['ay çekirdeği', 'aycekirdegi:30*'], ['2 şeker pare', 'sekerpare:80'], ['zeytin yağlı fasulye', 'taze-fasulye:200*'], ['portakal suyu', 'portakal-suyu:200*'],
+    ['imambayıldı', 'imam-bayildi:200*'], ['çiğköfte', 'cig-kofte:200*'], ['3 sigaraböreği', 'sigara-boregi:90'], ['mercimekçorbası ve simit', 'mercimek-corbasi:250* simit:110*'],
+    // Bitişik adı olmayan iki yemek iki yemek kalır
+    ['ekmek peynir', 'beyaz-ekmek:30* beyaz-peynir:30*'], ['çay şeker', 'cay:100* seker:3*'], ['su böreği', 'su-boregi:150*'],
+  ]);
+  check('en', [['pan cakes', 'us-pancake:180*'], ['cheese burger', 'us-cheeseburger:165*'], ['icecream', 'us-vanilyali-dondurma:120*'], ['friedrice', 'us-kizarmis-pirinc:198*'], ['butter, milk', 'tereyagi:5* sut:200*'], ['meat loaf beef', 'us-meatloaf:108*']]);
+});
+
+describe('yemekle birlikte söylenen su (H-24)', () => {
+  it.each([
+    ['mercimek çorbası ve 2 bardak su', 'tr', true], ['1 simit, 1 bardak su', 'tr', true], ['lentil soup and 2 glasses of water', 'en', true], ['su', 'tr', true], ['2 simit su içmedim', 'tr', undefined], ['maden suyu', 'tr', undefined], ['su böreği', 'tr', undefined],
+  ] as const)('%s', (text, lang, water) => {
+    const r = parseMealText(text, lang === 'tr' ? tr : en, lang);
+    expect(r.water).toBe(water);
+    expect(r.unknown).toEqual([]);
   });
 });

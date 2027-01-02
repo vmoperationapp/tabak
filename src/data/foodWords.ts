@@ -19,3 +19,28 @@ export const UNLISTED_PAIRS = new Set([
   'ton baligi', 'tuna fish', 'domates sosu', 'tomato sauce', 'bal kabagi', 'tavuk but', 'tavuk budu', 'yer elmasi', 'yer fistigi', 'trabzon hurmasi', 'et suyu', 'fume et', 'kuru et', 'tarhana otu', 'krem peynir', 'yas pasta', 'kuru pasta', 'brussels sprouts', 'hot dog', 'pot roast', 'sour cream', 'cream cheese', 'cottage cheese', 'goat cheese', 'blue cheese',
   'chocolate milk', 'almond milk', 'soy milk', 'oat milk', 'rice milk', 'coconut milk', 'almond butter', 'cashew butter', 'banana bread', 'garlic bread', 'pita bread', 'egg salad', 'fruit salad', 'bean salad', 'tomato salad',
 ]);
+
+/**
+ * Listedeki bir yemeğin adının yalnız bir parçası olduğu hâlde tek başına da o yemeği anlatan sözcükler. Başka hiçbir parça yemeği çağırmaz:
+ * "sebze" sebze çorbası, "beef" biftek değildir. Adında birkaç sözcük geçen yeni bir yemek eklenince bakılmalı.
+ */
+export const ENOUGH = new Set([
+  'patates', 'pirinc', 'bulgur', 'ezogelin', 'tarhana', 'yayla', 'mercimek', 'adana', 'coban', 'mevsim', 'sezar', 'sarma', 'ispanak', 'midye', 'mucver', 'mucveri', 'musakka', 'pekmez', 'pekmezi', 'salca', 'salcasi', 'kurabiye', 'bolonez', 'kumpir', 'manti', 'karisik kuruyemis', 'kozlenmis patlican', 'roasted eggplant', 'kizartmasi',
+  'ranch', 'tempura', 'teriyaki', 'wonton', 'miso', 'bors', 'kung pao', 'paella', 'pretzel', 'plantain', 'pho', 'kadayif', 'whole wheat',
+  'blt', 'barbeku', 'barbecue', 'kebap', 'fries', 'kebab', 'kashar', 'lavash', 'pogaca', 'chili', 'dosa', 'calzone', 'lasagna', 'ramen', 'gnocchi', 'ravioli', 'minestrone', 'dumplings', 'bao', 'naan', 'gyro', 'tamale', 'smoothie', 'milkshake', 'pepperoni', 'nuggets', 'biryani', 'empanada', 'stroganoff', 'strudel', 'quiche', 'flan', 'eclair',
+]);
+
+/** Etin hangi hayvandan olduğu: "fish curry" tavuk körisi değildir. Kıyma ve "et" dana ya da kuzu olabilir. */
+export const ANIMALS: Record<string, string> = {
+  tavuk: 'tavuk', tavuklu: 'tavuk', pilic: 'tavuk', chicken: 'tavuk', hindi: 'hindi', turkey: 'hindi',
+  et: 'et', etli: 'et', dana: 'et', kiyma: 'et', kiymali: 'et', beef: 'et', meat: 'et', steak: 'et', burger: 'et', hamburger: 'et', cheeseburger: 'et', cizburger: 'et', kuzu: 'kuzu', lamb: 'kuzu',
+  balik: 'balik', balikli: 'balik', somon: 'balik', hamsi: 'balik', levrek: 'balik', ton: 'balik', fish: 'balik', salmon: 'balik', tuna: 'balik', cod: 'balik', karides: 'karides', karidesli: 'karides', shrimp: 'karides',
+  domuz: 'domuz', pork: 'domuz', ham: 'domuz', bacon: 'domuz', sausage: 'domuz',
+};
+
+/** Önüne çeşidi gelen yemekler: "fish tacos", "kuzu güveç", "blueberry muffin" tek yemektir */
+export const TYPED = new Set([
+  'guvec', 'sote', 'doner', 'durum', 'pide', 'burger', 'pizza', 'lazanya', 'kebap', 'sis', 'tandir', 'kavurma', 'yahni', 'kapama', 'corba', 'kori', 'noodle', 'ramen', 'sushi', 'taco', 'burrito', 'sandvic', 'omlet', 'borek', 'pogaca', 'kek', 'turta', 'kurabiye', 'smoothie', 'milkshake', 'dondurma', 'pankek',
+  'muffin', 'pancake', 'hamburger', 'cheeseburger', 'curry', 'omelet', 'wrap', 'quesadilla', 'enchilada', 'lasagna', 'pasta', 'dumpling', 'shake', 'cookie', 'brownie', 'donut', 'doughnut', 'waffle', 'crepe', 'quiche', 'kebab', 'casserole', 'risotto', 'roll', 'stick', 'finger', 'nugget', 'pudding', 'bagel', 'croissant', 'scone',
+  'oatmeal', 'latte', 'tart', 'strudel', 'biryani', 'paella', 'tempura', 'chili', 'skewer', 'patty', 'ravioli', 'gnocchi', 'yogurt', 'chowder', 'empanada', 'tamale', 'samosa', 'parm', 'bite', 'bowl',
+]);

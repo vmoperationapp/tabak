@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { INGREDIENT_FOOD_BY_ID, INGREDIENT_FOODS } from '../data/ingredientFoods';
 import { RECIPE_BY_FOOD } from '../data/recipes';
 import { fmt0, fmtG, fmtKcal, parseDecimal, toInputNumber } from '../lib/format';
+import { keepFocus } from '../lib/focus';
 import { newId } from '../lib/ids';
 import { describePortion, foodFromItem, itemNutrients, makeItem } from '../lib/portions';
 import { recipeToFood, recipeTotalGrams, searchForRecipe, yieldLooksWrong } from '../lib/recipes';
@@ -164,7 +165,8 @@ export function RecipeForm({ source }: { source?: Food }) {
                   type="button"
                   className="icon-btn"
                   aria-label={t('{0} malzemesini çıkar', it.name)}
-                  onClick={() => {
+                  onClick={(e) => {
+                    keepFocus(e.currentTarget);
                     setItems((l) => l.filter((x) => x.uid !== it.uid));
                     touch();
                   }}

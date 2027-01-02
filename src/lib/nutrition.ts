@@ -39,7 +39,7 @@ export const MAX_DEFICIT_SHARE = 0.25;
 
 export const SOURCES = [
   {
-    label: 'Mifflin MD ve ark. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241–247.',
+    label: t('Mifflin MD ve ark. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241–247.'),
     url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
   },
   {

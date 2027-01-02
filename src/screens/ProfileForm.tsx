@@ -357,7 +357,8 @@ export function ProfileForm({ profile, first, today }: { profile: Profile | null
       </section>
       )}
 
-      <button type="submit" className="btn btn-primary btn-big btn-block" style={{ marginTop: 22 }} disabled={saving}>
+      {/* key: "Devam"a çift dokunmak sonraki adımı okunmadan geçmesin (lib/tapGuard.ts) */}
+      <button key={step} type="submit" className="btn btn-primary btn-big btn-block" style={{ marginTop: 22 }} disabled={saving}>
         {saving ? t('Kaydediliyor…') : first && step < STEPS ? t('Devam') : t('Profili kaydet')}
       </button>
       {first && step > 1 && (

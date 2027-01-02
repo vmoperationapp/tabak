@@ -6,6 +6,7 @@ import { saveDayNote } from '../lib/repo';
 import type { BloatingLevel } from '../lib/types';
 import { useSave } from '../hooks/useSave';
 import { Sheet } from './Sheet';
+import { SheetGuard } from './SheetGuard';
 import { IconChevronRight, IconEdit, IconInfo } from './Icons';
 import { useToast } from './Toast';
 
@@ -60,6 +61,7 @@ export function DayNoteRow({ date }: { date: string }) {
           <button type="button" className="btn btn-primary" onClick={submit}>{t('Notu kaydet')}</button>
         }
       >
+        <SheetGuard dirty={level !== (note?.bloating ?? 'yok') || text !== (note?.text ?? '')} />
         <fieldset style={{ marginTop: 0 }}>
           <legend>{t('Şişkinlik hissettiniz mi?')}</legend>
           <div className="segmented">

@@ -66,6 +66,46 @@ describe('H-08: tariften eklenen alışveriş payı', () => {
     await addShopping([line('un', 70)]);
     expect(await row('un')).toEqual([70, false]);
   });
+  it('alınmış plan payı, sonra tarif eklenince yeniden istenmez (N-09)', async () => {
+    const plan = [line('fasulye', 55), line('sogan', 25)];
+    const both = async () => [await row('fasulye'), await row('sogan')];
+    const bought = () => db.shopping.toCollection().modify({ done: true });
+    await replacePlanShopping(plan);
+    await bought();
+    await addShopping([line('fasulye', 220), line('sogan', 100)]);
+    for (let i = 0; i < 2; i++) {
+      await replacePlanShopping(plan);
+      expect(await both()).toEqual([[220, false], [100, false]]);
+    }
+    // Plan küçülünce de istenmez; büyüyünce tamamı istenir (müdür kararı)
+    await replacePlanShopping([line('fasulye', 40), line('sogan', 30)]);
+    expect(await both()).toEqual([[220, false], [130, false]]);
+    await replacePlanShopping(plan);
+    expect(await both()).toEqual([[220, false], [125, false]]);
+    // Hepsi alınır: aynı plan yine istemez, ikinci tarif yalnız kendi payını ister
+    await bought();
+    await replacePlanShopping(plan);
+    expect((await both()).map((r) => r![1])).toEqual([true, true]);
+    await addShopping([line('fasulye', 10)]);
+    await replacePlanShopping(plan);
+    expect(await row('fasulye')).toEqual([10, false]);
+    // Plandan düşen malzeme sonra yeniden planlanırsa istenir
+    await replacePlanShopping([]);
+    await replacePlanShopping(plan);
+    expect(await row('fasulye')).toEqual([65, false]);
+  });
+  it('alınmış plan payı yedekten ve taşımadan sonra da bilinir', async () => {
+    await replacePlanShopping([line('un', 55)]);
+    await db.shopping.toCollection().modify({ done: true });
+    await addShopping([line('un', 200)]);
+    const b = await pack();
+    for (const load of [() => restoreBackup(b), () => mergeBackup(b)]) {
+      await deleteAllData();
+      await load();
+      await replacePlanShopping([line('un', 55)]);
+      expect(await row('un')).toEqual([200, false]);
+    }
+  });
   it('eski kayıt: tariften gelmiş satır plan aktarılınca ezilmez', async () => {
     const old = (key: string, source: ShoppingItem['source'], grams?: number): ShoppingItem => ({ id: key, name: key, grams, aisle: 'diger', source, done: false, createdAt: 5 });
     await db.shopping.bulkAdd([old('plan:un', 'manual', 200), old('plan:sut', 'plan', 50), old('elle', 'manual')]);
@@ -110,6 +150,42 @@ describe('H-09: öğünün içindeki yemeklerin uyarısı', () => {
     const vegan = profile({ diet: 'vegan', allergens: ['sut'] });
     expect(note([c, e], vegan)).toEqual(['Et veya et suyu içerir ya da içerebilir', 'Vegan olduğu işaretlenmemiş. Alerjen bilgisi yok']);
     expect(note([e], vegan)).toEqual(['Vegan olduğu işaretlenmemiş', 'Alerjen bilgisi yok']);
+  });
+  it('bilinen alerjen, daha önce gelen yemeğin beslenme biçimi uyarısının arkasında kaybolmaz (N-01)', () => {
+    const menemen = CATALOG_BY_ID.get('menemen')!;
+    const bar = food('ozel-bar', { name: 'Fıstıklı Bar', allergens: ['yer_fistigi'], diet: 'vegan' });
+    const wafer = food('ozel-gofret', { name: 'Bilgisiz Gofret', allergens: undefined, diet: undefined });
+    const p = profile({ diet: 'vegan', allergens: ['yer_fistigi'] });
+    expect(note([menemen, bar], p)).toEqual(['İçerir ya da içerebilir: Yer fıstığı']);
+    expect(note([wafer, bar], p)[0]).toBe('İçerir ya da içerebilir: Yer fıstığı');
+  });
+  it('uyarı yemeklerin sırasına bağlı değildir; en kısıtlayıcı bilinen çelişki yazılır (N-11)', () => {
+    const info = { allergens: [] };
+    const all = [
+      food('et', { ...info, diet: 'et', pork: false }), food('domuz', { ...info, diet: 'et', pork: true }), food('balik', { ...info, diet: 'deniz' }), food('yogurt', { allergens: ['sut'], diet: 'vejetaryen' }),
+      food('ekmek', { ...info, diet: 'vegan' }), food('borek', { ...info }), food('eski', { ...info, vegetarian: true }), food('gofret'), food('etli-gofret', { diet: 'et' }), food('sutlu-gofret', { allergens: ['sut'], allergensPartial: true, diet: 'vegan' }),
+    ];
+    const MEAT = 'Et veya et suyu içerir ya da içerebilir';
+    for (const diet of ['balik', 'vejetaryen', 'vegan', undefined] as const)
+      for (const [allergens, noPork] of [[[], false], [['sut'], false], [['sut'], true]] as [Profile['allergens'], boolean][]) {
+        const p = profile({ diet, allergens, noPork });
+        for (const [i, a] of all.entries()) for (const b of all.slice(i)) {
+          const lines = note([a, b], p);
+          expect(note([b, a], p), `${a.id} + ${b.id}`).toEqual(lines);
+          const c = all[i % 2 ? 5 : 7];
+          expect(note([c, b, a], p), `${a.id} + ${b.id} + ${c.id}`).toEqual(note([a, c, b], p));
+          // Et biliniyorsa yazılır; yalnız alerjen ondan önce gelir
+          if (diet && (a.diet === 'et' || b.diet === 'et') && !lines[0].startsWith('İçerir')) expect(lines[0], `${a.id} + ${b.id}`).toBe(MEAT);
+          // Bilinmeyen alerjen hiçbir uyarının arkasında kaybolmaz
+          if (allergens.length && [a, b].some((f) => f.allergens === undefined)) expect(lines.join(), `${a.id} + ${b.id}`).toMatch(/Alerjen bilgisi yok|Öteki alerjenler bilinmiyor/);
+        }
+      }
+    const [meat, , fish, yogurt, , unmarked] = all;
+    const first = (list: Food[], diet: Profile['diet']) => note(list, profile({ diet }))[0];
+    expect(first([unmarked, meat], 'vejetaryen')).toBe(MEAT);
+    expect(first([yogurt, meat], 'vegan')).toBe(MEAT);
+    expect(first([fish, meat], 'vejetaryen')).toBe(MEAT);
+    expect(first([unmarked, fish], 'vejetaryen')).toBe('Balık veya deniz ürünü içerir');
   });
   it('silinmiş yemeğin alerjeni "yok" sayılmaz', () => {
     expect(note([food('a', { allergens: [] })], profile({ allergens: ['sut'] }), [])).toEqual(['Alerjen bilgisi yok']);

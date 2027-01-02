@@ -8,7 +8,7 @@ import { UNITS_KEY } from './format';
 import { LANG_KEY } from './i18n';
 import { withoutFit } from './recipes';
 import { refreshRecipes } from './repo';
-import { OLD_SITE, SITE } from './site';
+import { movedAt, OLD_SITE, SITE } from './site';
 import { THEME_KEY } from './theme';
 import type { Food, Meal, Photo, Profile, WeightEntry } from './types';
 
@@ -30,6 +30,8 @@ const extraSchema = prefsSchema.extend({
   /** 1.9.0 ve öncesi göndermez, gelince de yok sayar */
   units: z.enum(['metric', 'us']).optional().catch(undefined),
   vision: z.boolean().optional().catch(undefined),
+  /** Tercih değil: eski adresten önceki taşımanın anı (`unchanged`). 1.9.0 ve öncesi göndermez, gelince de yok sayar */
+  movedAt: z.number().positive().optional().catch(undefined),
 });
 export type Extra = z.infer<typeof extraSchema>;
 
@@ -49,6 +51,7 @@ export async function readExtra(): Promise<Extra> {
     lang: local(LANG_KEY),
     units: local(UNITS_KEY),
     vision: await getSetting('visionEnabled', false),
+    movedAt: movedAt() ?? undefined,
   });
 }
 
@@ -307,10 +310,26 @@ export const sameProfile = (a: Profile, b: Profile): boolean => canon(profileCor
 type Prints = Record<string, Record<string, string>>;
 const MOVED_OUT = 'movedOut';
 
+// Fotoğraf bağlantısı dışarıda: fotoğrafsız taşınan öğün sonra değişmiş görünmesin
+const rowHash = (row: object) => hash(canon({ ...row, photoId: undefined }));
+const isRecipe = (name: Name, row: Row) => name === 'foods' && !!(row as Food).recipe;
+/** Tarifin özeti bununla başlar: hesaplanan alerjeni içermez. 1.9.0 ve öncesinin yazdığı, alerjenli özette bu işaret yoktur. */
+const RECIPE_MARK = '*';
+
 function printOf(name: Name, row: Row): string {
   if (name === 'profile') return hash(canon([profileCore(row as Profile), [...(row as Profile).pantry].sort()]));
-  // Fotoğraf bağlantısı dışarıda: fotoğrafsız taşınan öğün sonra değişmiş görünmesin
-  return hash(canon({ ...row, photoId: undefined }));
+  return isRecipe(name, row) ? RECIPE_MARK + rowHash(withoutFit(row as Food)) : rowHash(row);
+}
+
+/**
+ * Kişi satırı, `before` özeti alındığından beri değiştirmedi mi? 1.9.0 ve öncesinden kalan tarif özeti, uygulama alerjeni malzemeden
+ * yenileyince tutmaz; o zaman düzenlenme anı son taşımadan (`at`) eskiyse değişmemiştir. An bilinmiyorsa (dosyayla taşıma) değişmiş
+ * sayılır: silinmiş bir tarifin geri gelmesi, yapılan bir düzeltmenin gelmemesinden iyidir.
+ */
+function unchanged(name: Name, row: Row, before: string | undefined, at: number | undefined): boolean {
+  if (before === undefined) return false;
+  if (before === printOf(name, row)) return true;
+  return isRecipe(name, row) && !before.startsWith(RECIPE_MARK) && (before === rowHash(row) || (at !== undefined && stamp(row) <= at));
 }
 
 function printsOf(b: Backup, photos: string[] = []): Prints {
@@ -326,10 +345,12 @@ export interface MergeOptions {
   profile?: Side;
   /** Burada silinen kayıtları da geri getir */
   revive?: boolean;
+  /** Önceki taşımanın anı (`unchanged`) */
+  movedAt?: number;
 }
 
 /** Hiçbir şey yazmadan, hangi satırın yazılacağına karar verir. */
-async function decide(b: Backup, { photos = [], profile: choice, revive = false }: MergeOptions) {
+async function decide(b: Backup, { photos = [], profile: choice, revive = false, movedAt: at }: MergeOptions) {
   const memory = await getSetting<Prints>(MOVED_IN, {});
   const put: Record<string, Row[]> = {};
   const counts: Record<string, number> = {};
@@ -351,14 +372,14 @@ async function decide(b: Backup, { photos = [], profile: choice, revive = false 
       const k = keyOf(row, key);
       const mine = here.get(k);
       const before = memory[name]?.[k];
-      const print = printOf(name, row);
+      const still = unchanged(name, row, before, at);
       const add = (r: Row = row) => {
         rows.push(r);
         counts[name]++;
       };
       if (!mine) {
         // Daha önce buraya gelmiş, eski adreste değişmemiş ama burada yok: kişi burada silmiş
-        if (before === print && !revive) removed++;
+        if (still && !revive) removed++;
         else {
           add();
           if (name === 'profile') profileFrom = 'old';
@@ -366,13 +387,13 @@ async function decide(b: Backup, { photos = [], profile: choice, revive = false 
       } else if (name === 'profile') {
         const [old, own] = [row as Profile, mine as Profile];
         const pantry = [...new Set([...own.pantry, ...old.pantry])];
-        if (before === print) kept++;
+        if (still) kept++;
         else if (sameProfile(old, own)) {
           kept++;
           if (pantry.length > own.pantry.length) rows.push({ ...own, pantry } as Row);
         } else {
           // Son taşımadan beri buradaki değişmediyse eski adresteki düzeltme alınır; ikisi de değiştiyse kişiye sorulur
-          const untouched = before !== undefined && before === printOf(name, own);
+          const untouched = unchanged(name, own, before, at);
           if (!untouched) clash = { old, mine: own };
           if (untouched || choice === 'old') {
             add({ ...old, pantry: untouched ? old.pantry : pantry } as Row);
@@ -385,9 +406,9 @@ async function decide(b: Backup, { photos = [], profile: choice, revive = false 
       } else if (content(row) === content(mine)) {
         same.add(k);
         kept++;
-      } else if (before === print) kept++;
+      } else if (still) kept++;
       else {
-        const untouched = before !== undefined && before === printOf(name, mine);
+        const untouched = unchanged(name, mine, before, at);
         if (!untouched) differs++;
         if (stamp(row) > stamp(mine) || (untouched && stamp(row) === stamp(mine))) add();
         else kept++;
@@ -496,7 +517,7 @@ async function countWrong(table: Table, key: string, rows: Row[]): Promise<numbe
 export async function mergeBackup(b: Backup, extra: Extra = {}, opts: MergeOptions = {}): Promise<Merged> {
   const from = opts.photos ? { b, photos: opts.photos } : (({ backup, photos }) => ({ b: backup, photos }))(openRecords(b, summarize(b)));
   const d = await db.transaction('rw', [...PERSONAL_TABLES.map((t) => db.table(t)), db.foods, db.settings], async () => {
-    const plan = await decide(from.b, { ...opts, photos: from.photos });
+    const plan = await decide(from.b, { movedAt: extra.movedAt, ...opts, photos: from.photos });
     for (const [name, rows] of Object.entries(plan.put)) if (rows.length) await db.table(name).bulkPut(rows);
     if (plan.put.foods.length) {
       const fresh = new Map((await refreshRecipes()).map((f) => [f.id, f]));
@@ -523,7 +544,7 @@ export async function changedSince(at: number): Promise<number> {
   for (const [name, key] of TABLES) {
     const rows = (await db.table(name).toArray()) as Row[];
     // 1.8.0 ile taşınmışsa verilenlerin özeti yoktur; düzenlenme anına bakılır
-    n += rows.filter((r) => (sent ? sent[name]?.[keyOf(r, key)] !== printOf(name, r) : stamp(r) > at)).length;
+    n += rows.filter((r) => (sent ? !unchanged(name, r, sent[name]?.[keyOf(r, key)], at) : stamp(r) > at)).length;
   }
   return n;
 }

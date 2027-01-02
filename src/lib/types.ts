@@ -143,6 +143,8 @@ export interface ShoppingItem {
   grams?: number;
   /** `grams` içinde tariften eklenen pay: plan yeniden aktarılınca ya da malzeme plandan düşünce kalır. 1.9.0 ve öncesinde yazılmaz. */
   recipeGrams?: number;
+  /** Alınmış satıra tarif eklenince, plan payının alınmış gramı; `grams` içinde değildir. Plan bundan çok istemedikçe yeniden yazılmaz. */
+  boughtGrams?: number;
   aisle: string;
   source: 'plan' | 'manual';
   done: boolean;

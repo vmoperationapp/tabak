@@ -11,6 +11,7 @@ import { saveCustomFood } from '../lib/repo';
 import { useSetting } from '../hooks/useData';
 import { useSave } from '../hooks/useSave';
 import { Sheet } from './Sheet';
+import { SheetGuard } from './SheetGuard';
 import { FieldError, NumberField } from './Fields';
 import { LabelPaste, LabelReader } from './LabelReader';
 
@@ -73,6 +74,9 @@ function CustomFoodForm({ initial, initialName, barcode, onSaved }: { initial?: 
   /** Etiketten okunamayan ana değerler: boş bırakılırsa 0 sayılmaz, istenir */
   const [unread, setUnread] = useState<MainField[]>([]);
   const [labelMicros, setLabelMicros] = useState<Micros>();
+
+  const answers = JSON.stringify([name, portionLabel, portionGrams, Object.values(amounts).map((a) => a.text), diet, !!pork, allergens]);
+  const [initialAnswers] = useState(answers);
 
   /** Dokunulmayan ölçü gramı, alanda yuvarlanmış görünse de kayıttaki gibi kalır */
   const grams = firstMeasure && portionGrams === toInputNumber(firstMeasure.grams) ? firstMeasure.grams : parseDecimal(portionGrams);
@@ -183,6 +187,7 @@ function CustomFoodForm({ initial, initialName, barcode, onSaved }: { initial?: 
   const unitWord = basis === 'portion' ? `1 ${portionLabel || t('porsiyon')}` : '100 g';
 
   return (
+    <>
     <form onSubmit={submit} noValidate>
       <div className="field">
         <label htmlFor="cf-name">{t('Yemeğin adı')}</label>
@@ -288,5 +293,7 @@ function CustomFoodForm({ initial, initialName, barcode, onSaved }: { initial?: 
         {saving ? t('Kaydediliyor…') : t('Yemeği kaydet')}
       </button>
     </form>
+    <SheetGuard dirty={answers !== initialAnswers && !saving} />
+    </>
   );
 }

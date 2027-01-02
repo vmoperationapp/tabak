@@ -2,6 +2,7 @@ import { t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../lib/db';
+import { keepFocus } from '../lib/focus';
 import { addWater, deleteWater } from '../lib/repo';
 import { fmt0, fmtMl, parseDecimal } from '../lib/format';
 import { DEFAULT_WATER_ML } from '../lib/nutrition';
@@ -122,7 +123,8 @@ export function WaterPanel({ date, profile }: { date: string; profile: Profile |
                       type="button"
                       className="icon-btn"
                       aria-label={t('{0} saatindeki {1} ml su kaydını sil', e.time, fmt0(e.ml))}
-                      onClick={async () => {
+                      onClick={async (ev) => {
+                        keepFocus(ev.currentTarget);
                         if (await save(() => deleteWater(e.id))) toast.show(t('Su kaydı silindi.'), { actionLabel: t('Geri al'), onAction: () => void save(() => db.water.put(e)) });
                       }}
                     >

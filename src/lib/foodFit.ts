@@ -24,23 +24,41 @@ const ALLOWED: Record<DietChoice, FoodDiet[]> = {
   vegan: ['vegan'],
 };
 
+const MEAT = t('Et veya et suyu içerir ya da içerebilir');
+const PORK = t('Domuz eti içerir ya da içerebilir');
+const FISH = t('Balık veya deniz ürünü içerir');
+const DAIRY = t('Süt, yumurta veya bal içerir ya da içerebilir');
+
 function dietProblem(food: Food, choice: DietChoice): string | undefined {
   const d = foodDiet(food);
   if (!d) return choice === 'balik' ? t('Et içerip içermediği yazılmamış') : choice === 'vegan' ? t('Vegan olduğu işaretlenmemiş') : t('Vejetaryen olduğu işaretlenmemiş');
   if (ALLOWED[choice].includes(d)) return undefined;
-  if (d === 'et') return t('Et veya et suyu içerir ya da içerebilir');
-  if (d === 'deniz') return t('Balık veya deniz ürünü içerir');
-  return food.diet ? t('Süt, yumurta veya bal içerir ya da içerebilir') : t('Vegan olduğu işaretlenmemiş');
+  if (d === 'et') return MEAT;
+  if (d === 'deniz') return FISH;
+  return food.diet ? DAIRY : t('Vegan olduğu işaretlenmemiş');
+}
+
+/** Birkaç yemeğin beslenme biçimi uyarılarından yazılacak olan: bilinenlerin en kısıtlayıcısı, bilinen yoksa belirsiz olan */
+export const worstDiet = (all: FoodFit[]): string | undefined => [MEAT, PORK, FISH, DAIRY].find((x) => all.some((f) => f.diet === x)) ?? all.find((f) => f.diet)?.diet;
+
+const NO_ALLERGENS = t('Alerjen bilgisi yok');
+const OTHER_ALLERGENS = t('Öteki alerjenler bilinmiyor');
+const PORK_UNKNOWN = t('Domuz eti içerip içermediği yazılmamış');
+
+/** Birkaç yemeğin eksik bilgileri, her biri bir kez */
+export function gaps(all: FoodFit[]): string[] {
+  const list = [OTHER_ALLERGENS, NO_ALLERGENS, PORK_UNKNOWN].filter((x) => all.some((f) => f.unknown?.includes(x)));
+  return list.includes(OTHER_ALLERGENS) ? list.filter((x) => x !== NO_ALLERGENS) : list;
 }
 
 export function foodFit(food: Food, profile: Prefs | null | undefined): FoodFit {
   if (!profile) return { conflicts: [] };
   const conflicts = (food.allergens ?? []).filter((a) => profile.allergens.includes(a));
   const choice = dietOf(profile);
-  const diet = (choice && dietProblem(food, choice)) ?? (profile.noPork && food.pork ? t('Domuz eti içerir ya da içerebilir') : undefined);
+  const diet = (choice && dietProblem(food, choice)) ?? (profile.noPork && food.pork ? PORK : undefined);
   const unknown = [
-    profile.allergens.length > conflicts.length && !allergensKnown(food) && (conflicts.length ? t('Öteki alerjenler bilinmiyor') : t('Alerjen bilgisi yok')),
-    !diet && profile.noPork && food.pork === undefined && (!foodDiet(food) || foodDiet(food) === 'et') && t('Domuz eti içerip içermediği yazılmamış'),
+    profile.allergens.length > conflicts.length && !allergensKnown(food) && (conflicts.length ? OTHER_ALLERGENS : NO_ALLERGENS),
+    !diet && profile.noPork && food.pork === undefined && (!foodDiet(food) || foodDiet(food) === 'et') && PORK_UNKNOWN,
   ].filter(Boolean).join('. ');
   return { conflicts, ...(diet ? { diet } : {}), ...(unknown ? { unknown } : {}) };
 }

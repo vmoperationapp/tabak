@@ -1,4 +1,4 @@
-import { t } from './i18n';
+import { lang, t } from './i18n';
 import { z } from 'zod';
 import { db, getSetting, PERSONAL_TABLES } from './db';
 import { dateKey, isValidDateKey, isValidTimeKey } from './dates';
@@ -129,6 +129,7 @@ const shoppingItem = z.object({
   name: title,
   grams: amount.optional(),
   recipeGrams: amount.optional(),
+  boughtGrams: amount.optional(),
   aisle: text,
   source: z.enum(['plan', 'manual']),
   done: z.boolean(),
@@ -344,11 +345,12 @@ export async function packBackup(opts: ExportOptions): Promise<Packed> {
   return check.ok ? { ok: true, backup, json } : { ok: false, errors: check.errors };
 }
 
-export function backupFileName(b: Pick<Backup, 'contents' | 'exportedAt'>): string {
+export function backupFileName(b: Pick<Backup, 'contents' | 'exportedAt'> & { data: Pick<Backup['data'], 'photos'> }, locked = false): string {
   const parsed = new Date(b.exportedAt);
   const day = Number.isNaN(parsed.getTime()) ? b.exportedAt.slice(0, 10) : dateKey(parsed);
-  const kind = !b.contents.personal ? 'ozel-yemekler' : b.contents.photos ? 'tam-fotografli' : 'tam-fotografsiz';
-  return `yemilo-yedek-${kind}-${day}.json`;
+  const photos = b.contents.photos && !!b.data.photos?.length;
+  if (lang === 'en') return `yemilo-backup-${!b.contents.personal ? 'custom-foods' : photos ? 'full-with-photos' : 'full-no-photos'}-${day}${locked ? '-encrypted' : ''}.json`;
+  return `yemilo-yedek-${!b.contents.personal ? 'ozel-yemekler' : photos ? 'tam-fotografli' : 'tam-fotografsiz'}-${day}${locked ? '-sifreli' : ''}.json`;
 }
 
 // ---- Doğrulama ----

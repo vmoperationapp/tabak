@@ -1,5 +1,6 @@
 import { t } from '../lib/i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { Food } from '../lib/types';
 import type { VisionGuess } from '../lib/visionScore';
 import { openChoices, type Part } from '../lib/visionParts';
@@ -51,6 +52,7 @@ export function VisionSuggestions({
   spot,
   picking,
   onPicking,
+  pickSlot,
   onToggle,
   onFound,
   cut,
@@ -65,6 +67,8 @@ export function VisionSuggestions({
   /** Fotoğraf dokunmaya açık mı */
   picking: boolean;
   onPicking: (on: boolean) => void;
+  /** Fotoğrafın hemen altındaki yer: dokunarak seçme düğmesi uzun öneri listesinin altında kalmasın */
+  pickSlot: HTMLElement | null;
   onToggle: (f: Food) => void;
   /** Tabakta ayrı ayrı bulunan yiyecekler (fotoğrafın üstünde aynı numarayla gösterilir) ve bütün fotoğrafın önerileri */
   onFound: (blob: Blob, parts: Part[], guesses: VisionGuess[]) => void;
@@ -188,7 +192,18 @@ export function VisionSuggestions({
     };
   }, [blob, spot, attempt]);
 
+  const pick = picking ? (
+    <>
+      {!spot && <p>{t('Yukarıdaki fotoğrafta bir yiyeceğin ortasına dokunun.')}</p>}
+      <button type="button" className="btn btn-quiet btn-block" onClick={() => onPicking(false)}>{t('Bütün fotoğrafa dön')}</button>
+    </>
+  ) : (
+    state.kind !== 'error' && state.kind !== 'missing' && <button type="button" className="btn btn-secondary btn-block" onClick={() => onPicking(true)}>{t('Fotoğrafa dokunarak seç')}</button>
+  );
+
   return (
+    <>
+    {pickSlot && createPortal(pick, pickSlot)}
     <div className="guesses" aria-live="polite" data-ms={state.kind === 'done' ? state.ms : undefined}>
       <h3>{spot ? t('Dokunduğunuz yerde görünenler') : t('Tabağınızda görünenler')}</h3>
       {state.kind === 'loading' && (
@@ -235,15 +250,7 @@ export function VisionSuggestions({
             </p>
           </>
         ))}
-      {(picking || (state.kind !== 'error' && state.kind !== 'missing')) &&
-        (picking ? (
-          <>
-            {!spot && <p style={{ marginTop: 10 }}>{t('Yukarıdaki fotoğrafta bir yiyeceğin ortasına dokunun.')}</p>}
-            <button type="button" className="btn btn-quiet btn-block" style={{ marginTop: 8 }} onClick={() => onPicking(false)}>{t('Bütün fotoğrafa dön')}</button>
-          </>
-        ) : (
-          <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 10 }} onClick={() => onPicking(true)}>{t('Fotoğrafa dokunarak seç')}</button>
-        ))}
     </div>
+    </>
   );
 }

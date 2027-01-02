@@ -51,7 +51,10 @@ h3 {
   letter-spacing: -0.015em;
 }
 h1 {
-  font-size: var(--t-h1);
+  /* Zaten büyük: yazı iki katına çıkınca sözcük ortasından bölünecek kadar büyümesin */
+  font-size: min(var(--t-h1), 11.75vw);
+  /* Uzun tek sözcüklü tarif adı ya da büyütülmüş yazı sayfayı yana taşırmasın */
+  overflow-wrap: anywhere;
 }
 h2 {
   font-size: var(--t-h2);
@@ -134,10 +137,18 @@ main:focus {
 }
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 14px;
+}
+/* Sığdığı sürece yan yana; yazı büyütülünce bağlantı alt satıra iner */
+.section-head > h2 {
+  flex: 1 1 auto;
+  width: min-content;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 .section-head .meta {
   color: var(--ink-2);

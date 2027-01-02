@@ -24,7 +24,7 @@
   margin-bottom: 14px;
 }
 .today-head h1 {
-  font-size: 2.9rem;
+  font-size: min(2.9rem, 14.5vw);
 }
 .today-head .sub {
   margin-top: 4px;
@@ -130,12 +130,14 @@
 }
 
 .macros {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 10px;
   margin-top: 12px;
 }
 .macro-row {
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: max-content;
   padding: 0 14px;
   font-size: var(--t-small);
   line-height: 1.3;
@@ -191,7 +193,7 @@
     margin-bottom: 8px;
   }
   .today-head h1 {
-    font-size: 2.35rem;
+    font-size: min(2.35rem, 11.75vw);
   }
   .add-next {
     margin-top: 14px;
@@ -277,7 +279,7 @@
 }
 .slots {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5rem, 50% - 5px)), 1fr));
   gap: 10px;
 }
 .slot {
@@ -427,7 +429,7 @@
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5rem, 33.3% - 7px)), 1fr));
   gap: 10px;
 }
 .tiles a {
@@ -530,7 +532,8 @@
 
 /* Karşılamada ikincildir: kart değil tek satır, ana düğme "Profil oluştur" kalır */
 .ai-welcome {
-  grid-template-columns: 1fr 9.2rem;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   margin: 0;
   padding: 0;
@@ -539,6 +542,14 @@
 .welcome .ai-text {
   gap: 10px;
   font-size: 0.9rem;
+}
+/* Yan yana sığmazsa düğme yazının altına iner */
+.ai-welcome .ai-text {
+  flex: 1000 1 7.5rem;
+}
+.ai-welcome .ai-act {
+  flex: 1 1 9.2rem;
+  max-width: 100%;
 }
 .ai-welcome .btn {
   min-height: 48px;
@@ -598,11 +609,12 @@ body:has(.welcome) .tabbar {
 }
 .welcome-text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 26px var(--gutter) calc(16px + var(--safe-b));
 }
 .welcome h1 {
-  font-size: 3.1rem;
+  font-size: min(3.1rem, 15.5vw);
   line-height: 1.02;
 }
 .welcome p {
@@ -618,7 +630,7 @@ body:has(.welcome) .tabbar {
     padding-bottom: calc(10px + var(--safe-b));
   }
   .welcome h1 {
-    font-size: 2.25rem;
+    font-size: min(2.25rem, 15.5vw);
   }
 }
 .welcome-more {
@@ -628,6 +640,7 @@ body:has(.welcome) .tabbar {
   gap: 0 6px;
 }
 .welcome-more .btn {
+  max-width: 100%;
   padding-inline: 5px;
   font-size: 0.9rem;
 }
@@ -745,7 +758,7 @@ body:has(.welcome) .tabbar {
 }
 .ways {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5.25rem, 33.3% - 6px)), 1fr));
   gap: 8px;
   margin-top: 12px;
 }
@@ -834,7 +847,8 @@ body:has(.welcome) .tabbar {
   display: grid;
   justify-items: center;
   gap: 8px;
-  width: 84px;
+  width: 5.25rem;
+  overflow-wrap: anywhere;
   padding: 0;
   font-size: 0.84rem;
   font-weight: 650;
@@ -845,7 +859,7 @@ body:has(.welcome) .tabbar {
 }
 .past-row li {
   display: flex;
-  flex: 0 0 210px;
+  flex: 0 0 min(13.125rem, 78vw);
 }
 .past-row button {
   display: flex;
@@ -1056,6 +1070,9 @@ body:has(.welcome) .tabbar {
 }
 .stage-remove {
   right: 14px;
+}
+.stage-pick:not(:empty) {
+  margin-top: 12px;
 }
 .stage-title {
   margin-top: 20px;
@@ -1298,7 +1315,7 @@ body:has(.welcome) .tabbar {
 .calendar th {
   padding: 6px 0;
   color: var(--ink-2);
-  font-size: 0.8rem;
+  font-size: min(0.8rem, 4vw);
   font-weight: 600;
 }
 .calendar td {
@@ -1323,6 +1340,7 @@ body:has(.welcome) .tabbar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
+  font-size: min(1rem, 5vw);
   font-weight: 650;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -1361,7 +1379,7 @@ body:has(.welcome) .tabbar {
 }
 .cal-day small {
   color: var(--ink-2);
-  font-size: 0.72rem;
+  font-size: min(0.72rem, 3.6vw);
   font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: lining-nums tabular-nums;
@@ -1399,8 +1417,8 @@ body:has(.welcome) .tabbar {
   margin-top: 16px;
 }
 .macro-key {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
+  display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   margin: 14px 0 0;
@@ -1554,6 +1572,7 @@ body:has(.welcome) .tabbar {
   flex: 1;
 }
 .plan-day .section-head .icon-btn {
+  margin-left: auto;
   color: var(--accent);
 }
 .explain.panel {
@@ -1623,23 +1642,30 @@ body:has(.welcome) .tabbar {
   margin-bottom: 20px;
 }
 .weight-lead .stat-line {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 20px;
   align-items: end;
 }
+/* Birim rakamın altına düşmesin */
 .weight-lead dd {
-  font-size: 2.1rem;
+  white-space: nowrap;
+}
+.weight-lead dd {
+  font-size: min(2.1rem, 8.7vw);
 }
 .weight-lead div:first-child dd {
-  font-size: 3.5rem;
+  font-size: min(3.5rem, 14.5vw);
   line-height: 1;
   letter-spacing: -0.03em;
 }
 .weight-lead .unit {
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: min(1rem, 4.5vw);
   font-weight: 700;
   letter-spacing: 0;
 }
 .weight-lead dd small {
+  white-space: normal;
   letter-spacing: 0;
   line-height: 1.35;
 }
@@ -1743,15 +1769,18 @@ body:has(.welcome) .tabbar {
 
 /* Hatırlatıcı: öğün ve saati tek satırda */
 .reminder-row {
-  display: grid;
-  grid-template-columns: 1fr 144px;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .reminder-row .choice {
+  flex: 1 1 7.5rem;
   align-items: center;
 }
 .reminder-row input[type='time'] {
-  height: 100%;
+  flex: 0 0 144px;
+  width: auto;
+  min-width: min-content;
   text-align: center;
 }
 
@@ -1800,10 +1829,14 @@ input[type='search']::-webkit-search-cancel-button {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Kilo kutusu tarih kutusundan dar kalmasın */
-.kg-date {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+/* Tarih ve saat 320 px'te alt alta: tarih kutusu yarım satıra sığmıyor */
+.when .grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9.5rem, 50% - 7px)), 1fr));
 }
+.when .grid-2 input {
+  min-width: 0;
+}
+/* Kilo kutusu tarih kutusundan dar kalmasın */
 .kg-date input {
   min-width: 0;
 }

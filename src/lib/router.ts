@@ -28,25 +28,29 @@ function decode(s: string): string {
 
 /** Ekranda kaydedilmemiş iş varken geri tuşu, kenardan kaydırma ya da bir bağlantı ekranı kapatmasın (hooks/useLeaveGuard.tsx) */
 type Guard = (leave: () => void) => void;
-let guard: Guard | null = null;
+const guards: Guard[] = [];
+/** En son açılan ekran ya da pencere sorar; o kapanınca altındakinin koruması sürer */
+const current = () => guards.at(-1);
 /** Uygulamanın kendi yönlendirmesi (ör. kaydettikten sonra) sorulmaz */
 let pass = false;
 
 export function setLeaveGuard(g: Guard): () => void {
-  guard = g;
+  guards.push(g);
   return () => {
-    if (guard === g) guard = null;
+    guards.splice(guards.indexOf(g), 1);
   };
 }
 
 /** Ekranı kapatacak bir iş (ör. alt şeritteki kamera düğmesi): kaydedilmemiş değişiklik varsa önce sorulur */
 export function askLeave(go: () => void) {
+  const guard = current();
   if (guard) guard(go);
   else go();
 }
 
 /** Bağlantıda adres değişmeden sorulur; vazgeçilince geçmişte fazladan kayıt kalmaz ve geri tuşu yine önceki ekrana gider */
 function askOnLink(e: MouseEvent) {
+  const guard = current();
   const to = (e.target as Element | null)?.closest?.('a[href^="#"]')?.getAttribute('href');
   if (!guard || !to || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || to === window.location.hash) return;
   e.preventDefault();
@@ -59,6 +63,7 @@ export function useRoute(): Route {
     let shown = window.location.hash;
     const on = () => {
       const next = window.location.hash;
+      const guard = current();
       if (guard && !pass && next !== shown) {
         // Adres değişti ama ekran duruyor: eski adres geri yazılır. Gidilecek yer artık bir önceki kayıttır, onaylanırsa oraya dönülür.
         window.history.pushState(null, '', shown || '#/');

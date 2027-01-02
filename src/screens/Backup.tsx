@@ -104,7 +104,7 @@ export function BackupScreen({ restore = false }: { restore?: boolean }) {
         return;
       }
       setExportFailed(null);
-      const name = locking ? backupFileName(r.backup).replace('.json', '-sifreli.json') : backupFileName(r.backup);
+      const name = backupFileName(r.backup, !!locking);
       const body = locking ? await encryptText(r.json, password, r.backup.exportedAt) : r.json;
       await saveFile(new File([body], name, { type: 'application/json' }), { share, title: t('Yemilo yedeği') });
       setPassword('');

@@ -1,9 +1,11 @@
 import { t } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { db } from '../lib/db';
 import { addDays, isValidDateKey } from '../lib/dates';
 import { fmt1, fmtDateLong, fmtKg, getUnits, kgFromUnit, kgInUnit, parseDecimal, toInputNumber, weightUnit } from '../lib/format';
+import { keepFocus } from '../lib/focus';
 import { deleteWeight, saveWeight } from '../lib/repo';
 import { requestPersistence } from '../lib/storage';
 import { AVG_MIN_COUNT, averageSeries, filterRange, KG_RANGE, okKg, rollingAverage, weeklyChange } from '../lib/weight';
@@ -17,10 +19,14 @@ import type { WeightEntry } from '../lib/types';
 
 type Range = 30 | 90 | 'all';
 
+/** Listede ilk görünen ölçüm sayısı */
+const LATEST = 10;
+
 export function WeightScreen({ today }: { today: string }) {
   const entries = useLiveQuery(() => db.weights.orderBy('date').toArray(), []);
   const toast = useToast();
   const save = useSave();
+  const list = useRef<HTMLUListElement>(null);
   const [units, setUnits] = useState(getUnits);
   // Tarih elle seçilmediyse bugündür; ekran gece yarısını geçerse sabah tartısı dünün üzerine yazılmasın
   const [picked, setPicked] = useState<string | null>(null);
@@ -30,6 +36,7 @@ export function WeightScreen({ today }: { today: string }) {
   const [error, setError] = useState<string>();
   const [range, setRange] = useState<Range>(30);
   const [importOpen, setImportOpen] = useState(false);
+  const [listAll, setListAll] = useState(false);
 
   const all = entries ?? [];
   const existing = all.find((e) => e.date === date);
@@ -72,7 +79,8 @@ export function WeightScreen({ today }: { today: string }) {
     setPicked(null);
   }
 
-  async function remove(e: WeightEntry) {
+  async function remove(e: WeightEntry, from: Element) {
+    keepFocus(from);
     if (!(await save(() => deleteWeight(e.date)))) return;
     toast.show(t('Kilo kaydı silindi.'), { actionLabel: t('Geri al'), onAction: () => void save(() => saveWeight(e.date, e.kg)) });
   }
@@ -169,8 +177,8 @@ export function WeightScreen({ today }: { today: string }) {
               <h2 id="w-list">{t('Ölçümler')}</h2>
               <span className="meta">{t('{0} kayıt', all.length)}</span>
             </div>
-            <ul className="list long-list">
-              {[...all].reverse().map((e) => (
+            <ul className="list long-list" ref={list}>
+              {[...all].reverse().slice(0, listAll ? undefined : LATEST).map((e) => (
                 <li key={e.date}>
                   <div className="list-row">
                     <span className="grow">
@@ -192,13 +200,24 @@ export function WeightScreen({ today }: { today: string }) {
                     >
                       <IconEdit />
                     </button>
-                    <button type="button" className="icon-btn" aria-label={t('{0} kaydını sil', fmtDateLong(e.date))} onClick={() => remove(e)}>
+                    <button type="button" className="icon-btn" aria-label={t('{0} kaydını sil', fmtDateLong(e.date))} onClick={(ev) => remove(e, ev.currentTarget)}>
                       <IconTrash />
                     </button>
                   </div>
                 </li>
               ))}
             </ul>
+            {all.length > LATEST && !listAll && (
+              <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 10 }} onClick={() => {
+                // Düğme kaybolunca odak yeni açılan ilk satıra geçer
+                flushSync(() => setListAll(true));
+                const row = list.current?.children[LATEST] as HTMLElement | undefined;
+                if (row) row.tabIndex = -1;
+                row?.focus({ preventScroll: true });
+              }}>
+                {t('Tümünü göster')}
+              </button>
+            )}
           </section>
         </>
       )}

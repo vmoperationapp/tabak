@@ -1,11 +1,14 @@
 import { lang, setLang, t, type Lang } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { RESTORED_AT } from '../lib/backup';
 import { db } from '../lib/db';
 import { useProfile, useTargets, useCustomFoods, useSetting } from '../hooks/useData';
+import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { useSave } from '../hooks/useSave';
+import { keepFocus } from '../lib/focus';
 import { href, navigate } from '../lib/router';
+import { searchFoods } from '../lib/search';
 import { fmt1, fmtDateTime, fmtKcal, fmtMl, parseDecimal } from '../lib/format';
 import { saveProfile, deleteCustomFood } from '../lib/repo';
 import { ALLERGEN_LABELS } from '../data/catalog';
@@ -13,7 +16,7 @@ import { DEFAULT_WATER_ML } from '../lib/nutrition';
 import { itemNutrients, makeItem } from '../lib/portions';
 import type { AllergenId, DietChoice, Food, Profile, WaterSettings } from '../lib/types';
 import { DIET_LABELS, dietOf } from '../lib/foodFit';
-import { IconAlert, IconBell, IconBook, IconCamera, IconChart, IconChevronRight, IconDownload, IconDrop, IconEdit, IconInfo, IconLeaf, IconLock, IconPlus, IconTrash, IconUpload, IconUser } from '../components/Icons';
+import { IconAlert, IconBell, IconBook, IconCamera, IconChart, IconChevronRight, IconDownload, IconDrop, IconEdit, IconInfo, IconLeaf, IconLock, IconPlus, IconSearch, IconTrash, IconUpload, IconUser } from '../components/Icons';
 import { BackHead } from '../components/BackHead';
 import { Dish } from '../components/Dish';
 import { NumberField } from '../components/Fields';
@@ -386,6 +389,10 @@ function WaterSettingsForm({ profile }: { profile: Profile }) {
   const [source, setSource] = useState<WaterSettings['source']>(profile.water.source);
   const [kind, setKind] = useState<'min' | 'max'>(profile.water.doctorKind ?? 'min');
   const [error, setError] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const answers = JSON.stringify([goal, source, source === 'doctor' && kind]);
+  const [initialAnswers] = useState(answers);
+  const leave = useLeaveGuard(answers !== initialAnswers && !saving, t('Su hedefindeki değişiklikler kaydedilmez.'));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -396,12 +403,16 @@ function WaterSettingsForm({ profile }: { profile: Profile }) {
       return;
     }
     const { id: _i, createdAt: _c, updatedAt: _u, ...rest } = profile;
-    if (!(await save(() => saveProfile({ ...rest, createdAt: profile.createdAt, water: { goalMl: Math.round(v), source, doctorKind: source === 'doctor' ? kind : undefined } })))) return;
+    setSaving(true);
+    const ok = await save(() => saveProfile({ ...rest, createdAt: profile.createdAt, water: { goalMl: Math.round(v), source, doctorKind: source === 'doctor' ? kind : undefined } }));
+    setSaving(false);
+    if (!ok) return;
     toast.show(t('Su hedefi kaydedildi.'));
     navigate('/ayarlar');
   }
 
   return (
+    <>
     <form onSubmit={submit} noValidate>
       <fieldset style={{ marginTop: 0 }}>
         <legend>{t('Hedefin kaynağı')}</legend>
@@ -439,8 +450,10 @@ function WaterSettingsForm({ profile }: { profile: Profile }) {
           <span>{t('Genel değer, yiyecekler dahil günde 2–2,5 litredir (EFSA). Hastalığınız varsa hekiminize danışın.')}</span>
         </p>
       )}
-      <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }}>{t('Su hedefini kaydet')}</button>
+      <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 18 }} disabled={saving}>{t('Su hedefini kaydet')}</button>
     </form>
+    {leave.sheet}
+    </>
   );
 }
 
@@ -452,6 +465,10 @@ function PreferencesForm({ profile }: { profile: Profile }) {
   const [pantry, setPantry] = useState<string[]>(profile.pantry);
   const [item, setItem] = useState('');
   const write = useSave();
+  const [saving, setSaving] = useState(false);
+  const answers = JSON.stringify([diet, noPork, [...allergens].sort(), pantry, item.trim()]);
+  const [initialAnswers] = useState(answers);
+  const leave = useLeaveGuard(answers !== initialAnswers && !saving, t('Tercihlerdeki değişiklikler kaydedilmez.'));
 
   function addPantry() {
     const parts = item
@@ -465,7 +482,10 @@ function PreferencesForm({ profile }: { profile: Profile }) {
 
   async function save() {
     const { id: _i, createdAt: _c, updatedAt: _u, diet: _d, ...rest } = profile;
-    if (!(await write(() => saveProfile({ ...rest, createdAt: profile.createdAt, vegetarian: diet === 'vejetaryen' || diet === 'vegan', ...(diet ? { diet } : {}), noPork, allergens, pantry })))) return;
+    setSaving(true);
+    const ok = await write(() => saveProfile({ ...rest, createdAt: profile.createdAt, vegetarian: diet === 'vejetaryen' || diet === 'vegan', ...(diet ? { diet } : {}), noPork, allergens, pantry }));
+    setSaving(false);
+    if (!ok) return;
     toast.show(t('Tercihler kaydedildi.'));
     navigate('/ayarlar');
   }
@@ -539,7 +559,7 @@ function PreferencesForm({ profile }: { profile: Profile }) {
           <ul className="chips" style={{ listStyle: 'none', padding: 0, margin: '12px 0 0' }} aria-label={t('Evdeki malzemeler')}>
             {pantry.map((p) => (
               <li key={p}>
-                <button type="button" className="chip" aria-label={t('{0} malzemesini çıkar', p)} onClick={() => setPantry((l) => l.filter((x) => x !== p))}>
+                <button type="button" className="chip" aria-label={t('{0} malzemesini çıkar', p)} onClick={(e) => { keepFocus(e.currentTarget); setPantry((l) => l.filter((x) => x !== p)); }}>
                   {p}
                   <IconTrash />
                 </button>
@@ -549,10 +569,14 @@ function PreferencesForm({ profile }: { profile: Profile }) {
         )}
       </section>
 
-      <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 22 }} onClick={save}>{t('Tercihleri kaydet')}</button>
+      <button type="button" className="btn btn-primary btn-block btn-big" style={{ marginTop: 22 }} onClick={save} disabled={saving}>{t('Tercihleri kaydet')}</button>
+      {leave.sheet}
     </>
   );
 }
+
+/** Bu sayıdan uzun listede arama alanı çıkar */
+const SEARCH_FROM = 20;
 
 function CustomFoods() {
   const foods = useCustomFoods();
@@ -561,6 +585,10 @@ function CustomFoods() {
   const [editing, setEditing] = useState<Food | null>(null);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<Food | null>(null);
+  const opener = useRef<Element>(null);
+  const [q, setQ] = useState('');
+  const searchable = foods.length > SEARCH_FROM;
+  const shown = searchable && q.trim() ? searchFoods(q, foods, foods.length) : [...foods].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
   return (
     <>
@@ -571,10 +599,21 @@ function CustomFoods() {
           <strong>{t('Henüz özel yemeğiniz yok.')}</strong>
         </div>
       ) : (
+        <>
+        {searchable && (
+          <div className="field search-field">
+            <label htmlFor="own-search" className="visually-hidden">{t('Özel yemek ara')}</label>
+            <div className="input-unit">
+              <input id="own-search" name="own-search" type="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={t('Özel yemek ara')} value={q} onChange={(e) => setQ(e.target.value)} />
+              <span className="unit" aria-hidden="true">
+                <IconSearch width={21} height={21} />
+              </span>
+            </div>
+          </div>
+        )}
+        {shown.length === 0 && <p role="status" style={{ marginTop: 12 }}>{t('“{0}” listede yok.', q.trim())}</p>}
         <ul className="list">
-          {[...foods]
-            .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
-            .map((f) => (
+          {shown.map((f) => (
               <li key={f.id}>
                 <div className="list-row">
                   <Dish id={f.id} name={f.name} d={48} />
@@ -589,13 +628,14 @@ function CustomFoods() {
                   <button type="button" className="icon-btn" aria-label={t('{0} yemeğini düzenle', f.name)} onClick={() => (f.recipe ? navigate(`/tarif/${f.id}/duzenle`) : setEditing(f))}>
                     <IconEdit />
                   </button>
-                  <button type="button" className="icon-btn" aria-label={t('{0} yemeğini sil', f.name)} onClick={() => setDeleting(f)}>
+                  <button type="button" className="icon-btn" aria-label={t('{0} yemeğini sil', f.name)} onClick={(e) => { opener.current = e.currentTarget; setDeleting(f); }}>
                     <IconTrash />
                   </button>
                 </div>
               </li>
             ))}
         </ul>
+        </>
       )}
       <CustomFoodSheet
         open={adding || !!editing}
@@ -619,6 +659,7 @@ function CustomFoods() {
         onConfirm={async () => {
           if (!deleting) return;
           const f = deleting;
+          keepFocus(opener.current);
           setDeleting(null);
           if (await save(() => deleteCustomFood(f.id))) toast.show(t('{0} silindi.', f.name));
         }}

@@ -6,12 +6,14 @@ import App from './App';
 import { ToastProvider } from './components/Toast';
 import { logError, watchErrors } from './lib/errorLog';
 import { refreshRecipes } from './lib/repo';
+import { guardTaps } from './lib/tapGuard';
 import { initTheme } from './lib/theme';
 import { db } from './lib/db';
 import { lang, settleLang, t } from './lib/i18n';
 
 initTheme();
 watchErrors();
+guardTaps();
 document.documentElement.lang = lang;
 document.title = t('Yemilo: Beslenme ve Kilo Takibi');
 // Veritabanı yanıt vermezse açılış beklemez; dil o zaman yazılmaz, sonraki açılışta sorulur

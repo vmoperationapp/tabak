@@ -1,4 +1,4 @@
-import { t } from '../lib/i18n';
+import { lang, t } from '../lib/i18n';
 import { useState } from 'react';
 import { setSetting } from '../lib/db';
 import { saveFile } from '../lib/download';
@@ -23,7 +23,7 @@ function ReminderForm({ initial, today }: { initial: Reminders; today: string })
   async function toCalendar() {
     try {
       await setSetting('reminders', r);
-      await saveFile(new File([buildIcs(events, today)], 'yemilo-hatirlatici.ics', { type: 'text/calendar;charset=utf-8' }));
+      await saveFile(new File([buildIcs(events, today)], lang === 'en' ? 'yemilo-reminders.ics' : 'yemilo-hatirlatici.ics', { type: 'text/calendar;charset=utf-8' }));
       toast.show(t('Takvim dosyası hazırlandı. Açıp takviminize ekleyin.'));
     } catch (e) {
       void logError(e);

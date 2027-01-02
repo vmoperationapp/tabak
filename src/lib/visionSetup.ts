@@ -9,7 +9,8 @@ import { missingVisionMb } from './visionDownload';
  * Yapay zekâyı indirip açma. Durum burada, modül düzeyinde durur: ekran değişince indirme sürer; giriş kartı, Ayarlar ve
  * fotoğraf ekranı aynı ilerlemeyi gösterir. Yalnız kullanıcı düğmeye dokununca başlar.
  */
-export type VisionSetup = { kind: 'idle' } | ({ kind: 'busy' } & Progress) | { kind: 'ready' } | { kind: 'error'; message: string };
+/** `removed`: dosyalar az önce silindi */
+export type VisionSetup = { kind: 'idle'; removed?: true } | ({ kind: 'busy' } & Progress) | { kind: 'ready' } | { kind: 'error'; message: string };
 
 let state: VisionSetup = { kind: 'idle' };
 let run = 0;
@@ -73,5 +74,5 @@ export async function removeVision(keepRuntime: boolean): Promise<void> {
   await setSetting('visionEnabled', false);
   await removeVisionModel(keepRuntime);
   run++;
-  set({ kind: 'idle' });
+  set({ kind: 'idle', removed: true });
 }

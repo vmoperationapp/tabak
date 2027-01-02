@@ -10,6 +10,7 @@ import { useSave } from '../hooks/useSave';
 import { FieldError, NumberField } from './Fields';
 import { IconAlert, IconInfo } from './Icons';
 import { Sheet } from './Sheet';
+import { SheetGuard } from './SheetGuard';
 
 const LABELS: Record<keyof Nutrients, { label: string; unit: string; max: number }> = {
   kcal: { label: t('Enerji (100 g)'), unit: 'kcal', max: 900 },
@@ -231,6 +232,8 @@ function CompleteForm({ product, onFood }: { product: OffProduct; onFood: (f: Fo
   const [errors, setErrors] = useState<Partial<Record<keyof Nutrients | 'name' | 'total', string>>>({});
   const [saving, setSaving] = useState(false);
   const save = useSave();
+  const answers = JSON.stringify([name, values]);
+  const [initialAnswers] = useState(answers);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -256,6 +259,7 @@ function CompleteForm({ product, onFood }: { product: OffProduct; onFood: (f: Fo
   }
 
   return (
+    <>
     <form onSubmit={submit} noValidate>
       <p className="note warn">
         <IconAlert />
@@ -276,5 +280,7 @@ function CompleteForm({ product, onFood }: { product: OffProduct; onFood: (f: Fo
       <FieldError id="off-total-err">{errors.total}</FieldError>
       <button type="submit" className="btn btn-primary btn-block btn-big" style={{ marginTop: 16 }} disabled={saving}>{t('Ürünü kaydet')}</button>
     </form>
+    <SheetGuard dirty={answers !== initialAnswers && !saving} />
+    </>
   );
 }

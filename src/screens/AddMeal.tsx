@@ -24,6 +24,7 @@ import { withMeasure, portionError } from '../lib/portions';
 import type { Food, Meal, MealItem, MealType, Photo, PortionGuess, Profile } from '../lib/types';
 import { useAllFoods, useFavorites, useObjectUrl, useProfile, useSetting } from '../hooks/useData';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
+import { keepFocus } from '../lib/focus';
 import { useSave } from '../hooks/useSave';
 import { useToast } from '../components/Toast';
 import { AiCard, useAiOffer } from '../components/AiCard';
@@ -101,9 +102,12 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   const [picking, setPicking] = useState(false);
   const [spot, setSpot] = useState<Spot>();
   const stageRef = useRef<HTMLElement>(null);
-  // Düğme öneri listesinin altındadır; dokunulacak fotoğraf ekranın dışında kalmasın
+  const [pickSlot, setPickSlot] = useState<HTMLElement | null>(null);
+  // Uzun fotoğraf açılınca boyu değişir; dokunulacak yer ekranın dışında kalmasın
   useEffect(() => {
     if (picking) stageRef.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // Basılan düğme yerini ötekine bırakır; klavye odağı sayfanın başına düşmesin
+    if (document.activeElement === document.body) (picking ? stageRef.current?.querySelector<HTMLElement>('.spot-layer') : pickSlot?.querySelector('button'))?.focus({ preventScroll: true });
   }, [picking]);
   const [found, setFound] = useState<{ blob: Blob; parts: Part[]; ids: string[] }>();
   /** Yemeği düzeltilen kalem */
@@ -288,7 +292,8 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
     requestAnimationFrame(() => document.getElementById(window.matchMedia('(pointer: fine)').matches ? 'food-search' : 'sel-h')?.focus({ preventScroll: true }));
   }
 
-  function removeItem(uid: string) {
+  function removeItem(uid: string, from: Element) {
+    keepFocus(from);
     const removed = items.find((x) => x.uid === uid);
     const idx = items.findIndex((x) => x.uid === uid);
     setItems((l) => l.filter((x) => x.uid !== uid));
@@ -489,13 +494,14 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
 
   async function doDelete() {
     if (!mealId) return;
+    // Önce kapanır: aynı düğmeye ikinci dokunuş silineni bir daha silip "Geri al"ı boşa çıkarıyordu
+    setConfirmDelete(false);
     let photoRow: Photo | undefined;
     let old: Meal | undefined;
     const ok = await write(async () => {
       photoRow = original?.photoId ? await db.photos.get(original.photoId) : undefined;
       old = await deleteMeal(mealId);
     });
-    setConfirmDelete(false);
     if (!ok) return;
     setDirty(false);
     navigate(backTarget(), { replace: true });
@@ -615,6 +621,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
       spot={spot}
       picking={picking}
       onPicking={togglePicking}
+      pickSlot={pickSlot}
       onToggle={toggleSuggested}
       onFound={(blob, parts, guesses) => setFound({ blob, parts, ids: guesses.flatMap((g) => [g.id, ...(g.twins ?? [])]) })}
       cut={cut}
@@ -644,7 +651,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
             <span className="dish-name">{name}</span>
             <IconEdit />
           </button>
-          <button type="button" className="icon-btn" aria-label={t('{0} kalemini çıkar', name)} onClick={() => removeItem(it.uid)}>
+          <button type="button" className="icon-btn" aria-label={t('{0} kalemini çıkar', name)} onClick={(e) => removeItem(it.uid, e.currentTarget)}>
             <IconClose />
           </button>
         </div>
@@ -750,6 +757,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
   return (
     <>
       {stage}
+      {stage && visionEnabled && <div ref={setPickSlot} className="stage-pick" />}
       {stage ? (
         <h1 className="stage-title">{title}</h1>
       ) : (
@@ -984,7 +992,7 @@ export function AddMealScreen({ today, query, mealId }: { today: string; query: 
         onClose={() => setConfirmDelete(false)}
         onConfirm={doDelete}
       >
-        <p>{t('Fotoğrafı da silinir. Hemen ardından geri alabilirsiniz.')}</p>
+        <p>{original?.photoId ? t('Fotoğrafı da silinir. Hemen ardından geri alabilirsiniz.') : t('Hemen ardından geri alabilirsiniz.')}</p>
       </ConfirmSheet>
     </>
   );

@@ -1,76 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { fill } from '../../scripts/ornek-veri.mjs';
+import { dayKey, item, own, person, put, rows, start, type Row } from './denetim-yardim';
 import { NEW, OLD, oldSite, serve, SLOW } from './move-helpers';
 
 // Plan, alışveriş, tarif, yedek ve karşılama akışlarının düzeltmeleri. Bütün veriler sentetiktir.
-
-type Row = Record<string, unknown>;
-
-const person = (over: Row = {}): Row => ({
-  id: 'me', sex: 'female', age: 30, heightCm: 165, weightKg: 70, activity: 'light', goal: 'maintain', pace: 0.5,
-  eligibility: { pregnantOrBreastfeeding: false, eatingDisorderHistory: false, medicalDiet: false },
-  targetsMode: 'auto', water: { goalMl: 2000, source: 'self' }, allergens: [], pantry: [], vegetarian: false, createdAt: 1, updatedAt: 1, ...over,
-});
-const own = (id: string, name: string, over: Row = {}): Row => ({
-  id, name, category: 'ana_yemek', per100: { kcal: 100, protein: 5, carb: 10, fat: 4 }, measures: [{ label: 'porsiyon', grams: 250 }], vegetarian: false, source: 'ozel', createdAt: 1, updatedAt: 1, ...over,
-});
-const item = (foodId: string, name: string, grams = 200): Row => ({
-  uid: `u-${foodId}`, foodId, name, measureLabel: 'porsiyon', measureGrams: grams, quantity: 1, grams, per100: { kcal: 100, protein: 5, carb: 10, fat: 4 },
-});
-
-async function rows(page: Page, store: string): Promise<Row[]> {
-  return page.evaluate(
-    (s) =>
-      new Promise<Row[]>((ok) => {
-        const r = indexedDB.open('tabak');
-        r.onsuccess = () => {
-          const q = r.result.transaction(s).objectStore(s).getAll();
-          q.onsuccess = () => {
-            r.result.close();
-            ok(q.result);
-          };
-        };
-      }),
-    store,
-  );
-}
-
-async function put(page: Page, data: Record<string, Row[]>) {
-  await page.evaluate(
-    (d) =>
-      new Promise<void>((ok, no) => {
-        const r = indexedDB.open('tabak');
-        r.onsuccess = () => {
-          const tx = r.result.transaction(Object.keys(d), 'readwrite');
-          for (const [s, list] of Object.entries(d)) for (const x of list) tx.objectStore(s).put(x);
-          tx.oncomplete = () => {
-            r.result.close();
-            ok();
-          };
-          tx.onerror = () => no(tx.error);
-        };
-      }),
-    data,
-  );
-}
-
-/** Uygulamayı açar, kayıtları yazar ve verilen ekranı baştan yükler */
-async function start(page: Page, screen: string, data: Record<string, Row[]> = {}) {
-  await page.goto('./');
-  await expect(page.locator('h1').first()).toBeVisible();
-  await put(page, { settings: [{ key: 'onboarded', value: true }, { key: 'aiCardClosed', value: true }], ...data });
-  await page.goto(`./#${screen}`);
-  await page.reload();
-  await expect(page.locator('h1').first()).toBeVisible();
-}
-
-/** Cihazın yerel gününe göre gün anahtarı */
-const dayKey = (page: Page) =>
-  page.evaluate(() => {
-    const d = new Date();
-    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-  });
 
 test('H-09: plandan sonra bildirilen alerjen planda ve Bugün\'de yazar', async ({ page }) => {
   await page.goto('./');
@@ -152,6 +86,46 @@ test('H-14: yapay zekâ silinince düğme yeniden indirme boyutunu söyler', asy
   await page.getByRole('button', { name: 'Kapat ve sil' }).click();
   await expect(page.getByText('Yapay zekâ kapatıldı.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^İndir \(yaklaşık 121 MB\)/ })).toBeVisible();
+});
+
+test('N-12: dosyalar yavaş sayılırken inmiş model için "İndir" denmez, silinmiş model için "Aç" denmez', async ({ page }) => {
+  // WebKit büyük önbelleği 2 saniyede sayıyor
+  await page.addInitScript(() => {
+    const real = Cache.prototype.keys;
+    Cache.prototype.keys = async function (...a) {
+      await new Promise((r) => setTimeout(r, 2500));
+      return real.apply(this, a);
+    };
+  });
+  const worker = `onmessage = async (e) => {
+    if (e.data.type !== 'init') return;
+    const c = await caches.open('tabak-gorsel-siglip2');
+    for (const f of ['model.json', 'tabak-ayir-2.onnx', 'ort/ort-wasm-simd-threaded.wasm']) await c.put('/sahte/' + f, new Response('{}'));
+    postMessage({ type: 'ready', ms: 1 });
+  };`;
+  await page.route(/vision\.worker[-.]/, (r) => r.fulfill({ contentType: 'text/javascript', body: worker }));
+  /** Bu süre içinde ekranda bir an bile görünen indirme ve açma düğmeleri */
+  const seen = (ms: number) => page.evaluate(async (wait) => {
+    const all = new Set<string>();
+    for (const end = performance.now() + wait; performance.now() < end; await new Promise(requestAnimationFrame))
+      for (const b of document.querySelectorAll('#main button')) if (/^(İndir|Aç)/.test(b.textContent!)) all.add(b.textContent!.replace(/\s/g, ' '));
+    return [...all];
+  }, ms);
+  await start(page, '/ayarlar/gorsel', { settings: [{ key: 'onboarded', value: true }] });
+  const get = page.getByRole('button', { name: /^İndir \(yaklaşık 121 MB\)/ });
+  await get.click();
+  await expect(page.getByText('Yapay zekâ hazır.')).toBeVisible();
+  expect(await seen(4500)).toEqual([]);
+  await page.goto('./#/ayarlar');
+  await page.goto('./#/ayarlar/gorsel');
+  await expect(page.getByRole('button', { name: 'Kapat ve sil' })).toBeVisible();
+  expect(await seen(3500)).toEqual([]);
+
+  // Dosyaları duran ama kapatılmış model karttan silinir
+  await start(page, '/', { settings: [{ key: 'onboarded', value: true }, { key: 'visionEnabled', value: false }, { key: 'aiCardClosed', value: false }] });
+  await page.getByRole('button', { name: 'Dosyaları sil' }).click();
+  await expect(page.getByText('Yapay zekâ dosyaları silindi.')).toBeVisible();
+  expect(await seen(3500)).toEqual(['İndir (yaklaşık 121 MB)']);
 });
 
 test('H-15, H-16, Ş-07: karşılama ekranından yedek geri yüklenir; hatırlatıcı ve süzgeç gelir', async ({ page }) => {

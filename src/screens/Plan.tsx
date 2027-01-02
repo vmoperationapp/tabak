@@ -5,6 +5,7 @@ import { itemName } from '../data/foodNames';
 import { TEMPLATES } from '../data/templates';
 import { db } from '../lib/db';
 import { addDays, isValidDateKey } from '../lib/dates';
+import { keepFocus } from '../lib/focus';
 import { fmtDateLong, fmtDateShort, fmtKcal } from '../lib/format';
 import { autoPlan, planDates, shoppingFromPlans } from '../lib/plan';
 import { describePortion, foodFromItem, mealNutrients } from '../lib/portions';
@@ -45,6 +46,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
   const [people, setPeople] = useState(1);
   const [badPeople, setBadPeople] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const opener = useRef<Element>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   /** Bu ekranda gösterilmiş öneriler; "başka öneri" aynı ikisi arasında gidip gelmesin */
   const shown = useRef(new Map<string, string[]>());
@@ -158,7 +160,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
               <ul className="list">
                 {list.map((p) => (
                   <li key={p.id}>
-                    <button type="button" className="list-row" onClick={() => setOpenId(p.id)}>
+                    <button type="button" className="list-row" onClick={(e) => { opener.current = e.currentTarget; setOpenId(p.id); }}>
                       <DishStack items={p.items} d={48} max={2} />
                       <span className="grow">
                         <span className="sub num" style={{ display: 'block' }}>
@@ -216,6 +218,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
                   type="button"
                   className="btn btn-primary btn-block"
                   onClick={() => {
+                    keepFocus(opener.current, '.plan-day li');
                     setOpenId(null);
                     void save(() => eat(open.id, today));
                   }}
@@ -236,6 +239,7 @@ export function PlanScreen({ today, query }: { today: string; query: URLSearchPa
                 className="btn btn-danger-quiet btn-block"
                 onClick={async () => {
                   const old = open;
+                  keepFocus(opener.current, '.plan-day li');
                   setOpenId(null);
                   if (await save(() => db.plans.delete(old.id))) toast.show(t('Plandan çıkarıldı.'), { actionLabel: t('Geri al'), onAction: () => void save(() => db.plans.put(old)) });
                 }}
